@@ -1,0 +1,6 @@
+/* XMM AI v510: floating separate composer buttons, small blur + transparency (non-shadow UI) */
+html body #viewChat .composer{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:10px!important;min-height:0!important;border-radius:0!important}
+html body #viewChat .composer>#attBtn,html body #viewChat .composer>#msg,html body #viewChat .composer #v5Act>#sendBtn,html body #viewChat .composer>#sendBtn{background:var(--v5-glass)!important;border:1px solid var(--v5-gb)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;box-shadow:0 4px 16px rgba(0,0,0,.12)!important}
+html body #viewChat .composer>#attBtn,html body #viewChat .composer #v5Act>#sendBtn,html body #viewChat .composer>#sendBtn{width:52px!important;height:52px!important;border-radius:50%!important}
+html body #viewChat .composer>#msg{border-radius:26px!important;min-height:52px!important;padding:14px 18px!important}
+html body #viewChat .composer #v5Act{background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
