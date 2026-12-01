@@ -169,7 +169,7 @@ function sync(){
   var c=mk("button",null,IC.code+"<span>Build</span>");c.dataset.n="kbuild";c.onclick=function(e){e.stopPropagation();closeSide();var x=r.querySelector('.v3-seg [data-m="code"]');if(x)x.click()};nav.insertBefore(c,b.nextSibling)}
  var a=$("#v3In");if(a&&a.placeholder!=="Ask anything…")a.placeholder="Ask anything…";
  var u=$("#kUser"),n=$("#v3Un");if(u&&n&&u.textContent!==n.textContent)u.textContent=n.textContent;
- var m=$("#v3Menu");if(m&&!m.__k){m.__k=1;m.innerHTML=IC.menu}
+ var m=$("#v3Menu");if(m&&!m.__k){m.__k=1;m.innerHTML=IC.panel}
  label();
 }
 var tries=0,iv=setInterval(function(){

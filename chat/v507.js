@@ -7,7 +7,7 @@ var CSS=`
 #v3[data-k][data-k] #v3Side{background:var(--c-sg7)!important;-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6)}
 #v3[data-k][data-k] .v3-ci{background:var(--c-cd7)!important;border:1px solid var(--c-gb7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #v3[data-k][data-k] .v3-user{background:none!important}
-#v3[data-k][data-k] #kSearch,#v3[data-k][data-k] #kSet,#v3[data-k][data-k] #kNew,#v3[data-k][data-k] #cClose{${GL}}
+#v3[data-k][data-k] #kSearch,#v3[data-k][data-k] #kSet,#v3[data-k][data-k] #kNew{${GL}}
 #v3[data-k][data-k] #kNew{background:var(--c-gl7)!important}
 #v3[data-k][data-k] #v3Menu,#v3[data-k][data-k] .kpill,#v3[data-k][data-k] #kChips button{${GL}}
 #kMenu{background:var(--c-sg7)!important;-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6);border:1px solid var(--c-gb7)}
@@ -15,7 +15,7 @@ var CSS=`
 #v3[data-k][data-k] #v3Top{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v3[data-k][data-empty="0"][data-k] #v3Dock{background:none!important}
 /* close sidebar button */
-#cClose{position:absolute;top:14px;right:14px;z-index:6;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+#cClose{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ktx)!important;position:absolute;top:14px;right:14px;z-index:6;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 #cClose:active{transform:scale(.9)}
 #cClose svg{width:22px;height:22px}
 #v3[data-k][data-k] .v3-list{padding-top:72px!important}
@@ -38,8 +38,8 @@ var n=0,iv=setInterval(function(){
  clearInterval(iv);
  var st=document.createElement("style");st.id="v507-sh";st.textContent=CSS;r.appendChild(st);
  var root=r.getElementById("v3"),b=document.createElement("button");b.id="cClose";b.type="button";b.setAttribute("aria-label","Close sidebar");
- b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
- b.onclick=function(){if(innerWidth<900)root.classList.remove("open");else{var c=r.getElementById("v3Col");if(c)c.click();else root.classList.add("col")}};
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
+ b.onclick=function(){if(innerWidth<900){root.classList.remove("open");var sc=r.getElementById("v3Scrim");if(sc)sc.style.display="none";setTimeout(function(){if(sc)sc.style.display=""},400)}else{var c=r.getElementById("v3Col");if(c)c.click();else root.classList.add("col")}};
  side.appendChild(b);
 },100);
 })();
