@@ -26,6 +26,20 @@ export default {
     // Image generation (Cloudflare Workers AI, free daily allowance, no extra key)
     if (new URL(request.url).pathname === "/image") return handleImage(request, env);
 
+    // Speech to text (Firefox voice mode): forwards audio to Groq Whisper
+    if (new URL(request.url).pathname === "/stt" && request.method === "POST") {
+      const K = env.GROQ_API_KEY || env.API_KEY;
+      if (!K) return json(request, 500, { error: { message: "GROQ_API_KEY missing on Worker" } });
+      const inc = await request.formData();
+      const fd = new FormData();
+      fd.append("file", inc.get("file"), "a.webm");
+      fd.append("model", "whisper-large-v3-turbo");
+      const lg = inc.get("language"); if (lg) fd.append("language", lg);
+      const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + K }, body: fd });
+      const h = new Headers(cors(request)); h.set("Content-Type", "application/json");
+      return new Response(await r.text(), { status: r.status, headers: h });
+    }
+
     // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)
     if (new URL(request.url).pathname === "/weather") return handleWeather(request);
 

@@ -1,0 +1,5 @@
+@media (max-width:820px){
+html:root{background:#000 url(bg-mobile.png) center/cover no-repeat fixed!important}
+html body #xmmBg{background:#000 url(bg-mobile.png) center/cover no-repeat!important}
+html body #xmmBg canvas,html body canvas#xmmBg{opacity:0!important}
+}

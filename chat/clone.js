@@ -539,7 +539,7 @@ function buildVoice(){
  };
 }
 function openVoice(){
- if(/firefox|fxios/i.test(navigator.userAgent)&&!/seamonkey/i.test(navigator.userAgent)){toast("Unsupported browser — voice mode needs Chrome, Edge or Safari");return}
+ if(0){}
  if(!window.XMM_VOICE){toast("Voice mode is not available");return}
  buildVoice();var m=$("#msg");if(m)m.blur();
  vMuted=false;vEl.classList.remove("muted","talk","speak","spkoff");window.__clSpkOff=false;$("#cvMic").innerHTML=IC.mic;$("#cvSpk").innerHTML=IC.spk;
