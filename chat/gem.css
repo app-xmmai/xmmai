@@ -118,5 +118,6 @@ html body #vo .log .m{border-radius:22px;padding:10px 16px}
 /* iMessage-style chat bubbles on phones */
 @media (max-width:899px){
  html body #msgs .m-user{background:linear-gradient(135deg,#3d7bff,#7a5cff 70%,#9a5cff)!important;color:#fff!important;border-radius:22px 22px 6px 22px!important;border:0!important}
- html body #msgs .m-bot .body{background:#1c1c1e!important;border-radius:22px 22px 22px 6px!important}
+ html body #msgs .m-bot .body{background:#1c1c1e!important;border-radius:22px 22px 22px 6px!important;padding:10px 14px!important;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+ html body #msgs .m-bot .body:empty{display:none!important}
 }

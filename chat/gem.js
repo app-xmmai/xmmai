@@ -80,7 +80,7 @@ function build(){
  if(pcq.matches&&!opened){opened=1;if(!B.classList.contains("cl-drawer"))menu()}
  return true}
 /* Turbo Apple tag under every generated image */
-function tag(){var ms=$("#msgs");if(!ms)return;[].forEach.call(ms.querySelectorAll(".m-bot img"),function(i){if(i.dataset.gm||i.width<80&&i.naturalWidth<80)return;if(i.closest("button,a.cl-b"))return;i.dataset.gm=1;var h=i.parentNode;if(h&&!h.querySelector(".gm-badge")){var b=el("div","gm-badge",APPLE+"<span>Turbo Apple</span>");h.appendChild(b)}})}
+function tag(){var ms=$("#msgs");if(!ms)return;[].forEach.call(ms.querySelectorAll(".m-bot img"),function(i){/* only real pictures: never the small thinking icon */if(i.dataset.gm||i.closest(".think,.think-ic")||i.getBoundingClientRect().width<80)return;if(i.closest("button,a.cl-b"))return;i.dataset.gm=1;var h=i.parentNode;if(h&&!h.querySelector(".gm-badge")){var b=el("div","gm-badge",APPLE+"<span>Turbo Apple</span>");h.appendChild(b)}})}
 var n=0,iv=setInterval(function(){if(build())done=1;if(done||++n>120)clearInterval(iv)},250);
 setInterval(function(){var m=$("#msg");if(m&&m.getAttribute("placeholder")!=="Type @ for connectors, skills and more")m.setAttribute("placeholder","Type @ for connectors, skills and more");tag()},1500);
 (pcq.addEventListener?pcq.addEventListener("change",function(){opened=0;build()}):pcq.addListener(function(){opened=0;build()}));
