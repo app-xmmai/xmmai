@@ -521,28 +521,17 @@ function vSub(t){var x=$(".cl-vs",vEl);if(x&&x.textContent!==t){x.textContent=t;
 function buildVoice(){
  if($("#clVoice"))return;
  vEl=el("div");vEl.id="clVoice";
- vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vtop"><button class="cl-b" id="cvMenu" type="button" aria-label="Menu">'+IC.menu+'</button><span class="cl-sp"></span><button class="cl-b" id="cvGear" type="button" aria-label="Settings">'+IC.gear+'</button></div>'+
-  '<div class="cl-vmid"><img class="cl-logo" src="icon.svg?v=473" alt=""><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div>'+
-  '<button class="cl-vmic" id="cvMic" type="button" aria-label="Microphone">'+IC.mic+'</button>'+
-  '<div class="cl-vbar"><button class="cl-b" id="cvPlus" type="button" aria-label="Add">'+IC.plus+'</button><button class="cl-vmodel" id="cvModel" type="button"><span></span>'+IC.updn+'</button><span class="cl-sp"></span><button class="cl-b" id="cvSpk" type="button" aria-label="Speaker">'+IC.spk+'</button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
+vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vmid"><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div><div class="cl-vhint">Hold to talk</div><div class="cl-vdock"><button class="cl-vptt" id="cvPtt" type="button" aria-label="Hold to talk"><img src="icon-192.png" alt="" draggable="false"></button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
  document.body.appendChild(vEl);
  $("#cvX").onclick=closeVoice;
- $("#cvMenu").onclick=function(){closeVoice();setTimeout(openDrawer,200)};
- $("#cvGear").onclick=function(){openSettings()};
- $("#cvPlus").onclick=function(){openAdd()};
- $("#cvModel").onclick=function(){openModel(this)};
- $("#cvSpk").onclick=function(){window.__clSpkOff=!window.__clSpkOff;vEl.classList.toggle("spkoff",!!window.__clSpkOff);$("#cvSpk").innerHTML=window.__clSpkOff?IC.spkoff:IC.spk;if(window.__clSpkOff){try{speechSynthesis.cancel()}catch(_){}}};
- $("#cvMic").onclick=function(){
-  vMuted=!vMuted;vEl.classList.toggle("muted",vMuted);$("#cvMic").innerHTML=vMuted?IC.micoff:IC.mic;
-  if(vMuted){try{XMM_VOICE.close()}catch(_){}vTitle("Microphone is off");vSub("")}
-  else{vTitle("Hold tight, connecting…");vState="conn";vT0=Date.now();try{XMM_VOICE.open()}catch(_){}}
- };
+ var pp=$("#cvPtt"),dn=function(e){e.preventDefault();try{pp.setPointerCapture(e.pointerId)}catch(_){}vEl.classList.add("hold");if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}try{XMM_VOICE.holdStart()}catch(_){}},up=function(){vEl.classList.remove("hold");try{XMM_VOICE.holdEnd()}catch(_){}};
+ pp.addEventListener("pointerdown",dn);pp.addEventListener("pointerup",up);pp.addEventListener("pointercancel",up);pp.addEventListener("contextmenu",function(e){e.preventDefault()});
 }
 function openVoice(){
  if(0){}
  if(!window.XMM_VOICE){toast("Voice mode is not available");return}
  buildVoice();var m=$("#msg");if(m)m.blur();
- vMuted=false;vEl.classList.remove("muted","talk","speak","spkoff");window.__clSpkOff=false;$("#cvMic").innerHTML=IC.mic;$("#cvSpk").innerHTML=IC.spk;
+ vMuted=false;vEl.classList.remove("muted","talk","speak","spkoff");window.__clSpkOff=false;
  vEl.classList.add("conn");void vEl.offsetWidth;vEl.classList.add("on");
  vTitle("Hold tight, connecting…");vSub("");vState="conn";vT0=Date.now();syncModelLabel();
  try{XMM_VOICE.open()}catch(e){}

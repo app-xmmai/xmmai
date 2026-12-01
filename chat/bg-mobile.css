@@ -1,5 +1,5 @@
 @media (max-width:820px){
-html:root{background:#000 url(bg-mobile.png) center/cover no-repeat fixed!important}
-html body #xmmBg{background:#000 url(bg-mobile.png) center/cover no-repeat!important}
-html body #xmmBg canvas,html body canvas#xmmBg{opacity:0!important}
+html body #xmmBg,html body canvas#xmmBg{display:none!important}
+html:root{background:#000!important}
+html::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:#000 url(bg-mobile.png) center/cover no-repeat}
 }
