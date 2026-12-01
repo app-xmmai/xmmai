@@ -1,0 +1,435 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^www\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://xmm-ai.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/simplelauncher",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://simplelauncher.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/simplelauncher/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://simplelauncher.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/simplelauncher",
+      "has": [
+        {
+          "type": "host",
+          "value": "^simplelauncher\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/simplelauncher/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^simplelauncher\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/chat",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://app.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/chat/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://app.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://app.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/login/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://app.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/support",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://support.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/support/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://support.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/status",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://status.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/status/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://status.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/chat",
+      "has": [
+        {
+          "type": "host",
+          "value": "^app\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/chat/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^app\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "has": [
+        {
+          "type": "host",
+          "value": "^auth\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/login/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^auth\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/support",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/support/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/status",
+      "has": [
+        {
+          "type": "host",
+          "value": "^status\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/status/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^status\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/home/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/map",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.|app\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://map.xmm-ai.com/",
+      "permanent": false
+    },
+    {
+      "source": "/map/:q([^.]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.|app\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://map.xmm-ai.com/?q=:q",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/chat/(.*)\\.(css|js|html)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/map/sw.js",
+      "headers": [
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/terms/index.html"
+    },
+    {
+      "source": "/a/:slug",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/support/a/:slug.html"
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "has": [
+        {
+          "type": "host",
+          "value": "^map\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/map/manifest.webmanifest"
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/chat/manifest.webmanifest"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^app\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/chat/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^auth\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/login/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/support/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^status\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/status/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^simplelauncher\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/simplelauncher/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^map\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/map/index.html"
+    },
+    {
+      "source": "/",
+      "destination": "/home/index.html"
+    },
+    {
+      "source": "/why",
+      "has": [
+        {
+          "type": "host",
+          "value": "^app\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/chat/why.html"
+    }
+  ]
+}
