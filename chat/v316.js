@@ -487,7 +487,7 @@ function wire(){
  micB.onclick=function(){var m=$("#gMic");if(m)m.click();else toast("Dictation is not available")};
  var xs=$("#v3Send");xs.onclick=function(){send()};xs.addEventListener("pointerdown",function(e){e.preventDefault()});
  /* phones: the voice button stays voice, #v3Send does send / stop */
- sendB.onclick=function(){var S=API().S||{};if(!isMobile()&&(S.busy||ta.value.trim()||($("#atts")&&$("#atts").children.length))){send();return}try{CL().openVoice()}catch(e){var w=$("#gWave");if(w)w.click()}};
+ sendB.onclick=function(){var S=API().S||{};if(false&&(S.busy||ta.value.trim()||($("#atts")&&$("#atts").children.length))){send();return}try{CL().openVoice()}catch(e){var w=$("#gWave");if(w)w.click()}};
  ta.addEventListener("input",function(){var m=$("#msg");if(m){m.value=ta.value;m.dispatchEvent(new Event("input",{bubbles:true}))}upd();fit()});
  ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){e.preventDefault();send()}});
  D.addEventListener("keydown",function(e){if(e.key==="Escape"){var s=$("#v3Set");if(s){s.remove();return}var q=$("#v3Srch");if(q){q.remove();return}if(panel.classList.contains("on"))togglePanel(false)}});
@@ -501,7 +501,7 @@ function wire(){
  /* the mic button of the old composer is hidden, listen to its state */
 }
 function upd(){var S=API().S||{},has=ta.value.trim()||($("#atts")&&$("#atts").children.length);
- var busy=!!S.busy;var mob=isMobile(),want=mob?"wave":busy?"stop":has?"send":"wave";
+ var busy=!!S.busy;var mob=isMobile(),want="wave";
  var xs=$("#v3Send"),w2=busy?"stop":"send";
  if(xs&&xs.__s!==w2){xs.__s=w2;xs.innerHTML=busy?I.stop:I.enter;xs.setAttribute("aria-label",busy?"Stop":"Send")}
  var full=!!has,show=!!(has||busy),sig=full+"|"+show+"|"+ta.value.length;

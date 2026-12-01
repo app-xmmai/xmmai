@@ -4,3 +4,11 @@ html body #viewChat .composer>#attBtn,html body #viewChat .composer>#msg,html bo
 html body #viewChat .composer>#attBtn,html body #viewChat .composer #v5Act>#sendBtn,html body #viewChat .composer>#sendBtn{width:52px!important;height:52px!important;border-radius:50%!important}
 html body #viewChat .composer>#msg{border-radius:26px!important;min-height:52px!important;padding:14px 18px!important}
 html body #viewChat .composer #v5Act{background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* old UI: new chat dotted background + no ghost layers */
+html:has(#viewChat.empty) #xmmBg{display:none!important}
+html:has(#viewChat.empty) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(70,115,235,.95) 0%,rgba(40,90,200,.55) 45%,rgba(0,0,0,0) 75%),linear-gradient(90deg,#1fe0d6 0%,rgba(31,224,214,.55) 14%,rgba(31,224,214,0) 38%,rgba(31,224,214,0) 62%,rgba(31,224,214,.55) 86%,#1fe0d6 100%);-webkit-mask-image:radial-gradient(circle,#000 0 1.1px,transparent 1.7px);mask-image:radial-gradient(circle,#000 0 1.1px,transparent 1.7px);-webkit-mask-size:6px 6px;mask-size:6px 6px}
+html:has(#viewChat.empty) body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 18%,rgba(0,0,0,0) 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,.75) 82%,#000 100%)}
+html:has(#viewChat.empty){background:#02070b!important}
+html body #viewChat .composer::before,html body #viewChat .composer::after,html body #viewChat .dock::before,html body #viewChat .dock::after{content:none!important;display:none!important}
+html body #viewChat .composer>#msg{resize:none!important;max-height:220px!important}

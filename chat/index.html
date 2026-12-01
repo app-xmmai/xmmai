@@ -203,23 +203,24 @@ function lum(px,py,t){var r2=px*px+py*py;if(r2>1)return-1;return Math.max(0,px*M
 function bright(t){var best=-1,bx=0,by=0;for(var j=0;j<N;j++)for(var i=0;i<N;i++){var px=(i+.5)/N*2-1,py=(j+.5)/N*2-1,L=lum(px,py,t);if(L>best){best=L;bx=px;by=py}}return[bx,by]}
 function draw(t,Z,k,B,bob){
  g.clearRect(0,0,W,H);g.save();
- var R=S*.44,st=R*2/N;
+ var R=S*.44,st=R*2/N,P=[],q,b;for(q=0;q<24;q++)P.push(new Path2D());
  g.translate(W/2,H/2+bob);g.scale(Z,Z);g.translate(-B[0]*R*k,-B[1]*R*k);
  g.fillStyle="#151515";rr(-S/2,-S/2,S,S,S*.22);g.fill();
- g.textAlign="center";g.textBaseline="middle";g.font=(st*.9)+"px monospace";
+ var hf=st*.28;
  for(var j=0;j<N;j++)for(var i=0;i<N;i++){
   var px=(i+.5)/N*2-1,py=(j+.5)/N*2-1,L=lum(px,py,t);if(L<0)continue;
-  var X=px*R,Y=py*R,s=st*(.25+L*.55);
-  g.fillStyle="rgba(235,235,235,"+(.35+L*.65).toFixed(2)+")";
-  if(L<.25)g.fillText(px<0?"/":"*",X,Y);
-  else if(L<.5){g.beginPath();g.moveTo(X,Y-s);g.lineTo(X-s,Y+s*.8);g.lineTo(X+s,Y+s*.8);g.fill()}
-  else if(L<.75)g.fillText(py<0?"*":"#",X,Y);
-  else{g.beginPath();g.arc(X,Y,s,0,6.283);g.fill()}}
+  var X=px*R,Y=py*R,s=st*(.25+L*.55);b=Math.min(5,Math.floor((.35+L*.65-.35)/.65*6));var p;
+  if(L<.25||(L>=.5&&L<.75&&py<0)){p=P[b];if(L<.25&&px<0){p.moveTo(X-hf,Y+hf);p.lineTo(X+hf,Y-hf)}else{p.moveTo(X-hf,Y);p.lineTo(X+hf,Y);p.moveTo(X,Y-hf);p.lineTo(X,Y+hf)}}
+  else if(L<.5){p=P[6+b];p.moveTo(X,Y-s);p.lineTo(X-s,Y+s*.8);p.lineTo(X+s,Y+s*.8);p.closePath()}
+  else if(L<.75){P[12+b].rect(X-st*.22,Y-st*.22,st*.44,st*.44)}
+  else{p=P[18+b];p.moveTo(X+s,Y);p.arc(X,Y,s,0,6.283)}}
+ g.lineWidth=Math.max(1,st*.12);
+ for(b=0;b<6;b++){var c="rgba(235,235,235,"+(.35+(b+.5)/6*.65).toFixed(2)+")";g.fillStyle=c;g.strokeStyle=c;g.stroke(P[b]);g.fill(P[6+b]);g.fill(P[12+b]);g.fill(P[18+b])}
  g.restore()}
 var last=0;
 function frame(now){raf=requestAnimationFrame(frame);
  if(fin){var p=Math.min(1,(now-fin.t0)/1150),e=Math.pow(p,2.2);draw(fin.t,Math.pow(fin.s,e),Math.min(1,p*1.25),fin.B,0);if(p>=1&&!fin.z){fin.z=1;fin.zoomed()}return}
- if(now-last<33)return;last=now;draw(now/1000+4,1,0,[0,0],Math.sin(now/1000*1.6)*5)}
+ draw(now/1000+4,1,0,[0,0],Math.sin(now/1000*1.6)*5)}
 addEventListener("resize",size);size();raf=requestAnimationFrame(frame);
 /* finale */
 window.__xlFin=function(el,done){
@@ -346,7 +347,7 @@ window.__xlFin=function(el,done){
 <script src="clone.js?v=484"></script>
 <script src="ipad.js?v=484"></script><script src="zdark.js?v=468"></script><script src="bg.js?v=5"></script>
 <script src="gemini.js?v=2"></script>
-<script src="v316.js?v=500"></script><script src="gap.js?v=3"></script><script src="kbfix.js?v=1"></script><script src="build7.js?v=2"></script>
+<script src="v316.js?v=511"></script><script src="gap.js?v=3"></script><script src="kbfix.js?v=1"></script><script src="build7.js?v=2"></script>
 
 <link rel="stylesheet" href="noanim.css?v=476"><link rel="stylesheet" href="v422.css?v=476"><link rel="stylesheet" href="xd.css?v=476"><script src="xd.js?v=476"></script><script src="nohover.js?v=433"></script><script src="font.js?v=450"></script><script src="nohint.js?v=450"></script><script src="kui.js?v=500"></script><script src="kmob.js?v=501"></script><script>/* XMM AI: small install popup in the login screen corner, slides in left to right */
 (function(){
@@ -392,4 +393,4 @@ window.__xlFin=function(el,done){
 </body>
 </html>
 <link rel="stylesheet" href="v505.css?v=505"><script src="v505.js?v=505"></script>
-<link rel="stylesheet" href="v510.css?v=510"><script src="v510.js?v=510"></script>
+<link rel="stylesheet" href="v510.css?v=511"><script src="v510.js?v=511"></script>
