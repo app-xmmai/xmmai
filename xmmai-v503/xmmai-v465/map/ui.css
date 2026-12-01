@@ -1,0 +1,80 @@
+/* XMM Maps v465 layout: everything is attached to a screen edge. */
+html body{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html body div#nv{--p:#fff;--f:#f0f0f2;--t:#141416;--m:#6e6e73;--l:rgba(0,0,0,.1);--hh:calc(var(--st) + 62px);color:var(--t)}
+html body div#nv.dk{--p:#161618;--f:#262629;--t:#f2f2f4;--m:#9a9aa0;--l:rgba(255,255,255,.1)}
+html body div#nv .gl{background:var(--p)!important;color:var(--t);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}
+/* header: search attached to the top edge */
+html body div#nv .top{left:0!important;right:0!important;top:0!important;gap:0!important;align-items:stretch}
+html body div#nv .sbar{display:flex;order:0;height:var(--hh)!important;box-sizing:border-box;margin:0!important;padding:calc(var(--st) + 9px) calc(var(--sr) + 12px) 9px calc(var(--sl) + 12px)!important;border-radius:0!important;border-bottom:1px solid var(--l)!important;gap:0!important;position:relative}
+html body div#nv .sbar>svg{position:absolute;left:calc(var(--sl) + 25px);bottom:22px;color:var(--m);opacity:1;pointer-events:none}
+html body div#nv .sbar input{height:44px;width:100%;box-sizing:border-box;padding:0 14px 0 42px!important;border-radius:12px;background:var(--f)!important;color:var(--t);font-size:16px!important;text-overflow:ellipsis;-webkit-user-select:text;user-select:text}
+html body div#nv:not(.pre) .sbar{display:none}
+html body div#nv .res{order:1;margin:0!important;border-radius:0 0 16px 16px!important;max-height:calc(var(--nvh,100dvh) - var(--hh) - 20px);overflow:auto;touch-action:pan-y;border-bottom:1px solid var(--l)!important}
+html body div#nv .res:not(.on),html body div#nv .res:empty{display:none!important}
+html body div#nv .turn{order:0;margin:0!important;border-radius:0 0 18px 18px!important;padding:calc(var(--st) + 10px) 14px 12px!important;background:#0a63d8!important;color:#fff}
+html body div#nv .turn b{font-size:18px!important}
+html body div#nv .rcl{order:2;align-self:center;margin:0!important;border-radius:0 0 12px 12px!important;padding:6px 14px!important;font-size:13px!important}
+html body div#nv .wx{order:3;align-self:flex-start;margin:0!important;border-radius:0 0 12px 0!important;padding:5px 12px 5px calc(var(--sl) + 10px)!important;font-size:13px!important}
+/* controls: one strip attached to the right edge */
+html body div#nv .fabs,html body div#nv:not(.pre) .fabs{right:0!important;left:auto!important;top:calc(var(--hh) + 44px)!important;bottom:auto!important;display:flex;flex-direction:column;gap:0!important;overflow:hidden!important;border-radius:14px 0 0 14px!important;background:var(--p)!important;padding-right:var(--sr)}
+html body div#nv:not(.pre) .fabs{top:calc(var(--st) + 130px)!important}
+html body div#nv .fabs button{width:44px!important;height:44px!important;border-radius:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--t)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body div#nv .fabs button+button{border-top:1px solid var(--l)!important}
+html body div#nv .fabs button.rc{color:#0a84ff!important}
+html body div#nv .dial{display:none!important}
+html body div#nv .spd{left:0!important;bottom:calc(var(--sh,120px) + 8px)!important;width:58px!important;height:52px!important;border-radius:0 14px 14px 0!important}
+/* tiny "location is off" notice, attached under the header */
+html body div#nv .lreq{position:absolute!important;top:var(--hh)!important;left:0!important;right:0!important;bottom:auto!important;transform:none!important;flex-direction:row!important;align-items:center;justify-content:center;gap:7px!important;padding:6px 12px!important;border-radius:0!important;background:var(--p)!important;color:var(--t)!important;border-bottom:1px solid var(--l)!important;text-align:left;cursor:pointer}
+html body div#nv:not(.pre) .lreq{top:calc(var(--st) + 82px)!important}
+html body div#nv .lreq i{width:18px!important;height:18px!important;min-width:18px;margin:0!important;padding:0!important;border-radius:50%;display:grid;place-items:center;background:#0a84ff;box-shadow:none!important}
+html body div#nv .lreq i svg{width:11px!important;height:11px!important;color:#fff}
+html body div#nv .lreq b{font-size:12.5px!important;margin:0!important;white-space:nowrap}
+html body div#nv .lreq small{font-size:12px!important;margin:0!important;color:var(--m)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body div#nv .lreq::after{content:"✕";font-size:11px;color:var(--m);margin-left:4px}
+/* bottom panels: attached to the bottom edge */
+html body div#nv .sheet,html body div#nv .drv{left:0!important;right:0!important;bottom:0!important;width:auto!important;margin:0!important;border-radius:18px 18px 0 0!important;border-top:1px solid var(--l)!important;padding:12px calc(var(--sr) + 14px) calc(var(--sb) + 12px) calc(var(--sl) + 14px)!important;max-height:55%;overflow:auto}
+html body div#nv .sheet::before,html body div#nv .drv::before{display:none!important}
+html body div#nv.idle .sheet{display:none!important}
+html body div#nv .hd{align-items:center!important;gap:10px!important}
+html body div#nv .nm{text-align:left!important}
+html body div#nv .nm b{font-size:18px!important;color:var(--t)}
+html body div#nv .nm small{font-size:12.5px!important;color:var(--m)!important}
+html body div#nv .rb{width:34px!important;height:34px!important;background:var(--f)!important;color:var(--t)!important;border:0!important}
+html body div#nv .acts{margin-top:10px!important;gap:8px!important}
+html body div#nv .acts>*{height:44px!important;border-radius:12px!important;background:var(--f)!important;color:var(--t)!important;border:0!important;box-shadow:none!important;min-width:0}
+html body div#nv .acts .st{background:#0a84ff!important;color:#fff!important;flex:2;flex-direction:row;gap:8px}
+html body div#nv .acts .off{display:none!important}
+html body div#nv .stats{margin-top:10px!important;padding-top:8px!important}
+html body div#nv .drv b{font-size:22px!important}
+html body div#nv .drv .ex{height:44px!important;margin-top:10px!important;border-radius:12px!important;font-size:16px!important}
+html body div#nv .nv-attr,html body div#nv .leaflet-control-attribution{font-size:8px}
+/* install: a tab on the left edge, only on the empty map */
+html body #inst{left:0;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:none;border-radius:0 12px 12px 0;padding:9px 14px 9px calc(env(safe-area-inset-left,0px) + 12px);font-size:13px;box-shadow:none}
+html body:has(#nv:not(.idle)) #inst{display:none}
+/* small phones */
+@media(max-height:620px){html body div#nv .fabs .zi,html body div#nv .fabs .zo{display:none}html body div#nv .stats{display:none}html body div#nv .acts>*{height:40px!important}}
+/* sideways phones and PC: panels attached to the left edge */
+@media(min-width:760px),(orientation:landscape) and (max-height:520px){
+ html body div#nv .top{right:auto!important;width:min(380px,48vw)}
+ html body div#nv .sheet,html body div#nv .drv{transform:none!important;left:0!important;right:auto!important;max-width:none!important;width:min(380px,48vw)!important;box-sizing:border-box;border-radius:0 18px 0 0!important;max-height:calc(100% - var(--hh))}
+ html body div#nv .sbar{border-radius:0 0 16px 0!important}
+ html body div#nv .lreq{right:auto!important;width:min(380px,48vw);box-sizing:border-box;border-radius:0 0 12px 0!important}
+ html body div#nv .fabs,html body div#nv:not(.pre) .fabs{top:calc(var(--st) + 10px)!important}
+}
+html body div#nv .top{z-index:1100}
+html body div#nv.pre .turn{padding-top:10px!important}
+html body div#nv.pre.hr .fabs{top:calc(var(--hh) + 92px)!important}
+@media(min-width:760px),(orientation:landscape) and (max-height:520px){html body div#nv.pre.hr .fabs{top:calc(var(--st) + 10px)!important}}
+/* search results: icon, name + details, Start */
+html body div#nv .res .xp-h{text-align:left;padding:10px 14px 4px;font-size:12px;color:var(--m)}
+html body div#nv .res .xp-list{display:block;padding:0}
+html body div#nv .res .xp-row{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;margin:0!important;padding:10px 14px!important;border-radius:0!important;border:0!important;border-top:1px solid var(--l)!important;background:none!important;box-shadow:none!important;text-align:left}
+html body div#nv .res .xp-img{width:42px!important;height:42px!important;min-width:42px;flex:none;margin:0!important;border-radius:10px!important;background-color:var(--f);background-size:cover;display:grid;place-items:center}
+html body div#nv .res .xp-n{flex:1;min-width:0;display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left}
+html body div#nv .res .xp-t{display:contents!important}
+html body div#nv .res .xp-t b{grid-column:1;grid-row:1;font-size:15px!important;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+html body div#nv .res .xp-t em{display:none}
+html body div#nv .res .xp-ds{grid-column:1;grid-row:2;margin:0!important;font-size:12px!important;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body div#nv .res .xp-d{grid-column:1;grid-row:3;margin:0!important;font-size:12px!important;color:var(--m)}
+html body div#nv .res .xp-start{grid-column:2;grid-row:1/4;margin:0!important;position:static!important;height:34px;padding:0 14px!important}
+html body div#nv .res .xp-x{display:block;width:100%;margin:0!important;padding:11px!important;border:0;border-top:1px solid var(--l);border-radius:0!important;background:none!important;color:var(--m)!important}
