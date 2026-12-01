@@ -517,11 +517,18 @@ function openSettingsDesk(pg){
 /* ---------- voice screen ---------- */
 var vEl,vTimer=0,vState="",vMuted=false,vT0=0;
 function vTitle(t){var x=$(".cl-vt",vEl);if(x&&x.textContent!==t)x.textContent=t}
-function vSub(t){var x=$(".cl-vs",vEl);if(x&&x.textContent!==t){x.textContent=t;x.scrollTop=x.scrollHeight}}
+function vSub(t,ai){var x=$(".cl-vs",vEl);if(!x)return;
+ if(!ai){if(x.__ai||x.textContent!==t){x.__ai=0;x.__n=0;x.__t="";x.textContent=t}x.scrollTop=x.scrollHeight;return}
+ if(x.__t===t&&x.__ai)return;
+ var w=t.split(/\s+/).filter(Boolean),prev=x.__t||"",pw=prev.split(/\s+/).filter(Boolean),same=x.__ai&&w.slice(0,pw.length).join(" ")===pw.join(" ");
+ if(!same){x.textContent="";x.__n=0}
+ var from=x.__n||0,k=0;
+ for(var i=from;i<w.length;i++){var s=document.createElement("span");s.className="w";s.textContent=w[i];s.style.animationDelay=(k++*70)+"ms";x.appendChild(s);x.appendChild(document.createTextNode(" "))}
+ x.__n=w.length;x.__t=t;x.__ai=1;x.scrollTop=x.scrollHeight}
 function buildVoice(){
  if($("#clVoice"))return;
  vEl=el("div");vEl.id="clVoice";
-vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vmid"><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div><div class="cl-vhint">Hold to talk</div><div class="cl-vdock"><button class="cl-vptt" id="cvPtt" type="button" aria-label="Hold to talk"><img src="icon-192.png" alt="" draggable="false"></button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
+vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vmid"><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div><div class="cl-vhint">Hold to talk</div><div class="cl-vdock"><button class="cl-vptt" id="cvPtt" type="button" aria-label="Hold to talk"><span>Hold to talk</span></button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
  document.body.appendChild(vEl);
  $("#cvX").onclick=closeVoice;
  var pp=$("#cvPtt"),dn=function(e){e.preventDefault();try{pp.setPointerCapture(e.pointerId)}catch(_){}vEl.classList.add("hold");if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}try{XMM_VOICE.holdStart()}catch(_){}},up=function(){vEl.classList.remove("hold");try{XMM_VOICE.holdEnd()}catch(_){}};
@@ -553,7 +560,7 @@ function vPoll(){
  var logs=$$(".log .a",vo),lastA=logs.length?logs[logs.length-1].textContent:"";
  var hint=($(".hint",vo)||{}).textContent||"";
  if(talk&&heard){vTitle("Listening…");vSub(heard)}
- else if(speak||(think&&lastA)){vTitle("");vSub(lastA)}
+ else if(speak||(think&&lastA)){vTitle("");vSub(lastA,1)}
  else if(think){vTitle("Thinking…");vSub("")}
  else if(/blocked|error|No micro|unavailable/i.test(hint)){vTitle(hint);vSub("")}
  else{vTitle("Let’s talk, "+(uname()||"there"));vSub(lastA&&false?lastA:"")}

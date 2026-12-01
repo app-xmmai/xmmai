@@ -7,7 +7,7 @@ var denied=0,el,on=false,tok=0,rec=null,last=0,heard="",busyIv=0,tick=0,raf=0,ac
 var X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 /* Firefox (no SpeechRecognition): record with MediaRecorder, transcribe through the worker /stt */
-var FF=!SR&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+var FF=false;
 if(FF){SR=function(){var o=this;o.lang="en-US";o.interimResults=o.continuous=true;
  var st=null,mr=null,ac2=null,iv=0,chunks=[],spoke=0,silent=0,dead=0;
  function done(){clearInterval(iv);try{ac2&&ac2.close()}catch(e){}try{st&&st.getTracks().forEach(function(t){t.stop()})}catch(e){}}
@@ -112,36 +112,28 @@ function clean(t){return String(t||"").replace(/```[\s\S]*?```/g," code block. "
 function chunks(t){var out=[],parts=t.match(/[^.!?\u061F\u06D4\n]+[.!?\u061F\u06D4]*/g)||[t],cur="";
  for(var i=0;i<parts.length;i++){if((cur+parts[i]).length>170&&cur){out.push(cur);cur=parts[i]}else cur+=parts[i]}if(cur)out.push(cur);return out}
 /* the AI answers out loud (speechSynthesis: iOS 7+, Android 4.4+). mic is paused while it talks so it doesn't hear itself */
+function pickVoice(l){try{var v=speechSynthesis.getVoices()||[],p=l.slice(0,2),m=v.filter(function(x){return x.lang&&x.lang.slice(0,2)===p});return m.filter(function(x){return/natural|enhanced|premium|google/i.test(x.name)})[0]||m.filter(function(x){return x.lang===l})[0]||m[0]||null}catch(e){return null}}
 function sayIt(text,my){
  text=clean(text);if(!text)return;var q=chunks(text),i=0,lc=lang().slice(0,2),ss=window.speechSynthesis;
  stopRec();speaking=true;cls("speak",1);
  function end(){if(my!==tok||!on)return;speaking=false;cls("speak",0)}
  function sys(){var j=i;if(!ss||!window.SpeechSynthesisUtterance){end();return}
-  (function nx(){if(my!==tok||!on)return;if(i>=q.length){end();return}var u=new SpeechSynthesisUtterance(q[i++]);u.lang=lang();u.onend=nx;u.onerror=end;try{ss.speak(u)}catch(e){end()}})()}
+  (function nx(){if(my!==tok||!on)return;if(i>=q.length){end();return}var u=new SpeechSynthesisUtterance(q[i++]);u.lang=lang();var vs=pickVoice(lang());if(vs)u.voice=vs;u.onend=nx;u.onerror=end;try{ss.speak(u)}catch(e){end()}})()}
  if(window.__clSpkOff){end();return}
  try{ss&&ss.cancel()}catch(e){}
- if(!window.XMM_TTS||!/^(en|es)$/.test(lc)){sys();return}
- var pend=window.XMM_TTS(q[0],lc);i=1;
- (function nx(){if(my!==tok||!on)return;
-  pend.then(function(bl){if(my!==tok||!on)return;
-   if(!bl){i=Math.max(0,i-1);sys();return}
-   var nextP=i<q.length?window.XMM_TTS(q[i++],lc):null;
-   var a=new Audio(URL.createObjectURL(bl));curAudio=a;
-   a.onended=function(){URL.revokeObjectURL(a.src);if(nextP){pend=nextP;nx()}else end()};
-   a.onerror=function(){if(nextP){pend=nextP;nx()}else end()};
-   a.play().catch(function(){end()})})})()}
+ sys()}
 function unsup(){var t=document.getElementById("toast");if(!t){alert("Unsupported browser");return}t.textContent="Unsupported browser";t.hidden=false;clearTimeout(t._u);t._u=setTimeout(function(){t.hidden=true},2500)}
 function doOpen(){
  if(!SR){unsup();return}
  build();if(on)return;
  ensureMic(function(ok){if(!ok)return;
   try{var u0=new SpeechSynthesisUtterance(" ");u0.volume=0;speechSynthesis.speak(u0)}catch(e){}
-  on=true;tok++;heard="";speaking=false;try{window.XMM_PRELOAD&&XMM_PRELOAD()}catch(e){}
+  on=true;tok++;heard="";speaking=false;
   $(".log",el).innerHTML="";el.className="";holding=false;rel=false;$(".hint",el).textContent="Hold to talk";
   void el.offsetWidth;el.classList.add("on");frame()
  })}
 function close(){
- if(!on)return;on=false;holding=false;tok++;clearInterval(tick);clearInterval(busyIv);cancelAnimationFrame(raf);stopRec();
+ if(!on)return;try{var A=API();A.saveChats&&A.saveChats();A.renderList&&A.renderList();A.renderMsgs&&A.renderMsgs()}catch(e){}on=false;holding=false;tok++;clearInterval(tick);clearInterval(busyIv);cancelAnimationFrame(raf);stopRec();
  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  try{stream&&stream.getTracks().forEach(function(t){t.stop()});ac&&ac.close()}catch(e){}stream=an=ac=null;
  cls("split",0);cls("talk",0);cls("count",0);cls("speak",0);cls("think",0);el.classList.remove("on")}

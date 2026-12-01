@@ -1,5 +1,5 @@
-@media (max-width:820px){
 html body #xmmBg,html body canvas#xmmBg{display:none!important}
 html:root{background:#000!important}
-html::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:#000 url(bg-mobile.png) center/cover no-repeat}
-}
+html::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:#000 url(voice-bg-4k.webp) center/cover no-repeat;animation:xmmBgRise 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xmmBgRise{0%{clip-path:inset(100% 0 0 0);opacity:.2;filter:blur(18px) brightness(1.4);transform:translateY(8%) scale(1.06)}60%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:1;filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){html::before{animation:none}}
