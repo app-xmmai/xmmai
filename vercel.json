@@ -272,6 +272,43 @@
       ],
       "destination": "https://map.xmm-ai.com/?q=:q",
       "permanent": false
+    },
+    {
+      "source": "/home/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/a/:slug([^./]+).html",
+      "has": [
+        {
+          "type": "host",
+          "value": "^support\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/a/:slug",
+      "permanent": false
+    },
+    {
+      "source": "/a/:slug([^/]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://support.xmm-ai.com/a/:slug",
+      "permanent": false
+    },
+    {
+      "source": "/support/a/:slug([^./]+)",
+      "destination": "https://support.xmm-ai.com/a/:slug",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "https://app.xmm-ai.com/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -416,10 +453,6 @@
         }
       ],
       "destination": "/map/index.html"
-    },
-    {
-      "source": "/",
-      "destination": "/home/index.html"
     },
     {
       "source": "/why",

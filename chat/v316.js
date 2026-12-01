@@ -381,7 +381,8 @@ function build(){
  '<div class="v3-seg"><button class="on" data-m="chat" type="button">Chat</button><button data-m="code" type="button">Build</button></div><span class="v3-sp"></span>'+
  '<button class="v3-model" id="v3Model" type="button"></button>'+
  '<button class="v3-ib v3-mic" id="v3Mic" type="button" aria-label="Dictate">'+I.mic+'</button>'+
- '<button class="v3-go" id="v3Go" type="button" aria-label="Voice mode">'+I.wave+'</button></div></div>'+
+ '<button class="v3-go" id="v3Go" type="button" aria-label="Voice mode">'+I.wave+'</button>'+
+ '<button id="v3Send" type="button" aria-label="Send">'+I.enter+'</button></div></div>'+
  '<div class="v3-foot"><span>XMM AI is AI and can make mistakes. Please double-check responses.</span><button id="v3Model2" type="button"></button></div></div></div>';
  srA.appendChild(root);B.appendChild(hostA);B.appendChild(hostB);
  side=$("#v3Side");top=$("#v3Top");ctr=$("#v3Ctr");main=$("#v3Main");home=$("#v3Home");dock=$("#v3Dock");ta=$("#v3In");sendB=$("#v3Go");micB=$("#v3Mic");list=$("#v3List");
@@ -463,9 +464,9 @@ function send(){
  if(!ta.value.trim()&&!has)return;
  m.value=ta.value;m.dispatchEvent(new Event("input",{bubbles:true}));
  var sb=$("#sendBtn");if(sb)sb.click();
- ta.value="";fit();
+ ta.value="";upd();fit();
 }
-function fit(){ta.style.height="auto";ta.style.height=Math.min(220,ta.scrollHeight)+"px"}
+function fit(){if(isMobile()&&window.XMM_MFIT){XMM_MFIT();return}ta.style.height="auto";ta.style.height=Math.min(220,ta.scrollHeight)+"px"}
 
 function wire(){
  $("#v3Col").onclick=closeSide;$("#v3Menu").onclick=openSide;$("#v3Scrim").onclick=closeSide;
@@ -484,8 +485,10 @@ function wire(){
  $("#v3Model").onclick=$("#v3Model2").onclick=function(){try{CL().openModel()}catch(e){var m=$("#modeBtn");if(m)m.click()}};
  $(".v3-seg").addEventListener("click",function(e){var b=e.target.closest("button[data-m]");if(!b)return;var m=b.dataset.m,s=$('#seg [data-m="'+(m==="code"?"code":"chat")+'"]');if(s)s.click();else{document.body.classList.toggle("v-build",m==="code");document.body.classList.remove("code-on")}$$(".v3-seg button",b.parentNode).forEach(function(x){x.classList.toggle("on",x===b)})});
  micB.onclick=function(){var m=$("#gMic");if(m)m.click();else toast("Dictation is not available")};
- sendB.onclick=function(){var S=API().S||{};if(S.busy||ta.value.trim()||($("#atts")&&$("#atts").children.length)){send();return}try{CL().openVoice()}catch(e){var w=$("#gWave");if(w)w.click()}};
- ta.addEventListener("input",function(){fit();var m=$("#msg");if(m){m.value=ta.value;m.dispatchEvent(new Event("input",{bubbles:true}))}upd()});
+ var xs=$("#v3Send");xs.onclick=function(){send()};xs.addEventListener("pointerdown",function(e){e.preventDefault()});
+ /* phones: the voice button stays voice, #v3Send does send / stop */
+ sendB.onclick=function(){var S=API().S||{};if(!isMobile()&&(S.busy||ta.value.trim()||($("#atts")&&$("#atts").children.length))){send();return}try{CL().openVoice()}catch(e){var w=$("#gWave");if(w)w.click()}};
+ ta.addEventListener("input",function(){var m=$("#msg");if(m){m.value=ta.value;m.dispatchEvent(new Event("input",{bubbles:true}))}upd();fit()});
  ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){e.preventDefault();send()}});
  D.addEventListener("keydown",function(e){if(e.key==="Escape"){var s=$("#v3Set");if(s){s.remove();return}var q=$("#v3Srch");if(q){q.remove();return}if(panel.classList.contains("on"))togglePanel(false)}});
  /* old drawer / settings triggers now open the new ones */
@@ -498,7 +501,12 @@ function wire(){
  /* the mic button of the old composer is hidden, listen to its state */
 }
 function upd(){var S=API().S||{},has=ta.value.trim()||($("#atts")&&$("#atts").children.length);
- var busy=!!S.busy;var want=busy?"stop":has?"send":"wave";
+ var busy=!!S.busy;var mob=isMobile(),want=mob?"wave":busy?"stop":has?"send":"wave";
+ var xs=$("#v3Send"),w2=busy?"stop":"send";
+ if(xs&&xs.__s!==w2){xs.__s=w2;xs.innerHTML=busy?I.stop:I.enter;xs.setAttribute("aria-label",busy?"Stop":"Send")}
+ var full=!!has,show=!!(has||busy),sig=full+"|"+show+"|"+ta.value.length;
+ root.classList.toggle("mx",full);root.classList.toggle("ms",show);
+ if(mob&&root.__ms!==sig){root.__ms=sig;fit()}
  if(sendB.__s!==want){sendB.__s=want;sendB.className="v3-go"+(want==="send"||want==="stop"?" send":"");sendB.innerHTML=want==="stop"?I.stop:want==="send"?I.enter:I.wave;sendB.setAttribute("aria-label",want==="wave"?"Voice mode":want==="stop"?"Stop":"Send")}}
 
 /* ------------------------------------------------------------------ preview panel */

@@ -40,7 +40,7 @@ document.body.appendChild(g);
 art(g.querySelector("canvas"));
 var u=g.querySelector("#xgU"),b=g.querySelector(".go"),f=g.querySelector("form");
 function chk(){b.disabled=!u.value.trim()}u.oninput=chk;
-if(now)g.classList.add("st3","quick");else{setTimeout(function(){g.classList.add("st2")},2000);
+if(now)g.classList.add("st3","xg-now");else{setTimeout(function(){g.classList.add("st2")},2000);
 setTimeout(function(){g.classList.remove("st2");g.classList.add("st3")},3000)}
 function fin(v){try{localStorage.setItem("xmm.name",JSON.stringify(v.slice(0,40)));localStorage.setItem("xmm.terms",JSON.stringify(Date.now()));localStorage.setItem("xmm.welcomed","1")}catch(x){}try{XMMAUTH.save(v)}catch(x){}
  g.classList.add("done");setTimeout(function(){location.replace(location.pathname)},450)}
