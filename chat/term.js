@@ -1,0 +1,223 @@
+(()=>{
+"use strict";
+const VER="5.2.1",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* old PWA caches from earlier versions must not serve the old UI */
+try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
+let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now();
+const save=()=>ls.set(K.chats,chats.slice(0,200));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":Math.floor(s/604800)+"w ago"};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function el(cls,html){const d=document.createElement("div");d.className=cls;if(html!=null)d.innerHTML=html;log.appendChild(d);bottom();return d}
+let stick=true;log.addEventListener("scroll",()=>{stick=log.scrollHeight-log.scrollTop-log.clientHeight<80});
+function bottom(f){if(stick||f)log.scrollTop=log.scrollHeight}
+const say=(t,c="dim")=>el("row "+c,esc(t));
+
+/* ---------- markdown (small, safe) ---------- */
+function md(src){
+ const blocks=[];src=src.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,"")]);return "\u0000"+(blocks.length-1)+"\u0000"});
+ let h=esc(src);
+ const inl=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const out=[];let list=null;
+ const flush=()=>{if(list){out.push("<"+list.t+">"+list.i.map(x=>"<li>"+inl(x)+"</li>").join("")+"</"+list.t+">");list=null}};
+ let para=[];const fp=()=>{if(para.length){out.push("<p>"+inl(para.join("<br>"))+"</p>");para=[]}};
+ for(const ln of h.split("\n")){
+  let m;
+  if(/^\u0000\d+\u0000$/.test(ln.trim())){fp();flush();out.push(ln.trim());continue}
+  if(m=ln.match(/^\s*[-*]\s+(.*)/)){fp();if(!list||list.t!="ul"){flush();list={t:"ul",i:[]}}list.i.push(m[1]);continue}
+  if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){fp();if(!list||list.t!="ol"){flush();list={t:"ol",i:[]}}list.i.push(m[1]);continue}
+  if(m=ln.match(/^#{1,6}\s+(.*)/)){fp();flush();out.push("<h3>"+inl(m[1])+"</h3>");continue}
+  if(m=ln.match(/^&gt;\s?(.*)/)){fp();flush();out.push("<blockquote>"+inl(m[1])+"</blockquote>");continue}
+  if(!ln.trim()){fp();flush();continue}
+  flush();para.push(ln)}
+ fp();flush();
+ return out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c]=blocks[+i];return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
+}
+log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){const t=b.closest(".cb").querySelector("code").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{b.textContent="copied";setTimeout(()=>b.textContent="copy",1200)})}});
+
+/* ---------- mascot ---------- */
+const SVG='<svg viewBox="0 0 46 56" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/></svg>';
+mas.innerHTML='<div class="sh"></div><div class="j"><div class="bd"></div><div class="e a"></div><div class="e b"></div><div class="lg" style="left:8px"></div><div class="lg" style="left:33px"></div></div><div class="z">z Z</div>';
+const eyes=[...mas.querySelectorAll(".e")],reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let ptr=null,ptrT=0,asleep=false,look={x:0,y:0};
+function target(){
+ if(busy){const s=log.querySelector(".spin:last-of-type")||log.lastElementChild;if(s){const r=s.getBoundingClientRect();return[r.left+30,r.top+10]}}
+ if(ptr&&Date.now()-ptrT<6000)return ptr;
+ if(document.activeElement===ta){const r=ta.getBoundingClientRect();return[r.left+Math.min(r.width,(ta.value.length+1)*9),r.top+8]}
+ const l=log.lastElementChild;if(l){const r=l.getBoundingClientRect();return[r.left+r.width/2,Math.min(Math.max(r.top,40),innerHeight-120)]}
+ return[innerWidth/2,innerHeight/2]}
+function aim(){
+ if(asleep){look={x:0,y:0}}else{
+ const r=mas.getBoundingClientRect(),[tx,ty]=target(),dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160);
+ look={x:Math.round(dx/d*4*k),y:Math.round(dy/d*3*k)}}
+ const bl=mas.classList.contains("blk")||asleep;
+ eyes.forEach((e,i)=>{e.style.transform=bl?"":"translate("+look.x+"px,"+look.y+"px)"})}
+setInterval(aim,120);
+addEventListener("pointermove",e=>{ptr=[e.clientX,e.clientY];ptrT=Date.now();awake()},{passive:true});
+["keydown","pointerdown","touchstart"].forEach(t=>addEventListener(t,awake,{passive:true}));
+function awake(){lastActive=Date.now();if(asleep){asleep=false;mas.classList.remove("slp");jump(false)}}
+function blink(){if(asleep)return;mas.classList.add("blk");setTimeout(()=>mas.classList.remove("blk"),140)}
+function jump(conf){if(reduce||asleep)return;mas.classList.add("bounce");setTimeout(()=>mas.classList.remove("bounce"),170);if(conf){setTimeout(()=>confetti(),150)}}
+function hop2(conf){jump(conf);setTimeout(()=>jump(false),360)}
+const cv=$("#cf"),cx=cv.getContext("2d");let ps=[],raf=0;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}fit();addEventListener("resize",fit);
+function confetti(){if(reduce)return;const r=mas.getBoundingClientRect(),d=devicePixelRatio,C=["#d97757","#f0eee6","#7fc38a","#8ab4f8","#f5be4f","#e5766b"];
+ for(let i=0;i<34;i++)ps.push({x:(r.left+r.width/2)*d,y:(r.top+4)*d,vx:(Math.random()-.5)*9*d,vy:(-Math.random()*9-4)*d,s:(3+Math.random()*4)*d,c:C[i%C.length],l:70+Math.random()*30});
+ if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.99;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}raf=ps.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+mas.addEventListener("click",()=>{awake();hop2(true)});
+/* life: random blinks, jumps (sometimes with confetti), and sleep after 5 minutes without input */
+(function life(){const w=1200+Math.random()*2800;setTimeout(()=>{
+ if(Date.now()-lastActive>300000&&!asleep&&!busy){asleep=true;mas.classList.add("slp")}
+ if(!asleep){const r=Math.random();if(r<.5)blink();else if(r<.62)jump(Math.random()<.45);else if(r<.7){hop2(Math.random()<.5)}else if(r<.8){ptr=[Math.random()*innerWidth,Math.random()*innerHeight];ptrT=Date.now()}}
+ life()},w)})();
+
+/* ---------- welcome / login ---------- */
+function welcome(){
+ const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
+ const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Welcome back '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+' • Free<br>~/xmmai/chats</small></div><div class="rr"><div><h5>Recent activity</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Type something to start.</div>')+'<div class="dim">… /history for more</div></div><div class="cm"><h5>What’s new</h5><b>/new</b> to open a new chat<br><b>/history chatname</b> to jump to a chat<br><b>/login</b> to use your own API key<br><span class="dim">… /help for more</span></div></div>';
+ b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
+const modelLabel=()=>auth&&auth.type==="own"?auth.model:"XMM AI Engine 5.2";
+function choose(q,opts){return new Promise(res=>{
+ const d=el("choose");let i=0;const draw=()=>{d.innerHTML='<div class="q">'+q+"</div>"+opts.map((o,k)=>'<div class="o'+(k==i?" on":"")+'" data-k="'+k+'"><span class="ar">'+(k==i?"❯":" ")+"</span>"+(k+1)+". "+esc(o[0])+(o[1]?"<small>"+esc(o[1])+"</small>":"")+"</div>").join("")};draw();
+ pick={up(){i=(i+opts.length-1)%opts.length;draw()},down(){i=(i+1)%opts.length;draw()},num(n){if(n<opts.length){i=n;draw();this.ok()}},ok(){pick=null;d.classList.add("done");draw();res(i)}};
+ d.addEventListener("click",e=>{const o=e.target.closest(".o");if(o){i=+o.dataset.k;draw();pick&&pick.ok()}})})}
+function ask(label,def,secret){return new Promise(res=>{say(label+(def?" ("+def+")":""),"or");mode={res,def,secret};ta.style.webkitTextSecurity=secret?"disc":"none";ta.focus()})}
+async function login(first){
+ const c=await choose("Select login method:",[["XMM AI servers","Free, no account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"]]);
+ let a={type:"free",name:auth&&auth.name||""};
+ if(c==1){
+  const p=await choose("Which provider?",[["Groq"],["OpenAI"],["OpenRouter"],["Other (custom URL)"]]);
+  const P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]][p];
+  let base=P[0];if(!base)base=await ask("API base URL (ends with /v1)","https://");
+  const key=await ask("Paste your API key (stored only in this browser)","",true);
+  const model=await ask("Model",P[1]);
+  a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name};
+  say("✓ Using your API key. It stays in this browser and is sent only to "+new URL(a.base).host+".","ok")}
+ else say("✓ Using XMM AI servers (free).","ok");
+ if(!a.name){a.name=(await ask("What should I call you?","friend"))||"friend"}
+ auth=a;ls.set(K.auth,a);hop2(true);return a}
+
+/* ---------- chats ---------- */
+function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[]};ls.set(K.cur,cur.id);return cur}
+function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
+const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
+function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=md(t);return d}
+function persist(){if(!cur)return;cur.t=Date.now();if(!chats.includes(cur))chats.unshift(cur);save()}
+function history(arg){
+ const L=chats.slice().sort((a,b)=>b.t-a.t);
+ if(arg){let c=L.find(x=>x.id==arg)||(/^\d+$/.test(arg)&&L[+arg-1])||L.filter(x=>x.name.toLowerCase().includes(arg.toLowerCase()));
+  if(Array.isArray(c)){if(c.length==1)c=c[0];else if(!c.length)return say("No chat named “"+arg+"”. Type /history to see all.","er");else c=null}
+  if(c)return openChat(c.id)}
+ if(!L.length)return say("No chats yet.");
+ const d=el("box");d.style.display="block";d.innerHTML='<h4>History</h4><div style="padding:16px 20px">'+L.map((c,i)=>'<div class="it" data-id="'+c.id+'"><span>'+(i+1)+'.</span><b>'+esc(c.name)+'</b><span style="margin-left:auto;text-align:right;width:auto">'+ago(c.t)+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap a chat, or type /history chatname</div></div>';
+ d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
+
+/* ---------- commands ---------- */
+const CMDS=[["/new","open a new chat",1],["/history","view history · /history chatname jumps to a chat"],["/rename","rename this chat"],["/delete","delete this chat (or /delete chatname)"],["/clear","clear the screen"],["/continue","continue a cut-off reply",1],["/retry","answer the last message again",1],["/login","switch servers or import your own API key",1],["/logout","forget login and API key",1],["/model","show the model in use",1],["/export","download this chat as markdown",1],["/help","show all commands",1]];
+async function command(line){
+ const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
+ switch(c){
+  case"/new":newChat();log.innerHTML="";welcome();break;
+  case"/history":history(arg);break;
+  case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
+  case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
+  case"/clear":log.innerHTML="";break;
+  case"/continue":if(cur&&cur.m.length)return send("Continue exactly where you stopped. Do not repeat anything.",true);say("Nothing to continue.");break;
+  case"/retry":{if(!cur||!cur.m.length)return say("Nothing to retry.");while(cur.m.length&&cur.m[cur.m.length-1].role=="assistant")cur.m.pop();const l=cur.m.pop();if(!l)return;return send(l.content)}
+  case"/login":await login();break;
+  case"/logout":auth=null;localStorage.removeItem(K.auth);say("✓ Logged out. Your API key was removed from this browser.","ok");await boot();break;
+  case"/model":say(auth.type=="own"?"Your API: "+auth.model+" @ "+new URL(auth.base).host:"XMM AI Engine 5.2 (free XMM AI servers)");break;
+  case"/export":{const t=cur.m.map(m=>(m.role=="user"?"## You\n":"## XMM AI\n")+m.content).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download=(cur.name||"chat").replace(/[^\w-]+/g,"_")+".md";a.click();break}
+  case"/help":{const d=el("row");d.innerHTML=CMDS.map(x=>'<span class="or">'+x[0].padEnd(11)+"</span> "+esc(x[1])).join("\n")+"\n\n<span class=\"dim\">Enter send · Shift+Enter new line · Esc stop · ↑ previous message · Ctrl+L clear</span>";break}
+  default:say("Unknown command "+c+". Type /help.","er")}}
+
+/* ---------- AI ---------- */
+const SYS="You are XMM AI, a free AI assistant made by XMM-AI Corporation. You live in a terminal-style app. Reply in the user's language. Be direct and concise. When asked for code, write complete, working files with no placeholders and never cut them off; put each file in its own fenced code block with a filename in the first line comment. Use plain markdown without tables or HTML.";
+const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
+const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
+function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));return[{role:"system",content:SYS},...m]}
+async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="",fin="";
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
+  for(const l of ls){if(!l.startsWith("data:"))continue;const d=l.slice(5).trim();if(d=="[DONE]")continue;try{const j=JSON.parse(d),c=j.choices&&j.choices[0]||{};if(c.finish_reason)fin=c.finish_reason;const t=c.delta&&c.delta.content;if(t){full+=t;onD(full)}}catch{}}}
+ return{text:full,fin}}
+const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
+async function streamTo(url,headers,body,onD,sig){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body),signal:sig});
+ if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
+ return sse(r,onD,sig)}
+async function freeFallback(ms,onD,sig){
+ const F=CFG.FREE_AI||[];let last;
+ for(let k=0;k<F.length;k++){const i=(fRot+k)%F.length,p=F[i];if(FP[i].until>Date.now())continue;
+  try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:3000,stream:false}),signal:sig});
+   if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");fRot=(i+1)%F.length;onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
+  catch(e){if(sig.aborted)throw e;FP[i].until=Date.now()+60000;last=e}}
+ throw last||new Error("no free server answered")}
+async function ask_ai(onD,sig){
+ const ms=ctxMsgs();
+ if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,messages:ms,stream:true,max_tokens:8000},onD,sig);
+ const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"?{...m,content:m.content+" /no_think"}:m);
+ try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,max_tokens:4000},onD,sig)}
+ catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
+async function send(text,quiet){
+ if(busy)return say("Still answering. Press Esc to stop.");
+ if(!auth)await boot();
+ if(!cur)newChat();
+ if(!quiet)userRow(text);
+ cur.m.push({role:"user",content:text});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
+ const sp=el("row spin");let n=0,w=WORDS[0],t0=Date.now();
+ const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
+ const ac=new AbortController();busy=ac;let row=null,out="";
+ const onD=full=>{out=strip(full);if(!out)return;if(!row){sp.style.display="none";row=asstRow("");}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=md(out);bottom()})}};
+ try{
+  const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);
+  if(!out)throw new Error("The server returned an empty answer.");
+  if(!row){sp.style.display="none";row=asstRow("")}row.lastChild.innerHTML=md(out);
+  cur.m.push({role:"assistant",content:out});persist();
+  if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
+  jump(true)}
+ catch(e){
+  if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}say("⎿ Interrupted","dim")}
+  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";say("✗ "+m,"er");cur.m.pop();persist()}}
+ finally{clearInterval(iv);sp.remove();busy=null;aim()}}
+
+/* ---------- input ---------- */
+const hist=[];let hp=-1;
+function items(v){
+ if(v.startsWith("/history ")){const q=v.slice(9).toLowerCase();return chats.slice().sort((a,b)=>b.t-a.t).filter(c=>c.name.toLowerCase().includes(q)).slice(0,8).map(c=>["/history "+c.name,ago(c.t)])}
+ if(/^\/\S*$/.test(v))return CMDS.filter(c=>c[0].startsWith(v)).map(c=>[c[0],c[1]]);return[]}
+let mi=[],ms=0;
+function drawMenu(){const v=ta.value;mi=mode?[]:items(v);if(!mi.length){menu.style.display="none";return}ms=Math.min(ms,mi.length-1);menu.style.display="block";menu.innerHTML=mi.map((x,i)=>'<div class="'+(i==ms?"on":"")+'" data-i="'+i+'"><b style="font-weight:400;min-width:12ch">'+esc(x[0])+"</b><span>"+esc(x[1])+"</span></div>").join("")}
+menu.addEventListener("pointerdown",e=>{e.preventDefault();const d=e.target.closest("[data-i]");if(d){ms=+d.dataset.i;useMenu(true)}});
+function useMenu(run){const x=mi[ms];if(!x)return false;const cmd=CMDS.find(c=>c[0]==x[0]);ta.value=x[0]+(cmd&&cmd[2]?"":" ");if(run&&(x[0].startsWith("/history ")||(cmd&&cmd[2]))){submit();return true}drawMenu();return true}
+function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight,150)+"px"}
+async function submit(){
+ const v=ta.value.replace(/\s+$/,"");ta.value="";grow();menu.style.display="none";
+ if(mode){const m=mode;mode=null;ta.style.webkitTextSecurity="none";if(!m.secret)say("> "+v,"dim");else say("> ••••••••","dim");return m.res(v.trim()||m.def||"")}
+ if(!v.trim())return;hist.unshift(v);hp=-1;stick=true;
+ if(v[0]=="/"){userRow(v);try{await command(v)}catch(e){say("✗ "+e.message,"er")}return}
+ send(v)}
+ta.addEventListener("input",()=>{grow();ms=0;drawMenu()});
+ta.addEventListener("keydown",e=>{
+ if(pick){if(e.key=="ArrowUp"){e.preventDefault();pick.up()}else if(e.key=="ArrowDown"){e.preventDefault();pick.down()}else if(e.key=="Enter"){e.preventDefault();pick.ok()}else if(/^[1-9]$/.test(e.key)){e.preventDefault();pick.num(+e.key-1)}return}
+ if(menu.style.display=="block"){if(e.key=="ArrowUp"){e.preventDefault();ms=(ms+mi.length-1)%mi.length;drawMenu();return}if(e.key=="ArrowDown"){e.preventDefault();ms=(ms+1)%mi.length;drawMenu();return}if(e.key=="Tab"){e.preventDefault();useMenu(false);return}if(e.key=="Enter"&&!e.shiftKey&&ta.value!=mi[ms][0]&&!ta.value.startsWith("/history ")){e.preventDefault();useMenu(true);return}if(e.key=="Escape"){menu.style.display="none";return}}
+ if(e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();return}
+ if(e.key=="Escape"&&busy){busy.abort();return}
+ if(e.key=="c"&&e.ctrlKey&&busy&&getSelection().isCollapsed){busy.abort();return}
+ if(e.key=="l"&&e.ctrlKey){e.preventDefault();log.innerHTML="";return}
+ if(e.key=="ArrowUp"&&!ta.value&&hist.length){e.preventDefault();hp=Math.min(hp+1,hist.length-1);ta.value=hist[hp];grow();return}
+ if(e.key=="ArrowDown"&&hp>=0){e.preventDefault();hp--;ta.value=hp<0?"":hist[hp];grow()}});
+document.addEventListener("keydown",e=>{if(pick&&document.activeElement!==ta){if(e.key=="ArrowUp"){e.preventDefault();pick.up()}else if(e.key=="ArrowDown"){e.preventDefault();pick.down()}else if(e.key=="Enter"){e.preventDefault();pick.ok()}return}
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length==1&&document.activeElement!==ta&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))ta.focus()});
+$("#bar .r").onclick=()=>{log.innerHTML=""};$("#bar .y").onclick=()=>history();
+$("#bar .g").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+$("#in").addEventListener("pointerdown",()=>setTimeout(()=>ta.focus(),0));
+
+/* ---------- start ---------- */
+async function boot(){
+ if(!auth){say("Welcome to XMM AI — free, in your terminal.","or");await login(true)}
+ const last=ls.get(K.cur,null);newChat();log.innerHTML="";welcome();ta.focus()}
+boot();
+})();
