@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.2.7",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.3.0",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -96,8 +96,18 @@ function choose(q,opts){return new Promise(res=>{
  pick={up(){i=(i+opts.length-1)%opts.length;draw()},down(){i=(i+1)%opts.length;draw()},num(n){if(n<opts.length){i=n;draw();this.ok()}},ok(){pick=null;d.classList.add("done");draw();res(i)}};
  d.addEventListener("click",e=>{const o=e.target.closest(".o");if(o){i=+o.dataset.k;draw();pick&&pick.ok()}})})}
 function ask(label,def,secret){return new Promise(res=>{say(label+(def?" ("+def+")":""),"or");mode={res,def,secret};ta.style.webkitTextSecurity=secret?"disc":"none";ta.focus()})}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__xmmInstall=e});
+function showInstall(){
+ const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+ say("How to install XMM AI:","or");
+ if(ios){say("  1. Open this page in Safari.");say("  2. Tap the Share button (the square with an arrow).");say("  3. Scroll down and tap “Add to Home Screen”.");say("  4. Tap Add. XMM AI is now on your home screen.")}
+ else if(and){say("  1. Open the ⋮ menu in Chrome.");say("  2. Tap “Install app” (or “Add to Home screen”).");say("  3. Tap Install. XMM AI is now on your home screen.")}
+ else{say("  1. In Chrome or Edge, click the install icon at the right end of the address bar,");say("     or open the ⋮ menu and choose “Install XMM AI”.");say("  2. Click Install. XMM AI opens in its own window.");say("  (Safari on Mac: File → Add to Dock.)")}
+ if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
+ say("Installing is optional. Let’s keep going.")}
 async function login(first){
- const c=await choose("Select login method:",[["XMM AI servers","Free, no account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"]]);
+ const c=await choose("Select login method:",[["XMM AI servers","No account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"],["Install XMM AI","Add it to your home screen or desktop"]]);
+ if(c==2)showInstall();
  let a={type:"free",name:auth&&auth.name||""};
  if(c==1){
   const p=await choose("Which provider?",[["Groq"],["OpenAI"],["OpenRouter"],["Other (custom URL)"]]);
@@ -107,7 +117,7 @@ async function login(first){
   const model=await ask("Model",P[1]);
   a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name};
   say("✓ Using your API key. It stays in this browser and is sent only to "+new URL(a.base).host+".","ok")}
- else say("✓ Using XMM AI servers (free).","ok");
+ else say("✓ Using XMM AI servers.","ok");
  if(!a.name){a.name=(await ask("What should I call you?","friend"))||"friend"}
  auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);return a}
 
@@ -286,7 +296,7 @@ $("#plus").onclick=()=>fi.click();
 function addFile(f){
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
  if(f.type.startsWith("image/")){
-  if(!auth||auth.type!="own"){say("Free servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
+  if(!auth||auth.type!="own"){say("XMM AI servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
   if(f.size>4e6)return say("That picture is over 4 MB.","er");
   const r=new FileReader();r.onload=()=>{pending.push({name:f.name,kind:"img",data:r.result});ok()};r.readAsDataURL(f);return}
  if(/pdf|zip|word|officedocument|audio|video/i.test(f.type)||/\.(pdf|zip|docx?|xlsx?|pptx?|mp3|mp4)$/i.test(f.name))return say("I can read text and code files only. For a PDF, copy the text instead.");
@@ -329,8 +339,8 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 
 /* ---------- start ---------- */
 async function boot(){
- if(!auth){say("Welcome to XMM AI — free, in your terminal.","or");await login(true)}
- const last=ls.get(K.cur,null);newChat();log.innerHTML="";welcome();ta.focus()}
+ if(!auth){say("Welcome to XMM AI — in your terminal.","or");await login(true);window.__xmmFresh=true}
+ newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type /new to continue.")}else{log.innerHTML="";welcome()}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
