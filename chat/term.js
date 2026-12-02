@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.2.3",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.2.4",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -88,9 +88,9 @@ mas.addEventListener("click",()=>{awake();M1.hop(true)});$("#vm").addEventListen
 /* ---------- welcome / login ---------- */
 function welcome(){
  const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
- const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+' • Free</small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… /history for more</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>/image</b> draw a picture<br><b>/upload</b> send a file<br><b>/new</b> new chat<br><span class="dim">… /help for more</span></div></div>';
+ const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… /history for more</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>/image</b> draw a picture<br><b>+</b> send a file<br><b>/new</b> new chat<br><span class="dim">… /help for more</span></div></div>';
  b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
-const modelLabel=()=>auth&&auth.type==="own"?auth.model:(auth&&auth.pref)||"XMM AI Engine 5.2";
+const modelLabel=()=>auth&&auth.type==="own"?auth.model:curModel();
 function choose(q,opts){return new Promise(res=>{
  const d=el("choose");let i=0;const draw=()=>{d.innerHTML='<div class="q">'+q+"</div>"+opts.map((o,k)=>'<div class="o'+(k==i?" on":"")+'" data-k="'+k+'"><span class="ar">'+(k==i?"❯":" ")+"</span>"+(k+1)+". "+esc(o[0])+(o[1]?"<small>"+esc(o[1])+"</small>":"")+"</div>").join("")};draw();
  pick={up(){i=(i+opts.length-1)%opts.length;draw()},down(){i=(i+1)%opts.length;draw()},num(n){if(n<opts.length){i=n;draw();this.ok()}},ok(){pick=null;d.classList.add("done");draw();res(i)}};
@@ -126,19 +126,13 @@ function history(arg){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>History</h4><div style="padding:16px 20px">'+L.map((c,i)=>'<div class="it" data-id="'+c.id+'"><span>'+(i+1)+'.</span><b>'+esc(c.name)+'</b><span style="margin-left:auto;text-align:right;width:auto">'+ago(c.t)+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap a chat, or type /history chatname</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
 
-let modelCache=null;
-const curModel=()=>auth?(auth.type=="own"?auth.model:(auth.pref||"XMM AI Engine 5.2")):"";
-async function loadModels(){
- if(modelCache)return modelCache;if(!auth)return[];
- if(auth.type=="own"){try{const r=await fetch(auth.base+"/models",{headers:{Authorization:"Bearer "+auth.key}});const j=await r.json();modelCache=(j.data||j.models||[]).map(m=>m.id||m.name||m).filter(x=>typeof x=="string").sort()}catch{modelCache=[]}}
- else modelCache=["XMM AI Engine 5.2",...(CFG.FREE_AI||[]).map(p=>p.name)];
- return modelCache}
+const MODELS=[["xmmai-7.1 engine","balanced (default)",[]],["xmmai-7.1 sun","fast",["LLM7","Pollinations"]],["xmmai-7.1 galaxy","smartest",["OVH gpt-oss","Airforce"]]];
+const curModel=()=>(auth&&auth.m&&MODELS.some(x=>x[0]==auth.m)?auth.m:MODELS[0][0]);
 function showModels(L,t){
- if(!L.length)return say("Using: "+curModel()+"\nCould not load the list. Type /model modelname to change it anyway.");
- const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(x=>'<div class="it" data-m="'+esc(x)+'"><span style="width:2ch;color:var(--or)">'+(x==curModel()?"●":"")+"</span><b>"+esc(x)+"</b></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model modelname</div></div>';
+ const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/new","new chat",1],["/history","see your chats"],["/voice","talk with your voice",1],["/image","draw a picture"],["/upload","send a file",1],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","change servers or API key",1],["/logout","log out",1],["/model","see or change the AI"],["/export","save chat as a file",1],["/help","show all commands",1]];
+const CMDS=[["/new","new chat",1],["/history","see your chats"],["/voice","talk with your voice",1],["/image","draw a picture"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","change servers or API key",1],["/logout","log out",1],["/model","see or change the AI"],["/export","save chat as a file",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  switch(c){
@@ -152,14 +146,12 @@ async function command(line){
   case"/login":await login();break;
   case"/logout":auth=null;modelCache=null;localStorage.removeItem(K.auth);say("✓ Logged out. Your API key was removed from this browser.","ok");await boot();break;
   case"/model":{
-   const L=await loadModels();
-   if(!arg)return showModels(L);
-   const q=arg.toLowerCase();let m=L.find(x=>x.toLowerCase()==q),part=L.filter(x=>x.toLowerCase().includes(q));
+   const L=MODELS.map(x=>x[0]);if(!arg)return showModels(L);
+   const q=arg.toLowerCase();let m=L.find(x=>x.toLowerCase()==q);const part=L.filter(x=>x.toLowerCase().includes(q));
    if(!m&&part.length==1)m=part[0];
    if(!m&&part.length>1)return showModels(part,"Which one?");
-   if(!m){if(auth.type=="own"){m=arg;say("“"+arg+"” is not in the list, using it anyway.")}else return say("No model named “"+arg+"”. Type /model to see them.","er")}
-   if(auth.type=="own")auth.model=m;else auth.pref=m=="XMM AI Engine 5.2"?"":m;
-   ls.set(K.auth,auth);say("✓ Model: "+m,"ok");break}
+   if(!m)return say("No model named “"+arg+"”. Type /model to see them.","er");
+   auth.m=m;ls.set(K.auth,auth);say("✓ Model: "+m+(auth.type=="own"?"\n(Your own API key still uses the model you set at /login.)":""),"ok");break}
   case"/export":{const t=cur.m.map(m=>(m.role=="user"?"## You\n":"## XMM AI\n")+m.content).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download=(cur.name||"chat").replace(/[^\w-]+/g,"_")+".md";a.click();break}
   case"/voice":voiceOn();break;
   case"/image":await image(arg);break;
@@ -200,7 +192,7 @@ async function freeFallback(ms,onD,sig){
 async function ask_ai(onD,sig){
  const ms=ctxMsgs();
  if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,messages:ms,stream:true,max_tokens:8000},onD,sig);
- if(auth.pref){const i=(CFG.FREE_AI||[]).findIndex(p=>p.name==auth.pref);if(i>=0&&!liveImgs){try{return await freeOne(i,ms,onD,sig)}catch(e){if(sig.aborted)throw e;say("That model failed, using the default.")}}}
+ {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs)for(const nm of md[2]){const k=F.findIndex(p=>p.name==nm);if(k>=0){try{return await freeOne(k,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content+" /no_think"}:m);
  try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,max_tokens:4000},onD,sig)}
  catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
@@ -218,7 +210,7 @@ async function send(text,quiet,V){
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
  const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
  feel("think",hard);
- const ac=new AbortController();busy=ac;let row=null,out="";
+ const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";let row=null,out="";
  const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
  const onD=fl=>{out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=md(out);bottom()})}};
  try{
@@ -234,17 +226,19 @@ async function send(text,quiet,V){
   if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
   else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";
    if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("sad",false);cur.m.pop();persist()}}
- finally{clearInterval(iv);sp.remove();busy=null;liveImgs=null;sysV=false;M1.aim()}}
+ finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim()}}
 
 /* ---------- input ---------- */
+const go=$("#go");go.onclick=()=>{if(busy)busy.abort();else{submit();ta.focus()}};
 const hist=[];let hp=-1;
 function items(v){
  if(v.startsWith("/history ")){const q=v.slice(9).toLowerCase();return chats.slice().sort((a,b)=>b.t-a.t).filter(c=>c.name.toLowerCase().includes(q)).slice(0,8).map(c=>["/history "+c.name,ago(c.t)])}
- if(v.startsWith("/model ")){const q=v.slice(7).toLowerCase();if(!modelCache)loadModels().then(drawMenu);return(modelCache||[]).filter(x=>x.toLowerCase().includes(q)).slice(0,10).map(x=>["/model "+x,x==curModel()?"current":""])}
+ if(v.startsWith("/model ")){const q=v.slice(7).toLowerCase();return MODELS.filter(x=>x[0].includes(q)).map(x=>["/model "+x[0],x[0]==curModel()?"current":x[1]])}
  if(/^\/\S*$/.test(v))return CMDS.filter(c=>c[0].startsWith(v)).map(c=>[c[0],c[1]]);return[]}
 let mi=[],ms=0;
 function drawMenu(){const v=ta.value;mi=mode?[]:items(v);if(!mi.length){menu.style.display="none";return}ms=Math.min(ms,mi.length-1);menu.style.display="block";menu.innerHTML=mi.map((x,i)=>'<div class="'+(i==ms?"on":"")+'" data-i="'+i+'"><b style="font-weight:400;min-width:12ch">'+esc(x[0])+"</b><span>"+esc(x[1])+"</span></div>").join("")}
-menu.addEventListener("pointerdown",e=>{e.preventDefault();const d=e.target.closest("[data-i]");if(d){ms=+d.dataset.i;useMenu(true)}});
+menu.addEventListener("mousedown",e=>e.preventDefault());
+menu.addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(d){ms=+d.dataset.i;useMenu(true)}});
 function useMenu(run){const x=mi[ms];if(!x)return false;const cmd=CMDS.find(c=>c[0]==x[0]);ta.value=x[0]+(cmd&&cmd[2]?"":" ");if(run&&(x[0].startsWith("/history ")||x[0].startsWith("/model ")||(cmd&&cmd[2]))){submit();return true}drawMenu();return true}
 function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight,150)+"px"}
 async function submit(){
@@ -265,7 +259,7 @@ ta.addEventListener("keydown",e=>{
  if(e.key=="ArrowDown"&&hp>=0){e.preventDefault();hp--;ta.value=hp<0?"":hist[hp];grow()}});
 document.addEventListener("keydown",e=>{if(pick&&document.activeElement!==ta){if(e.key=="ArrowUp"){e.preventDefault();pick.up()}else if(e.key=="ArrowDown"){e.preventDefault();pick.down()}else if(e.key=="Enter"){e.preventDefault();pick.ok()}return}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length==1&&document.activeElement!==ta&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))ta.focus()});
-$("#in").addEventListener("pointerdown",()=>setTimeout(()=>ta.focus(),0));
+$("#in").addEventListener("pointerdown",e=>{if(!e.target.closest("button"))setTimeout(()=>ta.focus(),0)});
 
 /* ---------- /image ---------- */
 async function image(p){
@@ -283,7 +277,9 @@ async function image(p){
  feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
 /* ---------- /upload ---------- */
 let pending=[];const PH='Try "build me a landing page"';
-function upload(){const i=document.createElement("input");i.type="file";i.multiple=true;i.accept=".txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.py,.html,.css,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.log,.ini,.toml,image/*";i.onchange=()=>[...i.files].forEach(addFile);i.click()}
+const fi=$("#fi");function upload(){fi.click()}
+fi.onchange=()=>{[...fi.files].forEach(addFile);fi.value=""};
+$("#plus").onclick=()=>fi.click();
 function addFile(f){
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
  if(f.type.startsWith("image/")){
@@ -332,5 +328,8 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 async function boot(){
  if(!auth){say("Welcome to XMM AI — free, in your terminal.","or");await login(true)}
  const last=ls.get(K.cur,null);newChat();log.innerHTML="";welcome();ta.focus()}
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
 boot();
 })();
