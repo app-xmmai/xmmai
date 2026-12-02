@@ -91,14 +91,18 @@ export default {
     try { payload = await request.json(); } catch { payload = {}; }
     if (!payload || typeof payload !== "object") payload = {};
 
-    payload.model = MODEL;
+    // Web search: the client may ask for a GPT-OSS model with Groq browser_search (built-in web search). Everything else stays on MODEL.
+    const SEARCH_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+    const isSearch = SEARCH_MODELS.includes(payload.model) && Array.isArray(payload.tools) && payload.tools.some(t => t && t.type === "browser_search");
+    payload.model = isSearch ? payload.model : MODEL;
     // Respect what the client asks for, but never exceed the model's real limit.
     payload.max_tokens = Math.max(16, Math.min(Number(payload.max_tokens) || 1024, ceiling));
     delete payload.max_completion_tokens;
     delete payload.response_format;
     delete payload.reasoning_format;
     // No hidden thinking = much faster first token (the client also sends /no_think).
-    if (!payload.reasoning_effort) payload.reasoning_effort = "none";
+    if (isSearch) { payload.reasoning_effort = "low"; payload.tools = [{ type: "browser_search" }]; }
+    else if (!payload.reasoning_effort) payload.reasoning_effort = "none";
 
     let groqRes = await callGroq(payload, KEY);
 
