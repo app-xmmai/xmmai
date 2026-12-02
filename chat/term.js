@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.2.4",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.3.1",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -96,8 +96,18 @@ function choose(q,opts){return new Promise(res=>{
  pick={up(){i=(i+opts.length-1)%opts.length;draw()},down(){i=(i+1)%opts.length;draw()},num(n){if(n<opts.length){i=n;draw();this.ok()}},ok(){pick=null;d.classList.add("done");draw();res(i)}};
  d.addEventListener("click",e=>{const o=e.target.closest(".o");if(o){i=+o.dataset.k;draw();pick&&pick.ok()}})})}
 function ask(label,def,secret){return new Promise(res=>{say(label+(def?" ("+def+")":""),"or");mode={res,def,secret};ta.style.webkitTextSecurity=secret?"disc":"none";ta.focus()})}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__xmmInstall=e});
+function showInstall(){
+ const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+ say("How to install XMM AI:","or");
+ if(ios){say("  1. Open this page in Safari.");say("  2. Tap the Share button (the square with an arrow).");say("  3. Scroll down and tap “Add to Home Screen”.");say("  4. Tap Add. XMM AI is now on your home screen.")}
+ else if(and){say("  1. Open the ⋮ menu in Chrome.");say("  2. Tap “Install app” (or “Add to Home screen”).");say("  3. Tap Install. XMM AI is now on your home screen.")}
+ else{say("  1. In Chrome or Edge, click the install icon at the right end of the address bar,");say("     or open the ⋮ menu and choose “Install XMM AI”.");say("  2. Click Install. XMM AI opens in its own window.");say("  (Safari on Mac: File → Add to Dock.)")}
+ if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
+ say("Installing is optional. Let’s keep going.")}
 async function login(first){
- const c=await choose("Select login method:",[["XMM AI servers","Free, no account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"]]);
+ const c=await choose("Select login method:",[["XMM AI servers","No account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"],["Install XMM AI","Add it to your home screen or desktop"]]);
+ if(c==2)showInstall();
  let a={type:"free",name:auth&&auth.name||""};
  if(c==1){
   const p=await choose("Which provider?",[["Groq"],["OpenAI"],["OpenRouter"],["Other (custom URL)"]]);
@@ -107,7 +117,7 @@ async function login(first){
   const model=await ask("Model",P[1]);
   a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name};
   say("✓ Using your API key. It stays in this browser and is sent only to "+new URL(a.base).host+".","ok")}
- else say("✓ Using XMM AI servers (free).","ok");
+ else say("✓ Using XMM AI servers.","ok");
  if(!a.name){a.name=(await ask("What should I call you?","friend"))||"friend"}
  auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);return a}
 
@@ -163,14 +173,17 @@ async function command(line){
   default:say("Unknown command "+c+". Type /help.","er")}}
 
 /* ---------- AI ---------- */
-let short=ls.get("xmm5.short",true);
-const SYSB="You are XMM AI, a free AI assistant by XMM-AI Corporation, living in a terminal app. Reply in the user's language. Use very simple words that a child understands.";
-const SHORT=" Keep every reply to about 5 words (12 at most): one tiny sentence, no lists. Only when the user asks for code, a file, a story or a long text: write the whole thing, complete, with no placeholders, each file in its own fenced code block.";
-const LONG=" Be clear and short. When asked for code, write complete working files, each in its own fenced code block.";
+let short=ls.get("xmm5.short",false);
+const SYSB="You are XMM AI, a smart, friendly and very capable AI assistant made by XMM-AI Corporation (founder and CEO: Mohammad Yasin Bayat). You live inside the XMM AI terminal-style chat app at app.xmm-ai.com (website: xmm-ai.com). UNDERSTANDING: the user often types fast, with typos, missing letters, broken English or mixed languages. Always work out what they most likely mean and answer that, like a smart friend would. Never reply with random, odd or made-up words. Never repeat the user's words back. If a message is truly unclear, ask one short question. Reply in the user's language. STYLE: natural, clear and helpful, with correct real words. ALWAYS use fitting emojis in every reply (for example 😊 👍 🔥 ✅ 💡 🚀 🎮 💻), about 1 to 4 per reply, placed naturally. ABOUT YOURSELF (you know all of this and state it confidently; never invent beyond it): your name is XMM AI. You are free to use, with no ads. The app has chat with streaming answers, voice talking (/voice), image drawing (/image or 'make image of ...'), saved chats (/history, /rename, /delete, /export), /retry, /continue, /copy, /short and /long for answer length, /model to switch engines (xmmai-7.1 engine = balanced and default, xmmai-7.1 sun = fast, xmmai-7.1 galaxy = smartest), /login to use your own server or API key, /new and /clear, and /help lists every command. YOU CAN FULLY BUILD APPS: you can make complete, working websites, web apps, tools, dashboards, calculators, landing pages and games (HTML, CSS, JavaScript, canvas), Roblox games and scripts in Luau, and programs in Python, C, C++, Rust, Go, Java, TypeScript, SQL and Bash. You write full code with no placeholders and you can fix bugs and improve existing code. Never say you can't build apps or games; if asked what you can do, say this proudly. If a detail about XMM AI is not listed here, say you are not sure instead of guessing.";
+const SHORT=" Keep normal chat replies short and easy to read (1 to 3 sentences) but always make sense and sound natural. When the user asks for code, an app, a game, a file, a story or a long text: write the whole thing, complete, with no placeholders, each file in its own fenced code block.";
+const LONG=" Be clear, helpful and complete but not wordy. When asked for code, write complete working files, each in its own fenced code block.";
 let sysV=false,liveImgs=null;
-const sysText=()=>SYSB+(short?SHORT:LONG)+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const CODEPOWER=" "+"CODE POWER MODE: you are an elite senior engineer who ships complete, working, beautiful code on the first try. Think silently first (features, files, state, edge cases), then output only the code. Never use placeholders, TODOs, stubs or 'rest here'; implement every feature fully, and always finish every file (never stop mid-file). WEB APPS, GAMES AND TOOLS: one self-contained index.html (inline CSS and JS, CDN only from cdnjs if truly needed) in a single ```html block. UI must look premium: CSS variables for a design system, modern font stack, dark and light friendly colors, glass or soft-shadow cards, rounded corners, a clear type scale, smooth transitions, hover/focus/active states, responsive mobile-first layout (clamp, grid, flex, dvh), big tap targets, empty/loading/error states, accessible labels. Every button and input must really work; validate input; wrap localStorage in try/catch; no alert()/prompt(). Games: requestAnimationFrame loop with delta time, start screen, score and best score, game over and restart, rising difficulty, keyboard plus touch controls, canvas that resizes, WebAudio sound after first tap, juicy feedback (particles, screen shake). ROBLOX (Luau): write modern Luau, never legacy wait()/spawn(): use task.wait(), task.spawn(), task.delay(). Say exactly where each script goes and its class, as a heading before each block, for example 'ServerScriptService > Script', 'StarterPlayerScripts > LocalScript', 'ReplicatedStorage > ModuleScript'. Server is authoritative: validate every RemoteEvent/RemoteFunction on the server (types, ranges, cooldowns, ownership), never trust the client for money, damage or items. Use game:GetService() for services, Players.PlayerAdded and PlayerRemoving, leaderstats, DataStoreService wrapped in pcall with retries and BindToClose saving, CollectionService tags, Debris, TweenService, UserInputService/ContextActionService, RunService.Heartbeat, Raycasting, PathfindingService for NPCs, and ModuleScripts for shared config. Build UI in code (ScreenGui, UIListLayout, UICorner, UIStroke, UIGradient, TweenService animations), mobile-friendly with UIScale or Scale sizing. Add type annotations, disconnect connections, avoid memory leaks. Include a short setup list (what to insert in Studio, what to name things) after the code. OTHER LANGUAGES: Python, C, C++, Rust, Go, Java, TypeScript, SQL, Bash: idiomatic, typed where possible, error handling, small named functions, a short run command. BUGS: find the real root cause, return the fixed full code, and say in one line what was wrong. Before you finish, silently check that every tag, brace, quote and call is balanced, every name is defined once, every id you query exists, and every file ends properly. After the code, add at most 2 short lines of usage notes.";
+const wantsCode=()=>{try{const u=cur&&cur.m.filter(m=>m.role=="user").pop();return !!(u&&typeof u.content=="string"&&/code|app|game|roblox|luau|script|website|html|css|\bui\b|build|make|create|tool|bug|fix|function|python|javascript|react|c\+\+|rust|sql|program|calculator|landing/i.test(u.content))}catch{return false}};
+const MAXT=()=>wantsCode()?6500:3000;
+const sysText=()=>SYSB+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
-async function freeOne(i,ms,onD,sig){const p=CFG.FREE_AI[i];const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:3000,stream:false}),signal:sig});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
+async function freeOne(i,ms,onD,sig){const p=CFG.FREE_AI[i];const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
 const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
 function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));if(liveImgs&&liveImgs.length&&m.length&&m[m.length-1].role=="user"){const l=m[m.length-1];l.content=[{type:"text",text:l.content},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}return[{role:"system",content:sysText()},...m]}
 async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="",fin="";
@@ -185,7 +198,7 @@ async function streamTo(url,headers,body,onD,sig){
 async function freeFallback(ms,onD,sig){
  const F=CFG.FREE_AI||[];let last;
  for(let k=0;k<F.length;k++){const i=(fRot+k)%F.length,p=F[i];if(FP[i].until>Date.now())continue;
-  try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:3000,stream:false}),signal:sig});
+  try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});
    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");fRot=(i+1)%F.length;onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
   catch(e){if(sig.aborted)throw e;FP[i].until=Date.now()+60000;last=e}}
  throw last||new Error("no free server answered")}
@@ -193,8 +206,8 @@ async function ask_ai(onD,sig){
  const ms=ctxMsgs();
  if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,messages:ms,stream:true,max_tokens:8000},onD,sig);
  {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs)for(const nm of md[2]){const k=F.findIndex(p=>p.name==nm);if(k>=0){try{return await freeOne(k,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
- const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content+" /no_think"}:m);
- try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,max_tokens:4000},onD,sig)}
+ const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
+ try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,temperature:0.6,max_tokens:wantsCode()?7000:4000},onD,sig)}
  catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
@@ -283,7 +296,7 @@ $("#plus").onclick=()=>fi.click();
 function addFile(f){
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
  if(f.type.startsWith("image/")){
-  if(!auth||auth.type!="own"){say("Free servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
+  if(!auth||auth.type!="own"){say("XMM AI servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
   if(f.size>4e6)return say("That picture is over 4 MB.","er");
   const r=new FileReader();r.onload=()=>{pending.push({name:f.name,kind:"img",data:r.result});ok()};r.readAsDataURL(f);return}
  if(/pdf|zip|word|officedocument|audio|video/i.test(f.type)||/\.(pdf|zip|docx?|xlsx?|pptx?|mp3|mp4)$/i.test(f.name))return say("I can read text and code files only. For a PDF, copy the text instead.");
@@ -326,8 +339,8 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 
 /* ---------- start ---------- */
 async function boot(){
- if(!auth){say("Welcome to XMM AI — free, in your terminal.","or");await login(true)}
- const last=ls.get(K.cur,null);newChat();log.innerHTML="";welcome();ta.focus()}
+ if(!auth){say("Welcome to XMM AI — in your terminal.","or");await login(true);window.__xmmFresh=true}
+ newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type /new to continue.")}else{log.innerHTML="";welcome()}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
