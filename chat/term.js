@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.3.4",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.3.5",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -105,21 +105,33 @@ function showInstall(){
  else{say("  1. In Chrome or Edge, click the install icon at the right end of the address bar,");say("     or open the ⋮ menu and choose “Install XMM AI”.");say("  2. Click Install. XMM AI opens in its own window.");say("  (Safari on Mac: File → Add to Dock.)")}
  if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
  say("Installing is optional. Let’s keep going.")}
-async function login(first){
- const c=await choose("Select login method:",[["XMM AI servers","No account, no key needed"],["Your own API key","Groq, OpenAI, OpenRouter or any OpenAI-compatible API"],["Install XMM AI","Add it to your home screen or desktop"]]);
- if(c==2)showInstall();
- let a={type:"free",name:auth&&auth.name||""};
- if(c==1){
-  const p=await choose("Which provider?",[["Groq"],["OpenAI"],["OpenRouter"],["Other (custom URL)"]]);
-  const P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]][p];
-  let base=P[0];if(!base)base=await ask("API base URL (ends with /v1)","https://");
-  const key=await ask("Paste your API key (stored only in this browser)","",true);
-  const model=await ask("Model",P[1]);
-  a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name};
-  say("✓ Using your API key. It stays in this browser and is sent only to "+new URL(a.base).host+".","ok")}
- else say("✓ Using XMM AI servers.","ok");
- if(!a.name){a.name=(await ask("What should I call you?","friend"))||"friend"}
- auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);return a}
+function login(first){return new Promise(res=>{
+ const o=document.createElement("div");o.id="lg";
+ o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+SVG+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI in your terminal. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
+ document.body.appendChild(o);
+ const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
+ let t=auth&&auth.type=="own"?"own":"free";
+ $("#lgn").value=auth&&auth.name||"";
+ const setT=x=>{t=x;o.querySelectorAll(".lgo button").forEach(b=>b.classList.toggle("on",b.dataset.t==x));$(".lgk").hidden=x!="own"};
+ const setP=()=>{const i=$("#lgp").selectedIndex;$("#lgbw").hidden=i!=3;$("#lgm").value=P[i][1]};
+ setP();setT(t);
+ if(auth&&auth.type=="own"){$("#lgk").value=auth.key||"";$("#lgm").value=auth.model||""}
+ o.querySelectorAll(".lgo button").forEach(b=>b.onclick=()=>setT(b.dataset.t));
+ $("#lgp").onchange=setP;
+ const close=r=>{o.classList.add("out");setTimeout(()=>o.remove(),550);res(r)};
+ const go=()=>{
+  let a={type:"free",name:($("#lgn").value||"").trim()||"friend"},er=$(".lger");er.textContent="";
+  if(t=="own"){const i=$("#lgp").selectedIndex;let base=i==3?$("#lgb").value.trim():P[i][0],key=$("#lgk").value.trim(),model=$("#lgm").value.trim();
+   try{new URL(base)}catch{er.textContent="Please enter a full API address, like https://api.example.com/v1";return}
+   if(!key){er.textContent="Please paste your API key.";return}
+   if(!model){er.textContent="Please type a model name.";return}
+   a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name}}
+  auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);close(a)};
+ $(".lgg").onclick=go;$(".lgi").onclick=()=>showInstall();
+ o.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="BUTTON"){e.preventDefault();go()}});
+ const x=$(".lgx");if(x)x.onclick=()=>close(auth);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("in");$("#lgn").focus({preventScroll:true})}));
+})}
 
 /* ---------- chats ---------- */
 function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[]};ls.set(K.cur,cur.id);return cur}
