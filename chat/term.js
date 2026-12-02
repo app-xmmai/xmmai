@@ -1,12 +1,12 @@
 (()=>{
 "use strict";
-const VER="5.3.3",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.3.4",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
 try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
 let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now(),modelCache=null;
-const save=()=>ls.set(K.chats,chats.slice(0,200));
+const save=()=>{ls.set(K.chats,chats.slice(0,200));try{renderSide()}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":Math.floor(s/604800)+"w ago"};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -88,7 +88,7 @@ mas.addEventListener("click",()=>{awake();M1.hop(true)});$("#vm").addEventListen
 /* ---------- welcome / login ---------- */
 function welcome(){
  const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
- const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… /history for more</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>/image</b> draw a picture<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
+ const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… tap ☰ Chats for all</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>/image</b> draw a picture<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
  b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
 const modelLabel=()=>auth&&auth.type==="own"?curModel()+" · your key":curModel();
 function choose(q,opts){return new Promise(res=>{
@@ -142,12 +142,10 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/new","start a fresh chat",1],["/history","open an old chat"],["/voice","talk with your voice",1],["/image","make a picture, e.g. /image a red car"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/voice","talk with your voice",1],["/image","make a picture, e.g. /image a red car"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  switch(c){
-  case"/new":newChat();log.innerHTML="";welcome();break;
-  case"/history":history(arg);break;
   case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
   case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
   case"/clear":log.innerHTML="";break;
@@ -245,7 +243,6 @@ async function send(text,quiet,V){
 const go=$("#go");go.onclick=()=>{if(busy)busy.abort();else{submit();ta.focus()}};
 const hist=[];let hp=-1;
 function items(v){
- if(v.startsWith("/history ")){const q=v.slice(9).toLowerCase();return chats.slice().sort((a,b)=>b.t-a.t).filter(c=>c.name.toLowerCase().includes(q)).slice(0,8).map(c=>["/history "+c.name,ago(c.t)])}
  if(v.startsWith("/model ")){const q=v.slice(7).toLowerCase();return MODELS.filter(x=>x[0].includes(q)).map(x=>["/model "+x[0],x[0]==curModel()?"current":x[1]])}
  if(/^\/\S*$/.test(v))return CMDS.filter(c=>c[0].startsWith(v)).map(c=>[c[0],c[1]]);return[]}
 let mi=[],ms=0;
@@ -340,9 +337,23 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 /* ---------- start ---------- */
 async function boot(){
  if(!auth){say("Welcome to XMM AI — in your terminal.","or");await login(true);window.__xmmFresh=true}
- newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type /new to continue.")}else{log.innerHTML="";welcome()}ta.focus()}
+ newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type a message below, or tap + New chat at the top.")}else{log.innerHTML="";welcome()}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
+
+/* ---------- sidebar + top bar ---------- */
+const sl=document.getElementById("sl");
+function renderSide(){if(!sl)return;const L=chats.slice().sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">No chats yet. Say hi!</div>'}
+const openSide=()=>{renderSide();document.body.classList.add("so")},closeSide=()=>document.body.classList.remove("so");
+function freshChat(){newChat();log.innerHTML="";welcome();closeSide();renderSide();ta.focus()}
+document.getElementById("sbtn").addEventListener("click",openSide);
+document.getElementById("sx").addEventListener("click",closeSide);
+document.getElementById("sbk").addEventListener("click",closeSide);
+document.getElementById("nbtn").addEventListener("click",freshChat);
+document.getElementById("snew").addEventListener("click",freshChat);
+sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);closeSide();renderSide()}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeSide()});
+renderSide();
 boot();
 })();
