@@ -723,7 +723,7 @@ function openSettings(k){
  o.addEventListener("mousedown",function(e){if(e.target===o)closeAll()});
  $("#v3SX").onclick=closeAll;
  $("#v3SB").onclick=goBack;$("#v3BA").onclick=closeAll;
- $("#v3SN").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(!b)return;var wasMenu=o.classList.contains("mm");show(b.dataset.k);if(mob()&&wasMenu)push()});
+ $("#v3SN").addEventListener("click",function(e){var lo=e.target.closest("#v3NavOut");if(lo){e.preventDefault();o.remove();if(window.XMMAUTH)XMMAUTH.logout();else{var lg=$("#logout");if(lg)lg.click()}return}var b=e.target.closest("button[data-k]");if(!b)return;var wasMenu=o.classList.contains("mm");show(b.dataset.k);if(mob()&&wasMenu)push()});
  $("#v3SS").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();$$("#v3SN button").forEach(function(b){b.style.display=!q||b.textContent.toLowerCase().indexOf(q)>-1?"":"none"})});
  var P=$("#v3SP");
  P.addEventListener("input",function(e){var t=e.target;

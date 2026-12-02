@@ -23,7 +23,7 @@ function paint(c){
  var h=Math.round(gapH());
  if(!bar||!bar.isConnected){bar=document.createElement("div");bar.id="xgapbar";bar.setAttribute("aria-hidden","true");H.appendChild(bar);lastH=-1}
  bar.style.cssText="position:fixed!important;left:0!important;right:0!important;top:0!important;height:"+h+"px!important;background:"+c+"!important;z-index:2147483647!important;pointer-events:none!important;display:"+(h>0?"block":"none")+"!important;transition:background-color .2s ease";
- H.style.setProperty("background-color",c,"important");if(document.body)document.body.style.setProperty("background-color",c,"important")}
+ if(H.getAttribute("data-cl-theme")==="light"){H.style.setProperty("background-color",c,"important");if(document.body)document.body.style.setProperty("background-color",c,"important")}else{H.style.removeProperty("background-color");if(document.body)document.body.style.removeProperty("background-color")}}
 function apply(){
  busy=0;
  try{

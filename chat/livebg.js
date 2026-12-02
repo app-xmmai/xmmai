@@ -13,7 +13,7 @@ function start(){
  function size(sc){S=sc;W=window.innerWidth;H=window.innerHeight;cv.width=Math.max(2,Math.round(W*S));cv.height=Math.max(2,Math.round(H*S));cx.setTransform(S,0,0,S,0,0)}
  size(Math.min(window.devicePixelRatio||1,2));
  window.addEventListener("resize",function(){size(S)});
- var imgOk=false,im=new Image();im.onload=im.onerror=function(){imgOk=true};im.src="voice-bg-4k.webp";
+ var imgOk=false,im=new Image();im.onload=im.onerror=function(){imgOk=true};im.src=(window.innerWidth>window.innerHeight?"voice-bg-4k-land.webp":"voice-bg-4k.webp");
  setTimeout(function(){imgOk=true},2500);
  var t0=performance.now(),riseT=0,live=false,last=0,motes=[];
  for(var i=0;i<16;i++)motes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.8,v:.006+Math.random()*.014,p:Math.random()*6.28});
