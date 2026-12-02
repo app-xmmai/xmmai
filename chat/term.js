@@ -148,7 +148,7 @@ function history(arg){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>History</h4><div style="padding:16px 20px">'+L.map((c,i)=>'<div class="it" data-id="'+c.id+'"><span>'+(i+1)+'.</span><b>'+esc(c.name)+'</b><span style="margin-left:auto;text-align:right;width:auto">'+ago(c.t)+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap a chat, or type /history chatname</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
 
-const MODELS=[["xmmai-7.1 engine","balanced (default)",[]],["xmmai-7.1 sun","fast",["LLM7","Pollinations"]],["xmmai-7.1 galaxy","smartest",["OVH gpt-oss","Airforce"]]];
+const MODELS=[["xmmai-7.1 engine","balanced (default)",[]],["xmmai-7.1 sun","fast",["LLM7","Airforce"]],["xmmai-7.1 galaxy","smartest",["OVH gpt-oss","Airforce"]]];
 const curModel=()=>(auth&&auth.m&&MODELS.some(x=>x[0]==auth.m)?auth.m:MODELS[0][0]);
 function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
@@ -354,8 +354,8 @@ async function image(p){
    if(r.ok&&j.image){src=j.image;break}
    err=j.error||("HTTP "+r.status);if(r.status==429||r.status==403||/cool/i.test(err))break}
   catch(e){err=String(e&&e.message||e)}}
- /* 2) Pollinations only as the very last fallback */
- if(!src&&!/cool/i.test(err))src="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=1024&height=1024&nologo=true&seed="+Date.now();
+ /* 2) community fallback (HF FLUX / AI Horde) */
+ if(!src&&!/cool/i.test(err)&&window.XMM_COMMUNITY){try{src=await window.XMM_COMMUNITY(p,1024,1024)}catch(e){}}
  const im=new Image();im.alt=p;
  if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
  clearInterval(iv);

@@ -1,4 +1,4 @@
-/* XMM Images — ChatGPT-Images-style studio. Free, no key (Pollinations FLUX). */
+/* XMM Images — ChatGPT-Images-style studio. Free, no key (community engines). */
 (()=>{
 const $=s=>document.querySelector(s);
 const STYLES={Auto:"",Realistic:"ultra realistic photo, detailed, natural light",Anime:"anime style, vibrant, clean lineart","3D":"3D render, soft studio lighting, glossy",Painting:"oil painting, rich brush strokes, cinematic",Neon:"neon glow, cyberpunk, dark background, vivid colors",Minimal:"minimal flat vector illustration, clean shapes"};
@@ -28,7 +28,7 @@ root.innerHTML=`<header class="sv-top"><h1>Images</h1></header><button class="sv
 <div class="sv-view" id="svView" hidden><div class="frame"><div class="sv-wrap"><img id="svImg" alt="" hidden><span class="gtag"><i></i>XMM AI</span></div><div class="sv-busy xbusy" id="svBusy" hidden><div><b>Servers are overloaded</b><span>Try again in 45 seconds.</span><button class="xretry" id="svRetry">Try again</button></div></div><div class="sv-load" id="svLoad"><div class="gdots" id="svGd">${window.XMM_DOTS?window.XMM_DOTS():""}</div></div></div><div class="sv-acts"><button id="svDl">Save</button><button id="svRe">Redo</button><button id="svClose">Close</button></div></div>`;
 document.body.appendChild(root);
 const toast=t=>{const e=$("#toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
-const mk=(p,w,h,seed)=>`https://image.pollinations.ai/prompt/${encodeURIComponent(p.slice(0,900))}?model=${(window.XMM_ENG||["flux"])[0]}&width=${w}&height=${h}&seed=${seed}&nologo=true`;
+const mk=(p,w,h,seed)=>"data:,";
 const chip=(el,items,get,set)=>{el.innerHTML=items.map(k=>`<button class="sv-chip${get()===k?" on":""}" data-k="${k}">${k}</button>`).join("");el.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;set(b.dataset.k);chip(el,items,get,set)}};
 chip($("#svStyles"),Object.keys(STYLES),()=>style,v=>{style=v;var l=$("#svStyleLbl");if(l)l.textContent=v});
 chip($("#svRatios"),Object.keys(RATIOS),()=>ratio,v=>ratio=v);

@@ -543,11 +543,11 @@ const isImgReq=t=>{t=String(t||"").trim();if(window.XMM_GENMODE==="image"&&t.len
 window.XMM_ISIMG=t=>{try{if(S&&S.att&&S.att.some(x=>x.img))return false}catch(e){}return isImgReq(t)};
 const ratioOf=t=>/(?:^|[^\p{L}])(?:9:16|portrait|vertical|story|hochformat|phone wallpaper)(?![\p{L}])/iu.test(t)?[720,1280]:/(?:^|[^\p{L}])(?:16:9|landscape|wide|wallpaper|banner|desktop|querformat|panorama)(?![\p{L}])/iu.test(t)?[1280,720]:/\b4:3\b/.test(t)?[1152,864]:[1024,1024];
 const ENG=["gptimage","flux"];window.XMM_ENG=ENG;
-const polli=(p,w,h,m)=>`https://image.pollinations.ai/prompt/${encodeURIComponent(p.slice(0,900))}?model=${m||ENG[0]}&width=${w}&height=${h}&seed=${Math.floor(Math.random()*1e9)}&nologo=true`;
+const polli=(p,w,h,m)=>"data:,";
 window.XMM_NEXT=u=>{const m=/[?&]model=([^&]+)/.exec(u||""),i=m?ENG.indexOf(m[1]):-1;return i>=0&&i<ENG.length-1?u.replace(/([?&]model=)[^&]+/,"$1"+ENG[i+1]):null};
-/* Backup engine: AI Horde (free community Stable Diffusion, anonymous key, no signup). Used only when every Pollinations model failed. */
+/* Backup engine: AI Horde (free community Stable Diffusion, anonymous key, no signup). Used only when the main engine failed. */
 const tagCanvas=async c=>{
- const x=c.getContext("2d"),ic=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src="icon.svg?v=473"});
+ const x=c.getContext("2d"),ic=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src="icon.svg?v=546"});
  const s=Math.max(14,Math.round(c.width*.03)),pd=s*.35,d=s*1.3,txt="XMM AI";x.font=`600 ${s}px system-ui,-apple-system,sans-serif`;
  const tw=x.measureText(txt).width,w=d+tw+pd*3.2,h=d+pd*1.2;
  // left side, bottom — fixed into the pixels
@@ -578,7 +578,7 @@ const bakeUrl=async url=>{
  }
 };
 window.XMM_BAKE=bakeUrl;
-window.XMM_ALT=async()=>null; /* Pollinations only */
+window.XMM_ALT=async()=>null; /* image engine = chat/imgrace.js community engines */
 async function saveTagged(url){
  const baked=(/^data:/.test(url)?url:null)||await bakeUrl(url)||url;
  const a=document.createElement("a");a.href=baked;a.download="xmm-image.jpg";a.click()}
@@ -663,7 +663,7 @@ function openChat(id){S.cur=id;chatView("chat");renderMsgs();renderList();closeD
 function delChat(id){S.chats=S.chats.filter(c=>c.id!==id);if(S.cur===id)S.cur=null;saveChats();renderList();renderMsgs();syncNav()}
 function renderList(){const q=($("#sideSearch")||{value:""}).value.trim().toLowerCase();const L=S.chats.filter(c=>!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>(m.text||"").toLowerCase().includes(q))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));if(!L.length){$("#chatList").innerHTML=`<div class="nochat"><span class="icon-btn">${ic("chat")}</span>${q?"No results":"No conversations"}${q?"":`<button class="btn" data-act="newchat">Chat with XMM</button>`}</div>`;return}$("#chatList").innerHTML=L.map(c=>`<div class="chat-i ${c.id===S.cur?"on":""}" style="animation-delay:${Math.min(L.indexOf(c),8)*30}ms" data-id="${c.id}"><span dir="auto">${c.pin?"📌 ":""}${esc(c.title)}</span><button class="dots" data-dots="${c.id}" aria-label="Chat options">${ic("dots")}</button></div>`).join("")}
 /* "Thinking" indicator: XMM icon (spins, slows, grows, pops, gathers back) + wave text. Styles in xd.css */
-const thinkHTML=st=>{const t=String(st||"Thinking…");return`<span class="think xdt"><span class="think-ic" aria-hidden="true"><img src="icon.svg?v=473" alt="" draggable="false"><u></u><u></u><u></u><u></u><u></u><u></u></span><span class="think-lbl" role="status" aria-label="${esc(t)}">${[...t].map((c,i)=>`<b style="--i:${i}" aria-hidden="true">${c===" "?"&nbsp;":esc(c)}</b>`).join("")}</span></span>`};
+const thinkHTML=st=>{const t=String(st||"Thinking…");return`<span class="think xdt"><span class="think-ic" aria-hidden="true"><img src="icon.svg?v=546" alt="" draggable="false"><u></u><u></u><u></u><u></u><u></u><u></u></span><span class="think-lbl" role="status" aria-label="${esc(t)}">${[...t].map((c,i)=>`<b style="--i:${i}" aria-hidden="true">${c===" "?"&nbsp;":esc(c)}</b>`).join("")}</span></span>`};
 const lvOpen=window.__lvOpen=window.__lvOpen||{};
 function liveHTML(m,i){const t=m.text||"",hasCode=/```/.test(t),codeOpen=(t.match(/```/g)||[]).length%2===1,th=(m.think||"").trim(),R=[];
  R.push({k:"think",t:"Thinking",s:t?2:1,d:th||"Reasoning about your request…"});

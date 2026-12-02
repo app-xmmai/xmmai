@@ -1,6 +1,6 @@
 /* XMM image engine.
    1) Your Cloudflare image Worker (FLUX.1-schnell, free daily allowance).
-   2) If that fails or the daily allowance is used up -> Pollinations (free, no key). */
+   2) If that fails or the daily allowance is used up -> community engines (HF FLUX Space, AI Horde). */
 (()=>{
 const load=(url,sig)=>new Promise((res,rej)=>{const i=new Image();let done=0;const end=f=>v=>{if(done)return;done=1;f(v)};
  i.onload=end(()=>i.naturalWidth>48?res(url):rej(new Error("bad image")));i.onerror=end(()=>rej(new Error("image load")));
@@ -25,18 +25,33 @@ async function cloudflare(p,W,H,sig){
  if(r.ok&&j.image)return fit(j.image,W,H);
  throw new Error(j.error||("HTTP "+r.status))}
 
-async function pollinations(p,W,H,sig){
- const engines=window.XMM_ENG||["flux"];
- for(const m of engines){
+/* Community engines (free, keyless): 1) Hugging Face FLUX.1-schnell Space, 2) AI Horde (community Stable Diffusion). */
+async function hfSpace(p,W,H,sig){
+ const base=((window.XMM_CONFIG||{}).IMG_AI||[]).map(x=>x.base).filter(Boolean)[0]||"https://black-forest-labs-flux-1-schnell.hf.space";
+ const r=await fetch(base+"/gradio_api/call/infer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[p,Math.floor(Math.random()*2147483647),true,W,H,4]}),signal:sig});
+ const j=await r.json();if(!j.event_id)throw new Error("no event");
+ const t=await(await fetch(base+"/gradio_api/call/infer/"+j.event_id,{signal:sig})).text();
+ const m=/"url":\s*"([^"]+)"/.exec(t);if(!m)throw new Error("no image");
+ return await load(m[1],sig)}
+async function horde(p,W,H,sig){
+ const r8=v=>Math.max(256,Math.min(1024,Math.round(v/64)*64));
+ const h={"Content-Type":"application/json",apikey:"0000000000"};
+ const r=await fetch("https://aihorde.net/api/v2/generate/async",{method:"POST",headers:h,signal:sig,body:JSON.stringify({prompt:p,params:{width:r8(W),height:r8(H),steps:25,n:1},nsfw:false,censor_nsfw:true,r2:true})});
+ const j=await r.json();if(!j.id)throw new Error(j.message||"horde");
+ for(let i=0;i<60;i++){
   if(sig&&sig.aborted)return null;
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000),on=()=>ac.abort();
-  if(sig)sig.addEventListener("abort",on,{once:true});
-  try{
-   const u=`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?model=${m}&width=${W}&height=${H}&seed=${Math.floor(Math.random()*1e9)}&nologo=true`;
-   return await load(u,ac.signal)}
-  catch(e){XMM_RACE_ERR.push("Pollinations "+m+": "+String(e&&e.message||e))}
-  finally{clearTimeout(t);if(sig)sig.removeEventListener("abort",on)}}
+  await new Promise(x=>setTimeout(x,3000));
+  const c=await(await fetch("https://aihorde.net/api/v2/generate/check/"+j.id,{signal:sig})).json();
+  if(c.faulted)throw new Error("faulted");
+  if(c.done){const f=await(await fetch("https://aihorde.net/api/v2/generate/status/"+j.id,{signal:sig})).json();
+   const g=f.generations&&f.generations[0];if(g&&g.img)return await load(g.img,sig);throw new Error("no img")}}
+ throw new Error("timeout")}
+async function community(p,W,H,sig){
+ for(const [n,fn] of [["HF FLUX",hfSpace],["AI Horde",horde]]){
+  if(sig&&sig.aborted)return null;
+  try{const u=await fn(p,W,H,sig);if(u)return u}catch(e){XMM_RACE_ERR.push(n+": "+String(e&&e.message||e))}}
  return null}
+window.XMM_COMMUNITY=community;
 
 window.XMM_RACE_ERR=[];
 window.XMM_RACE=async(prompt,W,H,sig)=>{
@@ -47,5 +62,5 @@ window.XMM_RACE=async(prompt,W,H,sig)=>{
   if(e&&e.name==="AbortError")return null;
   XMM_RACE_ERR.push("Cloudflare: "+String(e&&e.message||e));
   if(e&&e.stop)return null}            /* user cooldown: do not fall back */
- try{return await pollinations(p,W,H,sig)}catch(e){return null}};
+ try{return await community(p,W,H,sig)}catch(e){return null}};
 })();

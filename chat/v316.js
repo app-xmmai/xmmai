@@ -375,7 +375,7 @@ function build(){
  '<button class="v3-pv" id="v3Prev" type="button" aria-label="New chat">'+I.plus+'<span>New chat</span></button>'+
  '<button class="v3-ib" id="v3PanelBtn" type="button" aria-label="Toggle panel">'+I.panelR+'</button></header>'+
  '<div id="v3Main"><slot></slot></div>'+
- '<section id="v3Home"><h1><img src="icon.svg?v=473" alt=""><span id="v3Hi"></span></h1></section>'+
+ '<section id="v3Home"><h1><img src="icon.svg?v=546" alt=""><span id="v3Hi"></span></h1></section>'+
  '<div id="v3Dock"><div class="v3-comp" id="v3Comp"><slot name="atts"></slot><textarea id="v3In" rows="1" dir="auto" placeholder="How can I help you today?" aria-label="Message"></textarea>'+
  '<div class="v3-row"><button class="v3-ib" id="v3Add" type="button" aria-label="Add">'+I.plus+'</button>'+
  '<div class="v3-seg"><button class="on" data-m="chat" type="button">Chat</button><button data-m="code" type="button">Build</button></div><span class="v3-sp"></span>'+

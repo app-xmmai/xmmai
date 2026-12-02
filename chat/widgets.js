@@ -12,7 +12,7 @@ var API=function(){return window.XMM_API||{}};
 var tst=function(t){try{API().toast(t)}catch(_){}};
 var ask=function(t){try{var a=API();if(a.S&&a.S.busy){tst("Wait for the current reply to finish");return false}a.send(t);return true}catch(_){return false}};
 var DONE={};
-var imgSrc=function(o){if(typeof o==="string")o={url:o};var u=U(o.url||o.src);if(u)return u;if(o.prompt)return"https://image.pollinations.ai/prompt/"+encodeURIComponent(o.prompt)+"?width=768&height=768&nologo=true";return""};
+var imgSrc=function(o){if(typeof o==="string")o={url:o};var u=U(o.url||o.src);if(u)return u;if(o.prompt)return"";return""};
 var CP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 function wrap(type,inner,cfg,extra){return'<div class="xw xw-'+type+'" data-xw-t="'+type+'" data-cfg="'+E(JSON.stringify(cfg||{}))+'"'+(extra||"")+'>'+inner+'</div>'}
 function head(t,sub){return t?'<div class="xw-h"><b>'+E(t)+'</b>'+(sub?'<small>'+E(sub)+'</small>':'')+'</div>':''}
@@ -117,7 +117,7 @@ B.form=function(c){var f=A(c.fields);if(!f.length)return null;var key=hash(JSON.
   return l+'<input class="xw-in-t" type="'+(/^(number|date|email|time|password|tel|url)$/.test(t)?t:"text")+'"'+a+' placeholder="'+E(x.placeholder||"")+'" value="'+E(x.value||"")+'">'}).join("")+(d?'<div class="xw-res">✓ Submitted</div>':'<div class="xw-row"><button class="xw-btn" data-xw="fsub">'+E(c.submit||"Submit")+'</button></div>'),c,' data-xk="'+key+'"')};
 
 /* ---------- extra boxes: place, app link, recipe, product info, diet, checklist ---------- */
-var imgP=function(x,w){return x&&x.image&&U(x.image)?U(x.image):(x&&x.prompt?"https://image.pollinations.ai/prompt/"+encodeURIComponent(x.prompt)+"?width="+(w||768)+"&height="+(w||768)+"&nologo=true":"")};
+var imgP=function(x,w){return x&&x.image&&U(x.image)?U(x.image):""};
 B.place=B.location=B.directions=B.nav=B.map=B.maps=function(c){var q=c.name||c.title||c.label||c.address||c.query;if(!q)return null;return"<p>"+E(q)+(c.address&&c.address!==q?" \u2014 "+E(c.address):"")+"</p>"};
 B.applink=B.app=B.store=function(c){var u=U(c.url||c.link);if(!u)return null;var ios=/apps\.apple\.com|itunes\.apple/i.test(u),and=/play\.google\.com/i.test(u);
  return wrap("applink",'<div class="xe-app"><div class="xe-ai">'+(ios?"":"")+'📱</div><div><b>'+E(c.name||c.title||"App")+'</b><small>'+(ios?"App Store":and?"Google Play":"App")+'</small></div><a class="xw-btn" href="'+E(u)+'" target="_blank" rel="noopener">Open app in '+(ios?"App Store":and?"Google Play":"store")+'</a></div>',c)};
