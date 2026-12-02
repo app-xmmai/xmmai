@@ -151,3 +151,11 @@ body.so #side{transform:none}body.so #sbk{opacity:1;pointer-events:auto}
 .lgg{font:inherit;font-weight:700;background:var(--or);color:#1b1a19;border:0;border-radius:10px;padding:13px;cursor:pointer;font-size:14px}
 .lgi{font:inherit;font-size:12px;background:none;border:0;color:var(--dim);cursor:pointer;text-decoration:underline}
 .lgx{position:absolute;right:0;top:-6px;background:none;border:0;color:var(--dim);font:inherit;font-size:20px;cursor:pointer;padding:4px 8px}
+
+/* v536: search button, greyed states */
+#srch{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--ln);background:none;color:var(--tx);cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent;transition:opacity .15s,border-color .15s,color .15s}
+#srch:hover{border-color:var(--or);color:var(--or)}
+#srch.on{border-color:var(--or);color:#1b1a19;background:var(--or)}
+#plus.off,#srch.off{opacity:.3;filter:grayscale(1);cursor:not-allowed}
+#plus.off:hover,#srch.off:hover{border-color:var(--ln);color:var(--tx)}
+@media(max-width:820px){#srch{width:36px;height:36px}}
