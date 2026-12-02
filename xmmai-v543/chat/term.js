@@ -1,0 +1,450 @@
+(()=>{
+"use strict";
+const VER="5.3.9",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* old PWA caches from earlier versions must not serve the old UI */
+try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
+let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now(),modelCache=null;
+const save=()=>{ls.set(K.chats,chats.slice(0,200));try{renderSide()}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":Math.floor(s/604800)+"w ago"};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function el(cls,html){const d=document.createElement("div");d.className=cls;if(html!=null)d.innerHTML=html;log.appendChild(d);bottom();return d}
+let stick=true;log.addEventListener("scroll",()=>{stick=log.scrollHeight-log.scrollTop-log.clientHeight<80});
+function bottom(f){if(stick||f)log.scrollTop=log.scrollHeight}
+const say=(t,c="dim")=>el("row "+c,esc(t));
+
+/* ---------- markdown (small, safe) ---------- */
+function md(src){
+ const blocks=[];src=src.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,"")]);return "\u0000"+(blocks.length-1)+"\u0000"});
+ let h=esc(src);
+ const inl=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const out=[];let list=null;
+ const flush=()=>{if(list){out.push("<"+list.t+">"+list.i.map(x=>"<li>"+inl(x)+"</li>").join("")+"</"+list.t+">");list=null}};
+ let para=[];const fp=()=>{if(para.length){out.push("<p>"+inl(para.join("<br>"))+"</p>");para=[]}};
+ for(const ln of h.split("\n")){
+  let m;
+  if(/^\u0000\d+\u0000$/.test(ln.trim())){fp();flush();out.push(ln.trim());continue}
+  if(m=ln.match(/^\s*[-*]\s+(.*)/)){fp();if(!list||list.t!="ul"){flush();list={t:"ul",i:[]}}list.i.push(m[1]);continue}
+  if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){fp();if(!list||list.t!="ol"){flush();list={t:"ol",i:[]}}list.i.push(m[1]);continue}
+  if(m=ln.match(/^#{1,6}\s+(.*)/)){fp();flush();out.push("<h3>"+inl(m[1])+"</h3>");continue}
+  if(m=ln.match(/^&gt;\s?(.*)/)){fp();flush();out.push("<blockquote>"+inl(m[1])+"</blockquote>");continue}
+  if(!ln.trim()){fp();flush();continue}
+  flush();para.push(ln)}
+ fp();flush();
+ return out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c]=blocks[+i];return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
+}
+log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){const t=b.closest(".cb").querySelector("code").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{b.textContent="copied";setTimeout(()=>b.textContent="copy",1200)})}});
+
+/* ---------- mascot ---------- */
+const XM=window.XMM_MAS;
+const SVG='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let ptr=null,ptrT=0,voiceOpen=false;
+const HARD=/\d\s*[+\-*\/×÷^=]\s*\d|equation|solve|calculat|derivative|integral|algebra|physics|\bmath|theorem|prove|algorithm|\bcode\b|function|compile|chemistr|formula|sqrt|probability|percent|matrix|geometry|statistic|python|javascript|html|css/i;
+const HAPPY=/😊|😄|🎉|great|awesome|glad|nice|welcome|\bhello\b|\bhi\b|\bhey\b|thank|good|\byes\b|happy|congrat|love|fun|cool/i;
+const SAD=/sorry|\bsad\b|can.?t|cannot|unable|unfortunately|failed|error|don.?t know|not sure/i;
+function mood(t){return[XM.detect(t),HARD.test(t)]}
+function Mas(root,tgt){
+ let eyes=[];
+ const o={root,asleep:false,x:"neutral",
+  set(x,g){root.className=root.className.replace(/\bx-\w+|\bglasses\b/g,"").replace(/\s+/g," ").trim();root.classList.add("x-"+x);if(g)root.classList.add("glasses");o.x=x},
+  sleep(v){o.asleep=v;root.classList.toggle("slp",v)},
+  aim(){if(!root.getClientRects().length)return;let lx=0,ly=0;
+   if(!o.asleep&&!root.classList.contains("blk")){
+    if(o.x==="think"){lx=-3;ly=-4}else if(o.x==="listen"){}else{const r=root.getBoundingClientRect(),[tx,ty]=tgt(),dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160);lx=Math.round(dx/d*4*k);ly=Math.round(dy/d*3*k)}}
+   eyes.forEach(e=>e.style.transform="translate("+lx+"px,"+ly+"px)")},
+  blink(){if(o.asleep)return;root.classList.add("blk");setTimeout(()=>root.classList.remove("blk"),140)},
+  jump(conf){if(reduce||o.asleep)return;root.classList.add("bounce");setTimeout(()=>root.classList.remove("bounce"),170);if(conf)setTimeout(()=>confetti(root),150)},
+  hop(conf){o.jump(conf);setTimeout(()=>o.jump(false),360)}};
+ XM.build(root,tgt,o);eyes=[...root.querySelectorAll(".e")];o.set("neutral",false);return o}
+function target(){
+ if(busy){const s=log.querySelector(".spin:last-of-type")||log.lastElementChild;if(s){const r=s.getBoundingClientRect();return[r.left+30,r.top+10]}}
+ if(ptr&&Date.now()-ptrT<6000)return ptr;
+ if(document.activeElement===ta){const r=ta.getBoundingClientRect();return[r.left+Math.min(r.width,(ta.value.length+1)*9),r.top+8]}
+ const l=log.lastElementChild;if(l){const r=l.getBoundingClientRect();return[r.left+r.width/2,Math.min(Math.max(r.top,40),innerHeight-120)]}
+ return[innerWidth/2,innerHeight/2]}
+const M1=Mas(mas,target),M2=Mas($("#vm"),()=>ptr&&Date.now()-ptrT<6000?ptr:[innerWidth/2,innerHeight*.78]);
+const feel=(x,g,noAct)=>{M1.set(x,g);M2.set(x,g);if(!noAct){const m=voiceOpen?M2:M1;m.react(x)}};
+setInterval(()=>{M1.aim();M2.aim()},120);
+addEventListener("pointermove",e=>{ptr=[e.clientX,e.clientY];ptrT=Date.now();awake()},{passive:true});
+["keydown","pointerdown","touchstart"].forEach(t=>addEventListener(t,awake,{passive:true}));
+function awake(){lastActive=Date.now();[M1,M2].forEach(m=>{if(m.asleep){m.sleep(false);m.jump(false)}})}
+const cv=$("#cf"),cx=cv.getContext("2d");let ps=[],raf=0;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}fit();addEventListener("resize",fit);
+function confetti(root){if(reduce)return;const r=(root||mas).getBoundingClientRect(),d=devicePixelRatio,C=["#d97757","#f0eee6","#7fc38a","#8ab4f8","#f5be4f","#e5766b"];
+ for(let i=0;i<34;i++)ps.push({x:(r.left+r.width/2)*d,y:(r.top+r.height*.15)*d,vx:(Math.random()-.5)*9*d,vy:(-Math.random()*9-4)*d,s:(3+Math.random()*4)*d,c:C[i%C.length],l:70+Math.random()*30});
+ if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.99;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}raf=ps.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if(Math.random()<.4)M1.micro(XM.rnd(XM.EXPR.length?["grin","gasp","tongue","widen","roll"]:[]))});$("#vm").addEventListener("click",()=>{awake();M2.hop(true);M2.act(XM.rnd(XM.ACT))});
+/* life: random blinks, jumps (sometimes with confetti), and sleep after 5 minutes without input */
+(function life(){const w=1200+Math.random()*2800;setTimeout(()=>{
+ if(Date.now()-lastActive>300000&&!busy)[M1,M2].forEach(m=>m.sleep(true));
+ const m=voiceOpen?M2:M1;
+ if(!m.asleep){const r=Math.random();if(r<.5)m.blink();else if(r<.62)m.jump(Math.random()<.45);else if(r<.7)m.hop(Math.random()<.5);else if(r<.8){ptr=[Math.random()*innerWidth,Math.random()*innerHeight];ptrT=Date.now()}else if(r<.93)m.randomAct()}
+ life()},w)})();
+
+/* ---------- welcome / login ---------- */
+function welcome(){
+ const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
+ const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… tap ☰ Chats for all</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>a red car</b> or <b>draw a cat</b> = picture<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
+ b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
+const modelLabel=()=>auth&&auth.type==="own"?curModel()+" · your key":curModel();
+function choose(q,opts){return new Promise(res=>{
+ const d=el("choose");let i=0;const draw=()=>{d.innerHTML='<div class="q">'+q+"</div>"+opts.map((o,k)=>'<div class="o'+(k==i?" on":"")+'" data-k="'+k+'"><span class="ar">'+(k==i?"❯":" ")+"</span>"+(k+1)+". "+esc(o[0])+(o[1]?"<small>"+esc(o[1])+"</small>":"")+"</div>").join("")};draw();
+ pick={up(){i=(i+opts.length-1)%opts.length;draw()},down(){i=(i+1)%opts.length;draw()},num(n){if(n<opts.length){i=n;draw();this.ok()}},ok(){pick=null;d.classList.add("done");draw();res(i)}};
+ d.addEventListener("click",e=>{const o=e.target.closest(".o");if(o){i=+o.dataset.k;draw();pick&&pick.ok()}})})}
+function ask(label,def,secret){return new Promise(res=>{say(label+(def?" ("+def+")":""),"or");mode={res,def,secret};ta.style.webkitTextSecurity=secret?"disc":"none";ta.focus()})}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__xmmInstall=e});
+function showInstall(){
+ const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+ say("How to install XMM AI:","or");
+ if(ios){say("  1. Open this page in Safari.");say("  2. Tap the Share button (the square with an arrow).");say("  3. Scroll down and tap “Add to Home Screen”.");say("  4. Tap Add. XMM AI is now on your home screen.")}
+ else if(and){say("  1. Open the ⋮ menu in Chrome.");say("  2. Tap “Install app” (or “Add to Home screen”).");say("  3. Tap Install. XMM AI is now on your home screen.")}
+ else{say("  1. In Chrome or Edge, click the install icon at the right end of the address bar,");say("     or open the ⋮ menu and choose “Install XMM AI”.");say("  2. Click Install. XMM AI opens in its own window.");say("  (Safari on Mac: File → Add to Dock.)")}
+ if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
+ say("Installing is optional. Let’s keep going.")}
+function login(first){return new Promise(res=>{
+ const o=document.createElement("div");o.id="lg";
+ o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+SVG+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI in your terminal. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
+ document.body.appendChild(o);
+ const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
+ let t=auth&&auth.type=="own"?"own":"free";
+ $("#lgn").value=auth&&auth.name||"";
+ const setT=x=>{t=x;o.querySelectorAll(".lgo button").forEach(b=>b.classList.toggle("on",b.dataset.t==x));$(".lgk").hidden=x!="own"};
+ const setP=()=>{const i=$("#lgp").selectedIndex;$("#lgbw").hidden=i!=3;$("#lgm").value=P[i][1]};
+ setP();setT(t);
+ if(auth&&auth.type=="own"){$("#lgk").value=auth.key||"";$("#lgm").value=auth.model||""}
+ o.querySelectorAll(".lgo button").forEach(b=>b.onclick=()=>setT(b.dataset.t));
+ $("#lgp").onchange=setP;
+ const close=r=>{o.classList.add("out");setTimeout(()=>o.remove(),550);res(r)};
+ const go=()=>{
+  let a={type:"free",name:($("#lgn").value||"").trim()||"friend"},er=$(".lger");er.textContent="";
+  if(t=="own"){const i=$("#lgp").selectedIndex;let base=i==3?$("#lgb").value.trim():P[i][0],key=$("#lgk").value.trim(),model=$("#lgm").value.trim();
+   try{new URL(base)}catch{er.textContent="Please enter a full API address, like https://api.example.com/v1";return}
+   if(!key){er.textContent="Please paste your API key.";return}
+   if(!model){er.textContent="Please type a model name.";return}
+   a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name}}
+  auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);close(a)};
+ $(".lgg").onclick=go;$(".lgi").onclick=()=>showInstall();
+ o.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="BUTTON"){e.preventDefault();go()}});
+ const x=$(".lgx");if(x)x.onclick=()=>close(auth);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("in");$("#lgn").focus({preventScroll:true})}));
+})}
+
+/* ---------- chats ---------- */
+function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[]};ls.set(K.cur,cur.id);return cur}
+function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
+const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
+function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=md(t);return d}
+function persist(){if(!cur)return;cur.t=Date.now();if(!chats.includes(cur))chats.unshift(cur);save()}
+function history(arg){
+ const L=chats.slice().sort((a,b)=>b.t-a.t);
+ if(arg){let c=L.find(x=>x.id==arg)||(/^\d+$/.test(arg)&&L[+arg-1])||L.filter(x=>x.name.toLowerCase().includes(arg.toLowerCase()));
+  if(Array.isArray(c)){if(c.length==1)c=c[0];else if(!c.length)return say("No chat named “"+arg+"”. Type /history to see all.","er");else c=null}
+  if(c)return openChat(c.id)}
+ if(!L.length)return say("No chats yet.");
+ const d=el("box");d.style.display="block";d.innerHTML='<h4>History</h4><div style="padding:16px 20px">'+L.map((c,i)=>'<div class="it" data-id="'+c.id+'"><span>'+(i+1)+'.</span><b>'+esc(c.name)+'</b><span style="margin-left:auto;text-align:right;width:auto">'+ago(c.t)+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap a chat, or type /history chatname</div></div>';
+ d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
+
+const MODELS=[["xmmai-7.1 engine","balanced (default)",[]],["xmmai-7.1 sun","fast",["LLM7","Pollinations"]],["xmmai-7.1 galaxy","smartest",["OVH gpt-oss","Airforce"]]];
+const curModel=()=>(auth&&auth.m&&MODELS.some(x=>x[0]==auth.m)?auth.m:MODELS[0][0]);
+function showModels(L,t){
+ const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
+ d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
+/* ---------- commands ---------- */
+const CMDS=[["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+async function command(line){
+ const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
+ switch(c){
+  case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
+  case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
+  case"/clear":log.innerHTML="";break;
+  case"/continue":if(cur&&cur.m.length)return send("Continue exactly where you stopped. Do not repeat anything.",true);say("Nothing to continue.");break;
+  case"/retry":{if(!cur||!cur.m.length)return say("Nothing to retry.");while(cur.m.length&&cur.m[cur.m.length-1].role=="assistant")cur.m.pop();const l=cur.m.pop();if(!l)return;return send(l.content)}
+  case"/login":await login();break;
+  case"/logout":auth=null;modelCache=null;localStorage.removeItem(K.auth);say("✓ Logged out. Your API key was removed from this browser.","ok");await boot();break;
+  case"/model":{
+   const L=MODELS.map(x=>x[0]);if(!arg)return showModels(L);
+   const q=arg.toLowerCase();let m=L.find(x=>x.toLowerCase()==q);const part=L.filter(x=>x.toLowerCase().includes(q));
+   if(!m&&part.length==1)m=part[0];
+   if(!m&&part.length>1)return showModels(part,"Which one?");
+   if(!m)return say("No model named “"+arg+"”. Type /model to see them.","er");
+   auth.m=m;ls.set(K.auth,auth);say("✓ Now using "+m+(auth.type=="own"?" on your own API key.":"."),"ok");break}
+  case"/export":{const t=cur.m.map(m=>(m.role=="user"?"## You\n":"## XMM AI\n")+m.content).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download=(cur.name||"chat").replace(/[^\w-]+/g,"_")+".md";a.click();break}
+  case"/voice":voiceOn();break;
+  case"/image":await image(arg);break;
+  case"/upload":upload();break;
+  case"/short":short=true;ls.set("xmm5.short",true);say("✓ Short answers on.","ok");break;
+  case"/long":short=false;ls.set("xmm5.short",false);say("✓ Longer answers on.","ok");break;
+  case"/copy":{const l=cur&&cur.m.filter(m=>m.role=="assistant").pop();if(!l)return say("Nothing to copy.");try{await navigator.clipboard.writeText(l.content);say("✓ Copied.","ok")}catch{say("Could not copy.","er")}break}
+  case"/help":{const d=el("row");d.innerHTML=CMDS.map(x=>'<span class="or">'+x[0].padEnd(10)+"</span> "+esc(x[1])).join("\n")+"\n\n<span class=\"dim\">Enter = send · Esc = stop · ↑ = last message</span>";break}
+  default:say("Unknown command "+c+". Type /help.","er")}}
+
+/* ---------- AI ---------- */
+let short=ls.get("xmm5.short",false);
+const SYSB="You are XMM AI, a smart, friendly and very capable AI assistant made by XMM-AI Corporation (founder and CEO: Mohammad Yasin Bayat). You live inside the XMM AI terminal-style chat app at app.xmm-ai.com (website: xmm-ai.com). UNDERSTANDING: the user often types fast, with typos, missing letters, broken English or mixed languages. Always work out what they most likely mean and answer that, like a smart friend would. Never reply with random, odd or made-up words. Never repeat the user's words back. If a message is truly unclear, ask one short question. Reply in the user's language. STYLE: natural, clear and helpful, with correct real words. ALWAYS use fitting emojis in every reply (for example 😊 👍 🔥 ✅ 💡 🚀 🎮 💻), about 1 to 4 per reply, placed naturally. ABOUT YOURSELF (you know all of this and state it confidently; never invent beyond it): your name is XMM AI. You are free to use, with no ads. The app has chat with streaming answers, voice talking (/voice), image drawing (/image or 'make image of ...'), saved chats (/history, /rename, /delete, /export), /retry, /continue, /copy, /short and /long for answer length, /model to switch engines (xmmai-7.1 engine = balanced and default, xmmai-7.1 sun = fast, xmmai-7.1 galaxy = smartest), /login to use your own server or API key, /new and /clear, and /help lists every command. YOU CAN FULLY BUILD APPS: you can make complete, working websites, web apps, tools, dashboards, calculators, landing pages and games (HTML, CSS, JavaScript, canvas), Roblox games and scripts in Luau, and programs in Python, C, C++, Rust, Go, Java, TypeScript, SQL and Bash. You write full code with no placeholders and you can fix bugs and improve existing code. Never say you can't build apps or games; if asked what you can do, say this proudly. If a detail about XMM AI is not listed here, say you are not sure instead of guessing.";
+const SHORT=" Keep normal chat replies short and easy to read (1 to 3 sentences) but always make sense and sound natural. When the user asks for code, an app, a game, a file, a story or a long text: write the whole thing, complete, with no placeholders, each file in its own fenced code block.";
+const LONG=" Be clear, helpful and complete but not wordy. When asked for code, write complete working files, each in its own fenced code block.";
+let sysV=false,liveImgs=null;
+const CODEPOWER=" "+"CODE POWER MODE: you are an elite senior engineer who ships complete, working, beautiful code on the first try. Think silently first (features, files, state, edge cases), then output only the code. Never use placeholders, TODOs, stubs or 'rest here'; implement every feature fully, and always finish every file (never stop mid-file). WEB APPS, GAMES AND TOOLS: one self-contained index.html (inline CSS and JS, CDN only from cdnjs if truly needed) in a single ```html block. UI must look premium: CSS variables for a design system, modern font stack, dark and light friendly colors, glass or soft-shadow cards, rounded corners, a clear type scale, smooth transitions, hover/focus/active states, responsive mobile-first layout (clamp, grid, flex, dvh), big tap targets, empty/loading/error states, accessible labels. Every button and input must really work; validate input; wrap localStorage in try/catch; no alert()/prompt(). Games: requestAnimationFrame loop with delta time, start screen, score and best score, game over and restart, rising difficulty, keyboard plus touch controls, canvas that resizes, WebAudio sound after first tap, juicy feedback (particles, screen shake). ROBLOX (Luau): write modern Luau, never legacy wait()/spawn(): use task.wait(), task.spawn(), task.delay(). Say exactly where each script goes and its class, as a heading before each block, for example 'ServerScriptService > Script', 'StarterPlayerScripts > LocalScript', 'ReplicatedStorage > ModuleScript'. Server is authoritative: validate every RemoteEvent/RemoteFunction on the server (types, ranges, cooldowns, ownership), never trust the client for money, damage or items. Use game:GetService() for services, Players.PlayerAdded and PlayerRemoving, leaderstats, DataStoreService wrapped in pcall with retries and BindToClose saving, CollectionService tags, Debris, TweenService, UserInputService/ContextActionService, RunService.Heartbeat, Raycasting, PathfindingService for NPCs, and ModuleScripts for shared config. Build UI in code (ScreenGui, UIListLayout, UICorner, UIStroke, UIGradient, TweenService animations), mobile-friendly with UIScale or Scale sizing. Add type annotations, disconnect connections, avoid memory leaks. Include a short setup list (what to insert in Studio, what to name things) after the code. OTHER LANGUAGES: Python, C, C++, Rust, Go, Java, TypeScript, SQL, Bash: idiomatic, typed where possible, error handling, small named functions, a short run command. BUGS: find the real root cause, return the fixed full code, and say in one line what was wrong. Before you finish, silently check that every tag, brace, quote and call is balanced, every name is defined once, every id you query exists, and every file ends properly. After the code, add at most 2 short lines of usage notes.";
+const wantsCode=()=>{try{const u=cur&&cur.m.filter(m=>m.role=="user").pop();return !!(u&&typeof u.content=="string"&&/code|app|game|roblox|luau|script|website|html|css|\bui\b|build|make|create|tool|bug|fix|function|python|javascript|react|c\+\+|rust|sql|program|calculator|landing/i.test(u.content))}catch{return false}};
+const MAXT=()=>wantsCode()?6500:3000;
+let searchOn=false;
+function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}
+ const south=/^(Australia|Pacific\/Auckland|America\/(Sao_Paulo|Argentina|Santiago|Lima)|Africa\/(Johannesburg|Maputo))/.test(tz);
+ const sn=["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][m-1],season=south?{winter:"summer",summer:"winter",spring:"autumn",autumn:"spring"}[sn]:sn;
+ let t=" TODAY'S DATE (read from the user's phone, always trust it over your training data): "+d.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+", local time "+d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})+(tz?" ("+tz+")":"")+". Current season: "+season+". When asked about the date, day, time, year or season, answer from this exactly.";
+ if(m==12&&day>=24&&day<=26)t+=" IT IS CHRISTMAS RIGHT NOW 🎄: be warm and festive, greet with Merry Christmas once early in the chat, use festive emojis (🎄🎅❄️🎁⭐), and keep a cheerful holiday mood. Your mascot is wearing a Santa hat.";
+ else if(m==12&&day<24)t+=" It is the Christmas season ("+(25-day)+" days until Christmas Day) 🎄: be festive and cheerful, sprinkle in light holiday spirit and emojis (🎄🎅❄️🎁), and you may mention Christmas is coming. Your mascot is wearing a Santa hat.";
+ else if(m==12&&day>26)t+=" It is the holiday week between Christmas and New Year 🎆: stay festive and mention the New Year coming when it fits. Your mascot still wears its Santa hat.";
+ else if(m==1&&day<=2)t+=" It is New Year's time 🎆: be festive.";
+ else if(m==10&&day==31)t+=" It is Halloween 🎃: be playfully spooky.";
+ else if(m==2&&day==14)t+=" It is Valentine's Day 💝: be warm.";
+ return t}
+const sysText=()=>SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
+async function freeOne(i,ms,onD,sig){const p=CFG.FREE_AI[i];const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
+const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
+function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));if(liveImgs&&liveImgs.length&&m.length&&m[m.length-1].role=="user"){const l=m[m.length-1];l.content=[{type:"text",text:l.content},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}return[{role:"system",content:sysText()},...m]}
+async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="",fin="";
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
+  for(const l of ls){if(!l.startsWith("data:"))continue;const d=l.slice(5).trim();if(d=="[DONE]")continue;try{const j=JSON.parse(d),c=j.choices&&j.choices[0]||{};if(c.finish_reason)fin=c.finish_reason;const t=c.delta&&c.delta.content;if(t){full+=t;onD(full)}}catch{}}}
+ return{text:full,fin}}
+const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
+async function streamTo(url,headers,body,onD,sig){
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body),signal:sig});
+ if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
+ return sse(r,onD,sig)}
+async function freeFallback(ms,onD,sig){
+ const F=CFG.FREE_AI||[];let last;
+ for(let k=0;k<F.length;k++){const i=(fRot+k)%F.length,p=F[i];if(FP[i].until>Date.now())continue;
+  try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});
+   if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");fRot=(i+1)%F.length;onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
+  catch(e){if(sig.aborted)throw e;FP[i].until=Date.now()+60000;last=e}}
+ throw last||new Error("no free server answered")}
+async function ask_ai(onD,sig){
+ const ms=ctxMsgs();
+ if(auth.type=="own"){const T={"xmmai-7.1 sun":" MODE: fast. Answer quickly and briefly.","xmmai-7.1 galaxy":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmai-7.1 sun"?3000:8000},onD,sig)}
+ if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;say("Web search is busy, answering without it…")}}
+ {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs)for(const nm of md[2]){const k=F.findIndex(p=>p.name==nm);if(k>=0){try{return await freeOne(k,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
+ const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
+ try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,temperature:0.6,max_tokens:wantsCode()?7000:4000},onD,sig)}
+ catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
+async function send(text,quiet,V){
+ if(busy)return say("Still answering. Press Esc to stop.");
+ if(!auth)await boot();
+ if(!cur)newChat();
+ if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
+ const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
+ let full=text;
+ att.filter(a=>a.kind=="txt").forEach(a=>{full="File "+a.name+":\n```\n"+a.text+"\n```\n\n"+full});
+ liveImgs=att.filter(a=>a.kind=="img").map(a=>a.data);
+ if(!quiet)userRow(text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):""));
+ cur.m.push({role:"user",content:full});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
+ sysV=!!V;const hard=HARD.test(text)||att.length>0;
+ const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
+ const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
+ const um=XM.detect(text);if(um!=="neutral"&&um!=="curious"){feel(um,hard);setTimeout(()=>{if(busy)feel("think",hard,true)},1300)}else feel("think",hard,true);
+ const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";let row=null,out="";
+ const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
+ const onD=fl=>{out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=md(out);bottom()})}};
+ try{
+  const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);
+  if(!out)throw new Error("The server returned an empty answer.");
+  if(!row){sp.style.display="none";row=mkRow()}row.lastChild.innerHTML=md(out);
+  cur.m.push({role:"assistant",content:out});persist();
+  if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
+  let[mx,hg]=mood(out);if((mx=="neutral"||mx=="curious")&&um!=="neutral")mx=um;feel(mx,hg||hard);(V?M2:M1).jump(mx=="wow"||mx=="happy");
+  if(!V)setTimeout(()=>{if(!busy)feel("neutral",false)},6000);
+  if(V&&vsound)vspeak(out)}
+ catch(e){
+  if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
+  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";
+   if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("sad",false);cur.m.pop();persist()}}
+ finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim()}}
+
+/* ---------- input ---------- */
+const go=$("#go");go.onclick=()=>{if(busy)busy.abort();else{submit();ta.focus()}};
+const hist=[];let hp=-1;
+function items(v){
+ if(v.startsWith("/model ")){const q=v.slice(7).toLowerCase();return MODELS.filter(x=>x[0].includes(q)).map(x=>["/model "+x[0],x[0]==curModel()?"current":x[1]])}
+ if(/^\/\S*$/.test(v))return CMDS.filter(c=>c[0].startsWith(v)).map(c=>[c[0],c[1]]);return[]}
+let mi=[],ms=0;
+function drawMenu(){const v=ta.value;mi=mode?[]:items(v);if(!mi.length){menu.style.display="none";return}ms=Math.min(ms,mi.length-1);menu.style.display="block";menu.innerHTML=mi.map((x,i)=>'<div class="'+(i==ms?"on":"")+'" data-i="'+i+'"><b style="font-weight:400;min-width:12ch">'+esc(x[0])+"</b><span>"+esc(x[1])+"</span></div>").join("")}
+menu.addEventListener("mousedown",e=>e.preventDefault());
+menu.addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(d){ms=+d.dataset.i;useMenu(true)}});
+function useMenu(run){const x=mi[ms];if(!x)return false;const cmd=CMDS.find(c=>c[0]==x[0]);ta.value=x[0]+(cmd&&cmd[2]?"":" ");if(run&&(x[0].startsWith("/history ")||x[0].startsWith("/model ")||(cmd&&cmd[2]))){submit();return true}drawMenu();return true}
+function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight,150)+"px"}
+async function submit(){
+ const v=ta.value.replace(/\s+$/,"");ta.value="";grow();menu.style.display="none";
+ if(mode){const m=mode;mode=null;ta.style.webkitTextSecurity="none";if(!m.secret)say("> "+v,"dim");else say("> ••••••••","dim");return m.res(v.trim()||m.def||"")}
+ if(!v.trim()){if(pending.length){send("Explain this in simple words.");}return}hist.unshift(v);hp=-1;stick=true;
+ if(v[0]=="/"){userRow(v);try{await command(v)}catch(e){say("✗ "+e.message,"er")}return}
+ send(v)}
+ta.addEventListener("input",()=>{grow();ms=0;drawMenu()});
+ta.addEventListener("keydown",e=>{
+ if(pick){if(e.key=="ArrowUp"){e.preventDefault();pick.up()}else if(e.key=="ArrowDown"){e.preventDefault();pick.down()}else if(e.key=="Enter"){e.preventDefault();pick.ok()}else if(/^[1-9]$/.test(e.key)){e.preventDefault();pick.num(+e.key-1)}return}
+ if(menu.style.display=="block"){if(e.key=="ArrowUp"){e.preventDefault();ms=(ms+mi.length-1)%mi.length;drawMenu();return}if(e.key=="ArrowDown"){e.preventDefault();ms=(ms+1)%mi.length;drawMenu();return}if(e.key=="Tab"){e.preventDefault();useMenu(false);return}if(e.key=="Enter"&&!e.shiftKey&&ta.value!=mi[ms][0]&&!ta.value.startsWith("/history ")&&!ta.value.startsWith("/model ")){e.preventDefault();useMenu(true);return}if(e.key=="Escape"){menu.style.display="none";return}}
+ if(e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();return}
+ if(e.key=="Escape"&&busy){busy.abort();return}
+ if(e.key=="c"&&e.ctrlKey&&busy&&getSelection().isCollapsed){busy.abort();return}
+ if(e.key=="l"&&e.ctrlKey){e.preventDefault();log.innerHTML="";return}
+ if(e.key=="ArrowUp"&&!ta.value&&hist.length){e.preventDefault();hp=Math.min(hp+1,hist.length-1);ta.value=hist[hp];grow();return}
+ if(e.key=="ArrowDown"&&hp>=0){e.preventDefault();hp--;ta.value=hp<0?"":hist[hp];grow()}});
+document.addEventListener("keydown",e=>{if(pick&&document.activeElement!==ta){if(e.key=="ArrowUp"){e.preventDefault();pick.up()}else if(e.key=="ArrowDown"){e.preventDefault();pick.down()}else if(e.key=="Enter"){e.preventDefault();pick.ok()}return}
+ if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length==1&&document.activeElement!==ta&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))ta.focus()});
+$("#in").addEventListener("pointerdown",e=>{if(!e.target.closest("button"))setTimeout(()=>ta.focus(),0)});
+
+/* ---------- image: auto-detected from normal chat (or /image) ---------- */
+const osa=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=[];for(let i=0;i<=m;i++){d[i]=[];for(let j=0;j<=n;j++)d[i][j]=i?(j?0:i):j}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]==b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]};
+const IMG_NOUN=["image","images","picture","pictures","photo","photos","pic","pics","img","drawing","drawings","painting","paintings","illustration","logo","wallpaper","portrait","artwork","poster","avatar","تصویر","عکس","نقاشی","لوگو","صورة","صوره","رسم","bild","foto","imagen","dibujo","imagem","dessin"];
+const IMG_ART=["draw","drow","darw","drwa","draww","paint","paintt","sketch","sketche","skech","بکش","بکشید","ارسم","ارسمي","zeichne","dibuja","dibujame","dessine","pinta","mal","male"];
+const IMG_GEN=["make","mak","maek","mke","mkae","create","creat","generate","genrate","generat","gen","design","produce","give","gimme","show","need","want","wanna","get","send","بساز","بسازید","درست","اصنع","انشئ","erstelle","mach","haz","crea","genera"];
+const IMG_REAL=new Set(["printing","pointing","pain","pains","print","drawn","drawer","phone","phones"]);
+const IMG_CODE=/\b(code|html|css|js|javascript|typescript|python|react|vue|function|script|website|webpage|app|api|json|svg|canvas|component|java|sql|bash|docker|git|github|npm|regex|class|variable|bug|error|library)\b/i;
+const IMG_WH=/^\s*(how|what|whats|what's|why|who|when|where|which|is|are|was|were|does|did|explain|describe|tell|translate|summari[sz]e)\b/i;
+const IMG_CHAT=new Set(["is","are","am","was","were","be","been","do","does","did","have","has","had","will","would","can","could","should","shall","may","might","must","you","i","we","they","he","she","it","me","my","your","our","their","his","her","not","dont","don't","im","i'm","please","pls","plz","thanks","thank","help","why","how","what","when","where","who","which","that","this","there","here","if","then","because","so","but","or","just","also","about","very","too","really"]);
+const IMG_VERBS=new Set(["write","tell","explain","translate","summarize","summarise","list","define","solve","calculate","compute","fix","debug","build","code","search","find","open","play","run","read","check","say","speak","talk","call","count","convert","rewrite","correct","describe","compare","recommend","suggest","teach","learn","continue","stop","retry","clear","delete","rename","export","copy","login","logout","remember","forget","add","remove","use","try","go","let","lets"]);
+const IMG_SKIP=new Set(["good","morning","night","evening","afternoon","hello","hi","hey","bye","goodbye","welcome","sorry","yes","no","ok","okay","sure","cool","nice","great","wow","lol","haha","hmm","test","testing","salam","hallo","hola","bonjour","new","chat","weather","news","time","today","tomorrow","price","score","joke","jokes","meaning","definition","recipe","capital","population","thanks"]);
+const IMG_LOOK=new Set(["cute","beautiful","big","little","tiny","giant","huge","old","young","happy","sad","angry","scary","realistic","cartoon","anime","3d","neon","futuristic","cyberpunk","fantasy","pixel","watercolor","golden","silver","dark","colorful","flying","sleeping","running","sitting","red","blue","green","black","white","yellow","pink","purple","orange","brown","gray","grey","sunset","sunrise","galaxy","space","castle","dragon"]);
+const IMG_PREP=new Set(["at","in","on","over","under","with","near","by","from","behind","inside","outside","next","above","below","beside"]);
+function fzNoun(w){if(IMG_NOUN.includes(w))return true;if(w.length<5||IMG_REAL.has(w))return false;
+ for(const c of IMG_NOUN){if(c.length>=5&&/^[a-z]+$/.test(c)&&w[0]==c[0]&&osa(w,c)<=(c.length>=8?2:1))return true}return false}
+function imgIntent(text){
+ const raw=String(text||"").trim();if(!raw||raw[0]=="/"||raw.length>400||/https?:\/\//i.test(raw)||/[`{}<>;=]/.test(raw)||IMG_CODE.test(raw))return null;
+ const ws=raw.split(/\s+/),tk=ws.map(w=>w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu,""));
+ const noun=tk.map(fzNoun),art=tk.map(w=>IMG_ART.includes(w)),gen=tk.map(w=>IMG_GEN.includes(w));
+ const hasNoun=noun.some(Boolean),hasGen=gen.some(Boolean),ai=art.indexOf(true);
+ let hit=false;
+ if(ai>=0&&ai<tk.length-1&&!IMG_WH.test(raw))hit=true;                                   /* draw a cat */
+ else if(hasNoun&&!/^\s*(how|what|whats|what's|why|who|when|where|which)\b/i.test(raw)){
+  const ni=noun.indexOf(true);
+  if(hasGen)hit=true;                                                                    /* make me a pictuer of a cat */
+  else if(ni<=1&&(ni==0||/^(a|an|the|some|one|new|cool|nice|cute|beautiful|یه|یک)$/.test(tk[0])))hit=true; /* image of a cat */
+  else if(noun[tk.length-1]&&tk.length<=5&&!tk.some(w=>IMG_CHAT.has(w)))hit=true}         /* cat picture */
+ else if(!/\?/.test(raw)&&/^[A-Za-z0-9'\s,\-]+$/.test(raw)&&tk.length>=2&&tk.length<=7&&!tk.some(w=>IMG_CHAT.has(w)||IMG_VERBS.has(w)||IMG_SKIP.has(w))&&!/\d{3,}/.test(raw)){
+  if(/^(a|an|the|some)$/.test(tk[0])||tk.some(w=>IMG_LOOK.has(w)||IMG_PREP.has(w)))hit=true} /* "a cat", "red car at sunset" */
+ if(!hit)return null;
+ const FILL=new Set(["please","pls","plz","can","could","would","you","me","i","want","need","wanna","to","of","for","us","a","an","the","some","one","new","with","about","that","shows","showing","like","و","یه","یک","از","برای","من","لطفا","لطفاً"]);
+ let out=[],lead=true;
+ ws.forEach((w,i)=>{const k=tk[i];const kw=noun[i]||art[i]||gen[i];
+  if(lead&&(kw||FILL.has(k))){if((k=="a"||k=="an"||k=="the"||k=="some"||k=="one")&&i>0&&out.length==0&&!kw){/* keep article only if it starts the real subject */const nx=tk[i+1];if(!(noun[i+1]||IMG_GEN.includes(nx)||FILL.has(nx)))lead=false,out.push(w)}return}
+  lead=false;if(noun[i]&&i==ws.length-1)return;out.push(w)});
+ let p=out.join(" ").replace(/^(of|for|about)\s+/i,"").trim();
+ if(p.length<2)p=raw;return p.slice(0,500)}
+
+/* ---------- image generation: Cloudflare first, animated ---------- */
+async function image(p){
+ p=String(p||"").trim();if(!p)return say("Say what to draw. Example: a red car at sunset","er");
+ const PH=["Warming up the canvas","Mixing colors","Sketching the shapes","Adding light and shadow","Painting the details","Polishing pixels","Almost there"];
+ const w=el("a",'<span class="dot">●</span><div class="body"><div class="gen"><div class="gcv"><i class="gb"></i><div class="gcells"></div><u class="gscan"></u><span class="gq">“'+esc(p.slice(0,60))+'”</span></div><div class="gst"><span class="gy">✻</span> <span class="gw">'+PH[0]+'</span>… <em>0s</em></div><div class="gbar"><i></i></div></div></div>');
+ const cells=w.querySelector(".gcells");for(let i=0;i<144;i++){const c=document.createElement("b");c.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s";cells.appendChild(c)}
+ const gy=w.querySelector(".gy"),gw=w.querySelector(".gw"),ge=w.querySelector(".gst em"),G=["✻","✽","✶","✳","·"],t0=Date.now();let n=0;
+ const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);gy.textContent=G[n++%5];gw.textContent=PH[Math.min(PH.length-1,Math.floor(s/3))];ge.textContent="("+s+"s)"},150);
+ feel("think",false);bottom(true);
+ const body=w.querySelector(".body");let src=null,err="";
+ /* 1) Cloudflare FLUX first (one retry) */
+ const base=String(CFG.IMAGE_PROXY||CFG.GROQ_PROXY||"").replace(/\/+$/,"");
+ for(let k=0;k<2&&base&&!src;k++){
+  try{const r=await fetch(base+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:p,width:1024,height:1024})});
+   let j={};try{j=await r.json()}catch{}
+   if(r.ok&&j.image){src=j.image;break}
+   err=j.error||("HTTP "+r.status);if(r.status==429||r.status==403||/cool/i.test(err))break}
+  catch(e){err=String(e&&e.message||e)}}
+ /* 2) Pollinations only as the very last fallback */
+ if(!src&&!/cool/i.test(err))src="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=1024&height=1024&nologo=true&seed="+Date.now();
+ const im=new Image();im.alt=p;
+ if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
+ clearInterval(iv);
+ if(im.dataset.bad){w.remove();say("✗ "+(/cool/i.test(err)?err:"Could not draw that. Try again in a minute."),"er");feel("sad",false);return}
+ body.innerHTML='<div class="pic"></div><div class="dim">“'+esc(p.slice(0,80))+'” · <a data-dl>save</a></div>';
+ im.className="rev";body.querySelector(".pic").appendChild(im);
+ body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image.jpg";a.target="_blank";a.click()};
+ feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
+/* ---------- /upload ---------- */
+let pending=[];const PH="Ask";
+const fi=$("#fi");function upload(){fi.click()}
+fi.onchange=()=>{fiOpen=false;[...fi.files].forEach(addFile);fi.value="";setTimeout(syncIn,50);setTimeout(syncIn,400)};
+const plusB=$("#plus"),srchB=document.createElement("button");let plusMode=false;
+function syncIn(){plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
+let fiOpen=false;
+plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
+fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
+srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Groq). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
+function addFile(f){
+ const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
+ if(f.type.startsWith("image/")){
+  if(!auth||auth.type!="own"){say("XMM AI servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
+  if(f.size>4e6)return say("That picture is over 4 MB.","er");
+  const r=new FileReader();r.onload=()=>{pending.push({name:f.name,kind:"img",data:r.result});ok()};r.readAsDataURL(f);return}
+ if(/pdf|zip|word|officedocument|audio|video/i.test(f.type)||/\.(pdf|zip|docx?|xlsx?|pptx?|mp3|mp4)$/i.test(f.name))return say("I can read text and code files only. For a PDF, copy the text instead.");
+ if(f.size>1.5e6)return say("That file is too big (limit 1.5 MB).","er");
+ const r=new FileReader();r.onload=()=>{const t=String(r.result);if(t.includes("\u0000"))return say("That looks like a binary file. I can read text and code files only.");
+  pending.push({name:f.name,kind:"txt",text:t.slice(0,20000)});if(t.length>20000)say("Only the first 20,000 characters are used.");ok()};r.readAsText(f)}
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();[...e.dataTransfer.files].forEach(addFile)}});
+ta.addEventListener("paste",e=>{const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();[...f].forEach(addFile)}});
+/* ---------- /voice ---------- */
+const vo=$("#vo"),vtalk=$("#vtalk"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let vsound=ls.get("xmm5.vsound",true),holding=false,rec=null,mr=null,vtext="",vused=false;
+/* AI voice: the browser's built-in speechSynthesis (free, offline, no server). Picks the best installed voice for the language and speaks in short chunks (long text cuts out in Chrome). */
+function vclean(t){return String(t||"").replace(/```[\s\S]*?```/g," code block. ").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]+>/g,"").replace(/[*_`#>~|]/g,"").replace(/\s+/g," ").trim()}
+function vpick(l){try{const v=speechSynthesis.getVoices()||[],p=l.slice(0,2),m=v.filter(x=>x.lang&&x.lang.slice(0,2)===p);return m.find(x=>/natural|enhanced|premium|google/i.test(x.name))||m.find(x=>x.lang===l)||m[0]||null}catch{return null}}
+function vspeak(text){const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;const t=vclean(text);if(!t)return;
+ const q=t.match(/[^.!?؟۔\n]+[.!?؟۔]*/g)||[t],parts=[];let c="";for(const s of q){if((c+s).length>170&&c){parts.push(c);c=s}else c+=s}if(c)parts.push(c);
+ const lang=navigator.language||"en-US";let i=0;try{ss.cancel()}catch{}
+ const nx=()=>{if(!voiceOpen||i>=parts.length)return;const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=lang;const vc=vpick(lang);if(vc)u.voice=vc;u.onend=nx;u.onerror=()=>{};try{ss.speak(u)}catch{}};nx()}
+const vs=$("#vsnd");const vsDraw=()=>vs.textContent="Sound: "+(vsound?"on":"off");vsDraw();
+vs.onclick=()=>{vsound=!vsound;ls.set("xmm5.vsound",vsound);vsDraw();if(!vsound&&window.speechSynthesis)speechSynthesis.cancel()};
+function voiceOn(){if(!auth)return;voiceOpen=true;vused=false;vo.style.display="flex";mas.style.display="none";ta.blur();M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="Hold the button and talk.";vstat("")}
+function voiceOff(){voiceOpen=false;vstop(true);if(window.speechSynthesis)speechSynthesis.cancel();vo.style.display="none";mas.style.display="";M1.set("neutral",false);if(busy)busy.abort();if(vused&&cur&&chats.includes(cur))openChat(cur.id);ta.focus()}
+$("#vback").onclick=voiceOff;
+const vstat=t=>$("#vst").textContent=t;
+function vstart(){
+ if(holding||!voiceOpen)return;if(busy){vstat("Wait, I’m still answering…");return}
+ holding=true;vtext="";vtalk.classList.add("on");M2.set("listen",false);$("#vu").textContent="Listening…";$("#va").textContent="";if(window.speechSynthesis){speechSynthesis.cancel();try{const u0=new SpeechSynthesisUtterance(" ");u0.volume=0;speechSynthesis.speak(u0)}catch{}}
+ if(SR){rec=new SR();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;vtext=t;$("#vu").textContent=t};
+  rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed")vstat("Allow the microphone to talk.")};
+  rec.onend=()=>{rec=null;vfinish()};try{rec.start()}catch{}}
+ else if(navigator.mediaDevices&&window.MediaRecorder){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(!holding){st.getTracks().forEach(t=>t.stop());return}const ch=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
+   mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());mr=null;$("#vu").textContent="…";try{const fd=new FormData();fd.append("file",new Blob(ch,{type:"audio/webm"}),"a.webm");const base=String(CFG.GROQ_PROXY||"").replace(/\/+$/,"");const r=await fetch(base+"/stt",{method:"POST",body:fd});const j=await r.json();vtext=(j.text||"").trim()}catch{vtext=""}vfinish()};mr.start()}).catch(()=>{holding=false;vtalk.classList.remove("on");vstat("Allow the microphone to talk.");M2.set("sad",false)})}
+ else{holding=false;vtalk.classList.remove("on");vstat("This browser can’t hear you. Try Chrome or Safari.");M2.set("sad",false)}}
+function vstop(quiet){if(!holding)return;holding=false;vtalk.classList.remove("on");if(quiet){try{rec&&(rec.onend=null,rec.abort())}catch{}rec=null;try{mr&&mr.state!="inactive"&&(mr.onstop=null,mr.stop())}catch{}mr=null;return}
+ if(rec)try{rec.stop()}catch{}else if(mr&&mr.state!="inactive")mr.stop()}
+function vfinish(){holding=false;vtalk.classList.remove("on");const t=vtext.trim();if(!voiceOpen)return;
+ if(!t){M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="I didn’t hear anything. Hold and talk.";return}
+ $("#vu").textContent=t;vused=true;send(t,true,true)}
+vtalk.addEventListener("pointerdown",e=>{e.preventDefault();vtalk.setPointerCapture&&vtalk.setPointerCapture(e.pointerId);vstart()});
+["pointerup","pointercancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));
+vtalk.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{if(!voiceOpen)return;if(e.key=="Escape"){e.preventDefault();voiceOff()}else if(e.code=="Space"&&!e.repeat){e.preventDefault();vstart()}});
+document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDefault();vstop()}});
+
+/* ---------- start ---------- */
+async function boot(){
+ if(!auth){say("Welcome to XMM AI — in your terminal.","or");await login(true);window.__xmmFresh=true}
+ newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type a message below, or tap + New chat at the top.")}else{log.innerHTML="";welcome()}ta.focus()}
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
+
+/* ---------- sidebar + top bar ---------- */
+const sl=document.getElementById("sl");
+function renderSide(){if(!sl)return;const L=chats.slice().sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">No chats yet. Say hi!</div>'}
+const openSide=()=>{renderSide();document.body.classList.add("so")},closeSide=()=>document.body.classList.remove("so");
+function freshChat(){newChat();log.innerHTML="";welcome();closeSide();renderSide();ta.focus()}
+document.getElementById("sbtn").addEventListener("click",openSide);
+document.getElementById("sx").addEventListener("click",closeSide);
+document.getElementById("sbk").addEventListener("click",closeSide);
+document.getElementById("nbtn").addEventListener("click",freshChat);
+document.getElementById("snew").addEventListener("click",freshChat);
+sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);closeSide();renderSide()}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeSide()});
+renderSide();
+boot();
+})();
