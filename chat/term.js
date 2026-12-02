@@ -346,23 +346,15 @@ async function image(p){
  const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);gy.textContent=G[n++%5];gw.textContent=PH[Math.min(PH.length-1,Math.floor(s/3))];ge.textContent="("+s+"s)"},150);
  feel("think",false);bottom(true);
  const body=w.querySelector(".body");let src=null,err="";
- /* 1) Cloudflare FLUX first (one retry) */
- const base=String(CFG.IMAGE_PROXY||CFG.GROQ_PROXY||"").replace(/\/+$/,"");
- for(let k=0;k<2&&base&&!src;k++){
-  try{const r=await fetch(base+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:p,width:1024,height:1024})});
-   let j={};try{j=await r.json()}catch{}
-   if(r.ok&&j.image){src=j.image;break}
-   err=j.error||("HTTP "+r.status);if(r.status==429||r.status==403||/cool/i.test(err))break}
-  catch(e){err=String(e&&e.message||e)}}
- /* 2) community fallback (HF FLUX / AI Horde) */
- if(!src&&!/cool/i.test(err)&&window.XMM_COMMUNITY){try{src=await window.XMM_COMMUNITY(p,1024,1024)}catch(e){}}
+ /* SVG only: the text model writes the image as code */
+ try{if(window.XMM_RACE)src=await window.XMM_RACE(p,1024,1024)}catch(e){err=String(e&&e.message||e)}
  const im=new Image();im.alt=p;
  if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
  clearInterval(iv);
  if(im.dataset.bad){w.remove();say("✗ "+(/cool/i.test(err)?err:"Could not draw that. Try again in a minute."),"er");feel("sad",false);return}
  body.innerHTML='<div class="pic"></div><div class="dim">“'+esc(p.slice(0,80))+'” · <a data-dl>save</a></div>';
  im.className="rev";body.querySelector(".pic").appendChild(im);
- body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image.jpg";a.target="_blank";a.click()};
+ body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image.svg";a.target="_blank";a.click()};
  feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
 /* ---------- /upload ---------- */
 let pending=[];const PH="Ask";
