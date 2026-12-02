@@ -355,7 +355,7 @@ async function image(p){
    err=j.error||("HTTP "+r.status);if(r.status==429||r.status==403||/cool/i.test(err))break}
   catch(e){err=String(e&&e.message||e)}}
  /* 2) Pollinations only as the very last fallback */
- if(!src&&!/cool/i.test(err))src="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=1024&height=1024&nologo=true&seed="+Date.now();
+ if(!src&&!/cool/i.test(err))src="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?model=flux&width=1024&height=1024&seed="+Date.now();
  const im=new Image();im.alt=p;
  if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
  clearInterval(iv);
