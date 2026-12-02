@@ -203,7 +203,7 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  else if(m==10&&day==31)t+=" It is Halloween 🎃: be playfully spooky.";
  else if(m==2&&day==14)t+=" It is Valentine's Day 💝: be warm.";
  return t}
-const sysText=()=>SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const sysText=()=>SYSB+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 async function freeOne(i,ms,onD,sig){const p=CFG.FREE_AI[i];const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
 const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
@@ -227,7 +227,7 @@ async function freeFallback(ms,onD,sig){
 async function ask_ai(onD,sig){
  const ms=ctxMsgs();
  if(auth.type=="own"){const T={"xmmai-7.1 sun":" MODE: fast. Answer quickly and briefly.","xmmai-7.1 galaxy":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmai-7.1 sun"?3000:8000},onD,sig)}
- if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;say("Web search is busy, answering without it…")}}
+ if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"openai/gpt-oss-120b",messages:ms,stream:true,temperature:0.6,max_tokens:4000,reasoning_effort:"low",tools:[{type:"browser_search"}]},onD,sig)}catch(e){if(sig.aborted)throw e;say("Search failed. Answering without it…")}}
  {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs)for(const nm of md[2]){const k=F.findIndex(p=>p.name==nm);if(k>=0){try{return await freeOne(k,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
  try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,temperature:0.6,max_tokens:wantsCode()?7000:4000},onD,sig)}
@@ -314,12 +314,12 @@ async function image(p){
 let pending=[];const PH="Ask";
 const fi=$("#fi");function upload(){fi.click()}
 fi.onchange=()=>{fiOpen=false;[...fi.files].forEach(addFile);fi.value="";setTimeout(syncIn,50);setTimeout(syncIn,400)};
-const plusB=$("#plus"),srchB=document.createElement("button");let plusMode=false;
+const plusB=$("#plus"),srchB=$("#srch");let plusMode=false;
 function syncIn(){plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
 let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
-srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Groq). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
+srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on. Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
 function addFile(f){
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
  if(f.type.startsWith("image/")){
