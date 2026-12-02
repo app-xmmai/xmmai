@@ -7,22 +7,22 @@
 <meta name="description" content="XMM AI — free AI in your terminal.">
 <meta name="theme-color" content="#201f1e">
 <meta name="application-name" content="XMM AI"><meta name="apple-mobile-web-app-title" content="XMM AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="/chat/manifest.webmanifest?v=521">
+<link rel="manifest" href="/chat/manifest.webmanifest?v=523">
 <link rel="icon" href="/chat/favicon.ico">
-<link rel="apple-touch-icon" href="/chat/pwa-180.png?v=521">
-<link rel="stylesheet" href="/chat/term.css?v=521">
+<link rel="apple-touch-icon" href="/chat/pwa-180.png?v=523">
+<link rel="stylesheet" href="/chat/term.css?v=523">
 </head>
 <body>
 <div id="win">
- <div id="bar"><i class="r" title="Clear screen"></i><i class="y" title="History"></i><i class="g" title="Full screen"></i><b>xmmai — ~/chats</b></div>
- <div id="log" aria-live="polite"></div>
+  <div id="log" aria-live="polite"></div>
  <div class="sep"></div>
  <div id="in"><div id="menu"></div><span class="p">&gt;</span><textarea id="ta" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder='Try "build me a landing page"'></textarea></div>
- <div id="hint"><span>/ for commands · Esc to stop</span><span class="h2">/new · /history · /login</span></div>
+ <div id="hint"><span>/ for commands · Esc to stop</span><span class="h2">/voice · /image · /upload</span></div>
 </div>
-<div id="mas" aria-hidden="true"></div>
+<div id="mas" class="mas" aria-hidden="true"></div>
+<div id="vo"><button id="vback">← Back to chat</button><button id="vsnd">Sound: off</button><div id="vm" class="mas"></div><div id="vcap"><div id="vu"></div><div id="va"></div></div><button id="vtalk">Hold to talk</button><div id="vst">Or hold the Space key</div></div>
 <canvas id="cf"></canvas>
 <script src="/chat/config.js"></script>
-<script src="/chat/term.js?v=521"></script>
+<script src="/chat/term.js?v=523"></script>
 </body>
 </html>
