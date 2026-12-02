@@ -47,8 +47,8 @@ try{var c=JSON.parse(localStorage.getItem("xmm.chats")||"[]");var ch=0;c.forEach
 <title>XMM-AI Corporation</title>
 <meta name="description" content="XMM-AI Corporation builds digital apps. XMM-AI is our intelligent assistant for chat, images, and creation.">
 <meta name="theme-color" content="#2d2d2c">
-<link rel="icon" href="/favicon.ico?v=546" sizes="any"><link rel="icon" type="image/png" href="/favicon-96x96.png?v=546">
-<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png?v=546">
+<link rel="icon" href="/favicon.ico?v=549" sizes="any"><link rel="icon" type="image/png" href="/favicon-96x96.png?v=549">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png?v=549">
 <meta property="og:site_name" content="XMM-AI Corporation">
 <meta property="og:title" content="XMM-AI Corporation">
 <meta property="og:description" content="XMM-AI Corporation is a company that makes digital apps.">
@@ -195,13 +195,33 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
 .chip{padding:7px 14px}
 @media(max-width:734px){.get{font-size:12px;padding:6px 10px}.nav-in{padding:0 14px}}
 </style>
+<style id="v538">
+.hero{position:relative;overflow:hidden}
+.hero h1{font-family:Impact,"Arial Narrow Bold","Haettenschweiler",sans-serif!important;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.9;font-size:clamp(52px,12vw,150px)!important;animation:v538up .7s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span{display:inline-block;color:#f6851b;animation:v538spin 1.2s cubic-bezier(.2,.8,.2,1) both}
+.hero .sub{animation:v538up .7s .12s both;font-size:clamp(16px,2.2vw,24px)}
+.hero .by{animation:v538up .7s .2s both}
+.hero .cta{animation:v538up .7s .28s both;gap:10px;flex-wrap:wrap}
+.hero .btn{border-radius:999px!important;font-weight:800;transition:transform .15s}
+.hero .btn:hover{transform:translateY(-2px) scale(1.03)}
+.hero .mas{animation:v538pop .8s .35s cubic-bezier(.3,1.6,.4,1) both}
+.hero .win{animation:v538up .8s .4s both}
+.hero::before{content:"";position:absolute;right:-12%;top:-10%;width:60%;height:70%;background:linear-gradient(135deg,#b794f6,#ff6a3d);clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);opacity:.55;z-index:0;animation:v538slide 1s .1s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+#products .card,.rv{transition:transform .25s,opacity .5s}
+@keyframes v538up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes v538spin{from{opacity:0;transform:rotate(-180deg) scale(.2)}to{opacity:1;transform:none}}
+@keyframes v538pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes v538slide{from{opacity:0;transform:translateX(30%)}to{opacity:.55;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero *,.hero::before{animation:none!important}}
+</style>
 </head>
 <body>
 <script>if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)location.replace("https://app.xmm-ai.com/");</script>
 
 <nav class="nav">
   <div class="nav-in">
-    <a class="brand" href="/"><img src="/chat/icon.svg?v=546" alt=""><span><i>✻</i> XMM AI Corporation</span></a>
+    <a class="brand" href="/"><img src="/chat/icon.svg?v=549" alt=""><span><i>✻</i> XMM AI Corporation</span></a>
     <div class="links">
       <a href="#products">Projects</a>
       <a href="#features">Features</a>
@@ -219,13 +239,14 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
     <div class="say" id="say"></div>
     <svg viewBox="0 0 46 60" shape-rendering="crispEdges" aria-hidden="true"><ellipse cx="23" cy="58" rx="16" ry="2" fill="#000" opacity=".35"/><rect x="0" y="4" width="46" height="42" fill="#d97757"/><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="12" y="14" width="7" height="12" fill="#1b1a19"/></g><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="28" y="14" width="7" height="12" fill="#1b1a19"/></g><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/><g class="hat" transform="translate(0,-6)"><rect x="12" y="-2" width="18" height="6" fill="#d62f2f"/><rect x="26" y="-8" width="10" height="6" fill="#d62f2f"/><rect x="6" y="2" width="26" height="8" fill="#d62f2f"/><rect x="34" y="-8" width="7" height="7" fill="#fff"/><rect x="2" y="9" width="36" height="6" fill="#f8f4ec"/></g></svg>
   </div>
-  <h1><span>✻</span> XMM AI Corporation</h1>
-  <p class="sub">Your intelligent assistant.</p>
+  <h1><span>✻</span> Ask smarter.<br>Build more.</h1>
+  <p class="sub">XMM AI Corporation: your intelligent assistant. Chat, build apps, draw images. Free, no ads.</p>
   <p class="by">All made by Mohammad Yasin Bayat / XMM Bayat</p>
   <div class="cta">
     <a class="btn" href="https://app.xmm-ai.com/?install=1">Get XMM-AI</a>
     <button class="btn o" type="button" id="otherProjectsBtn">Other Projects</button>
     <a class="btn d" id="discordBtn" href="https://discord.gg/Bb9x8rMe5" target="_blank" rel="noopener">Join our Discord</a>
+    <button class="btn" type="button" id="donateBtn" data-donate="1">Donate</button>
   </div>
 
   <div class="win" id="win">
@@ -257,7 +278,7 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
   <div class="grid" id="grid">
     <article class="card rv" data-c="app">
       <h3>XMM AI</h3>
-      <div class="pic"><img src="/chat/icon.svg?v=546" alt="XMM AI" width="84" height="84"></div>
+      <div class="pic"><img src="/chat/icon.svg?v=549" alt="XMM AI" width="84" height="84"></div>
       <span class="tag">Web · PWA</span>
       <p>Chat, create, and understand images with one fast assistant.</p>
       <button class="more" type="button" aria-expanded="false">Details</button>
@@ -373,7 +394,7 @@ setInterval(function(){mas.classList.add("blink");setTimeout(function(){mas.clas
 
 /* terminal */
 var log=$("#log"),inp=$("#cmd"),sug=$("#sug"),chips=$("#chips"),hist=[],hp=0,touched=false,timers=[],selI=-1;
-var CMDS=[["/help","show all commands"],["/about","who we are"],["/apps","our projects"],["/features","what XMM AI can do"],["/install","get the app"],["/maps","open XMM Maps"],["/discord","join the community"],["/support","get help"],["/theme","change accent color"],["/clear","clear the screen"]];
+var CMDS=[["/help","show all commands"],["/about","who we are"],["/apps","our projects"],["/features","what XMM AI can do"],["/install","get the app"],["/maps","open XMM Maps"],["/discord","join the community"],["/donate","support the solo dev"],["/support","get help"],["/theme","change accent color"],["/clear","clear the screen"]];
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
 function row(cls,html){var d=document.createElement("div");d.className="row "+cls;if(cls==="a"){var w=document.createElement("div");w.innerHTML=html;d.appendChild(w)}else d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function a(html){return row("a",html)}
@@ -384,6 +405,7 @@ var OUT={
 "/features":function(){a("💬 Fast streaming chat<br>🧑‍💻 Builds websites and apps with live preview<br>🎨 Draws images (say <code>make image of ...</code>)<br>🎙️ Voice mode · 🌍 5 languages<br>🔒 Chats stay on your device, no ads")},
 "/install":function(){a("Open <a href=\""+INSTALL+"\">app.xmm-ai.com</a> and install it like an app on iPhone, iPad, Android or desktop. 🚀")},
 "/maps":function(){a("Opening <a href=\"https://map.xmm-ai.com/\">map.xmm-ai.com</a> ... 🗺️")},
+"/donate":function(){if(window.XMM_DONATE)XMM_DONATE();a("Thank you 💛 USDT and Bitcoin wallets are in the popup.")},
 "/discord":function(){a("Join us on <a href=\"https://discord.gg/Bb9x8rMe5\" target=\"_blank\" rel=\"noopener\">Discord</a> 💬")},
 "/support":function(){a("Help and guides live at <a href=\"https://support.xmm-ai.com/\">support.xmm-ai.com</a> 🙌")},
 "/theme":function(){ai=(ai+1)%ACC.length;accent();try{localStorage.setItem("xmm.lp.accent",ai)}catch(e){}a("Accent color: <span class=\"or\">"+ACC[ai][0]+"</span> ✨")},
@@ -446,5 +468,5 @@ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es
 else rv.forEach(function(x){x.classList.add("in")});
 })();
 </script>
-</body>
+<script src="/chat/donate.js?v=549"></script></body>
 </html>

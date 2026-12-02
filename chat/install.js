@@ -57,7 +57,7 @@ function page(){
     body='<h1>Install XMM-AI on your computer</h1><p class="lead">XMM-AI is a web app (PWA). Install it from your browser in a few seconds.</p><ol><li><b>Open this page in Chrome, Edge or Brave.</b><p>Works on Windows, macOS and Linux.</p></li><li><b>Click the install icon in the address bar.</b><p>Or open the browser menu and choose <b>Install XMM-AI</b>.</p></li></ol>'+
       getBtn+
       '<button class="btn s web" type="button">Continue in browser</button>'}
-  var ic='<img class="ic" src="/chat/icon.svg?v=546" alt="">';
+  var ic='<img class="ic" src="/chat/icon.svg?v=549" alt="">';
   var ask='<div class="v ask">'+ic+'<h1>Install XMM AI app</h1><p class="lead">Get the full-screen app on your '+(D.os==="ios"||D.os==="android"?D.name:"computer")+'.</p><button class="btn how" type="button">Install</button><button class="btn s web" type="button">Continue in browser</button></div>';
   d.innerHTML='<div class="w" role="dialog" aria-modal="true" aria-label="Install XMM AI app">'+(D.ok?ask+'<div class="v steps" hidden>'+body+'</div>':'<div class="v">'+body+'</div>')+'</div>';
   document.body.appendChild(d);

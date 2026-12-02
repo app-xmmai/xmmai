@@ -13,7 +13,7 @@ window.XMM_CONFIG = {
   TIER: "free",
 
   // Your Cloudflare image Worker (FLUX). If it fails or hits its daily limit, the site falls back to community engines (HF FLUX Space, AI Horde).
-  IMAGE_PROXY: "https://xmmai-image.xbm-bayat.workers.dev",
+  IMAGE_PROXY: "",
 
   // Optional: free Hugging Face token (huggingface.co/settings/tokens, type "Read", starts with hf_).
   // Gives your visitors a bigger free image allowance. Leave empty to run without it.

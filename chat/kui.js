@@ -151,13 +151,13 @@ function build(){
   item("Preview panel","",IC.panel,function(){closeMenu();var b=$("#v3PanelBtn");if(b)b.click()});
   item("Settings","",IC.gear,function(){closeMenu();settings()})};
  acts.appendChild(n);acts.appendChild(m);top.appendChild(acts);
- var home=mk("div","kHome",'<img src="icon.svg?v=546" alt="XMM AI"><h2>Welcome to XMM AI. Ask me anything.</h2>');
+ var home=mk("div","kHome",'<img src="icon.svg?v=549" alt="XMM AI"><h2>Welcome to XMM AI. Ask me anything.</h2>');
  $("#v3Home").appendChild(home);
  var chips=mk("div","kChips");
  [["Maps",IC.map,openMaps],["Build",IC.code,function(){var b=r.querySelector('.v3-seg [data-m="code"]');if(b)b.click();type("Build ")}],
   ["Create image",IC.img,function(){type("Make an image of ")}],["Write",IC.pen,function(){type("Write ")}]].forEach(function(c){var b=mk("button",null,c[1]+"<span>"+c[0]+"</span>");b.onclick=c[2];chips.appendChild(b)});
  $("#v3Dock").insertBefore(chips,$("#v3Comp"));
- var sh=r.querySelector(".v3-sh"),logo=mk("img","kLogo");logo.src="icon.svg?v=546";logo.alt="";
+ var sh=r.querySelector(".v3-sh"),logo=mk("img","kLogo");logo.src="icon.svg?v=549";logo.alt="";
  var nw=mk("button","kNew",IC.newc);nw.setAttribute("aria-label","New chat");nw.onclick=function(){newChat();closeSide()};
  sh.appendChild(logo);sh.appendChild(mk("span","kUser"));sh.appendChild(nw);
  var foot=r.querySelector(".v3-user"),s=mk("button","kSearch",IC.search+"<span>Search</span>"),g=mk("button","kSet",IC.gear);g.setAttribute("aria-label","Settings");
