@@ -112,13 +112,105 @@ const nowInfo=()=>{const d=new Date();let tz="";try{tz=Intl.DateTimeFormat().res
  const date=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  const time=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
  return `${date}, ${time}${tz?" ("+tz+")":""}`};
-const BRIEF2026=`BACKGROUND KNOWLEDGE (verified, up to early Nov 2026; web results override this if they differ):
-- Apple: the "Surprise and Shine" event was on Wed 9 Sep 2026. Announced iPhone 18 Pro (from $1,199) and iPhone 18 Pro Max (from $1,299), colors Black, Silver, Glacier, Burgundy; pre-orders 12 Sep, in stores Fri 18 Sep 2026. Also announced iPhone Duo, Apple's first foldable iPhone (white and dark blue, from about $2,000, 2TB tops out at $3,199; pre-orders mid-Oct, on sale about 23 Oct 2026), plus AirPods 5, Apple Watch Series 12 and Apple Watch Ultra 4. iOS 27 was released Mon 14 Sep 2026.
-- There is NO standard iPhone 18, iPhone 18e or iPhone Air 2 yet: they are expected around spring 2027. iPhone 17 / 17 Pro / iPhone Air were the Sept 2025 lineup.
-- Samsung: Galaxy S26 series launched in early 2026. Galaxy Unpacked on 22 Jul 2026 (London) introduced Galaxy Z Fold8, Z Fold8 Ultra and Z Flip8, in shops from early Aug.
-- Google: Pixel 11 series (Pixel 11, 11 Pro, 11 Pro XL, 11 Pro Fold, Tensor G6) was shown at the Made by Google event on 12 Aug 2026; Pixel 11 Pro Fold went on sale 20 Aug 2026.
-- Sport: the 2026 FIFA World Cup (USA, Canada, Mexico; 11 Jun to 19 Jul 2026) was won by Spain, who beat Argentina 1-0 after extra time (Ferran Torres 106') in the final at MetLife Stadium on 19 Jul 2026.
-- US midterm elections are on Tuesday 3 Nov 2026.`;
+const BRIEF2026=`BACKGROUND KNOWLEDGE # Built-in 2026 Knowledge
+
+This knowledge covers major 2026 events. It may not include the very latest developments.
+
+## 2026 News
+
+### January
+- Bulgaria joins the eurozone as its 21st member on January 1.
+- A fire at a bar in Crans-Montana, Switzerland, kills 41 people.
+- The United States strikes Venezuela and captures President Nicolás Maduro on January 3. Delcy Rodríguez becomes acting president.
+- Denmark leads Operation Arctic Endurance in Greenland following Trump's annexation threats.
+- Yoweri Museveni is re-elected in Uganda.
+- The United States formally leaves the WHO on January 22.
+- Sarah Mullally becomes the first female Archbishop of Canterbury.
+- The last Israeli hostage's body is recovered in Gaza on January 26.
+- India and the EU sign a free trade agreement on January 27.
+- Millions of pages of Epstein-related files are released on January 30.
+- Protests in Iran are violently suppressed, with a very high reported death toll.
+
+### February
+- The New START treaty expires on February 5.
+- The Winter Olympics take place in Milano Cortina from February 6–22.
+- Sanae Takaichi wins a landslide victory in Japan's February 8 election.
+- Tarique Rahman and the BNP win Bangladesh's election.
+- António José Seguro is elected president of Portugal.
+- Rob Jetten becomes Prime Minister of the Netherlands on February 23.
+- Mexican forces kill cartel leader El Mencho on February 22.
+- Pakistan declares open war on Afghanistan's Taliban government on February 26.
+- On February 28, the United States and Israel attack Iran, killing Supreme Leader Ali Khamenei. Iran retaliates against Israel and Gulf bases and closes the Strait of Hormuz.
+
+### March
+- Hezbollah joins the war on March 2.
+- Mojtaba Khamenei is chosen as Iran's new Supreme Leader on March 8.
+- India wins the Men's T20 World Cup.
+- Balen Shah's party wins Nepal's election.
+- Italy rejects Giorgia Meloni's judicial reform in a referendum.
+- OpenAI announces the shutdown of the Sora app and API.
+- Denmark's Prime Minister Mette Frederiksen loses her parliamentary majority.
+
+### April
+- Artemis II launches on April 1, flies around the Moon, sets a record distance from Earth on April 6, and safely returns on April 10.
+- The United States and Iran agree to a two-week ceasefire on April 7, which is later extended.
+- The United States begins a blockade of Iranian ports on April 13.
+- Viktor Orbán loses Hungary's election to Péter Magyar's Tisza party on April 12.
+- Radev's party wins Bulgaria's election.
+- Israel and Lebanon agree to a ceasefire on April 16.
+- Jihadist and rebel offensives take place in Mali on April 25.
+
+### May
+- The UAE leaves OPEC on May 1.
+- Bulgaria wins Eurovision in Vienna with Dara's song "Bangaranga."
+- Israel kills Hamas Gaza commander Izz al-Din al-Haddad.
+- WHO declares the Bundibugyo Ebola outbreak in DR Congo and Uganda a global emergency on May 16–17.
+- The United States indicts Raúl Castro.
+- Europe experiences a record heatwave.
+- Elections take place in the Bahamas, Malta, Cyprus, and Cape Verde.
+
+### December
+- Reports describe a hantavirus outbreak in Iran and a resurgence of COVID-19.
+
+## AI and Technology
+- AI continues expanding through new models, data centers, and consumer products.
+- The AI Impact Summit takes place in New Delhi in February.
+- Apple and Google announce a multi-year partnership to use Google Gemini in Apple's next-generation foundation models and Siri.
+- CES 2026 is dominated by AI, robotics, and Nvidia technology.
+- OpenAI announces the shutdown of Sora in March.
+- OpenAI closes a private funding round worth approximately $122 billion.
+- Google releases Gemma 4 open models in April.
+- Google Cloud Next introduces Workspace Intelligence and new TPUs.
+- Apple introduces iOS 27, iPadOS 27, and macOS 27 at WWDC in June.
+- Apple expands Apple Intelligence, including cloud-based computing.
+- OpenAI releases GPT-5.5 models.
+- Thinking Machines Lab signs a multibillion-dollar Google Cloud deal.
+- Nvidia remains a leading AI chip manufacturer.
+- Hardware prices, including RAM and consoles, rise as AI data centers increase demand for chips.
+
+## Sports and Trending Topics
+- Spain wins the 2026 FIFA World Cup, beating Argentina 1–0 after extra time in the July 19 final at MetLife Stadium.
+- The tournament is the first FIFA World Cup featuring 48 teams.
+- England finishes third after beating France 6–4.
+- The continuing Iran war, Strait of Hormuz shipping disruptions, oil prices, and Epstein files remain major news topics.
+- AI's impact on employment and society remains a major debate.
+- The Live Nation/Ticketmaster antitrust trial attracts attention.
+- Films attracting attention include Obsession, The Mandalorian and Grogu, and Hoppers.
+
+## Gaming
+- GTA VI launches on November 19, 2026, for PlayStation 5 and Xbox Series X|S.
+- No PC release or confirmed Nintendo Switch 2 version is announced.
+- GTA VI becomes one of the biggest entertainment launches in history.
+- GTA VI receives a Game of the Year nomination at The Game Awards 2026.
+- PlayStation 5 passes 100 million shipped consoles on November 10, 2026.
+- Major 2026 releases include Resident Evil Requiem, Pragmata, Saros, 007 First Light, Forza Horizon 6, Marvel's Wolverine, Control Resistant, and Silent Hill: Townfall.
+- A Zelda: Ocarina of Time remake is rumored.
+
+## iPhones and Internet Trends
+- Apple announces the iPhone Duo on September 9, 2026.
+- Apple also releases the iPhone 18 Pro and iPhone 18 Pro Max.
+- The standard iPhone 18 is expected to arrive later.
+- TikTok trends include "In This Town" videos and the fictional "2011 Jupiter Incident.".`;
 const sysPrompt=()=>{
  const mem=String(ld("xmm.mem","")||"").trim();
  let extra="";

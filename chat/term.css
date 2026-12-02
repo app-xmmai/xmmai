@@ -159,3 +159,21 @@ body.so #side{transform:none}body.so #sbk{opacity:1;pointer-events:auto}
 #plus.off,#srch.off{opacity:.3;filter:grayscale(1);cursor:not-allowed}
 #plus.off:hover,#srch.off:hover{border-color:var(--ln);color:var(--tx)}
 @media(max-width:820px){#srch{width:36px;height:36px}}
+
+/* v539 image generation animation */
+.gen{width:min(100%,320px)}
+.gcv{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#161514;border:1px solid var(--ln)}
+.gb{position:absolute;inset:-30%;background:conic-gradient(from 0deg,#d97757,#c15f3c,#6a5acd,#2aa6b8,#e6b450,#d97757);filter:blur(36px) saturate(1.3);opacity:.6;animation:gspin 6s linear infinite}
+@keyframes gspin{to{transform:rotate(360deg)}}
+.gcells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr)}
+.gcells b{background:#121110;animation:gcell 2.6s ease-in-out infinite}
+@keyframes gcell{0%,100%{opacity:.96}50%{opacity:.05}}
+.gscan{position:absolute;left:0;right:0;top:-2%;height:2px;background:linear-gradient(90deg,transparent,#ffb199,transparent);box-shadow:0 0 18px 4px rgba(217,119,87,.7);animation:gscan 2.2s ease-in-out infinite}
+@keyframes gscan{0%{top:-2%}50%{top:100%}100%{top:-2%}}
+.gq{position:absolute;left:10px;right:10px;bottom:8px;font-size:12px;color:#fff;opacity:.8;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gst{margin-top:8px;color:var(--or)}.gst em{font-style:normal;color:var(--dim)}
+.gbar{height:3px;background:#2a2927;border-radius:3px;margin-top:6px;overflow:hidden}
+.gbar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--or),transparent);animation:gbar 1.2s ease-in-out infinite}
+@keyframes gbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.pic img.rev{animation:grev 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grev{0%{filter:blur(28px) saturate(2.2) brightness(1.4);transform:scale(1.05);opacity:.2}100%{filter:none;transform:none;opacity:1}}
