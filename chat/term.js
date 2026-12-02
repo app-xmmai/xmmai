@@ -1,11 +1,11 @@
 (()=>{
 "use strict";
-const VER="5.3.1",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.3.2",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
 try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
-let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now();
+let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now(),modelCache=null;
 const save=()=>ls.set(K.chats,chats.slice(0,200));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":Math.floor(s/604800)+"w ago"};

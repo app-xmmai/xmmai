@@ -90,7 +90,7 @@ button{font:inherit;color:inherit}
 @keyframes hop{0%{transform:none}35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}100%{transform:none}}
 .eye{transition:transform .08s}
 .lid{transform-origin:center;transform:scaleY(0);transition:transform .08s}
-.mas.blink .lid{transform:scaleY(1)}
+.mas.blink .eye{transform:scaleY(.12)}
 .say{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.9);background:var(--bar);border:1px solid var(--ln);padding:5px 10px;border-radius:10px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 .say.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 .hero h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.03em;line-height:1.1;margin-bottom:8px}
@@ -207,14 +207,7 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
 <header class="hero">
   <div class="mas" id="mas" role="button" tabindex="0" aria-label="XMM mascot. Click me!">
     <div class="say" id="say"></div>
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <rect x="14" y="22" width="72" height="60" rx="16" fill="#d97757"/>
-      <rect x="44" y="8" width="12" height="16" rx="3" fill="#d97757"/><circle cx="50" cy="8" r="5" fill="#f0eee6"/>
-      <g class="eye" id="eyeL"><circle cx="36" cy="50" r="10" fill="#f0eee6"/><circle class="pp" cx="36" cy="50" r="5" fill="#1f1e1d"/></g>
-      <g class="eye" id="eyeR"><circle cx="64" cy="50" r="10" fill="#f0eee6"/><circle class="pp" cx="64" cy="50" r="5" fill="#1f1e1d"/></g>
-      <rect class="lid" x="25" y="39" width="22" height="22" rx="10" fill="#d97757"/><rect class="lid" x="53" y="39" width="22" height="22" rx="10" fill="#d97757"/>
-      <path d="M40 70q10 8 20 0" stroke="#1f1e1d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    </svg>
+    <svg viewBox="0 0 46 60" shape-rendering="crispEdges" aria-hidden="true"><ellipse cx="23" cy="58" rx="16" ry="2" fill="#000" opacity=".35"/><rect x="0" y="4" width="46" height="42" fill="#d97757"/><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="12" y="14" width="7" height="12" fill="#1b1a19"/></g><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="28" y="14" width="7" height="12" fill="#1b1a19"/></g><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/></svg>
   </div>
   <h1><span>✻</span> XMM AI Corporation</h1>
   <p class="sub">Your intelligent assistant.</p>
@@ -364,7 +357,7 @@ function hop(){mas.classList.remove("hop");void mas.offsetWidth;mas.classList.ad
 mas.addEventListener("click",function(){hop();speak(LINES[Math.floor(Math.random()*LINES.length)])});
 mas.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();mas.click()}});
 var pps=$$(".pp",mas);
-function look(x,y){var r=mas.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(4,d/40);pps.forEach(function(p){p.style.transform="translate("+(dx/d*k).toFixed(2)+"px,"+(dy/d*k).toFixed(2)+"px)"})}
+function look(x,y){var r=mas.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(3,d/40);pps.forEach(function(p){p.style.transform="translate("+(dx/d*k).toFixed(2)+"px,"+(dy/d*k).toFixed(2)+"px)"})}
 addEventListener("pointermove",function(e){look(e.clientX,e.clientY)},{passive:true});
 setInterval(function(){mas.classList.add("blink");setTimeout(function(){mas.classList.remove("blink")},130)},3200);
 
