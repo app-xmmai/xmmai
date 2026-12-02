@@ -131,7 +131,7 @@ const sysPrompt=()=>{
  return sysPrompt0()+extra};
 const sysPrompt0=()=>{
  const base=(userName()?SYSTEM0+` The user's name is ${userName()}. Use it naturally and occasionally, not in every reply.`:SYSTEM0)+(window.XMM_LANG_HINT?window.XMM_LANG_HINT():"")+(window.XMM_EFFORT_HINT?window.XMM_EFFORT_HINT():"")+(window.XMM_WIDGET_HINT?window.XMM_WIDGET_HINT():"");
- return base+` The current date and time is ${nowInfo()}. This is exact and real: treat it as today, and use it for any question about today's date, the day, the year, ages, countdowns or "how long ago". It is currently ${new Date().getFullYear()}, so never say it is 2023, 2024 or 2025 unless asked about those years. Your training data is older than today, so never claim your knowledge stops at an old year and never say you cannot know recent things; if you are not sure about something recent, say so briefly and rely on web results. Never invent 2026 facts.\n\n`+BRIEF2026};
+ return base+(window.XMM_NEWS||"")+` The current date and time is ${nowInfo()}. This is exact and real: treat it as today, and use it for any question about today's date, the day, the year, ages, countdowns or "how long ago". It is currently ${new Date().getFullYear()}, so never say it is 2023, 2024 or 2025 unless asked about those years. Your training data is older than today, so never claim your knowledge stops at an old year and never say you cannot know recent things; if you are not sure about something recent, say so briefly and rely on web results. Never invent 2026 facts.\n\n`+BRIEF2026};
 function applyName(){const n=userName();$$(".uname").forEach(e=>e.textContent=n||"XMM User");const av=$(".av");if(av)av.textContent=(n?[...n][0].toUpperCase():"XM");$$(".g-d").forEach(e=>e.textContent=n?`Hi ${n}, what can I help you with?`:"Hi, what can I help you with?");$$(".g-m").forEach(e=>e.textContent=n?`Hi ${n}, how's it going?`:"Hi, how's it going?")}
 function setName(v){sv("xmm.name",String(v||"").trim().slice(0,40));applyName()}
 function appendMem(line){
@@ -388,6 +388,7 @@ async function openSearch(query,signal){const q=encodeURIComponent(String(query)
  const r=await Promise.all([serp,wk]);if(signal&&signal.aborted)throw new DOMException("Aborted","AbortError");
  const a=r[0],b=r[1];return(a&&a.length>150?"[WEB SEARCH RESULTS (DuckDuckGo/Bing via Jina Reader)]\n"+a.slice(0,3400)+(b&&a.length<900?"\n\n[WIKIPEDIA]\n"+b:""):b?"[WIKIPEDIA]\n"+b:"").slice(0,4200)}
 async function webSearch(query,signal){
+ return"";
  try{const o=await openSearch(query,signal);if(o)return o}catch(e){if(e.name==="AbortError")throw e}
  for(const m of WEB_MODELS){try{
   const r=await groq1([{role:"system",content:"Today is "+nowInfo()+". You are a web research tool. Search the web and report concise, accurate, up-to-date findings (max 220 words). Include the source site names or URLs. No filler."},{role:"user",content:query}],{model:m,signal});
@@ -662,7 +663,7 @@ const AB=window.XMM_AUTOBOX?XMM_AUTOBOX(userTxt):"";
   if(lastU&&lastU.role==="user"){let us=String(lastU.text||lastU.full||"").match(/https?:\/\/[^\s<>"')\]]+/g);if(!us)us=bareSites(String(lastU.text||lastU.full||""));
    if(us){bot.status="Visiting website…";renderMsgs();const pg=await visitSites([...new Set(us)].slice(0,2),ctrl.signal);bot.status="";vis=1;
     if(pg){bot.visit=true;sys+=" The user's message contains website link(s). The page contents were fetched live and are below. Use them to answer, and say so if the content is missing or does not answer the question.\n\n"+pg}}}
-  if(!vis&&!AB&&lastU&&lastU.role==="user"&&!(lastU.imgs&&lastU.imgs.length)){
+  if(false&&!vis&&!AB&&lastU&&lastU.role==="user"&&!(lastU.imgs&&lastU.imgs.length)){
    const q=await needsSearch(lastU.full||lastU.text,ctrl.signal);
    if(q){bot.status="Searching the web…";renderMsgs();
     let found="";try{found=await webSearch(q,ctrl.signal)}catch(e){if(e.name==="AbortError")throw e;found=""}

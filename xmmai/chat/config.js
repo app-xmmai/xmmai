@@ -49,6 +49,6 @@ window.XMM_CONFIG = {
   FAST_MODEL: "openai/gpt-oss-20b",
   SMART_MODEL: "openai/gpt-oss-120b",
   CODE_MODEL: "openai/gpt-oss-120b",
-  SEARCH_MODEL: "openai/gpt-oss-120b",
+  SEARCH_MODEL: "groq/compound",
   VISION_MODEL: "qwen/qwen3.8-27b"
 };
