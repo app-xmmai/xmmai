@@ -1,5 +1,5 @@
 /* snow.css v610 — snow caps, falling snow, mascot snow gags */
-.sn-cap{position:absolute;top:-7px;left:6px;right:6px;height:12px;z-index:4;cursor:grab;touch-action:none;pointer-events:auto;
+.sn-cap{position:absolute;top:-7px;left:6px;right:6px;height:12px;z-index:4;pointer-events:none;
  background:radial-gradient(circle at 8px 12px,#fff 7px,transparent 7.5px) 0 0/19px 12px repeat-x,
   radial-gradient(circle at 5px 12px,#eaf3ff 5px,transparent 5.5px) 7px 0/23px 12px repeat-x,
   linear-gradient(#fff,#dbe9fa) bottom/100% 5px no-repeat;
