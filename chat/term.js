@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.3.9",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.9.0",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -203,7 +203,8 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  else if(m==10&&day==31)t+=" It is Halloween 🎃: be playfully spooky.";
  else if(m==2&&day==14)t+=" It is Valentine's Day 💝: be warm.";
  return t}
-const sysText=()=>SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
+const sysText=()=>persona()+SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -220,7 +221,7 @@ async function freeRace(idx,ms,onD,sig){
  catch(e){if(sig.aborted)throw e;throw new Error("no free server answered")}
  finally{sig.removeEventListener("abort",ab)}}
 const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
-function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));if(liveImgs&&liveImgs.length&&m.length&&m[m.length-1].role=="user"){const l=m[m.length-1];l.content=[{type:"text",text:l.content},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}return[{role:"system",content:sysText()},...m]}
+function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));if(liveImgs&&liveImgs.length&&m.length&&m[m.length-1].role=="user"){const l=m[m.length-1];l.content=[{type:"text",text:l.content},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}return[{role:"system",content:sysText()},...(window.XMM_PERSONA?XMM_PERSONA.apply(m):m)]}
 async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="",fin="";
  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
   for(const l of ls){if(!l.startsWith("data:"))continue;const d=l.slice(5).trim();if(d=="[DONE]")continue;try{const j=JSON.parse(d),c=j.choices&&j.choices[0]||{};if(c.finish_reason)fin=c.finish_reason;const t=c.delta&&c.delta.content;if(t){full+=t;onD(full)}}catch{}}}

@@ -40,6 +40,7 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
  </div>
 </div>
 <script src="config.js" onerror="void 0"></script>
+<script src="/chat/persona.js?v=590"></script>
 <script>
 const $=s=>document.querySelector(s),out=$('#out'),aiout=$('#aiout'),i=$('#i');
 const T='\x60\x60\x60',CFG=window.XMM_CONFIG||{};
@@ -137,7 +138,7 @@ ${T}
 Rules: after running tools you will get results back; keep going until done. After a git clone finishes say "Done, I have the files now. What do you want me to do?" To edit a file, cat it first, then send the full edited file with xmm-file. Any other code you show in normal fences becomes a downloadable file card, so give a filename on the fence line (e.g. ${T}js app.js). Be brief.`;
 async function chat(){
  const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('No AI endpoint. Run:  /proxy https://your-worker.workers.dev   (or put GROQ_PROXY in config.js next to this file)');
- const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:sys()},...hist.slice(-30)]})});
+ const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:(window.XMM_PERSONA?XMM_PERSONA.text(hist)+'\n\n':'')+sys()},...(window.XMM_PERSONA?XMM_PERSONA.apply(hist.slice(-30)):hist.slice(-30))]})});
  if(!r.ok)throw Error('AI endpoint returned '+r.status);const j=await r.json();
  const t=j.choices?.[0]?.message?.content??j.content?.[0]?.text??j.text??j.reply??'';
  return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim()}
