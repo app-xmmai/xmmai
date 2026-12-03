@@ -1,4 +1,4 @@
-xmmai-v578
+xmmai-v579
 ==========
 1. Unzip this into the ROOT of your repo (you get a "terminal" folder next to "chat").
 2. Open terminal/config.js and paste your Worker URL into GROQ_PROXY.
