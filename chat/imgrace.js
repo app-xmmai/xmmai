@@ -51,15 +51,21 @@ const pollinations=(prompt,W,H,sig)=>new Promise(res=>{
  const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab);im.onload=im.onerror=null;if(!v)im.src="";res(v)};
  const ab=()=>fin(null),tm=setTimeout(()=>{XMM_RACE_ERR.push("pollinations timeout");fin(null)},45000);
  if(sig){if(sig.aborted)return res(null);sig.addEventListener("abort",ab)}
- im.onload=()=>fin(im.naturalWidth>64?url:null);
+ im.onload=()=>{if(im.naturalWidth>=512&&im.naturalHeight>=512)fin(url);else{XMM_RACE_ERR.push("pollinations bad image");fin(null)}};
  im.onerror=()=>{XMM_RACE_ERR.push("pollinations failed");fin(null)};
  im.src=url});
+/* 45 second cooldown between Pollinations requests (it rate-limits); during the cooldown the SVG engine is the backup */
+const CD=45000,CK="xmm_poll_t";
+const lastPoll=()=>{let t=window.__xmmPoll||0;try{t=Math.max(t,+localStorage.getItem(CK)||0)}catch(e){}return t};
+const markPoll=()=>{const t=Date.now();window.__xmmPoll=t;try{localStorage.setItem(CK,String(t))}catch(e){}};
 window.XMM_RACE=async(prompt,W,H,sig)=>{
  window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
- const u=await pollinations(prompt,W,H,sig);
- if(u){window.XMM_IMG_SRC={url:u,title:"Pollinations.ai",page:"https://pollinations.ai"};window.XMM_IMG_KIND="jpg";return u}
- if(sig&&sig.aborted)return null;
- /* 2) Pollinations failed: the text model draws an SVG */
+ if(Date.now()-lastPoll()>=CD){
+  markPoll();
+  const u=await pollinations(prompt,W,H,sig);
+  if(u){window.XMM_IMG_KIND="jpg";return u}
+  if(sig&&sig.aborted)return null}
+ /* backup: the text model draws an SVG */
  const svg=await genSVG(prompt,W,H,sig);
  if(svg)window.XMM_IMG_KIND="svg";
  return svg};
