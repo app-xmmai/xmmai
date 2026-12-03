@@ -1,0 +1,123 @@
+/* XMM AI v489: Gemini-style layout for PC and phones. Open sidebar, collapsed icon rail, "Where should we start?" page with dotted glow. */
+:root{--gw:64px;--gs:#1e1e1f;--gb:#131314;--gt:#e3e3e3;--gm:#9aa0a6;--gh:#2b2b2d}
+html body.cl-drawer{--gw:288px}
+html body{background:var(--gb)!important;font-family:"Google Sans","Product Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
+/* ---------- sidebar shell ---------- */
+html body #clDrawer{position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:auto!important;width:64px!important;max-width:none!important;transform:none!important;z-index:40!important;display:flex!important;flex-direction:column!important;background:var(--gb)!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden;transition:width .22s cubic-bezier(.2,.8,.2,1),background .2s;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+html body.cl-drawer #clDrawer{width:288px!important;background:var(--gs)!important}
+html body #clDrawer .cl-dh{display:flex!important;align-items:center;height:60px!important;padding:0 10px!important;gap:6px;flex:none;font-size:0!important}
+html body #clDrawer .cl-dh .cl-logo,html body #clWs{display:none!important}
+html body .gm-lg{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#1e1e1f;cursor:pointer;flex:none;padding:0}
+html body.cl-drawer .gm-lg{background:none;width:auto;padding:0 6px 0 8px;border-radius:12px;gap:10px;display:flex;align-items:center}
+html body .gm-lg svg,html body .gm-lg img{width:26px;height:26px;border-radius:22%;object-fit:contain;display:block}
+html body .gm-nm{display:none;font:500 19px/1 "Google Sans",system-ui,sans-serif;color:var(--gt);letter-spacing:.1px;margin-right:auto}
+html body.cl-drawer .gm-nm{display:block}
+html body .gm-hb{display:none;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--gt);cursor:pointer;flex:none}
+html body.cl-drawer .gm-hb{display:grid}
+html body .gm-hb:hover{background:var(--gh)}
+html body .gm-hb svg{width:20px;height:20px}
+/* ---------- nav rows ---------- */
+html body #clDs{flex:1!important;min-height:0;overflow-y:auto!important;overflow-x:hidden;padding:6px 10px 8px!important;display:flex!important;flex-direction:column;gap:2px;position:static!important;scrollbar-width:none}
+html body #clDs::-webkit-scrollbar{display:none}
+html body #clDrawer .cl-nr{display:flex!important;align-items:center;gap:14px;width:100%!important;height:42px!important;padding:0 12px!important;margin:0!important;border:0!important;border-radius:16px!important;background:none!important;color:var(--gt)!important;font:400 14.5px/1 "Google Sans",system-ui,sans-serif!important;cursor:pointer;text-align:left;box-shadow:none!important;flex:none;opacity:1!important;transform:none!important}
+html body #clDrawer .cl-nr:hover{background:var(--gh)!important}
+html body #clDrawer .cl-nr svg{width:20px!important;height:20px!important;flex:none;color:#d8c3a5}
+html body #clDrawer .cl-nr.on{background:var(--gb)!important;font-weight:600!important}
+html body #clDrawer .cl-nr.on svg{color:#c4d0ff}
+html body #clDrawer .cl-nr span{font-size:14.5px!important;white-space:nowrap}
+html body #clDrawer .cl-nr[data-n="search"],html body #clDrawer .cl-nr[data-n="projects"],html body #clDrawer .cl-nr[data-n="code"],html body #clDrawer .cl-nr[data-n="artifacts"]{display:none!important}
+html body #clDrawer .gm-sr{display:none!important}
+html body #clDrawer .gm-lbl{font:400 13px/1 "Google Sans",system-ui,sans-serif;color:var(--gm);padding:22px 12px 8px;display:none}
+html body.cl-drawer #clDrawer .gm-lbl{display:block}
+html body #clDrawer .cl-rl{font-size:0!important;padding:16px 12px 6px!important;display:none!important}
+html body.cl-drawer #clDrawer .cl-rl{display:block!important}
+html body #clDrawer .cl-rl:after{content:"Chats";font:400 13px/1 "Google Sans",system-ui,sans-serif;color:var(--gm)}
+html body #clDrawer .cl-ci{display:flex;height:40px!important;padding:0 12px!important;border-radius:16px!important;font-size:14px!important;color:var(--gt)!important;background:none!important;margin:0!important}
+html body #clDrawer .cl-ci:hover{background:var(--gh)!important}
+html body #clDrawer .cl-all{display:none!important}
+html body.cl-drawer #clDrawer .cl-all{display:flex!important;font-size:13px!important;padding:8px 12px!important;color:var(--gm)!important}
+/* rail (closed) */
+html body:not(.cl-drawer) #clDrawer .cl-nr{width:44px!important;height:44px!important;padding:0!important;justify-content:center;border-radius:50%!important;margin:2px auto!important}
+html body:not(.cl-drawer) #clDrawer .cl-nr span,html body:not(.cl-drawer) #clDrawer .gm-o,html body:not(.cl-drawer) #clDrawer #clRecents,html body:not(.cl-drawer) #clDrawer .cl-rl,html body:not(.cl-drawer) #clDrawer .cl-all,html body:not(.cl-drawer) #clDrawer .gm-vid{display:none!important}
+html body:not(.cl-drawer) #clDrawer .gm-sr{display:flex!important}
+html body:not(.cl-drawer) #clDrawer .cl-nr.on{background:#1e1e1f!important}
+html body:not(.cl-drawer) #clDs{padding:6px 0!important;align-items:center}
+/* bottom */
+html body #clDrawer .cl-db{position:static!important;flex:none;display:flex!important;flex-direction:column;gap:4px;padding:8px 10px 14px!important;background:none!important;border:0!important}
+html body #clDrawer .cl-db:before,html body #clDrawer .cl-db:after,html body #clNc{display:none!important}
+html body .gm-act{display:flex;align-items:center;gap:14px;height:42px;padding:0 12px;border:0;border-radius:16px;background:none;color:var(--gt);font:400 14.5px/1 "Google Sans",system-ui,sans-serif;cursor:pointer}
+html body .gm-act:hover,html body .gm-gear:hover{background:var(--gh)}
+html body .gm-act svg{width:20px;height:20px;color:#d8c3a5;flex:none}
+html body .gm-usr{display:flex;align-items:center;gap:10px;padding:4px 4px 0 4px}
+html body #clAv{width:32px!important;height:32px!important;border-radius:50%!important;flex:none;order:1;font-size:13px!important;background:linear-gradient(135deg,#56d4e8,#8be4a8)!important;color:#06222a!important;border:0!important;margin:0!important}
+html body .gm-un{order:2;flex:1;min-width:0;font:500 15px/1 "Google Sans",system-ui,sans-serif;color:var(--gt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .gm-gear{order:3;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--gt);cursor:pointer;flex:none}
+html body .gm-gear svg{width:19px;height:19px;color:#d8c3a5}
+html body:not(.cl-drawer) .gm-act{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;margin:0 auto}
+html body:not(.cl-drawer) .gm-act span,html body:not(.cl-drawer) .gm-un{display:none}
+html body:not(.cl-drawer) .gm-usr{flex-direction:column;align-items:center;gap:6px;padding:0}
+html body:not(.cl-drawer) .gm-gear{order:1;width:44px;height:44px}
+html body:not(.cl-drawer) #clAv{order:2}
+/* ---------- main area ---------- */
+html body #shell-chat #mainChat,html body.cl-drawer #shell-chat #mainChat{left:var(--gw)!important;right:0!important;width:auto!important;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--gb)!important;isolation:isolate;transition:left .22s cubic-bezier(.2,.8,.2,1)}
+html body #mainChat:after{display:none!important}
+html body #clMenu{display:none!important}
+html body #clTop{padding:14px 18px!important;background:none!important;backdrop-filter:none!important;border:0!important}
+html body .gm-get{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 18px;margin-right:6px;border:0;border-radius:20px;background:#1f3a9a;color:#e6ecff;font:500 14.5px/1 "Google Sans",system-ui,sans-serif;cursor:pointer}
+html body .gm-get svg{width:17px;height:17px}
+html body #clPill{background:none!important;border:0!important;box-shadow:none!important}
+/* dotted glow background (the dots from the startup video) */
+html body #mainChat:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse 52% 46% at 50% 56%,rgba(36,70,190,.62),rgba(22,40,120,.32) 45%,transparent 72%),radial-gradient(circle,rgba(150,215,255,.95) 0 .9px,transparent 1.3px) 0 0/7px 7px;-webkit-mask-image:radial-gradient(ellipse 50% 44% at 50% 56%,#000 5%,rgba(0,0,0,.55) 40%,transparent 72%);mask-image:radial-gradient(ellipse 50% 44% at 50% 56%,#000 5%,rgba(0,0,0,.55) 40%,transparent 72%);animation:gmd 9s ease-in-out infinite}
+html body #mainChat:has(#viewChat.empty):before{opacity:1}
+@keyframes gmd{0%,100%{background-position:0 0,0 0;filter:brightness(.9)}50%{background-position:0 0,3px 3px;filter:brightness(1.25)}}
+@media (prefers-reduced-motion:reduce){html body #mainChat:before{animation:none}}
+/* ---------- start page ---------- */
+html body #viewChat.empty .cl-greet,html body #viewChat.empty .pc-word{display:none!important}
+html body .gm-ttl{display:none;text-align:center;font:300 clamp(28px,4.4vw,40px)/1.2 "Google Sans",system-ui,sans-serif;color:#e8eaed;margin:0 0 28px;letter-spacing:0}
+html body #viewChat.empty .gm-ttl{display:block}
+html body #mainChat .dock{max-width:680px!important}
+html body .composer{display:grid!important;grid-template-columns:auto 1fr auto auto auto auto!important;grid-template-areas:"att ta mode mic wave send"!important;align-items:center!important;gap:2px!important;min-height:64px!important;height:auto!important;padding:6px 12px 6px 10px!important;border-radius:32px!important;border:0!important;background:#1e1e1f!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .composer>#msg{grid-area:ta!important;min-height:44px!important;max-height:200px!important;padding:12px 6px!important;font-size:16px!important;color:#e8eaed!important;align-self:center!important;width:100%!important}
+html body .composer>#msg::placeholder{color:#9aa0a6!important}
+html body .composer>.cl-ph{display:none!important}
+html body .composer>#attBtn{grid-area:att!important}
+html body .composer>#modeBtn{grid-area:mode!important}
+html body .composer>#gMic{grid-area:mic!important}
+html body .composer>#gWave{grid-area:wave!important}
+html body .composer>#sendBtn{grid-area:send!important}
+html body .gm-sg{display:none;flex-direction:column;gap:6px;width:100%;max-width:680px;margin:22px auto 0;padding:0 8px}
+html body #viewChat.empty .gm-sg{display:flex}
+html body .gm-sg button{display:flex;align-items:center;gap:16px;width:100%;padding:12px 20px;border:0;border-radius:24px;background:none;color:#dcdfe4;font:400 15.5px/1.2 "Google Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
+html body .gm-sg button:hover{background:rgba(255,255,255,.06)}
+html body .gm-sg svg{width:20px;height:20px;flex:none;color:#c7cbd3}
+html body .gm-sg .gm-ta{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:3px 9px;border-radius:12px;background:rgba(255,90,70,.14);color:#ff9b8c;font-size:12px}
+html body #viewChat.empty .foot,html body #viewChat.empty .pc-chips{display:none!important}
+/* Turbo Apple tag under generated images */
+html body .gm-badge{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:4px 10px 4px 7px;border-radius:14px;background:rgba(255,255,255,.07);color:#e8eaed;font:500 12.5px/1 "Google Sans",system-ui,sans-serif}
+html body .gm-badge svg{width:16px;height:16px}
+/* ---------- phones: sidebar opens as an overlay on top of the rail ---------- */
+@media (max-width:899px){
+ html body.cl-drawer{--gw:64px}
+ html body.cl-drawer #clDrawer{width:min(84vw,310px)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)!important}
+ html body .gm-ttl{font-size:30px;margin-bottom:22px}
+ html body .gm-get{height:38px;padding:0 14px;font-size:14px}
+ html body #mainChat .dock{max-width:100%!important}
+ html body .gm-sg button{padding:11px 14px}
+}
+/* ---------- voice mode: colourful reflective Siri-style orb (kept from the Siri design) ---------- */
+:root{--sr-pink:#ff4f8b;--sr-blue:#3d7bff;--sr-purple:#9a5cff;--sr-orange:#ff9a3d}
+@keyframes srspin{to{transform:rotate(360deg)}}
+html body #vo{background:#000!important}
+html body #vo .bg{opacity:.55}
+html body #vo .face{display:grid!important;place-items:center}
+html body #vo .face .fb{width:min(52vw,230px)!important;height:min(52vw,230px)!important;aspect-ratio:1;border-radius:50%!important;position:relative;border:0!important;background:conic-gradient(from 0deg,var(--sr-pink),var(--sr-orange),var(--sr-purple),var(--sr-blue),var(--sr-pink))!important;filter:saturate(1.3) blur(.3px);animation:srspin 5s linear infinite;transform:scale(calc(1 + var(--lv,.2)*.22));box-shadow:0 0 70px rgba(154,92,255,.65),0 0 150px rgba(255,79,139,.35)!important;transition:transform .08s linear}
+html body #vo .face .fb:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.95),rgba(255,255,255,.1) 40%,transparent 62%),radial-gradient(circle at 72% 84%,rgba(255,255,255,.4),transparent 50%);mix-blend-mode:screen}
+html body #vo .face .fb .e,html body #vo .face .fb b{display:none!important}
+html body #vo .hint{color:rgba(255,255,255,.6)}
+html body #vo .log .m{border-radius:22px;padding:10px 16px}
+/* iMessage-style chat bubbles on phones */
+@media (max-width:899px){
+ html body #msgs .m-user{background:linear-gradient(135deg,#3d7bff,#7a5cff 70%,#9a5cff)!important;color:#fff!important;border-radius:22px 22px 6px 22px!important;border:0!important}
+ html body #msgs .m-bot .body{background:#1c1c1e!important;border-radius:22px 22px 22px 6px!important;padding:10px 14px!important;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+ html body #msgs .m-bot .body:empty{display:none!important}
+}

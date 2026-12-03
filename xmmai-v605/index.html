@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="canonical" href="https://xmm-ai.com/"><script>if(/XMMAI-Desktop/.test(navigator.userAgent)){var _s=document.createElement("style");_s.textContent='a[href*="install=1"],a.store{display:none!important}';document.documentElement.appendChild(_s)}</script><script data-xmm-guard>(function(){try{
+var h=location.hostname.toLowerCase(),p=location.pathname,q=location.search+location.hash,X="xmm-ai.com";
+var dev=h==="localhost"||h==="127.0.0.1"||h==="[::1]"||location.protocol==="file:";
+var S={app:1,auth:1,support:1,status:1,map:1,simplelauncher:1};
+var sub=h===X?"":(h.slice(-X.length-1)==="."+X?h.slice(0,-X.length-1):null);
+function kind(p){if(/^\/chat(\/(index\.html)?)?$/.test(p))return"app";if(/^\/login(\/(index\.html)?)?$/.test(p))return"auth";if(/^\/support(\/|$)/.test(p))return"support";if(/^\/status(\/|$)/.test(p))return"status";return""}
+function u(k,p){return"https://"+k+"."+X+((k==="app"||k==="auth")?"/":(p.replace(/^\/(support|status)/,"").replace(/index\.html$/,"")||"/"))}
+var k=kind(p),to=null;
+if(!dev){
+if(sub===""||sub===null||!S[sub]){if(k)to=u(k,p)+q}
+else{if(k&&k!==sub)to=u(k,p)+q}
+}
+if(to){document.documentElement.style.visibility="hidden";location.replace(to);return}
+if(!dev&&!k&&(p==="/"||p==="/index.html")&&S[sub]){var F={app:"/chat/index.html",auth:"/login/index.html",support:"/support/index.html",status:"/status/index.html",map:"/map/index.html",simplelauncher:"/simplelauncher/index.html"};document.documentElement.style.visibility="hidden";location.replace(F[sub]+q);return}
+var n=navigator,ua=n.userAgent||"";
+if(!(n.webdriver||/googlebot|bingbot|adsbot|applebot|duckduckbot|duckassistbot|baiduspider|yandex|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic|perplexitybot|perplexity-user|ccbot|bytespider|amazonbot|meta-external|facebookexternalhit|petalbot|semrush|ahrefs|mj12bot|dotbot|cohere|diffbot|youbot|ia_archiver|headless|lighthouse|python-requests|curl\/|wget|scrapy|puppeteer|playwright|selenium|phantomjs|(^|[^a-z])bot([^a-z]|$)|crawler|spider|slurp/i.test(ua)))return;
+var d=document.documentElement;d.setAttribute("data-bot","1");
+var s=document.createElement("style");
+s.textContent="html[data-bot] a,html[data-bot] button,html[data-bot] input,html[data-bot] textarea,html[data-bot] select,html[data-bot] label,html[data-bot] summary,html[data-bot] [role=button],html[data-bot] [onclick]{pointer-events:none!important;cursor:default!important}";
+document.head.appendChild(s);
+var SC={" ":1,ArrowUp:1,ArrowDown:1,PageUp:1,PageDown:1,Home:1,End:1};
+["click","dblclick","auxclick","mousedown","mouseup","pointerdown","pointerup","touchstart","touchend","keydown","keypress","keyup","input","beforeinput","change","submit","contextmenu","paste","cut","drop","dragstart"].forEach(function(t){
+window.addEventListener(t,function(e){e.stopImmediatePropagation();if(/^key/.test(t)&&SC[e.key])return;e.preventDefault()},true)});
+var of=window.fetch;
+if(of)window.fetch=function(u,o){var m=String((o&&o.method)||(u&&u.method)||"GET").toUpperCase(),x=false;
+try{x=new URL(String((u&&u.url)||u),location.href).origin!==location.origin}catch(e){}
+if((m!=="GET"&&m!=="HEAD")||x)return Promise.reject(new TypeError("read-only"));return of.apply(this,arguments)};
+var xo=XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open=function(m,u){var x=false;try{x=new URL(String(u),location.href).origin!==location.origin}catch(e){}
+if((String(m).toUpperCase()!=="GET")||x)throw new Error("read-only");return xo.apply(this,arguments)};
+window.WebSocket=function(){throw new Error("read-only")};
+n.sendBeacon=function(){return false};
+window.open=function(){return null};
+}catch(e){}})();</script>
+<script>
+(function(){try{
+var BAD=/ban|susp|violat|strike|lockout|cooldown_chat|blocked/i;
+try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&BAD.test(k)&&!/^xmm\.(chats|notes|name|terms|welcomed)$/.test(k))localStorage.removeItem(k)}}catch(e){}
+try{var c=JSON.parse(localStorage.getItem("xmm.chats")||"[]");var ch=0;c.forEach(function(x){if(x&&(x.locked||x.banned||x.closed)){delete x.locked;delete x.banned;delete x.closed;ch=1}});if(ch)localStorage.setItem("xmm.chats",JSON.stringify(c))}catch(e){}
+}catch(e){}})();
+</script>
+<script>try{if(/^\/home(\/|\/index\.html)?$/.test(location.pathname))history.replaceState(null,"","/"+location.search+location.hash)}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>XMM-AI Corporation</title>
+<meta name="description" content="XMM-AI Corporation builds digital apps. XMM-AI is our intelligent assistant for chat, images, and creation.">
+<meta name="theme-color" content="#2d2d2c">
+<link rel="icon" href="/favicon.ico?v=551" sizes="any"><link rel="icon" type="image/png" href="/favicon-96x96.png?v=551">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png?v=551">
+<meta property="og:site_name" content="XMM-AI Corporation">
+<meta property="og:title" content="XMM-AI Corporation">
+<meta property="og:description" content="XMM-AI Corporation is a company that makes digital apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1e1d;--win:#201f1e;--out:#2d2d2c;--bar:#3a3a38;--or:#d97757;--tx:#f0eee6;--dim:#8f8d86;--dim2:#6c6a64;--ok:#7fc38a;--ln:#4a4946;--code:#171716;--sel:#3a2a24;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:var(--out)}
+body{background:var(--out) radial-gradient(rgba(240,238,230,.07) 1px,transparent 1px) 0 0/22px 22px;color:var(--tx);font:15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px;border-radius:6px}
+.dim{color:var(--dim)}.or{color:var(--or)}.ok{color:var(--ok)}
+
+.nav{position:sticky;top:0;z-index:50;background:rgba(45,45,44,.82);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid var(--ln)}
+.nav-in{max-width:1040px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.brand img{width:24px;height:24px}
+.brand i{font-style:normal;color:var(--or)}
+.links{display:flex;gap:24px;font-size:13px;color:var(--dim)}
+.links a{transition:color .2s}.links a:hover{color:var(--or)}
+.get{font-size:13px;border:1px dashed var(--or);color:var(--or);padding:6px 12px;border-radius:8px;transition:background .2s,color .2s}
+.get:hover{background:var(--or);color:var(--bg)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:10px;border:1px solid var(--or);background:var(--or);color:#1f1e1d;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s,color .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.btn:active{transform:scale(.97)}
+.btn.o{background:transparent;color:var(--or);border-style:dashed}
+.btn.o:hover{background:var(--or);color:#1f1e1d}
+.btn.d{background:#5865f2;border-color:#5865f2;color:#fff}
+.sm{height:36px;padding:0 16px;font-size:13px}
+
+.hero{max-width:1040px;margin:0 auto;padding:54px 20px 40px;text-align:center}
+.mas{width:92px;height:92px;margin:0 auto 14px;position:relative;cursor:pointer;user-select:none}
+.mas svg{width:100%;height:100%;overflow:visible}
+.mas.hop svg{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}100%{transform:none}}
+.eye{transition:transform .08s}
+.lid{transform-origin:center;transform:scaleY(0);transition:transform .08s}
+.mas.blink .eye{transform:scaleY(.12)}
+.say{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(.9);background:var(--bar);border:1px solid var(--ln);padding:5px 10px;border-radius:10px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.say.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.hero h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.03em;line-height:1.1;margin-bottom:8px}
+.hero h1 span{color:var(--or)}
+.sub{font-size:clamp(16px,2.4vw,20px);color:var(--dim);margin-bottom:6px}
+.by{font-size:13px;color:var(--dim2);margin-bottom:24px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+
+.win{max-width:820px;margin:0 auto;text-align:left;background:var(--win);border:1px solid var(--ln);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bar);font-size:12px;color:var(--dim)}
+.bar b{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar .t{margin-left:8px}
+.bar .th{margin-left:auto;background:none;border:1px dashed var(--ln);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--dim);cursor:pointer;transition:color .2s,border-color .2s}
+.bar .th:hover{color:var(--or);border-color:var(--or)}
+.box{border:1px dashed var(--or);border-radius:10px;position:relative;margin:22px 18px 6px;padding:18px 18px 12px;font-size:13px}
+.box h4{position:absolute;top:-.85em;left:16px;background:var(--win);padding:0 10px;font-weight:400;color:var(--or)}
+.box p+p{margin-top:4px}
+#log{max-height:300px;min-height:150px;overflow-y:auto;padding:14px 18px 6px;scroll-behavior:smooth}
+#log::-webkit-scrollbar{width:8px}#log::-webkit-scrollbar-thumb{background:var(--ln);border-radius:4px}
+.row{margin:0 0 10px;word-break:break-word;font-size:14px;animation:rin .25s ease both}
+@keyframes rin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.row.u{color:var(--dim)}.row.u::before{content:"> ";color:var(--or)}
+.row.a{display:flex;gap:10px}.row.a::before{content:"●";color:var(--or);flex:none}
+.row.a div{min-width:0}
+.row a{color:var(--or);text-decoration:underline;text-underline-offset:3px}
+.row code{background:var(--code);padding:1px 6px;border-radius:5px;color:var(--or)}
+.row .c{display:grid;grid-template-columns:92px 1fr;gap:2px 10px}
+.row .c b{color:var(--or);font-weight:500}
+.tin{position:relative;display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--ln);background:var(--bg)}
+.tin span{color:var(--or)}
+.tin input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:16px;caret-color:var(--or)}
+.tin input::placeholder{color:var(--dim2)}
+.tin button{background:var(--or);color:#1f1e1d;border:0;border-radius:8px;width:34px;height:30px;cursor:pointer;font-weight:700;transition:transform .12s}
+.tin button:active{transform:scale(.9)}
+#sug{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:6px;background:var(--bar);border:1px solid var(--ln);border-radius:10px;padding:5px;display:none;z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#sug.on{display:block}
+#sug button{display:flex;justify-content:space-between;gap:14px;width:100%;background:none;border:0;padding:7px 10px;border-radius:7px;text-align:left;cursor:pointer;font-size:13px}
+#sug button:hover,#sug button.sel{background:var(--sel)}
+#sug button b{color:var(--or);font-weight:500}#sug button em{font-style:normal;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px;background:var(--bg)}
+.chip{background:none;border:1px dashed var(--ln);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--dim);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.chip:hover{color:var(--or);border-color:var(--or)}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#1f1e1d}
+
+section{max-width:1040px;margin:0 auto;padding:64px 20px 10px}
+h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.02em;margin-bottom:6px}
+h2 i{font-style:normal;color:var(--or)}
+.lead{color:var(--dim);margin-bottom:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:30px 20px}
+.card{position:relative;border:1px dashed var(--or);border-radius:12px;padding:26px 18px 16px;background:rgba(32,31,30,.7);transition:transform .25s,border-color .25s,box-shadow .25s,opacity .25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);border-style:solid;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.card.off{display:none}
+.card h3{position:absolute;top:-.8em;left:16px;background:var(--out);padding:0 10px;font-size:15px;font-weight:500;color:var(--or)}
+.card .pic{height:120px;border-radius:9px;background:var(--code);display:grid;place-items:center;margin-bottom:14px;overflow:hidden}
+.card .pic img{height:84px;width:auto;max-width:90%;object-fit:contain}
+.card .pic.wide img{height:100%;width:100%;object-fit:cover;max-width:none}
+.card p{font-size:13px;color:var(--dim);margin-bottom:12px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--ln);border-radius:999px;padding:1px 9px;color:var(--dim);margin-bottom:10px;align-self:flex-start}
+.more{background:none;border:0;color:var(--or);text-align:left;cursor:pointer;font-size:13px;padding:4px 0;margin-top:auto}
+.more::after{content:" ▾";display:inline-block;transition:transform .2s}
+.card.open .more::after{transform:rotate(180deg)}
+.det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.card.open .det{grid-template-rows:1fr}
+.det>div{overflow:hidden;font-size:13px;color:var(--tx)}
+.det>div>div{padding:8px 0 4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0;position:relative;z-index:1}
+.tab{background:var(--win);border:1px dashed var(--ln);border-bottom:0;border-radius:10px 10px 0 0;padding:9px 16px;font-size:13px;color:var(--dim);cursor:pointer;transition:color .2s,border-color .2s}
+.tab:hover{color:var(--tx)}
+.tab[aria-selected=true]{color:var(--or);border-color:var(--or)}
+.panel{border:1px dashed var(--or);border-radius:0 12px 12px 12px;background:var(--win);padding:22px 20px;min-height:150px;margin-top:-1px;animation:rin .3s both}
+.panel[hidden]{display:none}
+.panel h3{font-size:18px;margin-bottom:8px;color:var(--or)}
+.panel p{color:var(--tx);max-width:640px;margin-bottom:10px}
+.panel li{margin:4px 0 4px 20px;color:var(--dim)}.panel li::marker{color:var(--or)}
+
+.about{text-align:center;padding:70px 20px 70px}
+.about p{max-width:640px;margin:0 auto 24px;color:var(--dim)}
+.about .cta{margin-bottom:0}
+footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40px;font-size:12px;color:var(--dim)}
+.fin{max-width:1040px;margin:0 auto}
+.fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px}
+.fl a:hover{color:var(--or)}
+.mb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.mb.show{display:flex}
+.md{background:var(--win);border:1px dashed var(--or);border-radius:14px;padding:28px 24px;max-width:360px;width:100%;text-align:center;animation:rin .25s both}
+.md h3{color:var(--or);margin-bottom:8px}.md p{color:var(--dim);margin-bottom:20px;font-size:14px}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+@media(max-width:734px){.links{display:none}.hero{padding-top:34px}.row .c{grid-template-columns:78px 1fr}.cta .btn{width:100%}section{padding-top:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+
+/* v538 button text fit */
+.btn,.get,.tab,.chip{white-space:normal;text-align:center;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
+.btn{height:auto;min-height:44px;padding:10px 20px}
+.btn.sm{min-height:36px;padding:7px 14px}
+.get,.tab{white-space:nowrap}
+.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.acts .btn{flex:1 1 auto}
+.chip{padding:7px 14px}
+@media(max-width:734px){.get{font-size:12px;padding:6px 10px}.nav-in{padding:0 14px}}
+</style>
+<style id="v538">
+.hero{position:relative;overflow:hidden}
+.hero h1{font-family:Impact,"Arial Narrow Bold","Haettenschweiler",sans-serif!important;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.9;font-size:clamp(52px,12vw,150px)!important;animation:v538up .7s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span{display:inline-block;color:#f6851b;animation:v538spin 1.2s cubic-bezier(.2,.8,.2,1) both}
+.hero .sub{animation:v538up .7s .12s both;font-size:clamp(16px,2.2vw,24px)}
+.hero .by{animation:v538up .7s .2s both}
+.hero .cta{animation:v538up .7s .28s both;gap:10px;flex-wrap:wrap}
+.hero .btn{border-radius:999px!important;font-weight:800;transition:transform .15s}
+.hero .btn:hover{transform:translateY(-2px) scale(1.03)}
+.hero .mas{animation:v538pop .8s .35s cubic-bezier(.3,1.6,.4,1) both}
+.hero .win{animation:v538up .8s .4s both}
+.hero::before{content:"";position:absolute;right:-12%;top:-10%;width:60%;height:70%;background:linear-gradient(135deg,#b794f6,#ff6a3d);clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);opacity:.55;z-index:0;animation:v538slide 1s .1s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+#products .card,.rv{transition:transform .25s,opacity .5s}
+@keyframes v538up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes v538spin{from{opacity:0;transform:rotate(-180deg) scale(.2)}to{opacity:1;transform:none}}
+@keyframes v538pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes v538slide{from{opacity:0;transform:translateX(30%)}to{opacity:.55;transform:none}}
+@media(prefers-reduced-motion:reduce){.hero *,.hero::before{animation:none!important}}
+</style>
+<style id="v605dl">
+.dlm{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dlm.on{display:flex}
+.dlb{width:100%;max-width:420px;background:var(--win);border:1px solid var(--ln);border-radius:16px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.dlb h3{font-size:18px;margin-bottom:4px}.dlb p{color:var(--dim);font-size:13px;margin-bottom:16px}
+.dlg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1px dashed var(--or);border-radius:12px;background:transparent;color:var(--tx);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
+.dlo span{font-size:11px;font-weight:400;color:var(--dim)}
+.dlo:hover{background:var(--or);color:#1f1e1d}.dlo:hover span{color:#1f1e1d}
+.dlx{margin-top:14px;width:100%;height:40px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;color:var(--dim)}
+.dls{list-style:none;counter-reset:s;margin:0 0 4px}
+.dls li{counter-increment:s;position:relative;padding:10px 0 10px 34px;font-size:14px;border-bottom:1px solid var(--ln)}
+.dls li:before{content:counter(s);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#1f1e1d;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.dls a{color:var(--or);text-decoration:underline}
+</style>
+</head>
+<body>
+<script>if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)location.replace("https://app.xmm-ai.com/");</script>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/"><img src="/chat/icon.svg?v=551" alt=""><span><i>✻</i> XMM AI Corporation</span></a>
+    <div class="links">
+      <a href="#products">Projects</a>
+      <a href="#features">Features</a>
+      <a href="https://map.xmm-ai.com/">Maps</a>
+      <a href="#about">About</a>
+      <a href="https://support.xmm-ai.com/">Support</a>
+      <a href="https://status.xmm-ai.com/">Status</a>
+    </div>
+    <a class="get" href="#download" data-dl="1">Get XMM-AI</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="mas" id="mas" role="button" tabindex="0" aria-label="XMM mascot. Click me!">
+    <div class="say" id="say"></div>
+    <svg viewBox="0 0 46 60" shape-rendering="crispEdges" aria-hidden="true"><ellipse cx="23" cy="58" rx="16" ry="2" fill="#000" opacity=".35"/><rect x="0" y="4" width="46" height="42" fill="#d97757"/><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="12" y="14" width="7" height="12" fill="#1b1a19"/></g><g class="eye" style="transform-box:fill-box;transform-origin:center"><rect class="pp" x="28" y="14" width="7" height="12" fill="#1b1a19"/></g><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/><g class="hat" transform="translate(0,-6)"><rect x="12" y="-2" width="18" height="6" fill="#d62f2f"/><rect x="26" y="-8" width="10" height="6" fill="#d62f2f"/><rect x="6" y="2" width="26" height="8" fill="#d62f2f"/><rect x="34" y="-8" width="7" height="7" fill="#fff"/><rect x="2" y="9" width="36" height="6" fill="#f8f4ec"/></g></svg>
+  </div>
+  <h1><span>✻</span> Ask smarter.<br>Build more.</h1>
+  <p class="sub">XMM AI Corporation: your intelligent assistant. Chat, build apps, draw images. Free, no ads.</p>
+  <p class="by">All made by Mohammad Yasin Bayat / XMM Bayat</p>
+  <div class="cta">
+    <a class="btn" href="https://app.xmm-ai.com/?install=1">Get XMM-AI</a>
+    <button class="btn o" type="button" id="otherProjectsBtn">Other Projects</button>
+    <a class="btn d" id="discordBtn" href="https://discord.gg/Bb9x8rMe5" target="_blank" rel="noopener">Join our Discord</a>
+    <button class="btn" type="button" id="donateBtn" data-donate="1">Donate</button>
+  </div>
+
+  <div class="win" id="win">
+    <div class="bar"><b style="background:#e5766b"></b><b style="background:#e3b341"></b><b style="background:#7fc38a"></b><span class="t">xmm-ai — try it live</span><button class="th" id="theme" type="button" title="Change accent color">◐ /theme</button></div>
+    <div class="box"><h4>✻ <span>Welcome to XMM AI</span></h4>
+      <p>This terminal is a live demo. <span class="dim">Type</span> <span class="or">/help</span> <span class="dim">or tap a command below.</span></p>
+      <p class="dim">Chat · build apps · draw images · voice. Free, no ads.</p>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div class="tin">
+      <div id="sug" role="listbox"></div>
+      <span>&gt;</span>
+      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type / for commands, or say hi" aria-label="Command">
+      <button id="go" type="button" aria-label="Run">↑</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<section id="products">
+  <h2 class="rv"><i>✻</i> Explore the lineup</h2>
+  <p class="lead rv">Apps and projects built by XMM-AI Corporation. Tap a card to see more.</p>
+  <div class="filters rv" id="filters" role="group" aria-label="Filter projects">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-f="app" aria-pressed="false">Apps</button>
+    <button class="chip" type="button" data-f="game" aria-pressed="false">Games</button>
+    <button class="chip" type="button" data-f="tool" aria-pressed="false">Tools</button>
+  </div>
+  <div class="grid" id="grid">
+    <article class="card rv" data-c="app">
+      <h3>XMM AI</h3>
+      <div class="pic"><img src="/chat/icon.svg?v=551" alt="XMM AI" width="84" height="84"></div>
+      <span class="tag">Web · PWA</span>
+      <p>Chat, create, and understand images with one fast assistant.</p>
+      <button class="more" type="button" aria-expanded="false">Details</button>
+      <div class="det"><div><div>Fast streaming chat, image drawing, photo and file analysis, and a code agent that builds websites and apps with live preview. Live voice mode, saved chats, and it installs like an app. Chats stay on your device, with no ads and no tracking.
+        <div class="acts"><a class="btn sm" href="#download" data-dl="1">Download</a><a class="btn sm o" href="https://app.xmm-ai.com/">Open XMM AI</a></div></div></div></div>
+    </article>
+    <article class="card rv" data-c="tool app">
+      <h3>XMM Maps</h3>
+      <div class="pic"><img src="/map/icon-192.png" alt="XMM Maps" width="84" height="84"></div>
+      <span class="tag">Web · PWA</span>
+      <p>Search places and coordinates, get directions, and install it like an app on phone or PC.</p>
+      <button class="more" type="button" aria-expanded="false">Details</button>
+      <div class="det"><div><div>A separate map app at map.xmm-ai.com. Search a place, see it on the map, and get directions. Install it from your browser.
+        <div class="acts"><a class="btn sm" href="https://map.xmm-ai.com/">Open Maps</a></div></div></div></div>
+    </article>
+    <article class="card rv" data-c="game">
+      <h3>SpikeDash</h3>
+      <div class="pic wide"><img src="/media/spikedash.svg" alt="SpikeDash game" width="400" height="140"></div>
+      <span class="tag">Free · Web game</span>
+      <p>A gem-collecting arcade dash game inspired by Gemtray.</p>
+      <button class="more" type="button" aria-expanded="false">Details</button>
+      <div class="det"><div><div>Free web game (PWA) for Linux, Windows, macOS, Android and iOS. Play it right now in your browser, or download it.
+        <div class="acts"><a class="btn sm" href="/downloads/SpikeDash.html">Play online</a><a class="btn sm o" href="/downloads/SpikeDash.html" download="SpikeDash.html">Download</a></div></div></div></div>
+    </article>
+    <article class="card rv" data-c="tool game">
+      <h3>Simple Launcher</h3>
+      <div class="pic"><img src="/media/simplelauncher.svg" alt="Simple Launcher" width="84" height="84"></div>
+      <span class="tag">Linux · Windows</span>
+      <p>A simple launcher for Minecraft. Pick a version, press play.</p>
+      <button class="more" type="button" aria-expanded="false">Details</button>
+      <div class="det"><div><div>Supports Linux and Windows. Choose a version, press play, done.
+        <div class="acts"><a class="btn sm" href="https://simplelauncher.xmm-ai.com/">Download</a></div></div></div></div>
+    </article>
+    <article class="card rv" data-c="app tool game">
+      <h3>More apps</h3>
+      <div class="pic wide"><img src="/media/hero-fold.jpg" alt="More apps" width="120" height="120"></div>
+      <span class="tag">Soon</span>
+      <p>New digital experiences from XMM-AI Corporation are on the way.</p>
+      <div class="acts" style="margin-top:auto"><button class="btn sm o" type="button" id="soonBtn">Coming soon</button></div>
+    </article>
+  </div>
+</section>
+
+<section id="features">
+  <h2 class="rv"><i>✻</i> Why XMM AI</h2>
+  <p class="lead rv">Pick a tab.</p>
+  <div class="rv">
+    <div class="tabs" role="tablist" aria-label="Features" id="tabs">
+      <button class="tab" role="tab" id="t0" aria-controls="p0" aria-selected="true" type="button">Chat</button>
+      <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1" type="button">Build</button>
+      <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Private</button>
+      <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Install</button>
+    </div>
+    <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0"><h3>Fast, friendly chat</h3><p>Streaming answers in your language, with five languages including Persian and Arabic. Voice mode, saved chats and a mascot that reacts to you.</p><ul><li>A chat sidebar, a New chat button, and slash commands like /retry</li><li>Switch engines with /model</li></ul></div>
+    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden><h3>Build real apps</h3><p>Ask for a website, tool or game and get complete working code with a live preview and export.</p><ul><li>Say "make image of ..." to draw a picture</li><li>Understands photos, screenshots and files</li></ul></div>
+    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><h3>Yours, not ours</h3><p>Your chats and settings stay on your device. No ads and no tracking.</p><ul><li>Free to use</li><li>Use your own API key if you prefer, with /login</li></ul></div>
+    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><h3>Works everywhere</h3><p>Open it in a browser or install it like an app on iPhone, iPad, Android and desktop.</p><div class="acts"><a class="btn sm" href="https://app.xmm-ai.com/?install=1">Install XMM AI</a></div></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <h2 class="rv"><i>✻</i> XMM-AI Corporation</h2>
+  <p class="rv">XMM-AI Corporation is a company that makes digital apps. We design products that feel simple, fast, and useful — starting with XMM-AI, our intelligent assistant available on the web and as an installable app.</p>
+  <div class="cta rv">
+    <a class="btn" href="https://app.xmm-ai.com/?install=1">Get XMM-AI</a>
+    <a class="btn o" href="https://support.xmm-ai.com/">Support</a>
+  </div>
+</section>
+
+<footer>
+  <div class="fin">
+    <div class="fl">
+      <a href="https://support.xmm-ai.com/">FAQ</a>
+      <a href="https://support.xmm-ai.com/">Support</a>
+      <a href="https://support.xmm-ai.com/terms">Terms</a>
+      <a href="https://support.xmm-ai.com/privacy">Privacy</a>
+      <a href="https://status.xmm-ai.com/">Status</a>
+      <a href="/child-safety">Child Safety</a>
+    </div>
+    <div>Copyright © 2026 XMM-AI Corporation. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="mb" id="comingSoonModal" role="dialog" aria-modal="true" aria-label="Coming soon">
+  <div class="md">
+    <h3>Coming Soon</h3>
+    <p>Other projects from XMM-AI Corporation are on the way. Check back later.</p>
+    <button class="btn" type="button" id="closeModalBtn">Got it</button>
+  </div>
+</div>
+
+<script>
+(function(){"use strict";
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var INSTALL="https://app.xmm-ai.com/?install=1";
+
+/* accent color */
+var ACC=[["orange","#d97757"],["green","#7fc38a"],["blue","#6aa9ff"],["pink","#e58fc0"]],ai=0;
+try{var sv=parseInt(localStorage.getItem("xmm.lp.accent"),10);if(sv>=0&&sv<ACC.length)ai=sv}catch(e){}
+function accent(){document.documentElement.style.setProperty("--or",ACC[ai][1])}
+accent();
+
+/* mascot */
+var mas=$("#mas"),say=$("#say"),sayT=0,LINES=["Hi! 👋","Try /apps","Type /help ✨","Tap a project!","I follow your mouse 👀","Free, no ads 😊"];
+function speak(t){say.textContent=t;say.classList.add("on");clearTimeout(sayT);sayT=setTimeout(function(){say.classList.remove("on")},2200)}
+function hop(){mas.classList.remove("hop");void mas.offsetWidth;mas.classList.add("hop")}
+mas.addEventListener("click",function(){hop();speak(LINES[Math.floor(Math.random()*LINES.length)])});
+mas.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();mas.click()}});
+var pps=$$(".pp",mas);
+function look(x,y){var r=mas.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy)||1,k=Math.min(3,d/40);pps.forEach(function(p){p.style.transform="translate("+(dx/d*k).toFixed(2)+"px,"+(dy/d*k).toFixed(2)+"px)"})}
+addEventListener("pointermove",function(e){look(e.clientX,e.clientY)},{passive:true});
+setInterval(function(){mas.classList.add("blink");setTimeout(function(){mas.classList.remove("blink")},130)},3200);
+
+/* terminal */
+var log=$("#log"),inp=$("#cmd"),sug=$("#sug"),chips=$("#chips"),hist=[],hp=0,touched=false,timers=[],selI=-1;
+var CMDS=[["/help","show all commands"],["/about","who we are"],["/apps","our projects"],["/features","what XMM AI can do"],["/install","get the app"],["/maps","open XMM Maps"],["/discord","join the community"],["/donate","support the solo dev"],["/support","get help"],["/theme","change accent color"],["/clear","clear the screen"]];
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+function row(cls,html){var d=document.createElement("div");d.className="row "+cls;if(cls==="a"){var w=document.createElement("div");w.innerHTML=html;d.appendChild(w)}else d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function a(html){return row("a",html)}
+var OUT={
+"/help":function(){return a("<div class=\"c\">"+CMDS.map(function(c){return "<b>"+c[0]+"</b><span class=\"dim\">"+c[1]+"</span>"}).join("")+"</div>")},
+"/about":function(){a("XMM-AI Corporation makes digital apps that feel simple, fast and useful. Founder and CEO: <span class=\"or\">Mohammad Yasin Bayat</span>. Starting with XMM AI, our assistant. 💜")},
+"/apps":function(){a("<div class=\"c\"><b>XMM AI</b><span><a href=\""+INSTALL+"\">chat, images, code</a></span><b>XMM Maps</b><span><a href=\"https://map.xmm-ai.com/\">places and directions</a></span><b>SpikeDash</b><span><a href=\"/downloads/SpikeDash.html\">arcade dash game</a></span><b>Launcher</b><span><a href=\"https://simplelauncher.xmm-ai.com/\">Minecraft launcher</a></span></div>");document.getElementById("products").scrollIntoView({behavior:"smooth"})},
+"/features":function(){a("💬 Fast streaming chat<br>🧑‍💻 Builds websites and apps with live preview<br>🎨 Draws images (say <code>make image of ...</code>)<br>🎙️ Voice mode · 🌍 5 languages<br>🔒 Chats stay on your device, no ads")},
+"/install":function(){a("Open <a href=\""+INSTALL+"\">app.xmm-ai.com</a> and install it like an app on iPhone, iPad, Android or desktop. 🚀")},
+"/maps":function(){a("Opening <a href=\"https://map.xmm-ai.com/\">map.xmm-ai.com</a> ... 🗺️")},
+"/donate":function(){if(window.XMM_DONATE)XMM_DONATE();a("Thank you 💛 USDT and Bitcoin wallets are in the popup.")},
+"/discord":function(){a("Join us on <a href=\"https://discord.gg/Bb9x8rMe5\" target=\"_blank\" rel=\"noopener\">Discord</a> 💬")},
+"/support":function(){a("Help and guides live at <a href=\"https://support.xmm-ai.com/\">support.xmm-ai.com</a> 🙌")},
+"/theme":function(){ai=(ai+1)%ACC.length;accent();try{localStorage.setItem("xmm.lp.accent",ai)}catch(e){}a("Accent color: <span class=\"or\">"+ACC[ai][0]+"</span> ✨")},
+"/clear":function(){log.innerHTML=""}
+};
+function free(t){var l=t.toLowerCase();
+  if(/^(hi|hello|hey|yo|salam|hola|hallo)\b/.test(l)){mood("Hey! 👋");return a("Hey! 👋 I'm the demo terminal. Type <code>/help</code>, or open the real app to chat with XMM AI.")}
+  if(/(make|build|create|code|game|app|website)/.test(l)){mood("Nice idea! 🚀");return a("Nice idea 🚀 The real XMM AI can build full apps and games with live preview. <a href=\""+INSTALL+"\">Try it free</a>.")}
+  if(/(who|made|ceo|founder)/.test(l))return OUT["/about"]();
+  if(/(price|free|cost)/.test(l))return a("XMM AI is free to use, with no ads. 😊 <a href=\""+INSTALL+"\">Open it</a>.");
+  a("I'm just a demo here 😅 Type <code>/help</code>, or <a href=\""+INSTALL+"\">open the real XMM AI</a> to chat.")}
+function mood(t){hop();speak(t)}
+function run(v){v=v.trim();if(!v)return;row("u",esc(v));hist.push(v);hp=hist.length;hideSug();
+  var k=v.split(/\s+/)[0].toLowerCase();
+  if(k.charAt(0)==="/"){if(OUT[k]){OUT[k]();if(k==="/maps")setTimeout(function(){location.href="https://map.xmm-ai.com/"},900);else if(k==="/help"||k==="/apps")hop()}else a("Unknown command <code>"+esc(k)+"</code>. Type <code>/help</code>.")}
+  else free(v)}
+function stopDemo(){touched=true;timers.forEach(clearTimeout);timers=[]}
+function hideSug(){sug.classList.remove("on");sug.innerHTML="";selI=-1}
+function showSug(){var v=inp.value.toLowerCase();if(v.charAt(0)!=="/"||/\s/.test(v)){hideSug();return}
+  var m=CMDS.filter(function(c){return c[0].indexOf(v)===0});if(!m.length){hideSug();return}
+  sug.innerHTML="";m.forEach(function(c,i){var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.innerHTML="<b>"+c[0]+"</b><em>"+c[1]+"</em>";b.onclick=function(){inp.value="";run(c[0]);inp.focus()};sug.appendChild(b)});sug.classList.add("on");selI=-1}
+inp.addEventListener("focus",stopDemo);inp.addEventListener("pointerdown",stopDemo);
+inp.addEventListener("input",function(){if(!touched){stopDemo();inp.value=inp.value.slice(-1)}showSug()});
+inp.addEventListener("keydown",function(e){var b=$$("button",sug);
+  if(e.key==="Enter"){e.preventDefault();var v=inp.value;if(selI>=0&&b[selI]){b[selI].click();return}inp.value="";run(v)}
+  else if(e.key==="Tab"&&b.length){e.preventDefault();inp.value=b[selI>=0?selI:0].querySelector("b").textContent+" ";hideSug()}
+  else if(e.key==="ArrowDown"&&b.length){e.preventDefault();selI=(selI+1)%b.length;b.forEach(function(x,i){x.classList.toggle("sel",i===selI)})}
+  else if(e.key==="ArrowUp"){e.preventDefault();if(b.length){selI=(selI<=0?b.length:selI)-1;b.forEach(function(x,i){x.classList.toggle("sel",i===selI)})}else if(hp>0){hp--;inp.value=hist[hp]}}
+  else if(e.key==="Escape")hideSug()});
+$("#go").addEventListener("click",function(){var v=inp.value;inp.value="";run(v);inp.focus()});
+["/help","/apps","/features","/install","/theme"].forEach(function(c){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c;b.onclick=function(){stopDemo();inp.value="";run(c)};chips.appendChild(b)});
+$("#theme").addEventListener("click",function(){stopDemo();run("/theme")});
+
+/* auto demo until the visitor touches the terminal */
+function typeCmd(cmd,done){var i=0;(function t(){if(touched)return;inp.value=cmd.slice(0,i++);if(i<=cmd.length)timers.push(setTimeout(t,70));else timers.push(setTimeout(function(){if(touched)return;inp.value="";run(cmd);done&&done()},450))})()}
+timers.push(setTimeout(function(){typeCmd("/help",function(){timers.push(setTimeout(function(){typeCmd("make a snake game")},2600))})},1100));
+
+/* project filters + details */
+$("#filters").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var f=b.dataset.f;
+  $$(".chip",this).forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});
+  $$("#grid .card").forEach(function(c){var on=f==="all"||c.dataset.c.split(" ").indexOf(f)>=0;c.classList.toggle("off",!on)})});
+$$(".more").forEach(function(b){b.addEventListener("click",function(){var c=b.closest(".card"),o=c.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false")})});
+
+/* tabs */
+var tabs=$$(".tab");
+function pickTab(i,f){tabs.forEach(function(t,j){var on=i===j;t.setAttribute("aria-selected",on?"true":"false");t.tabIndex=on?0:-1;$("#p"+j).hidden=!on});if(f)tabs[i].focus()}
+tabs.forEach(function(t,i){t.addEventListener("click",function(){pickTab(i)});t.addEventListener("keydown",function(e){if(e.key==="ArrowRight")pickTab((i+1)%tabs.length,1);else if(e.key==="ArrowLeft")pickTab((i+tabs.length-1)%tabs.length,1)})});
+
+/* modal + hero button */
+var modal=$("#comingSoonModal");
+$("#soonBtn").addEventListener("click",function(){modal.classList.add("show")});
+$("#closeModalBtn").addEventListener("click",function(){modal.classList.remove("show")});
+modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("show")});
+addEventListener("keydown",function(e){if(e.key==="Escape")modal.classList.remove("show")});
+$("#otherProjectsBtn").addEventListener("click",function(){document.getElementById("products").scrollIntoView({behavior:"smooth"})});
+
+/* reveal on scroll */
+var rv=$$(".rv");
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});rv.forEach(function(x){io.observe(x)})}
+else rv.forEach(function(x){x.classList.add("in")});
+})();
+</script>
+<div class="dlm" id="dlm" role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dlb" id="dlb"></div></div>
+<script id="v605dlj">
+(function(){
+var m=document.getElementById("dlm"),b=document.getElementById("dlb");
+function close(){m.classList.remove("on")}
+function pick(){
+ b.innerHTML='<h3 id="dlt">Download XMM AI</h3><p>Which platform?</p><div class="dlg">'
+ +'<button class="dlo" type="button" data-p="ios">iOS<span>Install as PWA</span></button>'
+ +'<a class="dlo" href="/downloads/XMM-AI-Setup.exe" download>Windows<span>.exe</span></a>'
+ +'<a class="dlo" href="/downloads/xmmai_6.0.0_all.deb" download>Linux<span>.deb</span></a>'
+ +'<a class="dlo" href="/downloads/xmmai.apk" download>Android<span>.apk</span></a></div>'
+ +'<button class="dlx" type="button" data-x="1">Close</button>';
+ m.classList.add("on")}
+function ios(){
+ b.innerHTML='<h3 id="dlt">Install on iOS</h3><p>Install XMM AI as a PWA:</p><ol class="dls">'
+ +'<li>Go to <a href="https://app.xmm-ai.com">app.xmm-ai.com</a></li>'
+ +'<li>Tap <b>Share</b></li>'
+ +'<li>Tap <b>Add to Home Screen</b></li></ol>'
+ +'<button class="dlx" type="button" data-b="1">Back</button>'}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-dl],[data-p],[data-x],[data-b]");
+ if(t){
+  if(t.hasAttribute("data-dl")){e.preventDefault();pick()}
+  else if(t.getAttribute("data-p")==="ios")ios();
+  else if(t.hasAttribute("data-b"))pick();
+  else if(t.hasAttribute("data-x"))close();
+  return}
+ if(e.target===m)close()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+})();
+</script>
+<script src="/chat/donate.js?v=576"></script></body>
+</html>
