@@ -1,10 +1,11 @@
 (()=>{
 "use strict";
-const VER="6.1.6",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="6.1.7",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
 try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
+const TABK="xmm617.tab",SCK="xmm617.sc";let tab=ls.get(TABK,"chat")=="code"?"code":"chat";
 let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now(),modelCache=null;
 const save=()=>{ls.set(K.chats,chats.slice(0,200));try{renderSide()}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -42,7 +43,7 @@ log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){c
 
 /* ---------- mascot ---------- */
 const XM=window.XMM_MAS;
-const SVG=window.XMM_MAS.SVG;
+const SVG='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let ptr=null,ptrT=0,voiceOpen=false;
 const HARD=/\d\s*[+\-*\/×÷^=]\s*\d|equation|solve|calculat|derivative|integral|algebra|physics|\bmath|theorem|prove|algorithm|\bcode\b|function|compile|chemistr|formula|sqrt|probability|percent|matrix|geometry|statistic|python|javascript|html|css/i;
@@ -91,8 +92,8 @@ mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if
 /* ---------- welcome / login ---------- */
 function welcome(){
  const n=auth&&auth.name||"friend";
- const S=[["Build me a <code>website</code>","Build me a modern website"],["Make a <code>picture</code> of something","/image "],["Show what you <code>remember</code>","/memory"]];
- const b=el("home",'<div class="hm">'+SVG+'<h1>Hi '+esc(n)+', what are we making?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
+ const CT=tab=="code";const S=CT?[["Build a <code>web app</code>","Build a complete, beautiful web app: "],["Fix my <code>bug</code>","/fix "],["Make a <code>Roblox</code> script","Make a Roblox game script: "]]:[["Build me a <code>website</code>","Build me a modern website"],["Make a <code>picture</code> of something","/image "],["Show what you <code>remember</code>","/memory"]];
+ const b=el("home",'<div class="hm">'+SVG+'<h1>Hi '+esc(n)+', what are we '+(CT?'coding':'making')+'?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
  b.addEventListener("click",e=>{const c=e.target.closest("[data-s]");if(c){ta.value=S[c.dataset.s][1];ta.focus();ta.dispatchEvent(new Event("input"))}})}
 function dropHome(){const h=log.querySelector(".home");if(h)h.remove()}
 /* ---------- memory ---------- */
@@ -154,8 +155,8 @@ function login(first){return new Promise(res=>{
 })}
 
 /* ---------- chats ---------- */
-function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[]};ls.set(K.cur,cur.id);return cur}
-function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
+function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[],tb:tab};ls.set(K.cur,cur.id);return cur}
+function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");const ct=c.tb=="code"?"code":"chat";if(ct!=tab){tab=ct;ls.set(TABK,tab);try{applyTab()}catch(e){}}cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
 const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
 function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=md(t);return d}
 function persist(){if(!cur)return;cur.t=Date.now();if(!chats.includes(cur))chats.unshift(cur);save()}
@@ -174,10 +175,13 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/fix","fix bugs in the code above",1],["/explain","explain the code above",1],["/review","code review with fixes",1],["/tests","write tests for the code",1],["/refactor","clean up the code",1],["/optimize","make the code faster",1],["/docs","add docs and comments",1],["/convert","convert code to another language"],["/files","list this chat's code files",1],["/zip","download all code files as .zip",1],["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
+ const cc=CODECMD[c];if(cc){if(c=="/convert"&&!arg)return say("Usage: /convert python (or any language)","er");return send(cc+(arg?(c=="/convert"?" to "+arg+".":"\n\n"+arg):" Use the code from our conversation above (or the attached file).")+" Return complete files, with the file name on each code fence.")}
  switch(c){
+  case"/files":showFiles();break;
+  case"/zip":dlZip();break;
   case"/memory":memCmd(arg);break;
   case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
   case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
@@ -210,6 +214,7 @@ const SHORT=" Keep normal chat replies short and easy to read (1 to 3 sentences)
 const LONG=" Be clear, helpful and complete but not wordy. When asked for code, write complete working files, each in its own fenced code block.";
 let sysV=false,liveImgs=null;
 const CODEPOWER=" "+"CODE POWER MODE: you are an elite senior engineer who ships complete, working, beautiful code on the first try. Think silently first (features, files, state, edge cases), then output only the code. Never use placeholders, TODOs, stubs or 'rest here'; implement every feature fully, and always finish every file (never stop mid-file). WEB APPS, GAMES AND TOOLS: one self-contained index.html (inline CSS and JS, CDN only from cdnjs if truly needed) in a single ```html block. UI must look premium: CSS variables for a design system, modern font stack, dark and light friendly colors, glass or soft-shadow cards, rounded corners, a clear type scale, smooth transitions, hover/focus/active states, responsive mobile-first layout (clamp, grid, flex, dvh), big tap targets, empty/loading/error states, accessible labels. Every button and input must really work; validate input; wrap localStorage in try/catch; no alert()/prompt(). Games: requestAnimationFrame loop with delta time, start screen, score and best score, game over and restart, rising difficulty, keyboard plus touch controls, canvas that resizes, WebAudio sound after first tap, juicy feedback (particles, screen shake). ROBLOX (Luau): write modern Luau, never legacy wait()/spawn(): use task.wait(), task.spawn(), task.delay(). Say exactly where each script goes and its class, as a heading before each block, for example 'ServerScriptService > Script', 'StarterPlayerScripts > LocalScript', 'ReplicatedStorage > ModuleScript'. Server is authoritative: validate every RemoteEvent/RemoteFunction on the server (types, ranges, cooldowns, ownership), never trust the client for money, damage or items. Use game:GetService() for services, Players.PlayerAdded and PlayerRemoving, leaderstats, DataStoreService wrapped in pcall with retries and BindToClose saving, CollectionService tags, Debris, TweenService, UserInputService/ContextActionService, RunService.Heartbeat, Raycasting, PathfindingService for NPCs, and ModuleScripts for shared config. Build UI in code (ScreenGui, UIListLayout, UICorner, UIStroke, UIGradient, TweenService animations), mobile-friendly with UIScale or Scale sizing. Add type annotations, disconnect connections, avoid memory leaks. Include a short setup list (what to insert in Studio, what to name things) after the code. OTHER LANGUAGES: Python, C, C++, Rust, Go, Java, TypeScript, SQL, Bash: idiomatic, typed where possible, error handling, small named functions, a short run command. BUGS: find the real root cause, return the fixed full code, and say in one line what was wrong. Before you finish, silently check that every tag, brace, quote and call is balanced, every name is defined once, every id you query exists, and every file ends properly. After the code, add at most 2 short lines of usage notes.";
+const CODEMODE=" CODE TAB: the user is in the Code workspace, so act as their senior pair-programmer. Always put every file in its own fenced block with the file name on the fence line (```html index.html). For projects with more than one file, first show a short file tree, then every file in full. If the user pastes code or an error without a question, fix or explain it. Prefer working over asking: ask at most one short question and only if you are truly blocked. After the code give the exact run steps in 1 to 3 lines. Never shorten or skip files; when you change an existing file, return the whole updated file. The user can also type /fix /explain /review /tests /refactor /optimize /docs /convert /files /zip.";
 const wantsCode=()=>{try{const u=cur&&cur.m.filter(m=>m.role=="user").pop();return !!(u&&typeof u.content=="string"&&/code|app|game|roblox|luau|script|website|html|css|\bui\b|build|make|create|tool|bug|fix|function|python|javascript|react|c\+\+|rust|sql|program|calculator|landing/i.test(u.content))}catch{return false}};
 const MAXT=()=>wantsCode()?6500:3000;
 let searchOn=false;
@@ -226,7 +231,7 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
 const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
-const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()||tab=="code"?CODEPOWER:"")+(tab=="code"?CODEMODE:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -453,17 +458,42 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
 let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});
 
 /* ---------- sidebar + top bar ---------- */
-const sl=document.getElementById("sl");
-function renderSide(){if(!sl)return;const L=chats.slice().sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">No chats yet. Say hi!</div>'}
-const openSide=()=>{renderSide();document.body.classList.add("so")},closeSide=()=>document.body.classList.remove("so");
-function freshChat(){newChat();log.innerHTML="";welcome();closeSide();renderSide();ta.focus()}
+const sl=document.getElementById("sl"),wide=()=>matchMedia("(min-width:900px)").matches,inTab=c=>(c.tb=="code"?"code":"chat")==tab;
+function renderSide(){if(!sl)return;const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">'+(tab=="code"?"No code projects yet. Describe what to build!":"No chats yet. Say hi!")+'</div>'}
+function applySC(){document.body.classList.toggle("sc",wide()&&!!ls.get(SCK,false))}
+function applyTab(){document.body.dataset.tab=tab;document.querySelectorAll("#stabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));const n=document.getElementById("snew");if(n)n.textContent=tab=="code"?"+ New project":"+ New chat";ta.placeholder=tab=="code"?"Describe what to build, or paste code":"Ask";renderSide()}
+function setTab(t){if(t==tab)return;tab=t;ls.set(TABK,tab);applyTab();const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);if(L[0])openChat(L[0].id);else{newChat();log.innerHTML="";welcome()}renderSide();ta.focus()}
+const openSide=()=>{renderSide();if(wide()){ls.set(SCK,false);applySC()}else document.body.classList.add("so")};
+const closeSide=()=>{if(wide()){ls.set(SCK,true);applySC()}else document.body.classList.remove("so")};
+const hideSide=()=>document.body.classList.remove("so");
+function freshChat(){newChat();log.innerHTML="";welcome();hideSide();renderSide();ta.focus()}
 document.getElementById("sbtn").addEventListener("click",openSide);
 document.getElementById("sx").addEventListener("click",closeSide);
-document.getElementById("sbk").addEventListener("click",closeSide);
+document.getElementById("sbk").addEventListener("click",hideSide);
 document.getElementById("nbtn").addEventListener("click",freshChat);
 document.getElementById("snew").addEventListener("click",freshChat);
-sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);closeSide();renderSide()}});
-document.addEventListener("keydown",e=>{if(e.key=="Escape")closeSide()});
+document.getElementById("stabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+document.getElementById("scode").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;if(!wide())hideSide();const c=b.dataset.c;if(c=="/convert"){ta.value="/convert ";ta.focus();ta.dispatchEvent(new Event("input"))}else command(c)});
+sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);hideSide();renderSide()}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")hideSide()});
+addEventListener("resize",applySC);
+/* ---------- code tab: commands, files, zip ---------- */
+const CODECMD={"/fix":"Find and fix every bug in the code. Return the fixed code and say in one line what was wrong.","/explain":"Explain this code clearly: what it does, how it flows, and anything tricky. Keep it short and use simple words.","/review":"Do a strict code review: bugs, security problems, bad naming, missing edge cases. List the real problems first, then return the improved code.","/tests":"Write thorough tests for this code (happy paths, edge cases, errors) using the standard test tool for its language. Say how to run them.","/refactor":"Refactor this code to be cleaner and easier to read without changing what it does. Return the full result.","/optimize":"Optimize this code for speed and memory without changing what it does. Say what you improved.","/docs":"Add clear comments and documentation to this code and write a short README. Do not change behaviour.","/convert":"Convert this code"};
+const EXTM={html:"html",css:"css",javascript:"js",js:"js",jsx:"jsx",typescript:"ts",ts:"ts",tsx:"tsx",python:"py",py:"py",json:"json",bash:"sh",sh:"sh",lua:"lua",luau:"lua",java:"java",c:"c",cpp:"cpp","c++":"cpp",csharp:"cs",go:"go",rust:"rs",php:"php",ruby:"rb",sql:"sql",markdown:"md",md:"md",xml:"xml",svg:"svg",yaml:"yml",yml:"yml",kotlin:"kt",swift:"swift"};
+function chatFiles(){const map=new Map();let n=0;((cur&&cur.m)||[]).forEach(m=>{if(m.role!="assistant"||typeof m.content!="string")return;const re=/```([^\n`]*)\n([\s\S]*?)```/g;let x;while((x=re.exec(m.content))){const info=x[1].trim(),code=x[2];if(!code.trim())continue;const fm=info.match(/(?:^|\s)((?:[\w.-]+\/)*[\w.-]+\.[A-Za-z0-9]{1,6})\s*$/);let name=fm?fm[1]:"";if(!name){const l=(info.split(/\s+/)[0]||"").toLowerCase();name=(l=="html"||/^\s*<(!doctype|html)/i.test(code)?"index.html":"file"+(++n)+"."+(EXTM[l]||"txt"))}name=name.replace(/^\/+/,"").replace(/\.\.\//g,"");map.delete(name);map.set(name,code)}});return[...map].map(([name,text])=>({name,text}))}
+function zipBlob(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0}
+ const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+ const parts=[],cd=[];let off=0,cds=0;const d=new Date(),dt=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dd=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ files.forEach(f=>{const nb=enc.encode(f.name),db=enc.encode(f.text),c=crc(db),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(h.buffer,nb,db);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(12,dt,true);e.setUint16(14,dd,true);e.setUint32(16,c,true);e.setUint32(20,db.length,true);e.setUint32(24,db.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+  cd.push(e.buffer,nb);cds+=46+nb.length;off+=30+nb.length+db.length});
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cds,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...cd,end.buffer],{type:"application/zip"})}
+function dlZip(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const a=document.createElement("a"),u=URL.createObjectURL(zipBlob(F));a.href=u;a.download=((cur&&cur.name||"project").replace(/[^\w.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"project")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("✓ Downloaded "+F.length+" file"+(F.length>1?"s":"")+" as a .zip","ok")}
+function showFiles(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const d=el("row");d.innerHTML='<span class="or">Files in this chat ('+F.length+')</span>\n'+F.map(f=>esc(f.name)+' <span class="dim">'+(f.text.length<1024?f.text.length+" B":(f.text.length/1024).toFixed(1)+" KB")+"</span>").join("\n")+'\n<button type="button" class="zipb">Download .zip</button>';d.querySelector(".zipb").addEventListener("click",dlZip)}
+applySC();applyTab();
 renderSide();
 boot();
 })();
