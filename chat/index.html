@@ -32,14 +32,32 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
 .in{display:flex;gap:6px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #222}
 .in span{white-space:nowrap}
 #i{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;min-width:0;caret-color:var(--fg)}
+
+.win{position:relative}
+.top{display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 14px 6px;font-size:14px}
+.top button{background:0;border:0;color:var(--dim);font:inherit;cursor:pointer;padding:2px 0}.top button:hover{color:var(--fg)}
+#hist{position:absolute;top:calc(34px + env(safe-area-inset-top));left:12px;right:12px;max-width:560px;max-height:60%;overflow:auto;background:#000;border:1px solid #333;border-radius:8px;display:none;z-index:20;padding:8px 12px}
+#hist.on{display:block}#hist .ph2{color:var(--b);font-size:13px;margin-bottom:4px}
+.hr{display:flex;gap:6px;padding:3px 0;cursor:pointer;white-space:pre}.hr:hover{background:#111}.hr span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis}.hr button{background:0;border:0;color:var(--dim);cursor:pointer;font:inherit}
+.in{position:relative;align-items:center}
+.ib{width:30px;height:30px;flex:none;border-radius:8px;border:1px solid #333;background:#111;color:#ddd;font:inherit;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ib:hover{border-color:var(--o);color:var(--o)}
+.send{display:none;border-radius:50%;border-color:var(--g);color:var(--g)}
+@media(pointer:coarse),(max-width:700px){.send{display:flex}}
+#mascot{position:absolute;right:12px;bottom:100%;margin-bottom:-1px;width:48px;height:48px;image-rendering:pixelated;animation:bob 1.6s steps(2) infinite;cursor:pointer;z-index:5}
+#mascot.hop{animation:hop .4s ease}
+@keyframes bob{50%{transform:translateY(-2px)}}@keyframes hop{40%{transform:translateY(-16px)}}
+.scroll{padding-bottom:54px}
 </style></head><body>
 <div class="win">
+ <div class="top"><button id="hb">≡ Chats</button><button id="nb">+ New chat</button></div><div id="hist"></div>
  <div class="main">
   <div class="pane"><div class="scroll" id="out"></div>
-   <div class="in" onclick="i.focus()"><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></div></div>
+   <div class="in"><button class="ib" id="plus" title="Upload files">+</button><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="ib send" id="send" title="Send">↑</button><canvas id="mascot" width="48" height="48"></canvas></div><input type="file" id="f" multiple hidden></div></div>
   <div class="pane" id="ai"><div class="ph">AI terminal (live) — /terminal to hide</div><div class="scroll" id="aiout"></div></div>
  </div>
 </div>
+<script src="/chat/config.js" onerror="void 0"></script>
 <script src="config.js" onerror="void 0"></script>
 <script>
 const $=s=>document.querySelector(s),out=$('#out'),aiout=$('#aiout'),i=$('#i');
@@ -79,7 +97,7 @@ async function clone(url,dest){
 /* ---------- shell ---------- */
 const CMDS={
  help:()=>'ls cd pwd cat mkdir touch rm mv cp echo head tail wc grep tree clear whoami date uname git download\nAnything else you type goes to the AI. Slash: /terminal (see the AI commands) /clear /reset /proxy <url> /help',
- pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #581-Ubuntu SMP x86_64 GNU/Linux',
+ pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #583-Ubuntu SMP x86_64 GNU/Linux',
  clear:()=>{out.innerHTML='';return''},neofetch:()=>{banner();return''},
  ls(a){const f=a.filter(x=>x[0]!='-'),n=get(parts(f[0]||'.'));if(!n)return`ls: cannot access '${f[0]}': No such file or directory`;if(n.t=='f')return f[0];
   return Object.keys(n.c).sort().filter(k=>a.join('').includes('a')||k[0]!='.').map(k=>n.c[k].t=='d'?k+'/':k).join('  ')},
@@ -118,9 +136,9 @@ function card(path,content,tag){
  d.innerHTML='<div class="n"></div><button>Download</button><button class="s">Copy</button><button class="s">View</button><div class="m"></div>';
  d.querySelector('.n').textContent='📄 '+name;d.querySelector('.m').textContent=(tag?tag+' · ':'')+lines+' lines · '+size(content.length)+' · '+path;
  const [b1,b2,b3]=d.querySelectorAll('button');
- b1.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+ b1.onclick=()=>{const a=document.createElement('a');a.href=content.startsWith('data:')?content:URL.createObjectURL(new Blob([content]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
  b2.onclick=async()=>{try{await navigator.clipboard.writeText(content);b2.textContent='Copied ✓'}catch(e){b2.textContent='Failed'}setTimeout(()=>b2.textContent='Copy',1500)};
- b3.onclick=()=>{let p=d.querySelector('pre');if(p){p.remove();b3.textContent='View'}else{p=document.createElement('pre');p.className='v';p.textContent=content;d.appendChild(p);b3.textContent='Hide'}};
+ b3.onclick=()=>{let p=d.querySelector('pre');if(p){p.remove();b3.textContent='View'}else{p=document.createElement('pre');p.className='v';p.textContent=content.slice(0,6000);d.appendChild(p);b3.textContent='Hide'}};
  out.appendChild(d);down(out)}
 /* ---------- AI (Claude Code style agent) ---------- */
 let hist=[],busy=false;
@@ -137,9 +155,9 @@ ${T}xmm-file path/to/file.js
 ${T}
 Rules: after running tools you will get results back; keep going until done. After a git clone finishes say "Done, I have the files now. What do you want me to do?" To edit a file, cat it first, then send the full edited file with xmm-file. Any other code you show in normal fences becomes a downloadable file card, so give a filename on the fence line (e.g. ${T}js app.js). Be brief.`;
 async function chat(){
- const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('No AI endpoint. Run:  /proxy https://your-worker.workers.dev   (or put GROQ_PROXY in config.js next to this file)');
+ const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('Could not find GROQ_PROXY in /chat/config.js. Type once:  /proxy https://YOUR-WORKER.workers.dev  (saved in this browser)');
  const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:sys()},...hist.slice(-30)]})});
- if(!r.ok)throw Error('AI endpoint returned '+r.status);const j=await r.json();
+ if(!r.ok){let b='';try{b=(await r.text()).slice(0,200)}catch(e){}throw Error('AI endpoint returned '+r.status+(b?' — '+b:'')+'  (URL: '+px+')')}const j=await r.json();
  const t=j.choices?.[0]?.message?.content??j.content?.[0]?.text??j.text??j.reply??'';
  return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim()}
 const EXT={javascript:'js',js:'js',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',ts:'ts',typescript:'ts',md:'md',markdown:'md',sql:'sql',go:'go',rust:'rs',java:'java',c:'c',cpp:'cpp'};
@@ -169,7 +187,7 @@ async function ai(text){
    const sh=o.split('\n');E((sh.length>8?sh.slice(0,8).join('\n')+`\n… +${sh.length-8} lines`:o)||'(no output)','tout');aiLog(o||'(no output)','l');res.push('$ '+cmd+'\n'+(o||'(no output)'));down(out)}
   if(!runs.length)break;hist.push({role:'user',content:'[tool results]\n'+res.join('\n')})}
  }catch(e){E('✖ '+e.message,'err')}
- stop();busy=false;down(out);i.focus()}
+ stop();busy=false;saveChat();down(out);i.focus()}
 /* ---------- UI ---------- */
 function upd(){$('#pp').innerHTML='<span class="pr">xmm@xmmai</span>:<span class="pd">'+short().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>$';document.title='xmm@xmmai: '+short()}
 const PIX={R:'#e53935',W:'#ffffff',O:'#e8805f',K:'#14100e',P:'#f4a3a8',M:'#4a1c10'};
@@ -180,7 +198,7 @@ function banner(){
  const lg=document.createElement('pre');lg.className='logo';
  ART.forEach(r=>{for(const c of r.padEnd(16,'.')){const s=document.createElement('span');if(c=='.')s.textContent='  ';else{s.textContent='██';s.style.color=PIX[c]}lg.appendChild(s)}lg.appendChild(document.createTextNode('\n'))});
  let nf=0;walk(FS,'',(p,c)=>{if(c.t=='f')nf++});const px=getProxy(),up=Math.max(1,Math.round((Date.now()-T0)/60000));
- const rows=[['OS','xmmai v581 (Ubuntu-style) x86_64'],['Host','xmm-ai.com'],['Kernel','xmmai-7.1 engine'],['Uptime',up+' min'],['Packages','git, ls, cat, grep, tree (virtual)'],['Shell','xmmsh 5.2'],['Terminal','xmm-term'],['AI',MODEL],['Endpoint',px&&!/YOUR-/.test(px)?'connected':'not set  (/proxy <url>)'],['Files',nf+' in ~'],['Cwd',short()]];
+ const rows=[['OS','xmmai v583 (Ubuntu-style) x86_64'],['Host','xmm-ai.com'],['Kernel','xmmai-7.1 engine'],['Uptime',up+' min'],['Packages','git, ls, cat, grep, tree (virtual)'],['Shell','xmmsh 5.2'],['Terminal','xmm-term'],['AI','xmmai servers'],['Endpoint',px&&!/YOUR-/.test(px)?'connected':'not set  (/proxy <url>)'],['Files',nf+' in ~'],['Cwd',short()]];
  const inf=document.createElement('pre');inf.className='info';
  const add=(t,c)=>{const s=document.createElement('span');s.className=c||'';s.textContent=t;inf.appendChild(s)};
  add('xmm@xmmai\n','h');add('-'.repeat(34)+'\n');
@@ -191,22 +209,66 @@ function banner(){
  ['#555753','#ef2929','#8ae234','#fce94f','#729fcf','#ad7fa8','#34e2e2','#eeeeec'].forEach(c=>{const s=document.createElement('span');s.style.color=c;s.textContent='███';inf.appendChild(s)});
  w.append(lg,inf);out.appendChild(w);
  E('Type a question, or a command. /terminal  /help','dim')}
+/* ---------- chats / history ---------- */
+const CH=()=>{try{return JSON.parse(localStorage.xmm_chats||'[]')}catch(e){return[]}};
+let cur=null;
+const hid=m=>/^\[(tool results|uploaded)/.test(m.content);
+function saveChat(){if(!hist.length)return;const a=CH(),f=hist.find(m=>m.role=='user'&&!hid(m));if(!cur)cur='c'+Date.now();
+ const o={id:cur,t:(f?f.content:'chat').slice(0,60),ts:Date.now(),h:hist.slice(-40)},k=a.findIndex(x=>x.id==cur);k<0?a.unshift(o):a[k]=o;try{localStorage.xmm_chats=JSON.stringify(a.slice(0,30))}catch(e){}}
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+function promptLine(t){const d=E('','l');d.innerHTML=$('#pp').innerHTML+' ';d.append(document.createTextNode(t))}
+function showHist(){const h=$('#hist');h.innerHTML='';if(!h.classList.toggle('on'))return;const a=CH();
+ if(!a.length){E('No chats yet.','dim',h);return}
+ E('Your chats','ph2',h);
+ a.forEach(c=>{const r=document.createElement('div');r.className='hr';const t=document.createElement('span');t.className='dim';t.textContent=ago(c.ts).padEnd(8);const n=document.createElement('span');n.textContent=c.t;const x=document.createElement('button');x.textContent='✕';
+  x.onclick=ev=>{ev.stopPropagation();try{localStorage.xmm_chats=JSON.stringify(CH().filter(y=>y.id!=c.id))}catch(e){}h.classList.remove('on');showHist()};
+  r.append(t,n,x);r.onclick=()=>{h.classList.remove('on');openChat(c.id)};h.appendChild(r)})}
+function newChat(){if(busy)return;saveChat();hist=[];cur=null;out.innerHTML='';aiout.innerHTML='';upd();promptLine('neofetch');banner();i.focus()}
+function openChat(id){if(busy)return;saveChat();const c=CH().find(x=>x.id==id);if(!c)return;hist=c.h;cur=id;out.innerHTML='';E('— chat restored: '+c.t+' —','dim');
+ for(const m of hist){if(m.role=='user'){if(!hid(m))promptLine(m.content)}else{const {prose,runs,files,cards}=parse(m.content);if(prose.trim())E(prose.trim(),'say');runs.forEach(cm=>{const d=E('','tool');d.innerHTML='<b></b>';d.firstChild.textContent='Bash('+cm+')'});files.forEach(([p,c])=>card(p,c,'file'));cards.forEach(([p,c])=>card(p,c,'code'))}}down(out)}
+$('#hb').onclick=showHist;$('#nb').onclick=newChat;
+document.addEventListener('click',e=>{if(!e.target.closest('#hist,#hb'))$('#hist').classList.remove('on')});
+/* ---------- uploads ---------- */
+const TXT=/\.(txt|md|js|jsx|ts|tsx|json|html?|css|py|sh|yml|yaml|xml|csv|java|c|h|cpp|go|rs|sql|toml|ini|log|env|php|rb|swift|kt)$/i;
+async function upload(files){
+ for(const f of files){try{
+  if((f.type.startsWith('text/')||f.type=='application/json'||TXT.test(f.name))&&f.size<400000){const t=await f.text(),fp=put(f.name,t);card(fp,t,'uploaded');
+   hist.push({role:'user',content:'[uploaded file '+fp+']\n'+t.slice(0,12000)+(t.length>12000?'\n…(truncated)':'')})}
+  else if(f.size<2000000){const u=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)}),fp=put(f.name,u);card(fp,u,'uploaded (binary)');
+   hist.push({role:'user',content:'[uploaded binary file '+fp+', '+f.size+' bytes; you cannot read its contents]'})}
+  else E(f.name+': too big (max 2 MB)','err')}catch(e){E('upload failed: '+e.message,'err')}}
+ saveChat();E('Got it. Tell me what to do with '+(files.length>1?'these files':'it')+'.','dim');down(out)}
+$('#plus').onclick=()=>$('#f').click();
+$('#f').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)upload([...e.dataTransfer.files])});
+/* ---------- live mascot ---------- */
+const mc=$('#mascot'),cx=mc.getContext('2d');let tk=0;
+function mdraw(){tk++;const g=ART.map(r=>r.padEnd(16,'.').split(''));
+ if(tk%32<2)g[5]=g[5].map(c=>c=='K'?'O':c);
+ if(busy&&tk%4<2){g[10]=g[10].map((c,x)=>x==5||x==10?'O':x>=6&&x<=9?'M':c);g[11]=g[11].map((c,x)=>x==6||x==9?'O':x==7||x==8?'M':c)}
+ cx.clearRect(0,0,48,48);g.forEach((r,y)=>r.forEach((c,x)=>{if(c!='.'){cx.fillStyle=PIX[c];cx.fillRect(x*3,y*3,3,3)}}))}
+setInterval(mdraw,140);mdraw();
+mc.onclick=()=>{mc.classList.remove('hop');void mc.offsetWidth;mc.classList.add('hop')};
+/* ---------- input ---------- */
 const H=[];let hp=0;
-i.addEventListener('keydown',async e=>{
+async function submit(){
+ if(busy)return;const line=i.value.trim();i.value='';if(!line)return;H.push(line);hp=H.length;promptLine(line);
+ const c=line.split(/\s+/)[0];
+ if(c[0]=='/'){
+  if(c=='/terminal'){$('#ai').classList.toggle('on');const on=$('#ai').classList.contains('on');E(on?'AI terminal on — every command the AI runs shows here. Type /terminal again to hide it.':'AI terminal hidden.','dim');if(on)down(aiout)}
+  else if(c=='/clear'){out.innerHTML=''}
+  else if(c=='/new')newChat();
+  else if(c=='/chats')showHist();
+  else if(c=='/reset'){hist=[];E('AI memory cleared.','dim')}
+  else if(c=='/proxy'){try{localStorage.xmm_proxy=line.split(/\s+/)[1]||''}catch(e){}E('endpoint set','ok')}
+  else E(CMDS.help(),'dim')}
+ else if(CMDS[c]){busy=true;try{const o=await exec(line);if(o)E(o)}catch(x){E(x.message,'err')}busy=false}
+ else await ai(line.replace(/^ai\s+/,''));
+ down(out)}
+i.addEventListener('keydown',e=>{
  if(e.key=='ArrowUp'){if(hp>0)i.value=H[--hp];e.preventDefault()}
  else if(e.key=='ArrowDown'){i.value=H[++hp]||'';hp=Math.min(hp,H.length)}
- else if(e.key=='Enter'&&!busy){
-  const line=i.value.trim();i.value='';if(!line)return;H.push(line);hp=H.length;
-  const d=E('','l');d.innerHTML=$('#pp').innerHTML+' ';d.append(document.createTextNode(line));
-  const c=line.split(/\s+/)[0];
-  if(c[0]=='/'){
-   if(c=='/terminal'){$('#ai').classList.toggle('on');const on=$('#ai').classList.contains('on');E(on?'AI terminal on — every command the AI runs shows here. Type /terminal again to hide it.':'AI terminal hidden.','dim');if(on)down(aiout)}
-   else if(c=='/clear'){out.innerHTML=''}
-   else if(c=='/reset'){hist=[];E('AI memory cleared.','dim')}
-   else if(c=='/proxy'){try{localStorage.xmm_proxy=line.split(/\s+/)[1]||''}catch(e){}E('endpoint set','ok')}
-   else E(CMDS.help(),'dim')}
-  else if(CMDS[c]){busy=true;try{const o=await exec(line);if(o)E(o)}catch(x){E(x.message,'err')}busy=false}
-  else await ai(line.replace(/^ai\s+/,''));
-  down(out)}});
-upd();{const d=E('','l');d.innerHTML=$('#pp').innerHTML+' neofetch'}banner();i.focus();try{navigator.serviceWorker&&navigator.serviceWorker.register('/chat/sw.js',{scope:'/chat/'})}catch(e){}
+ else if(e.key=='Enter'){e.preventDefault();submit()}});
+$('#send').onclick=submit;
+upd();promptLine('neofetch');banner();i.focus();try{navigator.serviceWorker&&navigator.serviceWorker.register('/chat/sw.js',{scope:'/chat/'})}catch(e){}
 </script></body></html>
