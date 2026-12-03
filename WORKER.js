@@ -52,11 +52,6 @@ export default {
     // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)
     if (new URL(request.url).pathname === "/weather") return handleWeather(request);
 
-    // Sandbox helpers for the in-browser terminal (git clone and curl). Only our own sites may use them.
-    const _path = new URL(request.url).pathname;
-    if (_path.startsWith("/git/")) return handleGit(request);
-    if (_path === "/fetch") return handleFetch(request);
-
     // Diagnostics: open  <worker-url>/hormouz-test  in a browser. Shows your detected country and what Hormouz answers.
     if (new URL(request.url).pathname === "/hormouz-test") {
       const country = request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "";
@@ -263,7 +258,7 @@ function cors(request) {
   return {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Git-Protocol, Accept, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Expose-Headers": "X-XMM-Notice",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
@@ -398,53 +393,4 @@ function wjson(request, obj) {
     status: 200,
     headers: { ...cors(request), "Content-Type": "application/json", "Cache-Control": "public, max-age=600" }
   });
-}
-
-
-/* ---------- SANDBOX: git + curl proxies for the in-browser terminal ---------- */
-function originOk(request) {
-  const o = request.headers.get("Origin") || "";
-  return !o || o === "https://xmm-ai.com" || o.endsWith(".xmm-ai.com") || o.endsWith(".vercel.app") ||
-    o.endsWith(".pages.dev") || o.endsWith(".workers.dev") || o.startsWith("http://localhost") || o.startsWith("http://127.0.0.1");
-}
-
-// /git/<host>/<path>  ->  https://<host>/<path>   (isomorphic-git "corsProxy" format)
-async function handleGit(request) {
-  if (!originOk(request)) return json(request, 403, { error: "Forbidden origin" });
-  const u = new URL(request.url);
-  const rest = u.pathname.slice(5);
-  const host = rest.split("/")[0].toLowerCase();
-  if (!["github.com", "gitlab.com", "bitbucket.org", "codeberg.org"].includes(host)) {
-    return json(request, 403, { error: "Only github.com, gitlab.com, bitbucket.org and codeberg.org are allowed" });
-  }
-  if (request.method !== "GET" && request.method !== "POST") return json(request, 405, { error: "Method not allowed" });
-  const h = new Headers();
-  for (const k of ["content-type", "accept", "git-protocol", "authorization"]) {
-    const v = request.headers.get(k); if (v) h.set(k, v);
-  }
-  h.set("user-agent", "git/isomorphic-git");
-  const r = await fetch("https://" + rest + u.search, {
-    method: request.method, headers: h, redirect: "follow",
-    body: request.method === "POST" ? request.body : undefined
-  });
-  const oh = new Headers();
-  const ct = r.headers.get("content-type"); if (ct) oh.set("content-type", ct);
-  Object.entries(cors(request)).forEach(([k, v]) => oh.set(k, v));
-  return new Response(r.body, { status: r.status, headers: oh });
-}
-
-// /fetch?url=...  (GET only, text, size-capped) used by "curl" in the terminal
-async function handleFetch(request) {
-  if (!originOk(request)) return json(request, 403, { error: "Forbidden origin" });
-  const target = new URL(request.url).searchParams.get("url") || "";
-  if (!/^https?:\/\//i.test(target)) return json(request, 400, { error: "Bad URL" });
-  try {
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 15000);
-    const r = await fetch(target, { signal: c.signal, headers: { "user-agent": "XMM-AI-sandbox/1.0", accept: "*/*" } });
-    clearTimeout(t);
-    const body = (await r.text()).slice(0, 400000);
-    return json(request, 200, { status: r.status, type: r.headers.get("content-type") || "", body });
-  } catch (e) {
-    return json(request, 200, { error: String((e && e.message) || e) });
-  }
 }
