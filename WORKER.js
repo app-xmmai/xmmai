@@ -3,6 +3,7 @@
  * 1. Cloudflare dashboard -> your Worker -> paste this file -> Deploy
  * 2. Settings -> Variables and Secrets, add:
  *      GROQ_API_KEY  (secret)   = your Groq API key (starts with gsk_)
+ *      HORMOUZ_API_KEY (secret) = your Hormouz key (second server, used first for Iran IPs)
  *      MAX_OUT       (optional) = max output tokens per request (default 16384 = the model's ceiling)
  * 3. The model is forced to qwen/qwen3.8-27b for every request.
  *
@@ -12,6 +13,14 @@
  */
 
 const MODEL = "qwen/qwen3.8-27b";
+// Second provider (Hormouz). Only this ONE model is ever used on Hormouz.
+// Secret needed: HORMOUZ_API_KEY
+const HORMOUZ_URL = "https://api.hormouz.net/v1/chat/completions";
+const HORMOUZ_MODEL = "google/gemma-4-26b-a4b-it:free";
+const CONNECT_TIMEOUT_MS = 25000;
+// Shown in the chat by the site (sent in the X-XMM-Notice header). Never names the provider.
+const NOTICE_BUSY = "Main server busy, trying another server...";
+const NOTICE_IRAN = "Using Iran compatible servers...";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODEL_MAX_OUT = 16384; // Groq's documented max completion tokens for this model
 
@@ -48,6 +57,8 @@ export default {
       return json(request, 200, {
         ok: true,
         has_key: !!(env.GROQ_API_KEY || env.API_KEY),
+        has_hormouz_key: !!env.HORMOUZ_API_KEY,
+        country: request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "",
         api_url: GROQ_URL,
         model: MODEL,
         max_output_tokens: ceiling
@@ -104,38 +115,75 @@ export default {
     if (isSearch) delete payload.reasoning_effort;
     else if (!payload.reasoning_effort) payload.reasoning_effort = "none";
 
-    let groqRes = await callGroq(payload, KEY);
+    // ---- Provider order: Iran IP -> Hormouz first, then Groq. Everywhere else -> Groq first, then Hormouz.
+    const country = (request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "").toUpperCase();
+    const isIran = country === "IR";
+    const HKEY = env.HORMOUZ_API_KEY;
+    // Web search models only exist on Groq, so they never go to Hormouz.
+    let order = isIran ? ["hormouz", "groq"] : ["groq", "hormouz"];
+    if (isSearch || !HKEY) order = order.filter((n) => n === "groq");
 
-    // If this model/account rejects reasoning_effort, retry once without it.
-    if (groqRes.status === 400 && payload.reasoning_effort) {
-      const txt = await groqRes.clone().text();
-      if (/reasoning/i.test(txt)) {
-        delete payload.reasoning_effort;
-        groqRes = await callGroq(payload, KEY);
-      }
-    }
-
-    if (!groqRes.ok) {
-      const txt = await groqRes.text();
-      let msg = txt.slice(0, 300);
+    let lastStatus = 503, lastMsg = "All servers are busy";
+    for (let i = 0; i < order.length; i++) {
+      const name = order[i];
+      let res;
       try {
-        const j = JSON.parse(txt);
-        msg = (j.error && (j.error.message || j.error)) || j.message || msg;
-      } catch {}
-      return json(request, groqRes.status, {
-        error: {
-          message: `Upstream ${groqRes.status} from ${new URL(GROQ_URL).host} (model ${MODEL}): ${
-            typeof msg === "string" ? msg : JSON.stringify(msg)
-          }`
-        }
-      });
+        res = name === "groq" ? await tryGroq(payload, KEY) : await callHormouz(payload, HKEY);
+      } catch (e) {
+        lastStatus = 503; lastMsg = String((e && e.message) || e).slice(0, 200);
+        continue;
+      }
+      if (!res.ok) {
+        const txt = await res.text();
+        lastStatus = res.status;
+        lastMsg = txt.slice(0, 300);
+        try { const j = JSON.parse(txt); lastMsg = (j.error && (j.error.message || j.error)) || j.message || lastMsg; } catch {}
+        if (typeof lastMsg !== "string") lastMsg = JSON.stringify(lastMsg);
+        continue; // try the next server
+      }
+      let notice = "";
+      if (isIran && i === 0 && name === "hormouz") notice = NOTICE_IRAN;
+      else if (i > 0) notice = NOTICE_BUSY;
+      const headers = new Headers(res.headers);
+      Object.entries(cors(request)).forEach(([k, v]) => headers.set(k, v));
+      if (notice) headers.set("X-XMM-Notice", notice);
+      return new Response(res.body, { status: res.status, headers });
     }
 
-    const headers = new Headers(groqRes.headers);
-    Object.entries(cors(request)).forEach(([k, v]) => headers.set(k, v));
-    return new Response(groqRes.body, { status: groqRes.status, headers });
+    return json(request, lastStatus, {
+      error: { message: `All servers failed (last ${lastStatus}): ${lastMsg}` }
+    });
   }
 };
+
+// Groq call, with the one-time retry if the model rejects reasoning_effort.
+async function tryGroq(payload, key) {
+  let r = await callGroq(payload, key);
+  if (r.status === 400 && payload.reasoning_effort) {
+    const txt = await r.clone().text();
+    if (/reasoning/i.test(txt)) {
+      const p2 = { ...payload }; delete p2.reasoning_effort;
+      r = await callGroq(p2, key);
+    }
+  }
+  return r;
+}
+
+// Hormouz call: forced model, Groq-only options removed, connect timeout.
+async function callHormouz(payload, key) {
+  const p = { ...payload, model: HORMOUZ_MODEL };
+  delete p.reasoning_effort; delete p.reasoning_format; delete p.response_format; delete p.max_completion_tokens;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CONNECT_TIMEOUT_MS);
+  try {
+    return await fetch(HORMOUZ_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(p),
+      signal: ctrl.signal
+    });
+  } finally { clearTimeout(timer); }
+}
 
 function callGroq(payload, key) {
   return fetch(GROQ_URL, {
@@ -158,6 +206,7 @@ function cors(request) {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Expose-Headers": "X-XMM-Notice",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
   };

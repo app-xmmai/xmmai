@@ -229,6 +229,7 @@ const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
 async function streamTo(url,headers,body,onD,sig){
  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body),signal:sig});
  if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
+ {const nt=r.headers.get("X-XMM-Notice");if(nt)say(nt)}
  return sse(r,onD,sig)}
 async function freeFallback(ms,onD,sig){
  const F=CFG.FREE_AI||[],ix=F.map((_,i)=>(fRot+i)%F.length).filter(i=>FP[i].until<=Date.now()).slice(0,4);
@@ -241,7 +242,7 @@ async function ask_ai(onD,sig){
  {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs){const ix=md[2].map(nm=>F.findIndex(p=>p.name==nm)).filter(k=>k>=0);if(ix.length){try{return await freeRace(ix,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
  try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,temperature:0.6,max_tokens:wantsCode()?7000:4000},onD,sig)}
- catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
+ catch(e){if(sig.aborted)throw e;say("Main server busy, trying another server...");return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
  if(!auth)await boot();
