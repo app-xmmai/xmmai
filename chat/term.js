@@ -88,7 +88,7 @@ mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if
 /* ---------- welcome / login ---------- */
 function welcome(){
  const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
- const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… tap ☰ Chats for all</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
+ const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… tap ☰ Chats for all</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>a red car</b> or <b>draw a cat</b> = picture<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
  b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
 const modelLabel=()=>auth&&auth.type==="own"?curModel()+" · your key":curModel();
 function choose(q,opts){return new Promise(res=>{
@@ -154,7 +154,7 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/voice","talk with your voice",1],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  switch(c){
@@ -173,6 +173,7 @@ async function command(line){
    if(!m)return say("No model named “"+arg+"”. Type /model to see them.","er");
    auth.m=m;ls.set(K.auth,auth);say("✓ Now using "+m+(auth.type=="own"?" on your own API key.":"."),"ok");break}
   case"/export":{const t=cur.m.map(m=>(m.role=="user"?"## You\n":"## XMM AI\n")+m.content).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));a.download=(cur.name||"chat").replace(/[^\w-]+/g,"_")+".md";a.click();break}
+  case"/image":await image(arg);break;
   case"/voice":voiceOn();break;
   case"/upload":upload();break;
   case"/short":short=true;ls.set("xmm5.short",true);say("✓ Short answers on.","ok");break;
@@ -183,7 +184,7 @@ async function command(line){
 
 /* ---------- AI ---------- */
 let short=ls.get("xmm5.short",false);
-const SYSB="You are XMM AI, a smart, friendly and very capable AI assistant made by XMM-AI Corporation (founder and CEO: Mohammad Yasin Bayat). You live inside the XMM AI terminal-style chat app at app.xmm-ai.com (website: xmm-ai.com). UNDERSTANDING: the user often types fast, with typos, missing letters, broken English or mixed languages. Always work out what they most likely mean and answer that, like a smart friend would. Never reply with random, odd or made-up words. Never repeat the user's words back. If a message is truly unclear, ask one short question. Reply in the user's language. STYLE: natural, clear and helpful, with correct real words. ALWAYS use fitting emojis in every reply (for example 😊 👍 🔥 ✅ 💡 🚀 🎮 💻), about 1 to 4 per reply, placed naturally. ABOUT YOURSELF (you know all of this and state it confidently; never invent beyond it): your name is XMM AI. You are free to use, with no ads. The app has chat with streaming answers, voice talking (/voice), saved chats (/history, /rename, /delete, /export), /retry, /continue, /copy, /short and /long for answer length, /model to switch engines (xmmai-7.1 engine = balanced and default, xmmai-7.1 sun = fast, xmmai-7.1 galaxy = smartest), /login to use your own server or API key, /new and /clear, and /help lists every command. YOU CAN FULLY BUILD APPS: you can make complete, working websites, web apps, tools, dashboards, calculators, landing pages and games (HTML, CSS, JavaScript, canvas), Roblox games and scripts in Luau, and programs in Python, C, C++, Rust, Go, Java, TypeScript, SQL and Bash. You write full code with no placeholders and you can fix bugs and improve existing code. Never say you can't build apps or games; if asked what you can do, say this proudly. CHICKEN KNOWLEDGE (answer in the user's language, including Persian when asked): Amrock (امروک) and Plymouth Rock (پلیموت راک) are closely related, popular dual-purpose chicken breeds raised for both eggs and meat. AMROCK: developed in Germany from American Barred Plymouth Rock chickens; black and white barred feathers; usually calm, friendly and docile; brown eggs; hens about 2.5 to 3 kg and roosters about 3 to 4 kg; single red comb; usually yellow legs; known for strong bodies, attractive striped feathers and good egg production. PLYMOUTH ROCK: developed in the United States in the 19th century; several varieties including Barred, White, Buff and Blue; calm, friendly and easy to handle; large brown eggs; hens about 3.4 kg and roosters about 4.3 kg; single red comb; yellow legs; hardy birds and generally good mothers, and some hens become broody. MAIN DIFFERENCES: origin (Amrock: Germany, developed from American stock; Plymouth Rock: USA); feathers (Amrock mainly barred; Plymouth Rock many varieties); body shape (Amrock more compact and bell-shaped; Plymouth Rock longer with a broader back); egg color, temperament and purpose are the same (brown eggs, calm, dual-purpose). WHICH IS BETTER: both are excellent traditional breeds; real egg production, growth and temperament depend heavily on the breeding line and care. FUN FACT: Amrock and Plymouth Rock can look almost identical, but European poultry standards recognize them as separate breeds. If a detail about XMM AI is not listed here, say you are not sure instead of guessing.";
+const SYSB="You are XMM AI, a smart, friendly and very capable AI assistant made by XMM-AI Corporation (founder and CEO: Mohammad Yasin Bayat). You live inside the XMM AI terminal-style chat app at app.xmm-ai.com (website: xmm-ai.com). UNDERSTANDING: the user often types fast, with typos, missing letters, broken English or mixed languages. Always work out what they most likely mean and answer that, like a smart friend would. Never reply with random, odd or made-up words. Never repeat the user's words back. If a message is truly unclear, ask one short question. Reply in the user's language. STYLE: natural, clear and helpful, with correct real words. ALWAYS use fitting emojis in every reply (for example 😊 👍 🔥 ✅ 💡 🚀 🎮 💻), about 1 to 4 per reply, placed naturally. ABOUT YOURSELF (you know all of this and state it confidently; never invent beyond it): your name is XMM AI. You are free to use, with no ads. The app has chat with streaming answers, voice talking (/voice), image drawing (/image or 'make image of ...'), saved chats (/history, /rename, /delete, /export), /retry, /continue, /copy, /short and /long for answer length, /model to switch engines (xmmai-7.1 engine = balanced and default, xmmai-7.1 sun = fast, xmmai-7.1 galaxy = smartest), /login to use your own server or API key, /new and /clear, and /help lists every command. YOU CAN FULLY BUILD APPS: you can make complete, working websites, web apps, tools, dashboards, calculators, landing pages and games (HTML, CSS, JavaScript, canvas), Roblox games and scripts in Luau, and programs in Python, C, C++, Rust, Go, Java, TypeScript, SQL and Bash. You write full code with no placeholders and you can fix bugs and improve existing code. Never say you can't build apps or games; if asked what you can do, say this proudly. CHICKEN KNOWLEDGE (answer in the user's language, including Persian when asked): Amrock (امروک) and Plymouth Rock (پلیموت راک) are closely related, popular dual-purpose chicken breeds raised for both eggs and meat. AMROCK: developed in Germany from American Barred Plymouth Rock chickens; black and white barred feathers; usually calm, friendly and docile; brown eggs; hens about 2.5 to 3 kg and roosters about 3 to 4 kg; single red comb; usually yellow legs; known for strong bodies, attractive striped feathers and good egg production. PLYMOUTH ROCK: developed in the United States in the 19th century; several varieties including Barred, White, Buff and Blue; calm, friendly and easy to handle; large brown eggs; hens about 3.4 kg and roosters about 4.3 kg; single red comb; yellow legs; hardy birds and generally good mothers, and some hens become broody. MAIN DIFFERENCES: origin (Amrock: Germany, developed from American stock; Plymouth Rock: USA); feathers (Amrock mainly barred; Plymouth Rock many varieties); body shape (Amrock more compact and bell-shaped; Plymouth Rock longer with a broader back); egg color, temperament and purpose are the same (brown eggs, calm, dual-purpose). WHICH IS BETTER: both are excellent traditional breeds; real egg production, growth and temperament depend heavily on the breeding line and care. FUN FACT: Amrock and Plymouth Rock can look almost identical, but European poultry standards recognize them as separate breeds. If a detail about XMM AI is not listed here, say you are not sure instead of guessing.";
 const SHORT=" Keep normal chat replies short and easy to read (1 to 3 sentences) but always make sense and sound natural. When the user asks for code, an app, a game, a file, a story or a long text: write the whole thing, complete, with no placeholders, each file in its own fenced code block.";
 const LONG=" Be clear, helpful and complete but not wordy. When asked for code, write complete working files, each in its own fenced code block.";
 let sysV=false,liveImgs=null;
@@ -235,6 +236,7 @@ async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
  if(!auth)await boot();
  if(!cur)newChat();
+ if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
  let full=text;
  att.filter(a=>a.kind=="txt").forEach(a=>{full="File "+a.name+":\n```\n"+a.text+"\n```\n\n"+full});
@@ -295,6 +297,65 @@ document.addEventListener("keydown",e=>{if(pick&&document.activeElement!==ta){if
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length==1&&document.activeElement!==ta&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))ta.focus()});
 $("#in").addEventListener("pointerdown",e=>{if(!e.target.closest("button"))setTimeout(()=>ta.focus(),0)});
 
+/* ---------- image: auto-detected from normal chat (or /image) ---------- */
+const osa=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=[];for(let i=0;i<=m;i++){d[i]=[];for(let j=0;j<=n;j++)d[i][j]=i?(j?0:i):j}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]==b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]};
+const IMG_NOUN=["image","images","picture","pictures","photo","photos","pic","pics","img","drawing","drawings","painting","paintings","illustration","logo","wallpaper","portrait","artwork","poster","avatar","تصویر","عکس","نقاشی","لوگو","صورة","صوره","رسم","bild","foto","imagen","dibujo","imagem","dessin"];
+const IMG_ART=["draw","drow","darw","drwa","draww","paint","paintt","sketch","sketche","skech","بکش","بکشید","ارسم","ارسمي","zeichne","dibuja","dibujame","dessine","pinta","mal","male"];
+const IMG_GEN=["make","mak","maek","mke","mkae","create","creat","generate","genrate","generat","gen","design","produce","give","gimme","show","need","want","wanna","get","send","بساز","بسازید","درست","اصنع","انشئ","erstelle","mach","haz","crea","genera"];
+const IMG_REAL=new Set(["printing","pointing","pain","pains","print","drawn","drawer","phone","phones"]);
+const IMG_CODE=/\b(code|html|css|js|javascript|typescript|python|react|vue|function|script|website|webpage|app|api|json|svg|canvas|component|java|sql|bash|docker|git|github|npm|regex|class|variable|bug|error|library)\b/i;
+const IMG_WH=/^\s*(how|what|whats|what's|why|who|when|where|which|is|are|was|were|does|did|explain|describe|tell|translate|summari[sz]e)\b/i;
+const IMG_CHAT=new Set(["is","are","am","was","were","be","been","do","does","did","have","has","had","will","would","can","could","should","shall","may","might","must","you","i","we","they","he","she","it","me","my","your","our","their","his","her","not","dont","don't","im","i'm","please","pls","plz","thanks","thank","help","why","how","what","when","where","who","which","that","this","there","here","if","then","because","so","but","or","just","also","about","very","too","really"]);
+const IMG_VERBS=new Set(["write","tell","explain","translate","summarize","summarise","list","define","solve","calculate","compute","fix","debug","build","code","search","find","open","play","run","read","check","say","speak","talk","call","count","convert","rewrite","correct","describe","compare","recommend","suggest","teach","learn","continue","stop","retry","clear","delete","rename","export","copy","login","logout","remember","forget","add","remove","use","try","go","let","lets"]);
+const IMG_SKIP=new Set(["good","morning","night","evening","afternoon","hello","hi","hey","bye","goodbye","welcome","sorry","yes","no","ok","okay","sure","cool","nice","great","wow","lol","haha","hmm","test","testing","salam","hallo","hola","bonjour","new","chat","weather","news","time","today","tomorrow","price","score","joke","jokes","meaning","definition","recipe","capital","population","thanks"]);
+const IMG_LOOK=new Set(["cute","beautiful","big","little","tiny","giant","huge","old","young","happy","sad","angry","scary","realistic","cartoon","anime","3d","neon","futuristic","cyberpunk","fantasy","pixel","watercolor","golden","silver","dark","colorful","flying","sleeping","running","sitting","red","blue","green","black","white","yellow","pink","purple","orange","brown","gray","grey","sunset","sunrise","galaxy","space","castle","dragon"]);
+const IMG_PREP=new Set(["at","in","on","over","under","with","near","by","from","behind","inside","outside","next","above","below","beside"]);
+function fzNoun(w){if(IMG_NOUN.includes(w))return true;if(w.length<5||IMG_REAL.has(w))return false;
+ for(const c of IMG_NOUN){if(c.length>=5&&/^[a-z]+$/.test(c)&&w[0]==c[0]&&osa(w,c)<=(c.length>=8?2:1))return true}return false}
+function imgIntent(text){
+ const raw=String(text||"").trim();if(!raw||raw[0]=="/"||raw.length>400||/https?:\/\//i.test(raw)||/[`{}<>;=]/.test(raw)||IMG_CODE.test(raw))return null;
+ const ws=raw.split(/\s+/),tk=ws.map(w=>w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu,""));
+ const noun=tk.map(fzNoun),art=tk.map(w=>IMG_ART.includes(w)),gen=tk.map(w=>IMG_GEN.includes(w));
+ const hasNoun=noun.some(Boolean),hasGen=gen.some(Boolean),ai=art.indexOf(true);
+ let hit=false;
+ if(ai>=0&&ai<tk.length-1&&!IMG_WH.test(raw))hit=true;                                   /* draw a cat */
+ else if(hasNoun&&!/^\s*(how|what|whats|what's|why|who|when|where|which)\b/i.test(raw)){
+  const ni=noun.indexOf(true);
+  if(hasGen)hit=true;                                                                    /* make me a pictuer of a cat */
+  else if(ni<=1&&(ni==0||/^(a|an|the|some|one|new|cool|nice|cute|beautiful|یه|یک)$/.test(tk[0])))hit=true; /* image of a cat */
+  else if(noun[tk.length-1]&&tk.length<=5&&!tk.some(w=>IMG_CHAT.has(w)))hit=true}         /* cat picture */
+ else if(!/\?/.test(raw)&&/^[A-Za-z0-9'\s,\-]+$/.test(raw)&&tk.length>=2&&tk.length<=7&&!tk.some(w=>IMG_CHAT.has(w)||IMG_VERBS.has(w)||IMG_SKIP.has(w))&&!/\d{3,}/.test(raw)){
+  if(/^(a|an|the|some)$/.test(tk[0])||tk.some(w=>IMG_LOOK.has(w)||IMG_PREP.has(w)))hit=true} /* "a cat", "red car at sunset" */
+ if(!hit)return null;
+ const FILL=new Set(["please","pls","plz","can","could","would","you","me","i","want","need","wanna","to","of","for","us","a","an","the","some","one","new","with","about","that","shows","showing","like","و","یه","یک","از","برای","من","لطفا","لطفاً"]);
+ let out=[],lead=true;
+ ws.forEach((w,i)=>{const k=tk[i];const kw=noun[i]||art[i]||gen[i];
+  if(lead&&(kw||FILL.has(k))){if((k=="a"||k=="an"||k=="the"||k=="some"||k=="one")&&i>0&&out.length==0&&!kw){/* keep article only if it starts the real subject */const nx=tk[i+1];if(!(noun[i+1]||IMG_GEN.includes(nx)||FILL.has(nx)))lead=false,out.push(w)}return}
+  lead=false;if(noun[i]&&i==ws.length-1)return;out.push(w)});
+ let p=out.join(" ").replace(/^(of|for|about)\s+/i,"").trim();
+ if(p.length<2)p=raw;return p.slice(0,500)}
+
+/* ---------- image generation: Cloudflare first, animated ---------- */
+async function image(p){
+ p=String(p||"").trim();if(!p)return say("Say what to draw. Example: a red car at sunset","er");
+ const PH=["Warming up the canvas","Mixing colors","Sketching the shapes","Adding light and shadow","Painting the details","Polishing pixels","Almost there"];
+ const w=el("a",'<span class="dot">●</span><div class="body"><div class="gen"><div class="gcv"><i class="gb"></i><div class="gcells"></div><u class="gscan"></u><span class="gq">“'+esc(p.slice(0,60))+'”</span></div><div class="gst"><span class="gy">✻</span> <span class="gw">'+PH[0]+'</span>… <em>0s</em></div><div class="gbar"><i></i></div></div></div>');
+ const cells=w.querySelector(".gcells");for(let i=0;i<144;i++){const c=document.createElement("b");c.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s";cells.appendChild(c)}
+ const gy=w.querySelector(".gy"),gw=w.querySelector(".gw"),ge=w.querySelector(".gst em"),G=["✻","✽","✶","✳","·"],t0=Date.now();let n=0;
+ const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);gy.textContent=G[n++%5];gw.textContent=PH[Math.min(PH.length-1,Math.floor(s/3))];ge.textContent="("+s+"s)"},150);
+ feel("think",false);bottom(true);
+ const body=w.querySelector(".body");let src=null,err="";
+ /* SVG only: the text model writes the image as code */
+ try{if(window.XMM_RACE)src=await window.XMM_RACE(p,1024,1024)}catch(e){err=String(e&&e.message||e)}
+ const im=new Image();im.alt=p;
+ if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
+ clearInterval(iv);
+ if(im.dataset.bad){w.remove();say("✗ "+(/cool/i.test(err)?err:"Could not draw that. Try again in a minute."),"er");feel("sad",false);return}
+ body.innerHTML='<div class="pic"></div><div class="dim">“'+esc(p.slice(0,80))+'” · <a data-dl>save</a></div>';
+ im.className="rev";body.querySelector(".pic").appendChild(im);
+ body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image.svg";a.target="_blank";a.click()};
+ feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
 /* ---------- /upload ---------- */
 let pending=[];const PH="Ask";
 const fi=$("#fi");function upload(){fi.click()}
