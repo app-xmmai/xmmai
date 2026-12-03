@@ -58,9 +58,10 @@ function page(){
       getBtn+
       '<button class="btn s web" type="button">Continue in browser</button>'}
   var ic='<img class="ic" src="/chat/icon.svg?v=551" alt="">';
-  var ask='<div class="v ask">'+ic+'<h1>Install XMM AI app</h1><p class="lead">Get the full-screen app on your '+(D.os==="ios"||D.os==="android"?D.name:"computer")+'.</p><button class="btn how" type="button">Install</button><button class="btn s web" type="button">Continue in browser</button></div>';
+  var ask='<div class="v ask">'+ic+'<h1>Install XMM AI app</h1><p class="lead">Get the full-screen app on your '+(D.os==="ios"||D.os==="android"?D.name:"computer")+'.</p>'+(D.os==="linux"?'<a class="btn dl" href="/downloads/xmmai_6.0.0_all.deb" download>Download for Linux</a>':D.os==="win"?'<a class="btn dl" href="/downloads/XMM-AI-Setup.exe" download>Download for Windows</a>':D.os==="android"?'<a class="btn dl" href="/downloads/xmmai.apk" download hidden>Download for Android</a>':'')+'<button class="btn s how" type="button">'+(D.os==="ios"?"Install":"Install in browser")+'</button><button class="btn s web" type="button">Continue in browser</button></div>';
   d.innerHTML='<div class="w" role="dialog" aria-modal="true" aria-label="Install XMM AI app">'+(D.ok?ask+'<div class="v steps" hidden>'+body+'</div>':'<div class="v">'+body+'</div>')+'</div>';
   document.body.appendChild(d);
+  var dla=d.querySelector('a.dl[hidden]');if(dla)fetch(dla.href,{method:'HEAD'}).then(function(r){if(r.ok)dla.hidden=false}).catch(function(){});
   function close(){d.remove()}
   [].forEach.call(d.querySelectorAll(".web"),function(b){b.onclick=close});
   var how=d.querySelector(".how");
