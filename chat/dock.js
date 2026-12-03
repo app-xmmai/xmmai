@@ -1,4 +1,4 @@
-/* dock.js v594 — keeps the mascot (#mas) inside the chat input (#in), whatever else rebuilds the page */
+/* dock.js v595 — keeps the mascot (#mas) inside the chat input (#in), whatever else rebuilds the page */
 (function(){
   function dock(){
     var inp=document.getElementById("in"),m=document.getElementById("mas");

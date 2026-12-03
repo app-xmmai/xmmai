@@ -1,4 +1,4 @@
-/* dock.css v594 — the mascot always sits on top of the chat input, at the right */
+/* dock.css v595 — the mascot always sits on top of the chat input, at the right */
 #in #mas{position:absolute!important;right:18px!important;bottom:calc(100% - 3px)!important;left:auto!important;top:auto!important;
   width:46px;height:56px;margin:0!important;transform:scale(.8)!important;transform-origin:bottom right!important;
   z-index:5;display:block;pointer-events:auto}
