@@ -1,0 +1,9 @@
+html body #xmmBg,html body canvas#xmmBg{display:none!important}
+html:root{background:#000!important}
+html::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:#000 url(voice-bg-4k.webp) center/cover no-repeat}
+html.xl-pre::before{clip-path:inset(100% 0 0 0)}
+html.xl-go::before{animation:xlRise 1.5s cubic-bezier(.22,.8,.2,1) both}
+@keyframes xlRise{0%{clip-path:inset(100% 0 0 0);filter:brightness(1.7) saturate(1.3)}100%{clip-path:inset(0 0 0 0);filter:none}}
+html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq):not(.xq),html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) .shell,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) #shell-chat,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) #mainChat,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) #main,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) #viewChat,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) .view.chatview,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) .main,html:not(.xq):not(.xq):not(.xq):not([data-cl-theme=light]) body:not(.xq) .view.page{background:transparent!important;background-color:transparent!important}
+html[data-cl-theme=light]::before,html[data-cl-theme=light] #xmmLive{display:none!important}
+@media (orientation:landscape){html::before{background-image:url(voice-bg-4k-land.webp)}}
