@@ -48,9 +48,12 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
 
 .logo{letter-spacing:0;font-kerning:none}.logo span{padding:0;margin:0}
 @media(max-width:700px){body{font-size:14px}.nf{gap:12px;flex-wrap:nowrap}.logo,.info{font-size:12px}#pp .hh{display:none}.scroll{padding:8px 10px 80px}.card{max-width:100%}.in{padding-left:10px;padding-right:10px}}
-#mascot{position:absolute;right:12px;bottom:100%;margin-bottom:-2px;width:50px;pointer-events:none;z-index:5}#mascot svg,.logo svg{display:block;width:100%;height:auto}
+#mascot{position:absolute;right:12px;bottom:100%;margin-bottom:-2px;width:50px;z-index:5;cursor:pointer;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.34,1.7,.64,1)}#mascot svg,.logo svg{display:block;width:100%;height:auto}
 .logo{width:92px;flex:none;line-height:0;margin:0}
 @media(max-width:700px){.logo{width:70px}}
+#mascot.lean{transform:skewX(9deg) scale(1.03,.95)}
+#mascot.jig{animation:jig .65s}
+@keyframes jig{0%{transform:scale(1.07,.9)}35%{transform:scale(.95,1.06) skewX(-3deg)}65%{transform:scale(1.02,.98) skewX(1deg)}100%{transform:none}}
 </style></head><body>
 <div class="win">
  <div class="top"><button id="hb">≡ Chats</button><button id="nb">+ New chat</button></div><div id="hist"></div>
@@ -100,7 +103,7 @@ async function clone(url,dest){
 /* ---------- shell ---------- */
 const CMDS={
  help:()=>'ls cd pwd cat mkdir touch rm mv cp echo head tail wc grep tree clear whoami date uname git download\nAnything else you type goes to the AI. Slash: /terminal (see the AI commands) /clear /reset /proxy <url> /help',
- pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #586-Ubuntu SMP x86_64 GNU/Linux',
+ pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #587-Ubuntu SMP x86_64 GNU/Linux',
  clear:()=>{out.innerHTML='';return''},neofetch:()=>{banner();return''},
  ls(a){const f=a.filter(x=>x[0]!='-'),n=get(parts(f[0]||'.'));if(!n)return`ls: cannot access '${f[0]}': No such file or directory`;if(n.t=='f')return f[0];
   return Object.keys(n.c).sort().filter(k=>a.join('').includes('a')||k[0]!='.').map(k=>n.c[k].t=='d'?k+'/':k).join('  ')},
@@ -195,13 +198,15 @@ async function ai(text){
 function upd(){$('#pp').innerHTML='<span class="pr hh">xmm@xmmai:</span><span class="pd">'+short().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>$';document.title='xmm@xmmai: '+short()}
 const T0=Date.now();
 const BODY='M10 118C8 52 32 14 62 14S114 52 112 118C112 126 96 130 61 130S10 126 10 118Z';
-const mascotSvg=k=>`<svg viewBox="0 -16 120 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="mg${k}" cx="42%" cy="26%" r="85%"><stop offset="0" stop-color="#f7a782"/><stop offset="1" stop-color="#e06c46"/></radialGradient><clipPath id="mc${k}"><path d="${BODY}"/></clipPath></defs><path d="${BODY}" fill="url(#mg${k})" stroke="#b5452a" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#mc${k})"><ellipse cx="61" cy="122" rx="54" ry="18" fill="#fbc0a4" opacity=".85"/></g><path d="M22 106C18 66 32 38 52 28C41 52 39 80 41 108Z" fill="#fff" opacity=".35"/><ellipse cx="48" cy="86" rx="5.2" ry="12" fill="#111"/><ellipse cx="74" cy="86" rx="5.2" ry="12" fill="#111"/><ellipse cx="46.6" cy="81" rx="1.9" ry="4.5" fill="#fff"/><ellipse cx="72.6" cy="81" rx="1.9" ry="4.5" fill="#fff"/><path d="M48 11C52 -3 67 -10 83 -4C77 2 80 7 83 11Z" fill="#e53935"/><rect x="43" y="8" width="42" height="9" rx="4.5" fill="#fff"/><circle cx="85" cy="-4" r="5.5" fill="#fff"/></svg>`;
+const mascotSvg=k=>`<svg viewBox="0 -16 120 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="mg${k}" cx="42%" cy="26%" r="85%"><stop offset="0" stop-color="#f7a782"/><stop offset="1" stop-color="#e06c46"/></radialGradient><clipPath id="mc${k}"><path d="${BODY}"/></clipPath></defs><path d="${BODY}" fill="url(#mg${k})" stroke="#b5452a" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#mc${k})"><ellipse cx="61" cy="122" rx="54" ry="18" fill="#fbc0a4"/></g><path d="M22 106C18 66 32 38 52 28C41 52 39 80 41 108Z" fill="#f9b393"/><ellipse cx="48" cy="74" rx="5.2" ry="12" fill="#111"/><ellipse cx="74" cy="74" rx="5.2" ry="12" fill="#111"/><ellipse cx="46.6" cy="69" rx="1.9" ry="4.5" fill="#fff"/><ellipse cx="72.6" cy="69" rx="1.9" ry="4.5" fill="#fff"/><path d="M48 11C52 -3 67 -10 83 -4C77 2 80 7 83 11Z" fill="#e53935"/><rect x="43" y="8" width="42" height="9" rx="4.5" fill="#fff"/><circle cx="85" cy="-4" r="5.5" fill="#fff"/></svg>`;
 const logoEl=()=>{const d=document.createElement('div');d.className='logo';d.innerHTML=mascotSvg('l'+Date.now()%1e6);return d};
 $('#mascot').innerHTML=mascotSvg('m');
+{const mc=$('#mascot');let lt;const jig=()=>{mc.classList.remove('jig');void mc.offsetWidth;mc.classList.add('jig')};
+i.addEventListener('input',()=>{mc.classList.add('lean');clearTimeout(lt);lt=setTimeout(()=>{mc.classList.remove('lean');jig()},1200)});mc.onclick=jig}
 function banner(){
  const w=document.createElement('div');w.className='nf';
  const px=getProxy(),on=px&&!/YOUR-/.test(px),up=Math.max(1,Math.round((Date.now()-T0)/60000));
- const rows=[['OS','xmmai v586'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
+ const rows=[['OS','xmmai v587'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
  const inf=document.createElement('pre');inf.className='info';
  const add=(t,c)=>{const e=document.createElement('span');e.className=c||'';e.textContent=t;inf.appendChild(e)};
  add('xmm@xmmai\n','h');add('---------\n');
