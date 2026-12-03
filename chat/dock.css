@@ -1,0 +1,7 @@
+/* dock.css v593 — the mascot always lives inside the chat input bar */
+#in #mas{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;
+  flex:none;order:0;width:46px;height:56px;margin:-12px -8px;transform:scale(.6)!important;transform-origin:center!important;
+  z-index:2;display:block}
+body.cxo #in #mas,body.hasf #in #mas{display:block}
+#in{overflow:visible}
+@media(max-width:700px){#in #mas{margin:-12px -9px}}
