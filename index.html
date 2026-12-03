@@ -215,21 +215,6 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
 @keyframes v538slide{from{opacity:0;transform:translateX(30%)}to{opacity:.55;transform:none}}
 @media(prefers-reduced-motion:reduce){.hero *,.hero::before{animation:none!important}}
 </style>
-<style id="v605dl">
-.dlm{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.dlm.on{display:flex}
-.dlb{width:100%;max-width:420px;background:var(--win);border:1px solid var(--ln);border-radius:16px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
-.dlb h3{font-size:18px;margin-bottom:4px}.dlb p{color:var(--dim);font-size:13px;margin-bottom:16px}
-.dlg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dlo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1px dashed var(--or);border-radius:12px;background:transparent;color:var(--tx);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
-.dlo span{font-size:11px;font-weight:400;color:var(--dim)}
-.dlo:hover{background:var(--or);color:#1f1e1d}.dlo:hover span{color:#1f1e1d}
-.dlx{margin-top:14px;width:100%;height:40px;border-radius:10px;border:1px solid var(--ln);background:transparent;cursor:pointer;color:var(--dim)}
-.dls{list-style:none;counter-reset:s;margin:0 0 4px}
-.dls li{counter-increment:s;position:relative;padding:10px 0 10px 34px;font-size:14px;border-bottom:1px solid var(--ln)}
-.dls li:before{content:counter(s);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#1f1e1d;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
-.dls a{color:var(--or);text-decoration:underline}
-</style>
 </head>
 <body>
 <script>if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)location.replace("https://app.xmm-ai.com/");</script>
@@ -483,36 +468,5 @@ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es
 else rv.forEach(function(x){x.classList.add("in")});
 })();
 </script>
-<div class="dlm" id="dlm" role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dlb" id="dlb"></div></div>
-<script id="v605dlj">
-(function(){
-var m=document.getElementById("dlm"),b=document.getElementById("dlb");
-function close(){m.classList.remove("on")}
-function pick(){
- b.innerHTML='<h3 id="dlt">Download XMM AI</h3><p>Which platform?</p><div class="dlg">'
- +'<button class="dlo" type="button" data-p="ios">iOS<span>Install as PWA</span></button>'
- +'<a class="dlo" href="/downloads/XMM-AI-Setup.exe" download>Windows<span>.exe</span></a>'
- +'<a class="dlo" href="/downloads/xmmai_6.0.0_all.deb" download>Linux<span>.deb</span></a>'
- +'<a class="dlo" href="/downloads/xmmai.apk" download>Android<span>.apk</span></a></div>'
- +'<button class="dlx" type="button" data-x="1">Close</button>';
- m.classList.add("on")}
-function ios(){
- b.innerHTML='<h3 id="dlt">Install on iOS</h3><p>Install XMM AI as a PWA:</p><ol class="dls">'
- +'<li>Go to <a href="https://app.xmm-ai.com">app.xmm-ai.com</a></li>'
- +'<li>Tap <b>Share</b></li>'
- +'<li>Tap <b>Add to Home Screen</b></li></ol>'
- +'<button class="dlx" type="button" data-b="1">Back</button>'}
-document.addEventListener("click",function(e){
- var t=e.target.closest("[data-dl],[data-p],[data-x],[data-b]");
- if(t){
-  if(t.hasAttribute("data-dl")){e.preventDefault();pick()}
-  else if(t.getAttribute("data-p")==="ios")ios();
-  else if(t.hasAttribute("data-b"))pick();
-  else if(t.hasAttribute("data-x"))close();
-  return}
- if(e.target===m)close()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
-})();
-</script>
-<script src="/chat/donate.js?v=576"></script></body>
+<script src="/chat/donate.js?v=576"></script><script src="/prompt605.js?v=607"></script></body>
 </html>
