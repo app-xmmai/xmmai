@@ -1,9 +1,9 @@
-/* XMM image engine v538: no image providers. The text model draws an SVG, sized to fit a token budget. */
+/* XMM image engine v561: Pollinations first; if that fails, the text model draws an SVG. */
 (()=>{
 const CFG=window.XMM_CONFIG||{};
 const PROXY=String(CFG.GROQ_PROXY||"").replace(/\/+$/,"");
 const MAXTOK=7000; /* room for reasoning tokens plus a full SVG */
-const SYS="You are an expert SVG illustrator. Output ONLY one complete valid SVG (start <svg, end </svg>, no markdown, no text). Use the exact viewBox given plus xmlns. QUALITY RULES: 1) Plan the layout first: sky/background gradient, ground or surface, main subject centered and filling about 60% of the canvas, then details. 2) Subjects with bodies (people, animals, creatures, robots) must have correct anatomy and proportions: head, neck, torso, two arms, two legs (or the right limbs for the animal), hands/paws/feet, face with eyes, nose, mouth, ears, hair or fur. Build them from overlapping rounded shapes (ellipse, rect rx, path with smooth C/Q curves) in back-to-front order, and make the body symmetric by drawing one side inside a <g> and reusing it with <use> and transform=\"translate(..) scale(-1 1)\". 3) Depth: linearGradient/radialGradient fills, a soft ground shadow ellipse, a highlight on each main shape, a slightly darker outline (stroke-width 2-3, stroke-linejoin round). 4) Clean rendering: no stray lines, no shapes cut off by bad coordinates, no overlapping text, every coordinate inside the viewBox, no filters that need external files, no <image>, no <foreignObject>, no scripts. Only add text if the user asked for it, using font-family sans-serif. 5) Cartoon-polished flat-vector style with a harmonious 5-7 color palette. TOKEN BUDGET: the whole SVG must stay under 4500 tokens: define gradients and reused parts once in <defs>, round numbers to integers, use short attribute values, no comments, no whitespace padding. Close every tag.";
+const SYS="You are an expert SVG illustrator. Output ONLY one complete valid SVG (start <svg, end </svg>, no markdown, no text). Use the exact viewBox given plus xmlns. QUALITY RULES: 1) Plan the layout first: sky/background gradient, ground or surface, main subject centered and filling about 60% of the canvas, then details. 2) Subjects with bodies (people, animals, creatures, robots) must have correct anatomy and proportions: head, neck, torso, two arms, two legs (or the right limbs for the animal), hands/paws/feet, face with eyes, nose, mouth, ears, hair or fur. Build them from overlapping rounded shapes (ellipse, rect rx, path with smooth C/Q curves) in back-to-front order, and make the body symmetric by drawing one side inside a <g> and reusing it with <use> and transform=\"translate(..) scale(-1 1)\". 3) Depth: linearGradient/radialGradient fills, a soft ground shadow ellipse, a highlight on each main shape, a slightly darker outline (stroke-width 2-3, stroke-linejoin round). 4) Clean rendering: no stray lines, no shapes cut off by bad coordinates, no overlapping text, every coordinate inside the viewBox, no filters that need external files, no <image>, no <foreignObject>, no scripts. Only add text if the user asked for it, using font-family sans-serif. 5) Cartoon-polished flat-vector style with a harmonious 5-7 color palette. ANATOMY IS THE MAIN RULE (a wrong body is worse than a simple one): draw EXACTLY the right parts, no extras, none missing, nothing duplicated, nothing floating. (a) Count first: one head, one body, one tail; people have 2 arms and 2 legs; birds 2 legs and 2 wings; four-legged animals (cow, horse, dog, cat, sheep) exactly 4 legs, 2 ears, 1 nose/muzzle, 2 eyes; horns/antlers only if the animal really has them (cow: 2 short horns). Never add a second head, a second body, extra blobs, extra limbs or random shapes. (b) Every part must be ATTACHED: the head, neck, legs, tail, ears and arms must overlap the body by at least 30 px so nothing floats or leaves a gap; draw the neck as a shape that joins head to body. (c) Use one consistent side view or front view for the whole subject, never mix views. (d) LAYOUT RECIPE for a four-legged animal in side view on a 1024 canvas: body = one big rounded ellipse around cx 470 cy 560 rx 270 ry 150; head = one ellipse around cx 800 cy 470 rx 105 ry 90 that overlaps the front of the body, with a neck shape joining them, muzzle ellipse at the front of the head, eyes and ears on the head; legs = 4 rounded rects about 60 px wide from y 660 down to y 860 (two far legs slightly darker and shifted, two near legs), each starting INSIDE the body; tail on the opposite end from the head; spots or patterns drawn inside the body shape only (use clipPath). For a person: round head, neck, torso, 2 arms, 2 legs, centered. For objects and scenes: one clear main object centered, nothing duplicated. (e) Background stays simple: sky/ground gradient, at most a sun and a few clouds or grass tufts; background shapes must never look like part of the subject. TOKEN BUDGET: the whole SVG must stay under 4500 tokens: define gradients and reused parts once in <defs>, round numbers to integers, use short attribute values, no comments, no whitespace padding. Close every tag.";
 const close=s=>{ /* repair a truncated SVG so it always renders */
  let i=s.lastIndexOf("<");if(i>s.lastIndexOf(">"))s=s.slice(0,i);
  const st=[],re=/<(\/?)([a-zA-Z][\w:-]*)([^>]*?)(\/?)>/g;let m;
@@ -24,19 +24,44 @@ const clean=(raw,W,H)=>{
   if(d.querySelectorAll("path,circle,ellipse,rect,polygon,polyline,line").length<6)return null}catch(_){return null}
  return t};
 window.XMM_RACE_ERR=[];
-window.XMM_RACE=async(prompt,W,H,sig)=>{
+const genSVG=async(prompt,W,H,sig)=>{
  window.XMM_RACE_ERR=[];
- const ask=async(extra)=>{
-  const r=await fetch(PROXY,{method:"POST",signal:sig,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL,temperature:extra?.3:.5,max_tokens:MAXTOK,stream:false,messages:[{role:"system",content:SYS},{role:"user",content:"Size: "+W+"x"+H+" (viewBox 0 0 "+W+" "+H+").\nDraw: "+prompt+(extra||"")}]})});
+ const user0="Size: "+W+"x"+H+" (viewBox 0 0 "+W+" "+H+").\nDraw: "+prompt;
+ const call=async(msgs,temp)=>{
+  const r=await fetch(PROXY,{method:"POST",signal:sig,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL,temperature:temp,max_tokens:MAXTOK,stream:false,messages:msgs})});
   const j=await r.json();
   return String(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"")};
- const tries=["","\nIMPORTANT: your last answer was not a valid complete SVG. Make a SIMPLER but well-composed version with fewer shapes, and output ONLY the complete SVG ending in </svg>."];
+ const ask=(extra)=>call([{role:"system",content:SYS},{role:"user",content:user0+(extra||"")}],extra?.2:.25);
+ const REVIEW="Now check your drawing like a strict art director. Count the parts of the subject: exactly one head, the right number of legs/arms/ears/eyes/horns/wings/tail, no extra or duplicate body parts, no random blobs, no floating or detached parts (head, neck, legs, tail must overlap the body), spots or patterns inside the body, nothing cut off or outside the canvas. If anything is wrong, output a corrected COMPLETE SVG; if it is already correct, output the same SVG. Output ONLY the SVG, ending in </svg>.";
+ const review=async(svg)=>{try{const t=await call([{role:"system",content:SYS},{role:"user",content:user0},{role:"assistant",content:svg},{role:"user",content:REVIEW}],.15);return clean(t,W,H)}catch(e){if(e&&e.name==="AbortError")throw e;return null}};
+ const tries=["","\nIMPORTANT: your last answer was not a valid complete SVG. Make a SIMPLER but well-composed version with fewer shapes and exactly the right body parts, and output ONLY the complete SVG ending in </svg>."];
  for(const x of tries){
   try{
    const svg=clean(await ask(x),W,H);
-   if(svg)return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+   if(svg){const fixed=await review(svg);return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(fixed||svg)}
    XMM_RACE_ERR.push("invalid svg")
   }catch(e){if(e&&e.name==="AbortError")return null;XMM_RACE_ERR.push(String(e&&e.message||e))}}
  return null};
+/* 1) Pollinations (free AI image service). Preloads the picture so a failure falls through to the SVG engine. */
+window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
+const pollinations=(prompt,W,H,sig)=>new Promise(res=>{
+ const q=String(prompt||"").trim().slice(0,400);if(!q)return res(null);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q+", highly detailed, correct anatomy, clean composition")+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
+ const im=new Image();im.referrerPolicy="no-referrer";let done=false;
+ const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab);im.onload=im.onerror=null;if(!v)im.src="";res(v)};
+ const ab=()=>fin(null),tm=setTimeout(()=>{XMM_RACE_ERR.push("pollinations timeout");fin(null)},45000);
+ if(sig){if(sig.aborted)return res(null);sig.addEventListener("abort",ab)}
+ im.onload=()=>fin(im.naturalWidth>64?url:null);
+ im.onerror=()=>{XMM_RACE_ERR.push("pollinations failed");fin(null)};
+ im.src=url});
+window.XMM_RACE=async(prompt,W,H,sig)=>{
+ window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
+ const u=await pollinations(prompt,W,H,sig);
+ if(u){window.XMM_IMG_SRC={url:u,title:"Pollinations.ai",page:"https://pollinations.ai"};window.XMM_IMG_KIND="jpg";return u}
+ if(sig&&sig.aborted)return null;
+ /* 2) Pollinations failed: the text model draws an SVG */
+ const svg=await genSVG(prompt,W,H,sig);
+ if(svg)window.XMM_IMG_KIND="svg";
+ return svg};
 window.XMM_COMMUNITY=null;
 })();
