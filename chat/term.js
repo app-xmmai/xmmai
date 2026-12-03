@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.9.1",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="6.1.6",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -42,7 +42,7 @@ log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){c
 
 /* ---------- mascot ---------- */
 const XM=window.XMM_MAS;
-const SVG='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
+const SVG=window.XMM_MAS.SVG;
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let ptr=null,ptrT=0,voiceOpen=false;
 const HARD=/\d\s*[+\-*\/×÷^=]\s*\d|equation|solve|calculat|derivative|integral|algebra|physics|\bmath|theorem|prove|algorithm|\bcode\b|function|compile|chemistr|formula|sqrt|probability|percent|matrix|geometry|statistic|python|javascript|html|css/i;
@@ -90,9 +90,26 @@ mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if
 
 /* ---------- welcome / login ---------- */
 function welcome(){
- const n=auth&&auth.name||"friend",rec=chats.slice().sort((a,b)=>b.t-a.t).slice(0,4);
- const b=el("box");b.innerHTML='<h4>XMM AI <span>v'+VER+'</span></h4><div class="l"><div>Hi '+esc(n)+'!</div>'+SVG+'<small>'+esc(modelLabel())+'<span class="fr"> • Free</span></small></div><div class="rr"><div><h5>Your chats</h5>'+(rec.length?rec.map(c=>'<div class="it" data-id="'+c.id+'"><span>'+ago(c.t)+'</span><b>'+esc(c.name)+"</b></div>").join(""):'<div class="dim">No chats yet. Say hi!</div>')+'<div class="dim">… tap ☰ Chats for all</div></div><div class="cm"><h5>Try these</h5><b>/voice</b> talk to me<br><b>draw a cat</b> = picture<br><b>/model</b> pick the AI<br><b>+</b> send a file<br><span class="dim">Just type a question below ↓<br>Type / to see every command</span></div></div>';
- b.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
+ const n=auth&&auth.name||"friend";
+ const S=[["Build me a <code>website</code>","Build me a modern website"],["Make a <code>picture</code> of something","/image "],["Show what you <code>remember</code>","/memory"]];
+ const b=el("home",'<div class="hm">'+SVG+'<h1>Hi '+esc(n)+', what are we making?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
+ b.addEventListener("click",e=>{const c=e.target.closest("[data-s]");if(c){ta.value=S[c.dataset.s][1];ta.focus();ta.dispatchEvent(new Event("input"))}})}
+function dropHome(){const h=log.querySelector(".home");if(h)h.remove()}
+/* ---------- memory ---------- */
+const MK="xmm615.memory",SECRET=/\b(sk-|gsk_|ghp_|hf_)[\w-]{8,}|password|passcode|api[ _-]?key\s*(is|:|=)|\b\d{12,19}\b/i;
+let memory=ls.get(MK,[]);
+function remember(x){x=String(x||"").replace(/\s+/g," ").trim().slice(0,300);if(!x||SECRET.test(x)||memory.some(m=>m.toLowerCase()==x.toLowerCase()))return false;memory.push(x);memory=memory.slice(-100);ls.set(MK,memory);say("✓ Saved to memory: "+x,"ok");return true}
+function memCmd(arg){
+ const m=arg.match(/^(delete|dlete|delet|del|remove|forget)\b\s*(.*)$/i);
+ if(m){const q=m[2].trim().toLowerCase();if(!memory.length)return say("Memory is empty.");
+  if(!q){say("Type /memory delete 2, /memory delete word, or /memory delete all","or");return memList()}
+  const before=memory.length;memory=q=="all"?[]:/^\d+$/.test(q)?memory.filter((x,i)=>i!=+q-1):memory.filter(x=>!x.toLowerCase().includes(q));
+  ls.set(MK,memory);return say(before>memory.length?"✓ Deleted "+(before-memory.length)+" from memory.":"Nothing matched.",before>memory.length?"ok":"er")}
+ if(arg){if(!remember(arg.replace(/^add\s+/i,"")))say("Not saved (already there, or it looks like a secret).","er");return}
+ memList()}
+function memList(){say(memory.length?"Memory:\n"+memory.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n/memory <text> adds · /memory delete <number|all> removes":"Memory is empty. Type /memory <text> to add.")}
+const memText=()=>(memory.length?" SAVED MEMORY about this user and their project (follow these rules):\n- "+memory.join("\n- ")+"\n":"")+" MEMORY TOOL: only when the user's latest message states something important and lasting (their name, a key rule, a fact or decision about their project), end your reply with [[remember: short fact]]. Never save passwords, API keys or other secrets. Do not repeat saved facts.";
+const takeMem=t=>{const f=[];t=t.replace(/\[\[remember:\s*([^\]]+)\]\]/gi,(m,x)=>{f.push(x);return""}).trim();return[t,f]};
 const modelLabel=()=>auth&&auth.type==="own"?curModel()+" · your key":curModel();
 function choose(q,opts){return new Promise(res=>{
  const d=el("choose");let i=0;const draw=()=>{d.innerHTML='<div class="q">'+q+"</div>"+opts.map((o,k)=>'<div class="o'+(k==i?" on":"")+'" data-k="'+k+'"><span class="ar">'+(k==i?"❯":" ")+"</span>"+(k+1)+". "+esc(o[0])+(o[1]?"<small>"+esc(o[1])+"</small>":"")+"</div>").join("")};draw();
@@ -157,10 +174,11 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  switch(c){
+  case"/memory":memCmd(arg);break;
   case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
   case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
   case"/clear":log.innerHTML="";break;
@@ -208,7 +226,7 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
 const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
-const sysText=()=>persona()+SYSB+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -230,7 +248,7 @@ async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();
  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
   for(const l of ls){if(!l.startsWith("data:"))continue;const d=l.slice(5).trim();if(d=="[DONE]")continue;try{const j=JSON.parse(d),c=j.choices&&j.choices[0]||{};if(c.finish_reason)fin=c.finish_reason;const t=c.delta&&c.delta.content;if(t){full+=t;onD(full)}}catch{}}}
  return{text:full,fin}}
-const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
+const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[\[remember:[^\]]*(\]?$)/i,"").replace(/^\s+/,"");
 async function streamTo(url,headers,body,onD,sig){
  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body),signal:sig});
  if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
@@ -251,6 +269,7 @@ async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
  if(!auth)await boot();
  if(!cur)newChat();
+ dropHome();
  if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
  let full=text;
@@ -267,9 +286,10 @@ async function send(text,quiet,V){
  const onD=fl=>{out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=md(out);bottom()})}};
  try{
   const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);
+  const[clean,facts]=takeMem(out);out=clean||(facts.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
   if(!row){sp.style.display="none";row=mkRow()}row.lastChild.innerHTML=md(out);
-  cur.m.push({role:"assistant",content:out});persist();
+  cur.m.push({role:"assistant",content:out});persist();facts.forEach(remember);
   if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
   let[mx,hg]=mood(out);if((mx=="neutral"||mx=="curious")&&um!=="neutral")mx=um;feel(mx,hg||hard);(V?M2:M1).jump(mx=="wow"||mx=="happy");
   if(!V)setTimeout(()=>{if(!busy)feel("neutral",false)},6000);
@@ -277,7 +297,7 @@ async function send(text,quiet,V){
  catch(e){
   if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
   else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";
-   if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("sad",false);cur.m.pop();persist()}}
+   if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("angry",false);cur.m.pop();persist()}}
  finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim()}}
 
 /* ---------- input ---------- */
@@ -299,7 +319,7 @@ function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight
 async function submit(){
  const v=ta.value.replace(/\s+$/,"");ta.value="";grow();menu.style.display="none";
  if(mode){const m=mode;mode=null;ta.style.webkitTextSecurity="none";if(!m.secret)say("> "+v,"dim");else say("> ••••••••","dim");return m.res(v.trim()||m.def||"")}
- if(!v.trim()){if(pending.length){send("Explain this in simple words.");}return}hist.unshift(v);hp=-1;stick=true;
+ if(!v.trim()){if(pending.length){send("Explain this in simple words.");}return}hist.unshift(v);hp=-1;stick=true;dropHome();
  if(v[0]=="/"){userRow(v);try{await command(v)}catch(e){say("✗ "+e.message,"er")}return}
  send(v)}
 ta.addEventListener("input",()=>{grow();ms=0;drawMenu()});
