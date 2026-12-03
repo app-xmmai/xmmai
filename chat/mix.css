@@ -1,0 +1,36 @@
+/* XMM AI v554: Claude Code + Codex mix UI
+   Claude Code: warm dark canvas, orange accent, rounded welcome card, rounded prompt box.
+   Codex: cyan for user input and selection, "›" prompt, shaded composer, dim footer status line. */
+:root{--cy:#56c2d6;--cy-bg:#1c2b2f;--sh:#262524}
+#log{padding-top:18px}
+/* welcome card: solid rounded, Claude Code style */
+.box{border:1px solid var(--or);border-radius:12px}
+.box .l{border-right:1px solid #5a3a2e}.box .rr>div+div{border-top:1px solid #5a3a2e}
+.box>h4{left:18px}
+/* user message: Codex style cyan bar */
+.u{background:var(--cy-bg);border-left:2px solid var(--cy);border-radius:0 8px 8px 0;padding:7px 12px}
+.u>span:first-child{color:var(--cy)}
+/* assistant bullet stays Claude orange, links go cyan */
+.body a{color:var(--cy)}
+.body h1,.body h2,.body h3{color:var(--or)}
+.body code{color:#9ddbe6;background:#23282a}
+.cb{border-radius:10px;border-color:#2c3436}
+.cb header{background:#1f2527;color:var(--dim)}
+.cb header button:hover{color:var(--cy)}
+/* composer: one rounded shaded box with a cyan prompt */
+.sep{display:none}
+#in{margin:6px 26px 0;padding:8px 10px;background:var(--sh);border:1px solid var(--ln);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+#in:focus-within{border-color:var(--cy);box-shadow:0 0 0 3px rgba(86,194,214,.12)}
+#in .p{font-size:0;color:var(--cy)}
+#in .p::before{content:"\203A";font-size:22px;line-height:1;font-weight:700;color:var(--cy)}
+#ta{caret-color:var(--cy)}
+#plus,#go{border-radius:9px;width:34px;height:34px}
+#plus:hover{border-color:var(--cy);color:var(--cy)}
+#go{background:var(--or);border-color:var(--or)}
+/* slash menu: Codex popup, cyan selection */
+#menu{left:0;right:0;bottom:calc(100% + 8px);background:#1f2224;border:1px solid #2f3b3f;border-radius:12px}
+#menu div.on{background:var(--cy-bg);color:var(--cy)}#menu div.on span{color:#8cc9d4}
+/* footer status line: Codex style, dim, shortcut hints */
+#hint{padding:7px 30px 12px;font-size:12px;color:var(--dim2);letter-spacing:.01em}
+#hint .h2{color:var(--cy);opacity:.8}
+@media(max-width:820px){#in{margin:6px 12px 0}#hint{padding:6px 16px calc(10px + env(safe-area-inset-bottom))}#menu{left:0;right:0}}

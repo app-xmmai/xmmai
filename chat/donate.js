@@ -1,5 +1,7 @@
-/* XMM donate: /donate command, Donate buttons, and a once-a-day popup */
+/* XMM donate (app.xmm-ai.com only): /donate command, Donate button, and a once-a-day popup */
 (()=>{
+/* popup, button and /donate only run on the app: app.xmm-ai.com */
+if(location.hostname!=="app.xmm-ai.com")return;
 const USDT="0xb5bd002c147f531008869ea4e1207cd722a65bb9",BTC="bc1qsxg93duquu043n3gh0nll3h9lnzs2tcvqcfxfw";
 const st=document.createElement("style");st.textContent=`#dnBg{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif}
 #dnBg.on{display:flex}#dnBox{background:#111;color:#fff;max-width:440px;width:100%;border-radius:22px;padding:24px;border:1px solid #333;animation:dnIn .3s ease}
