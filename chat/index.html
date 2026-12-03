@@ -44,28 +44,17 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
 .ib:hover{border-color:var(--o);color:var(--o)}
 .send{display:none;border-radius:50%;border-color:var(--g);color:var(--g)}
 @media(pointer:coarse),(max-width:700px){.send{display:flex}}
-#mascot{position:absolute;right:12px;bottom:100%;margin-bottom:-1px;width:48px;height:48px;image-rendering:pixelated;animation:bob 1.6s steps(2) infinite;cursor:pointer;z-index:5}
-#mascot.hop{animation:hop .4s ease}
-@keyframes bob{50%{transform:translateY(-2px)}}@keyframes hop{40%{transform:translateY(-16px)}}
 .scroll{padding-bottom:54px}
 
 .logo{letter-spacing:0;font-kerning:none}.logo span{padding:0;margin:0}
-#mascot{transform-origin:50% 100%;transition:transform .25s}
-#mascot.lean{animation:none;transform:rotate(-16deg) translate(-6px,3px)}
-#mascot.jump{animation:jump .5s ease}
-#mascot.spin{animation:spin 1s ease}
-#mascot.shake{animation:shake .18s 6}
-@keyframes jump{40%{transform:translateY(-22px)}}
-@keyframes spin{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-38px) rotate(200deg)}100%{transform:translateY(0) rotate(360deg)}}
-@keyframes shake{25%{transform:translateX(-2px) rotate(-4deg)}75%{transform:translateX(2px) rotate(4deg)}}
-#haha{position:absolute;right:64px;bottom:100%;margin-bottom:10px;color:var(--y);font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 @media(max-width:700px){body{font-size:14px}.nf{gap:12px;flex-wrap:nowrap}.logo,.info{font-size:12px}#pp .hh{display:none}.scroll{padding:8px 10px 54px}.card{max-width:100%}.in{padding-left:10px;padding-right:10px}}
+#mascot{position:absolute;right:12px;bottom:100%;margin-bottom:-2px;width:58px;height:56px;pointer-events:none;z-index:5}
 </style></head><body>
 <div class="win">
  <div class="top"><button id="hb">≡ Chats</button><button id="nb">+ New chat</button></div><div id="hist"></div>
  <div class="main">
   <div class="pane"><div class="scroll" id="out"></div>
-   <div class="in"><button class="ib" id="plus" title="Upload files">+</button><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="ib send" id="send" title="Send">↑</button><span id="haha">ha ha ha!</span><canvas id="mascot" width="48" height="48"></canvas></div><input type="file" id="f" multiple hidden></div></div>
+   <div class="in"><button class="ib" id="plus" title="Upload files">+</button><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="ib send" id="send" title="Send">↑</button><svg id="mascot" viewBox="0 -12 120 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="mg" cx="42%" cy="28%" r="80%"><stop offset="0" stop-color="#f7a782"/><stop offset="1" stop-color="#e06c46"/></radialGradient><clipPath id="mc"><path d="M8 90C6 46 32 20 62 20S116 46 114 90C114 98 98 102 61 102S8 98 8 90Z"/></clipPath></defs><path d="M8 90C6 46 32 20 62 20S116 46 114 90C114 98 98 102 61 102S8 98 8 90Z" fill="url(#mg)" stroke="#b5452a" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#mc)"><ellipse cx="61" cy="94" rx="52" ry="15" fill="#fbc0a4" opacity=".85"/></g><path d="M22 80C19 52 33 33 51 28C41 44 39 62 41 82Z" fill="#fff" opacity=".35"/><ellipse cx="48" cy="64" rx="5.2" ry="10.5" fill="#111"/><ellipse cx="74" cy="64" rx="5.2" ry="10.5" fill="#111"/><ellipse cx="46.6" cy="60" rx="1.9" ry="4.2" fill="#fff"/><ellipse cx="72.6" cy="60" rx="1.9" ry="4.2" fill="#fff"/><path d="M48 17C52 3 67 -4 83 2C77 8 80 13 83 17Z" fill="#e53935"/><rect x="43" y="14" width="42" height="9" rx="4.5" fill="#fff"/><circle cx="85" cy="2" r="5.5" fill="#fff"/></svg></div><input type="file" id="f" multiple hidden></div></div>
   <div class="pane" id="ai"><div class="ph">AI terminal (live) — /terminal to hide</div><div class="scroll" id="aiout"></div></div>
  </div>
 </div>
@@ -109,7 +98,7 @@ async function clone(url,dest){
 /* ---------- shell ---------- */
 const CMDS={
  help:()=>'ls cd pwd cat mkdir touch rm mv cp echo head tail wc grep tree clear whoami date uname git download\nAnything else you type goes to the AI. Slash: /terminal (see the AI commands) /clear /reset /proxy <url> /help',
- pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #584-Ubuntu SMP x86_64 GNU/Linux',
+ pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #585-Ubuntu SMP x86_64 GNU/Linux',
  clear:()=>{out.innerHTML='';return''},neofetch:()=>{banner();return''},
  ls(a){const f=a.filter(x=>x[0]!='-'),n=get(parts(f[0]||'.'));if(!n)return`ls: cannot access '${f[0]}': No such file or directory`;if(n.t=='f')return f[0];
   return Object.keys(n.c).sort().filter(k=>a.join('').includes('a')||k[0]!='.').map(k=>n.c[k].t=='d'?k+'/':k).join('  ')},
@@ -203,7 +192,7 @@ async function ai(text){
 /* ---------- UI ---------- */
 function upd(){$('#pp').innerHTML='<span class="pr hh">xmm@xmmai:</span><span class="pd">'+short().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>$';document.title='xmm@xmmai: '+short()}
 const PIX={R:'#e53935',W:'#ffffff',O:'#e8805f',K:'#14100e',M:'#4a1c10'};
-const ART=['...........WW...','..........RRRR..','........RRRRRR..','...WWWWWWWWWW...','...OOOOOOOOOO...','...OOKKOOKKOO...','...OOKKOOKKOO...','...OOOOOOOOOO...','...OOOOOOOOOO...','...OOMOOOOMOO...','...OOOMMMMOOO...','...OOOOOOOOOO...','....OOOOOOOO....','................'];
+const ART=['...........WW...','..........RRRR..','.......RRRRRRR..','....WWWWWWWW....','...OOOOOOOOOO...','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','..OOOOKOOKOOOO..','..OOOOKOOKOOOO..','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','...OOOOOOOOOO...','................'];
 const T0=Date.now();
 function logoEl(){const lg=document.createElement('pre');lg.className='logo';
  for(let y=0;y<ART.length;y+=2)for(let x=0;x<=16;x++){
@@ -219,7 +208,7 @@ function logoEl(){const lg=document.createElement('pre');lg.className='logo';
 function banner(){
  const w=document.createElement('div');w.className='nf';
  const px=getProxy(),on=px&&!/YOUR-/.test(px),up=Math.max(1,Math.round((Date.now()-T0)/60000));
- const rows=[['OS','xmmai v584'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
+ const rows=[['OS','xmmai v585'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
  const inf=document.createElement('pre');inf.className='info';
  const add=(t,c)=>{const e=document.createElement('span');e.className=c||'';e.textContent=t;inf.appendChild(e)};
  add('xmm@xmmai\n','h');add('---------\n');
@@ -261,22 +250,6 @@ $('#plus').onclick=()=>$('#f').click();
 $('#f').onchange=e=>{upload([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)upload([...e.dataTransfer.files])});
 /* ---------- live mascot ---------- */
-const mc=$('#mascot'),cx=mc.getContext('2d'),hh=$('#haha');let tk=0,typing=false,laugh=false,tt,lt;
-function mdraw(){tk++;const g=ART.map(r=>r.padEnd(16,'.').split(''));
- const put_=(ys,xs,c)=>{for(const y of ys)for(const x of xs)g[y][x]=c};
- put_([5,6,7],[4,5,6,7,8,9,10,11],'O');put_([9,10],[4,5,6,7,8,9,10,11],'O');
- const blink=tk%34<2;
- if(laugh){put_([6],[5,6,9,10],'K');put_([9],[5,6,7,8,9,10],'M');put_([10],[6,7,8,9],'M')}
- else{
-  if(typing)put_([6,7],[4,5,8,9],'K');else if(blink)put_([6],[5,6,9,10],'K');else put_([5,6],[5,6,9,10],'K');
-  if(busy&&tk%4<2){put_([9,10],[6,7,8,9],'M')}else{put_([9],[5,10],'M');put_([10],[6,7,8,9],'M')}}
- cx.clearRect(0,0,48,48);g.forEach((r,y)=>r.forEach((c,x)=>{if(c!='.'){cx.fillStyle=PIX[c];cx.fillRect(x*3,6+y*3,3,3)}}))}
-setInterval(mdraw,140);mdraw();
-function celebrate(){clearTimeout(lt);mc.className='spin';laugh=true;hh.style.opacity=1;setTimeout(()=>{if(laugh)mc.className='shake'},1000);lt=setTimeout(()=>{laugh=false;mc.className=typing?'lean':'';hh.style.opacity=0},2200)}
-function hop(){if(mc.className)return;mc.className='jump';setTimeout(()=>{if(mc.className=='jump')mc.className=''},500)}
-mc.onclick=celebrate;
-i.addEventListener('input',()=>{typing=true;if(!/spin|shake|jump/.test(mc.className))mc.className='lean';clearTimeout(tt);tt=setTimeout(()=>{typing=false;if(mc.className=='lean')mc.className=''},1300)});
-setInterval(()=>{if(!busy&&!typing&&!mc.className&&Math.random()<.35)hop()},8000);
 /* ---------- input ---------- */
 const H=[];let hp=0;
 async function submit(){
@@ -291,7 +264,7 @@ async function submit(){
   else if(c=='/proxy'){try{localStorage.xmm_proxy=line.split(/\s+/)[1]||''}catch(e){}E('endpoint set','ok')}
   else E(CMDS.help(),'dim')}
  else if(CMDS[c]){busy=true;try{const o=await exec(line);if(o)E(o)}catch(x){E(x.message,'err')}busy=false}
- else{hop();await ai(line.replace(/^ai\s+/,''));celebrate()}
+ else await ai(line.replace(/^ai\s+/,''))
  down(out)}
 i.addEventListener('keydown',e=>{
  if(e.key=='ArrowUp'){if(hp>0)i.value=H[--hp];e.preventDefault()}
