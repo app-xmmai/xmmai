@@ -1,4 +1,4 @@
-/* XMM image engine v561: Pollinations first; if that fails, the text model draws an SVG. */
+/* XMM image engine v561: the text model draws an SVG (with the xmm-ai.com tag built in). */
 (()=>{
 const CFG=window.XMM_CONFIG||{};
 const PROXY=String(CFG.GROQ_PROXY||"").replace(/\/+$/,"");
@@ -42,57 +42,7 @@ const genSVG=async(prompt,W,H,sig)=>{
    XMM_RACE_ERR.push("invalid svg")
   }catch(e){if(e&&e.name==="AbortError")return null;XMM_RACE_ERR.push(String(e&&e.message||e))}}
  return null};
-/* 1) Pollinations (free AI image service). Preloads the picture so a failure falls through to the SVG engine. */
 window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
-/* build a prompt that asks for the WHOLE scene: full subject, correct anatomy, real background */
-const CLOSE=/\b(portrait|close[- ]?up|headshot|face|logo|icon|wallpaper|pattern|texture|poster|sticker|emblem|badge)\b/i;
-const full=q=>CLOSE.test(q)?q+", highly detailed, sharp focus, clean composition, no deformed features":
- q+", full body shot, the entire subject fully visible from head to feet, complete correct anatomy with all body parts, detailed natural background and environment, wide shot, professional photograph, sharp focus, high detail, no cropping, no deformed or extra limbs";
-const pollUrl=(q,W,H)=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(full(q))+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
-const pollinationsImg=(prompt,W,H,sig)=>new Promise(res=>{
- const q=String(prompt||"").trim().slice(0,400);if(!q)return res(null);
- const url=pollUrl(q,W,H);
- const im=new Image();im.referrerPolicy="no-referrer";let done=false;
- const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab);im.onload=im.onerror=null;if(!v)im.src="";res(v)};
- const ab=()=>fin(null),tm=setTimeout(()=>{XMM_RACE_ERR.push("pollinations timeout");fin(null)},45000);
- if(sig){if(sig.aborted)return res(null);sig.addEventListener("abort",ab)}
- im.onload=()=>{if(im.naturalWidth>=512&&im.naturalHeight>=512)fin(url);else{XMM_RACE_ERR.push("pollinations bad image");fin(null)}};
- im.onerror=()=>{XMM_RACE_ERR.push("pollinations failed");fin(null)};
- im.src=url});
-/* Pollinations answers are INSPECTED before they are accepted. Error pictures (rate limit, queue, blank or text-only cards) are rejected,
-   and then the SVG engine is used right away. */
-async function looksBroken(blob){
- if(blob.size<15000)return"too small";
- const u=URL.createObjectURL(blob);
- try{
-  const im=await loadImg(u);
-  if(im.naturalWidth<512||im.naturalHeight<512)return"too small image";
-  const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.drawImage(im,0,0,48,48);
-  const d=x.getImageData(0,0,48,48).data,n=48*48,cnt={};let sum=0,sq=0,top=0;
-  for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];sum+=l;sq+=l*l;const k=(d[i]>>4)+","+(d[i+1]>>4)+","+(d[i+2]>>4);const v=(cnt[k]=(cnt[k]||0)+1);if(v>top)top=v}
-  const m=sum/n,sd=Math.sqrt(Math.max(0,sq/n-m*m));
-  if(sd<12)return"blank";
-  if(top/n>.75)return"one color card";
-  return""
- }catch(e){return"unreadable"}finally{URL.revokeObjectURL(u)}}
-const pollinations=async(prompt,W,H,sig)=>{
- const q=String(prompt||"").trim().slice(0,400);if(!q)return null;
- const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000),ab=()=>ac.abort();
- if(sig){if(sig.aborted){clearTimeout(tm);return null}sig.addEventListener("abort",ab)}
- try{
-  const r=await fetch(pollUrl(q,W,H),{signal:ac.signal,referrerPolicy:"no-referrer"});
-  if(!r.ok){XMM_RACE_ERR.push("pollinations http "+r.status);return null}
-  const ct=(r.headers.get("content-type")||"").toLowerCase();
-  if(!/^image\/(jpeg|jpg|png|webp)/.test(ct)){XMM_RACE_ERR.push("pollinations not an image: "+ct);return null}
-  const bl=await r.blob(),why=await looksBroken(bl);
-  if(why){XMM_RACE_ERR.push("pollinations error image: "+why);return null}
-  return URL.createObjectURL(bl)
- }catch(e){
-  if(sig&&sig.aborted)return null;
-  if(e&&e.name==="AbortError"){XMM_RACE_ERR.push("pollinations timeout");return null}
-  /* the browser could not read the answer (CORS or network): old unchecked path as a last option */
-  return await pollinationsImg(prompt,W,H,sig)
- }finally{clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab)}};
 /* BUILT-IN TAG: the gray "xmm-ai.com" block with the XMM AI icon is drawn into the picture's pixels before anyone sees it. */
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 async function bake(src,type){
@@ -109,22 +59,9 @@ async function bake(src,type){
  if(ic)try{x.drawImage(ic,sx,by+Math.round((bh-is)/2),is,is)}catch(e){}
  x.fillStyle="#fff";x.textBaseline="middle";x.fillText("xmm-ai.com",sx+is+12*k,by+bh/2+1);
  return await new Promise((res,rej)=>c.toBlob(b=>b?res(URL.createObjectURL(b)):rej(new Error("toBlob")),type,.93))}
-/* 45 second cooldown between Pollinations requests (it rate-limits); during the cooldown the SVG engine is the backup */
-const CD=45000,CK="xmm_poll_t";
-const lastPoll=()=>{let t=window.__xmmPoll||0;try{t=Math.max(t,+localStorage.getItem(CK)||0)}catch(e){}return t};
-const markPoll=()=>{const t=Date.now();window.__xmmPoll=t;try{localStorage.setItem(CK,String(t))}catch(e){}};
 window.XMM_TAG_OVERLAY=false;
 window.XMM_RACE=async(prompt,W,H,sig)=>{
  window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";window.XMM_TAG_OVERLAY=false;
- if(Date.now()-lastPoll()>=CD){
-  markPoll();
-  const u=await pollinations(prompt,W,H,sig);
-  if(u){
-   try{const b=await bake(u,"image/jpeg");window.XMM_IMG_KIND="jpg";return b}
-   catch(e){XMM_RACE_ERR.push("tag bake failed: "+(e&&e.message||e));window.XMM_TAG_OVERLAY=true;window.XMM_IMG_KIND="jpg";return u} /* last resort: browser blocked reading the pixels, page overlays the tag */
-  }
-  if(sig&&sig.aborted)return null}
- /* backup: the text model draws an SVG, then the tag is baked in the same way */
  const svg=await genSVG(prompt,W,H,sig);
  if(!svg)return null;
  try{const b=await bake(svg,"image/png");window.XMM_IMG_KIND="png";return b}
