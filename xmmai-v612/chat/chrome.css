@@ -1,0 +1,7 @@
+/* XMM chrome */
+.brand span,#xls{background:linear-gradient(180deg,#fff 0%,#d9dde3 38%,#8e949c 52%,#f4f6f8 70%,#aeb4bc 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:800}
+.brand .logo,.install img{object-fit:contain;background:transparent}
+#xl img{width:min(150px,40vw)!important;height:auto!important;aspect-ratio:1;object-fit:contain}
+/* v468: AI icon has no frame, circle or background anywhere */
+html body img[src*="icon.svg?v=546"],html body #kHome img{background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}
+html body .gtag i,html body #vo .fb,html body #msgs .m-bot::before,html body #convo .m-bot::before,html body .v3-wm{background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border-radius:0!important;box-shadow:none!important}
