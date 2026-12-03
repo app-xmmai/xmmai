@@ -52,6 +52,19 @@ export default {
     // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)
     if (new URL(request.url).pathname === "/weather") return handleWeather(request);
 
+    // Diagnostics: open  <worker-url>/hormouz-test  in a browser. Shows your detected country and what Hormouz answers.
+    if (new URL(request.url).pathname === "/hormouz-test") {
+      const country = request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "";
+      if (!env.HORMOUZ_API_KEY) return json(request, 200, { country, hormouz_key: false, hint: "Add the HORMOUZ_API_KEY secret to this Worker" });
+      try {
+        const r = await callHormouz({ messages: [{ role: "user", content: "Say OK" }], stream: false, max_tokens: 20 }, env.HORMOUZ_API_KEY);
+        const t = await r.text();
+        return json(request, 200, { country, hormouz_key: true, hormouz_status: r.status, model: HORMOUZ_MODEL, hormouz_answer: t.slice(0, 600) });
+      } catch (e) {
+        return json(request, 200, { country, hormouz_key: true, hormouz_error: String((e && e.message) || e) });
+      }
+    }
+
     // Health check: open the Worker URL in a browser to see how it is configured
     if (request.method === "GET") {
       return json(request, 200, {
@@ -169,20 +182,60 @@ async function tryGroq(payload, key) {
   return r;
 }
 
-// Hormouz call: forced model, Groq-only options removed, connect timeout.
-async function callHormouz(payload, key) {
-  const p = { ...payload, model: HORMOUZ_MODEL };
-  delete p.reasoning_effort; delete p.reasoning_format; delete p.response_format; delete p.max_completion_tokens;
+// Gemma-style models often reject a "system" role or two messages with the same role in a row.
+// So for Hormouz: fold system text into the first user message and merge same-role neighbours.
+function hormouzMessages(msgs) {
+  const flat = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((x) => x && x.type === "text").map((x) => x.text).join("\n") : "");
+  const sys = [], rest = [];
+  for (const m of Array.isArray(msgs) ? msgs : []) {
+    if (!m) continue;
+    if (m.role === "system") sys.push(flat(m.content));
+    else rest.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.content });
+  }
+  const out = [];
+  for (const m of rest) {
+    const last = out[out.length - 1];
+    if (last && last.role === m.role && typeof last.content === "string" && typeof m.content === "string") last.content += "\n\n" + m.content;
+    else out.push({ ...m });
+  }
+  if (sys.length) {
+    const pre = sys.filter(Boolean).join("\n\n");
+    if (!out.length || out[0].role !== "user") out.unshift({ role: "user", content: pre });
+    else if (typeof out[0].content === "string") out[0].content = pre + "\n\n" + out[0].content;
+    else out[0].content = [{ type: "text", text: pre }, ...out[0].content];
+  }
+  return out;
+}
+
+async function postHormouz(body, key) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), CONNECT_TIMEOUT_MS);
   try {
     return await fetch(HORMOUZ_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify(p),
+      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
       signal: ctrl.signal
     });
   } finally { clearTimeout(timer); }
+}
+
+// Hormouz call: forced model, Groq-only options removed. If it says "bad request", retry once with a minimal body.
+async function callHormouz(payload, key) {
+  const full = {
+    model: HORMOUZ_MODEL,
+    messages: hormouzMessages(payload.messages),
+    stream: payload.stream === true,
+    temperature: payload.temperature,
+    max_tokens: payload.max_tokens
+  };
+  if (full.temperature === undefined) delete full.temperature;
+  let r = await postHormouz(full, key);
+  if (r.status === 400 || r.status === 422) {
+    const mini = { model: HORMOUZ_MODEL, messages: full.messages, stream: full.stream, max_tokens: Math.min(Number(full.max_tokens) || 2048, 4096) };
+    r = await postHormouz(mini, key);
+  }
+  return r;
 }
 
 function callGroq(payload, key) {
