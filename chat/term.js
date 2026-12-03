@@ -205,7 +205,20 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const sysText=()=>SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
-async function freeOne(i,ms,onD,sig){const p=CFG.FREE_AI[i];const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
+/* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
+async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
+ const ab=()=>ac.abort(),tm=setTimeout(()=>{to=true;ac.abort()},15000);grp.signal.addEventListener("abort",ab);
+ try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:ac.signal});
+  if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),tx=j.choices[0].message.content;if(!tx||!tx.trim())throw new Error("empty");
+  return{text:tx,fin:j.choices[0].finish_reason||"",i}}
+ catch(e){if(!sig.aborted&&(to||!grp.signal.aborted))FP[i].until=Date.now()+300000;throw e}
+ finally{clearTimeout(tm);grp.signal.removeEventListener("abort",ab)}}
+async function freeRace(idx,ms,onD,sig){
+ const live=idx.filter(i=>FP[i].until<=Date.now());if(!live.length)throw new Error("no free server ready");
+ const grp=new AbortController(),ab=()=>grp.abort();sig.addEventListener("abort",ab);
+ try{const r=await Promise.any(live.map(i=>freeTry(i,ms,grp,sig)));grp.abort();fRot=(r.i+1)%CFG.FREE_AI.length;onD(r.text);return{text:r.text,fin:r.fin}}
+ catch(e){if(sig.aborted)throw e;throw new Error("no free server answered")}
+ finally{sig.removeEventListener("abort",ab)}}
 const FP=(CFG.FREE_AI||[]).map(()=>({until:0}));let fRot=0;
 function ctxMsgs(){const m=cur.m.slice(-24).map(x=>({role:x.role,content:x.content}));if(liveImgs&&liveImgs.length&&m.length&&m[m.length-1].role=="user"){const l=m[m.length-1];l.content=[{type:"text",text:l.content},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}return[{role:"system",content:sysText()},...m]}
 async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="",fin="";
@@ -218,17 +231,14 @@ async function streamTo(url,headers,body,onD,sig){
  if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
  return sse(r,onD,sig)}
 async function freeFallback(ms,onD,sig){
- const F=CFG.FREE_AI||[];let last;
- for(let k=0;k<F.length;k++){const i=(fRot+k)%F.length,p=F[i];if(FP[i].until>Date.now())continue;
-  try{const r=await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json",...(p.key?{Authorization:"Bearer "+p.key}:{})},body:JSON.stringify({model:p.model,messages:ms,max_tokens:MAXT(),stream:false,temperature:0.6}),signal:sig});
-   if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),t=j.choices[0].message.content;if(!t||!t.trim())throw new Error("empty");fRot=(i+1)%F.length;onD(t);return{text:t,fin:j.choices[0].finish_reason||""}}
-  catch(e){if(sig.aborted)throw e;FP[i].until=Date.now()+60000;last=e}}
- throw last||new Error("no free server answered")}
+ const F=CFG.FREE_AI||[],ix=F.map((_,i)=>(fRot+i)%F.length).filter(i=>FP[i].until<=Date.now()).slice(0,4);
+ if(!ix.length)throw new Error("no free server answered");
+ return freeRace(ix,ms,onD,sig)}
 async function ask_ai(onD,sig){
  const ms=ctxMsgs();
  if(auth.type=="own"){const T={"xmmai-7.1 sun":" MODE: fast. Answer quickly and briefly.","xmmai-7.1 galaxy":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmai-7.1 sun"?3000:8000},onD,sig)}
  if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;say("Web search is busy, answering without it…")}}
- {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs)for(const nm of md[2]){const k=F.findIndex(p=>p.name==nm);if(k>=0){try{return await freeOne(k,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
+ {const md=MODELS.find(x=>x[0]==curModel()),F=CFG.FREE_AI||[];if(md&&md[2].length&&!liveImgs){const ix=md[2].map(nm=>F.findIndex(p=>p.name==nm)).filter(k=>k>=0);if(ix.length){try{return await freeRace(ix,ms,onD,sig)}catch(e){if(sig.aborted)throw e}}}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
  try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.TEXT_MODEL||"qwen/qwen3.8-27b",messages:px,stream:true,temperature:0.6,max_tokens:wantsCode()?7000:4000},onD,sig)}
  catch(e){if(sig.aborted)throw e;say("Main server busy, switching to a backup server…");return freeFallback(ms,onD,sig)}}
@@ -314,28 +324,22 @@ const IMG_PREP=new Set(["at","in","on","over","under","with","near","by","from",
 function fzNoun(w){if(IMG_NOUN.includes(w))return true;if(w.length<5||IMG_REAL.has(w))return false;
  for(const c of IMG_NOUN){if(c.length>=5&&/^[a-z]+$/.test(c)&&w[0]==c[0]&&osa(w,c)<=(c.length>=8?2:1))return true}return false}
 function imgIntent(text){
- const raw=String(text||"").trim();if(!raw||raw[0]=="/"||raw.length>400||/https?:\/\//i.test(raw)||/[`{}<>;=]/.test(raw)||IMG_CODE.test(raw))return null;
- const ws=raw.split(/\s+/),tk=ws.map(w=>w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu,""));
- const noun=tk.map(fzNoun),art=tk.map(w=>IMG_ART.includes(w)),gen=tk.map(w=>IMG_GEN.includes(w));
- const hasNoun=noun.some(Boolean),hasGen=gen.some(Boolean),ai=art.indexOf(true);
- let hit=false;
- if(ai>=0&&ai<tk.length-1&&!IMG_WH.test(raw))hit=true;                                   /* draw a cat */
- else if(hasNoun&&!/^\s*(how|what|whats|what's|why|who|when|where|which)\b/i.test(raw)){
-  const ni=noun.indexOf(true);
-  if(hasGen)hit=true;                                                                    /* make me a pictuer of a cat */
-  else if(ni<=1&&(ni==0||/^(a|an|the|some|one|new|cool|nice|cute|beautiful|یه|یک)$/.test(tk[0])))hit=true; /* image of a cat */
-  else if(noun[tk.length-1]&&tk.length<=5&&!tk.some(w=>IMG_CHAT.has(w)))hit=true}         /* cat picture */
- else if(!/\?/.test(raw)&&/^[A-Za-z0-9'\s,\-]+$/.test(raw)&&tk.length>=2&&tk.length<=7&&!tk.some(w=>IMG_CHAT.has(w)||IMG_VERBS.has(w)||IMG_SKIP.has(w))&&!/\d{3,}/.test(raw)){
-  if(/^(a|an|the|some)$/.test(tk[0])||tk.some(w=>IMG_LOOK.has(w)||IMG_PREP.has(w)))hit=true} /* "a cat", "red car at sunset" */
- if(!hit)return null;
- const FILL=new Set(["please","pls","plz","can","could","would","you","me","i","want","need","wanna","to","of","for","us","a","an","the","some","one","new","with","about","that","shows","showing","like","و","یه","یک","از","برای","من","لطفا","لطفاً"]);
- let out=[],lead=true;
- ws.forEach((w,i)=>{const k=tk[i];const kw=noun[i]||art[i]||gen[i];
-  if(lead&&(kw||FILL.has(k))){if((k=="a"||k=="an"||k=="the"||k=="some"||k=="one")&&i>0&&out.length==0&&!kw){/* keep article only if it starts the real subject */const nx=tk[i+1];if(!(noun[i+1]||IMG_GEN.includes(nx)||FILL.has(nx)))lead=false,out.push(w)}return}
-  lead=false;if(noun[i]&&i==ws.length-1)return;out.push(w)});
- let p=out.join(" ").replace(/^(of|for|about)\s+/i,"").trim();
- if(p.length<2)p=raw;return p.slice(0,500)}
-
+ /* STRICT: only an explicit request to make a picture counts. Mentioning "image" or "draw" is not enough. /image always works. */
+ const raw=String(text||"").trim();
+ if(!raw||raw[0]=="/"||raw.length>300||/[\r\n]/.test(raw)||/https?:\/\//i.test(raw)||/[`{}<>;=]/.test(raw)||IMG_CODE.test(raw)||/\?\s*$/.test(raw))return null;
+ const POL="(?:(?:please|pls|plz|hey|hi|ok|okay|now|can you|could you|would you|will you|i want you to|i want|i need|i'd like|id like|lets|let's|just)\\s+)*";
+ const N="(?:image|images|picture|pictures|photo|photos|pic|pics|drawing|painting|illustration|artwork|logo|wallpaper|portrait|poster|avatar)";
+ const A=new RegExp("^"+POL+"(?:generate|create|make|draw|paint|sketch|design|produce|render|show|give|get|send)\\s+(?:me\\s+|us\\s+)?(?:an?\\s+|the\\s+|some\\s+|one\\s+)?(?:[\\w'-]+\\s+){0,2}?("+N+")\\s+(of|for|about|showing|with|that shows)\\s+(.{2,})$","iu");
+ const B=new RegExp("^"+POL+"(?:draw|paint|sketch|doodle|illustrate)\\s+(?:me\\s+|us\\s+)?(.{2,})$","iu");
+ const C=/^(?:ارسم|ارسمي|dibuja|dibujame|dibújame|pinta|zeichne|dessine|dessine-moi)\s+(.{2,})$/iu;
+ const F1=/^(?:لطفا\s+)?(?:یه\s+|یک\s+)?(?:تصویر|عکس|نقاشی|لوگو)\s+(?:از\s+)?(.{2,}?)\s+(?:بساز|درست\s+کن|بکش)$/u;
+ const F2=/^(?:لطفا\s+)?(.{2,}?)\s+(?:را\s+)?(?:بکش|بکشید|نقاشی\s+کن)$/u;
+ const NOTIMG=/^(?:draw|paint|sketch)\s+(?:a\s+|an\s+|the\s+)?(?:conclusion|conclusions|breath|attention|line|lines|card|cards|blood|water|salary|money|the line|back|in|out|up|on|near|close)\b/i;
+ if(IMG_WH.test(raw)||NOTIMG.test(raw.replace(new RegExp("^"+POL,"i"),"")))return null;
+ const ma=raw.match(A);let m=ma||raw.match(B)||raw.match(C)||raw.match(F1)||raw.match(F2);
+ if(!m)return null;
+ let s=(ma?(/^(?:logo|poster|wallpaper|avatar|portrait|illustration)$/i.test(ma[1])?ma[1]+" "+ma[2]+" ":"")+ma[3]:m[1]).replace(/^(?:an?|the|some|one|یه|یک)\s+/i,"").replace(/[.!؟]+$/,"").trim();
+ return s.length>=2?s.slice(0,300):null}
 /* ---------- image generation: Cloudflare first, animated ---------- */
 async function image(p){
  p=String(p||"").trim();if(!p)return say("Say what to draw. Example: a red car at sunset","er");
