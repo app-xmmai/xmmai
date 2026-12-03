@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="5.9.0",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="5.9.1",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -17,7 +17,8 @@ const say=(t,c="dim")=>el("row "+c,esc(t));
 
 /* ---------- markdown (small, safe) ---------- */
 function md(src){
- const blocks=[];src=src.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push([l,c.replace(/\n$/,"")]);return "\u0000"+(blocks.length-1)+"\u0000"});
+ const blocks=[];src=src.replace(/```([^\n`]*)(?:\n|(?=```|$))([\s\S]*?)(```|$)/g,(m,l,c,end,at,all)=>{blocks.push([l,c.replace(/\n$/,""),end==="```",all.slice(Math.max(0,at-200),at)]);return "\u0000"+(blocks.length-1)+"\u0000"});
+ const used={};
  let h=esc(src);
  const inl=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  const out=[];let list=null;
@@ -33,7 +34,9 @@ function md(src){
   if(!ln.trim()){fp();flush();continue}
   flush();para.push(ln)}
  fp();flush();
- return out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c]=blocks[+i];return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
+ let res=out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c,done,before]=blocks[+i];if(window.XMM_CARD)return XMM_CARD(l,c,done,before,used);return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
+ if(blocks.length>1&&blocks.every(b=>b[2]))res+='<div class="fsum"><span>Created '+blocks.length+' files <em>+'+blocks.reduce((n,b)=>n+b[1].split("\n").length,0)+'</em></span><button class="fzip" data-act="zipmsg" type="button">↓ Download all (.zip)</button></div>';
+ return res
 }
 log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){const t=b.closest(".cb").querySelector("code").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{}).finally(()=>{b.textContent="copied";setTimeout(()=>b.textContent="copy",1200)})}});
 
@@ -204,7 +207,8 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  else if(m==2&&day==14)t+=" It is Valentine's Day 💝: be warm.";
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
-const sysText=()=>persona()+SYSB+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
+const sysText=()=>persona()+SYSB+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()?CODEPOWER:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -277,7 +281,11 @@ async function send(text,quiet,V){
  finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim()}}
 
 /* ---------- input ---------- */
-const go=$("#go");go.onclick=()=>{if(busy)busy.abort();else{submit();ta.focus()}};
+const go=$("#go");
+const chip=document.createElement("button");chip.id="mchip";chip.type="button";chip.title="Change model";$("#in").insertBefore(chip,go);
+const chipT=()=>{const t=curModel()+" ⌄";if(chip.textContent!==t)chip.textContent=t};setInterval(chipT,800);setTimeout(chipT,0);
+chip.onclick=()=>{ta.value="/model ";ta.focus();ta.dispatchEvent(new Event("input"))};
+go.onclick=()=>{if(busy)busy.abort();else{submit();ta.focus()}};
 const hist=[];let hp=-1;
 function items(v){
  if(v.startsWith("/model ")){const q=v.slice(7).toLowerCase();return MODELS.filter(x=>x[0].includes(q)).map(x=>["/model "+x[0],x[0]==curModel()?"current":x[1]])}
@@ -357,7 +365,7 @@ async function image(p){
  if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
  clearInterval(iv);
  if(im.dataset.bad){w.remove();say("✗ Could not make that picture. Try again in a minute.","er");feel("sad",false);return}
- body.innerHTML='<div class="pic"></div><div class="dim">“'+esc(p.slice(0,80))+'” · <a data-dl>save</a></div>';
+ const IX=window.XMM_IMG_KIND||"png";body.innerHTML='<div class="pic"></div><div class="fc"><div class="fm"><i class="fi">'+esc(IX)+'</i><span class="ft"><b>xmmai-image.'+esc(IX)+'</b><small>Image · “'+esc(p.slice(0,60))+'”</small></span></div><div class="fb"><button class="dl" data-dl type="button">↓ Download</button></div></div>';
  im.className="rev";const pic=body.querySelector(".pic");
  if(window.XMM_TAG_OVERLAY){/* only if the tag could not be built into the pixels */const pw=document.createElement("span");pw.className="pw";pw.appendChild(im);const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png" alt="">xmm-ai.com';pw.appendChild(tg);pic.appendChild(pw)}else pic.appendChild(im);
  body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image."+(window.XMM_IMG_KIND||"png");a.target="_blank";a.rel="noopener";a.click()};
