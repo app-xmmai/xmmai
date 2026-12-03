@@ -40,7 +40,6 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
   <div class="pane" id="ai"><div class="ph">AI terminal (live) — /terminal to hide</div><div class="scroll" id="aiout"></div></div>
  </div>
 </div>
-<script src="/chat/config.js" onerror="void 0"></script>
 <script src="config.js" onerror="void 0"></script>
 <script>
 const $=s=>document.querySelector(s),out=$('#out'),aiout=$('#aiout'),i=$('#i');
@@ -80,7 +79,7 @@ async function clone(url,dest){
 /* ---------- shell ---------- */
 const CMDS={
  help:()=>'ls cd pwd cat mkdir touch rm mv cp echo head tail wc grep tree clear whoami date uname git download\nAnything else you type goes to the AI. Slash: /terminal (see the AI commands) /clear /reset /proxy <url> /help',
- pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #582-Ubuntu SMP x86_64 GNU/Linux',
+ pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #581-Ubuntu SMP x86_64 GNU/Linux',
  clear:()=>{out.innerHTML='';return''},neofetch:()=>{banner();return''},
  ls(a){const f=a.filter(x=>x[0]!='-'),n=get(parts(f[0]||'.'));if(!n)return`ls: cannot access '${f[0]}': No such file or directory`;if(n.t=='f')return f[0];
   return Object.keys(n.c).sort().filter(k=>a.join('').includes('a')||k[0]!='.').map(k=>n.c[k].t=='d'?k+'/':k).join('  ')},
@@ -138,9 +137,9 @@ ${T}xmm-file path/to/file.js
 ${T}
 Rules: after running tools you will get results back; keep going until done. After a git clone finishes say "Done, I have the files now. What do you want me to do?" To edit a file, cat it first, then send the full edited file with xmm-file. Any other code you show in normal fences becomes a downloadable file card, so give a filename on the fence line (e.g. ${T}js app.js). Be brief.`;
 async function chat(){
- const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('Could not find GROQ_PROXY in /chat/config.js. Type once:  /proxy https://YOUR-WORKER.workers.dev  (saved in this browser)');
+ const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('No AI endpoint. Run:  /proxy https://your-worker.workers.dev   (or put GROQ_PROXY in config.js next to this file)');
  const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:sys()},...hist.slice(-30)]})});
- if(!r.ok){let b='';try{b=(await r.text()).slice(0,200)}catch(e){}throw Error('AI endpoint returned '+r.status+(b?' — '+b:'')+'  (URL: '+px+')')}const j=await r.json();
+ if(!r.ok)throw Error('AI endpoint returned '+r.status);const j=await r.json();
  const t=j.choices?.[0]?.message?.content??j.content?.[0]?.text??j.text??j.reply??'';
  return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim()}
 const EXT={javascript:'js',js:'js',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',ts:'ts',typescript:'ts',md:'md',markdown:'md',sql:'sql',go:'go',rust:'rs',java:'java',c:'c',cpp:'cpp'};
@@ -181,7 +180,7 @@ function banner(){
  const lg=document.createElement('pre');lg.className='logo';
  ART.forEach(r=>{for(const c of r.padEnd(16,'.')){const s=document.createElement('span');if(c=='.')s.textContent='  ';else{s.textContent='██';s.style.color=PIX[c]}lg.appendChild(s)}lg.appendChild(document.createTextNode('\n'))});
  let nf=0;walk(FS,'',(p,c)=>{if(c.t=='f')nf++});const px=getProxy(),up=Math.max(1,Math.round((Date.now()-T0)/60000));
- const rows=[['OS','xmmai v582 (Ubuntu-style) x86_64'],['Host','xmm-ai.com'],['Kernel','xmmai-7.1 engine'],['Uptime',up+' min'],['Packages','git, ls, cat, grep, tree (virtual)'],['Shell','xmmsh 5.2'],['Terminal','xmm-term'],['AI',MODEL],['Endpoint',px&&!/YOUR-/.test(px)?'connected':'not set  (/proxy <url>)'],['Files',nf+' in ~'],['Cwd',short()]];
+ const rows=[['OS','xmmai v581 (Ubuntu-style) x86_64'],['Host','xmm-ai.com'],['Kernel','xmmai-7.1 engine'],['Uptime',up+' min'],['Packages','git, ls, cat, grep, tree (virtual)'],['Shell','xmmsh 5.2'],['Terminal','xmm-term'],['AI',MODEL],['Endpoint',px&&!/YOUR-/.test(px)?'connected':'not set  (/proxy <url>)'],['Files',nf+' in ~'],['Cwd',short()]];
  const inf=document.createElement('pre');inf.className='info';
  const add=(t,c)=>{const s=document.createElement('span');s.className=c||'';s.textContent=t;inf.appendChild(s)};
  add('xmm@xmmai\n','h');add('-'.repeat(34)+'\n');
