@@ -44,9 +44,13 @@ const genSVG=async(prompt,W,H,sig)=>{
  return null};
 /* 1) Pollinations (free AI image service). Preloads the picture so a failure falls through to the SVG engine. */
 window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
+/* build a prompt that asks for the WHOLE scene: full subject, correct anatomy, real background */
+const CLOSE=/\b(portrait|close[- ]?up|headshot|face|logo|icon|wallpaper|pattern|texture|poster|sticker|emblem|badge)\b/i;
+const full=q=>CLOSE.test(q)?q+", highly detailed, sharp focus, clean composition, no deformed features":
+ q+", full body shot, the entire subject fully visible from head to feet, complete correct anatomy with all body parts, detailed natural background and environment, wide shot, professional photograph, sharp focus, high detail, no cropping, no deformed or extra limbs";
 const pollinations=(prompt,W,H,sig)=>new Promise(res=>{
  const q=String(prompt||"").trim().slice(0,400);if(!q)return res(null);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(q+", highly detailed, correct anatomy, clean composition")+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
+ const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(full(q))+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
  const im=new Image();im.referrerPolicy="no-referrer";let done=false;
  const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab);im.onload=im.onerror=null;if(!v)im.src="";res(v)};
  const ab=()=>fin(null),tm=setTimeout(()=>{XMM_RACE_ERR.push("pollinations timeout");fin(null)},45000);

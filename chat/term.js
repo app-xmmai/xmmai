@@ -353,17 +353,17 @@ async function image(p){
  clearInterval(iv);
  if(im.dataset.bad){w.remove();say("✗ Could not make that picture. Try again in a minute.","er");feel("sad",false);return}
  body.innerHTML='<div class="pic"></div><div class="dim">“'+esc(p.slice(0,80))+'” · <a data-dl>save</a></div>';
- im.className="rev";const pic=body.querySelector(".pic");pic.appendChild(im);
- const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png" alt="">xmm-ai.com';pic.appendChild(tg);
+ im.className="rev";const pic=body.querySelector(".pic"),pw=document.createElement("span");pw.className="pw";pw.appendChild(im);
+ const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png" alt="">xmm-ai.com';pw.appendChild(tg);pic.appendChild(pw);
  body.querySelector("[data-dl]").onclick=async()=>{const go=(h,n)=>{const a=document.createElement("a");a.href=h;a.download=n;a.target="_blank";a.rel="noopener";a.click()};
   try{/* save the picture with the built-in xmm-ai.com tag burned in */
    const bl=await (await fetch(im.src)).blob(),u=URL.createObjectURL(bl),i2=new Image();await new Promise((r,x)=>{i2.onload=r;i2.onerror=x;i2.src=u});
    const W=i2.naturalWidth||1024,H=i2.naturalHeight||1024,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(i2,0,0,W,H);URL.revokeObjectURL(u);
-   const k=Math.max(W,H)/1024,fs=Math.round(26*k),pd=Math.round(16*k),bh=Math.round(fs*1.8),ic=new Image();await new Promise(r=>{ic.onload=ic.onerror=r;ic.src="/chat/icon-192.png"});
-   x.font="600 "+fs+"px system-ui,sans-serif";const bw=Math.round(x.measureText("xmm-ai.com").width+bh+pd*.6),bx=W-pd-Math.round(x.measureText("xmm-ai.com").width+bh+pd*.6),by=H-pd-bh,r=Math.round(bh*.22);
-   x.fillStyle="#3a3a3a";x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+bw,by,bx+bw,by+bh,r);x.arcTo(bx+bw,by+bh,bx,by+bh,r);x.arcTo(bx,by+bh,bx,by,r);x.arcTo(bx,by,bx+bw,by,r);x.fill();
-   const is=Math.round(bh*.72),ip=Math.round((bh-is)/2);try{x.drawImage(ic,bx+ip,by+ip,is,is)}catch(e){}
-   x.fillStyle="#fff";x.textBaseline="middle";x.fillText("xmm-ai.com",bx+ip*2+is,by+bh/2+1);
+   const k=Math.max(W,H)/1024,bh=Math.round(66*k),fs=Math.round(28*k),ic=new Image();await new Promise(r=>{ic.onload=ic.onerror=r;ic.src="/chat/icon-192.png"});
+   x.font="600 "+fs+"px system-ui,sans-serif";const bw=Math.max(Math.round(340*k),Math.round(x.measureText("xmm-ai.com").width+bh+34*k)),bx=W-bw,by=H-bh,r=Math.round(18*k);
+   x.fillStyle="#3a3a3a";x.beginPath();x.moveTo(bx+r,by);x.lineTo(W,by);x.lineTo(W,H);x.lineTo(bx,H);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();x.fill();
+   const is=Math.round(bh*.62),ip=Math.round((bh-is)/2),tw=x.measureText("xmm-ai.com").width,sx=bx+Math.round((bw-(is+12*k+tw))/2);try{x.drawImage(ic,sx,by+ip,is,is)}catch(e){}
+   x.fillStyle="#fff";x.textBaseline="middle";x.fillText("xmm-ai.com",sx+is+12*k,by+bh/2+1);
    c.toBlob(b=>{const u2=URL.createObjectURL(b);go(u2,"xmmai-image.png");setTimeout(()=>URL.revokeObjectURL(u2),9e3)},"image/png")
   }catch(e){go(im.src,"xmmai-image."+(window.XMM_IMG_KIND||"jpg"))}};
  feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
