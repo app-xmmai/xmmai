@@ -54,148 +54,30 @@ pre.v{margin:0;width:100%;max-height:240px;overflow:auto;background:#0b0b0b;padd
 #mascot.lean{transform:skewX(9deg) scale(1.03,.95)}
 #mascot.jig{animation:jig .65s}
 @keyframes jig{0%{transform:scale(1.07,.9)}35%{transform:scale(.95,1.06) skewX(-3deg)}65%{transform:scale(1.02,.98) skewX(1deg)}100%{transform:none}}
+#cmds{position:absolute;left:10px;bottom:100%;display:none;background:#000;border:1px solid #333;border-radius:8px;padding:4px 0;z-index:15;min-width:230px}
+#cmds.on{display:block}#cmds div{padding:3px 12px;cursor:pointer;white-space:nowrap}#cmds div:hover{background:#111}#cmds b{color:var(--b);font-weight:normal}#cmds span{color:var(--dim);margin-left:10px}
+.imgbox{margin:8px 0;max-width:min(420px,100%)}.imgbox img{width:100%;border-radius:10px;display:block;background:#111;min-height:120px}.imgbox button{margin-top:6px;font:inherit;font-size:13px;background:var(--o);color:#fff;border:0;border-radius:6px;padding:5px 11px;cursor:pointer}
 </style></head><body>
 <div class="win">
  <div class="top"><button id="hb">≡ Chats</button><button id="nb">+ New chat</button></div><div id="hist"></div>
  <div class="main">
   <div class="pane"><div class="scroll" id="out"></div>
-   <div class="in"><button class="ib" id="plus" title="Upload files">+</button><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="ib send" id="send" title="Send">↑</button><span id="mascot"></span></div><input type="file" id="f" multiple hidden></div></div>
-  <div class="pane" id="ai"><div class="ph">AI terminal (live) — /terminal to hide</div><div class="scroll" id="aiout"></div></div>
+   <div class="in"><div id="cmds"></div><button class="ib" id="plus" title="Upload files">+</button><span id="pp"></span><input id="i" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="ib send" id="send" title="Send">↑</button><span id="mascot"></span></div><input type="file" id="f" multiple hidden></div></div>
+  
  </div>
 </div>
 <script src="/chat/config.js" onerror="void 0"></script>
 <script src="config.js" onerror="void 0"></script>
 <script>
-const $=s=>document.querySelector(s),out=$('#out'),aiout=$('#aiout'),i=$('#i');
-const T='\x60\x60\x60',CFG=window.XMM_CONFIG||{};
-const getProxy=()=>{let v='';try{v=localStorage.xmm_proxy}catch(e){}return v||CFG.GROQ_PROXY||''};
-const MODEL=CFG.CODE_MODEL||'qwen/qwen3.8-27b';
+const $=s=>document.querySelector(s),out=$('#out'),i=$('#i');
+const CFG=window.XMM_CONFIG||{},T='\x60\x60\x60';
+const LS={get(k){try{return localStorage[k]}catch(e){return null}},set(k,v){try{localStorage[k]=v}catch(e){}}};
+const getProxy=()=>LS.get('xmm_proxy')||CFG.GROQ_PROXY||'';
+const MODELS={fast:CFG.FAST_MODEL||'qwen/qwen3.8-27b',smart:CFG.SMART_MODEL||'qwen/qwen3.8-27b',code:CFG.CODE_MODEL||'qwen/qwen3.8-27b'};
+const getModel=()=>MODELS[LS.get('xmm_model')]||MODELS.fast;
 const E=(t,c,p)=>{const d=document.createElement('div');d.className=c||'l';d.textContent=t;(p||out).appendChild(d);return d};
-const down=p=>{p.scrollTop=p.scrollHeight};
-/* ---------- virtual ubuntu filesystem ---------- */
-let FS;try{FS=JSON.parse(localStorage.xmm_fs)}catch(e){}
-FS=FS||{t:'d',c:{home:{t:'d',c:{user:{t:'d',c:{}}}},tmp:{t:'d',c:{}}}};
-let cwd=['home','user'];
-const save=()=>{try{localStorage.xmm_fs=JSON.stringify(FS)}catch(e){}};
-const parts=p=>{p=p.replace(/^~/,'/home/user');const a=p[0]=='/'?[]:cwd.slice();for(const s of p.split('/')){if(!s||s=='.')continue;s=='..'?a.pop():a.push(s)}return a};
-const get=a=>{let n=FS;for(const s of a){if(!n||n.t!='d')return null;n=n.c[s]}return n||null};
-const put=(p,d)=>{const a=parts(p),f=a.pop();let n=FS;for(const s of a){n.c[s]=n.c[s]||{t:'d',c:{}};n=n.c[s];if(n.t!='d')throw Error('not a directory: '+s)}n.c[f]={t:'f',d};save();return a.concat(f).join('/')};
-const pwd=()=>'/'+cwd.join('/');const short=()=>pwd().replace('/home/user','~')||'/';
-const walk=(n,pre,fn)=>{for(const k of Object.keys(n.c).sort()){const c=n.c[k],p=pre?pre+'/'+k:k;fn(p,c);if(c.t=='d')walk(c,p,fn)}};
-const tok=s=>[...s.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(m=>m[1]??m[2]??m[3]);
-let sink=null; // where progress lines go
-const say_=(t,c)=>sink?sink(t,c):E(t,c);
-/* ---------- git clone via GitHub API ---------- */
-const BIN=/\.(png|jpe?g|gif|webp|ico|mp4|webm|mov|woff2?|ttf|otf|zip|gz|pdf|mp3|wav|bin)$/i;
-async function clone(url,dest){
- const m=url.replace(/^https?:\/\//,'').replace(/\.git$/,'').replace(/\/$/,'').match(/^github\.com\/([^/]+)\/([^/]+)/);
- if(!m)return'fatal: only github.com URLs are supported';
- const [,o,r]=m,base=dest||r;say_("Cloning into '"+base+"'...");
- const res=await fetch(`https://api.github.com/repos/${o}/${r}/git/trees/HEAD?recursive=1`);
- if(!res.ok)return'fatal: repository not found or rate-limited ('+res.status+')';
- const tr=(await res.json()).tree.filter(x=>x.type=='blob');
- const files=tr.filter(x=>!BIN.test(x.path)&&x.size<250000).slice(0,150),skipped=tr.length-files.length;
- let done=0;const q=files.slice();
- await Promise.all(Array(6).fill(0).map(async()=>{for(let f;f=q.shift();){try{const t=await(await fetch(`https://raw.githubusercontent.com/${o}/${r}/HEAD/${f.path}`)).text();put(pwd()+'/'+base+'/'+f.path,t)}catch(e){}
-  if(++done%25==0)say_(`Receiving objects: ${done}/${files.length}`,'dim')}}));
- return `Cloned ${done} files into ${base}`+(skipped?` (${skipped} binary/large files skipped)`:'');
-}
-/* ---------- shell ---------- */
-const CMDS={
- help:()=>'ls cd pwd cat mkdir touch rm mv cp echo head tail wc grep tree clear whoami date uname git download\nAnything else you type goes to the AI. Slash: /terminal (see the AI commands) /clear /reset /proxy <url> /help',
- pwd:()=>pwd(),whoami:()=>'xmm',date:()=>new Date().toString(),uname:()=>'Linux xmmai 6.8.0-xmmai #587-Ubuntu SMP x86_64 GNU/Linux',
- clear:()=>{out.innerHTML='';return''},neofetch:()=>{banner();return''},
- ls(a){const f=a.filter(x=>x[0]!='-'),n=get(parts(f[0]||'.'));if(!n)return`ls: cannot access '${f[0]}': No such file or directory`;if(n.t=='f')return f[0];
-  return Object.keys(n.c).sort().filter(k=>a.join('').includes('a')||k[0]!='.').map(k=>n.c[k].t=='d'?k+'/':k).join('  ')},
- cd(a){const p=parts(a[0]||'~'),n=get(p);if(!n||n.t!='d')return`cd: ${a[0]}: No such file or directory`;cwd=p;upd();return''},
- cat(a){return a.map(x=>{const n=get(parts(x));return n&&n.t=='f'?n.d:`cat: ${x}: No such file or directory`}).join('\n')},
- mkdir(a){a.filter(x=>x[0]!='-').forEach(x=>{const p=parts(x);let n=FS;for(const s of p){n.c[s]=n.c[s]||{t:'d',c:{}};n=n.c[s]}});save();return''},
- touch(a){a.forEach(x=>{if(!get(parts(x)))put(x,'')});return''},
- rm(a){for(const x of a.filter(x=>x[0]!='-')){const p=parts(x),f=p.pop(),n=get(p);if(!n||!n.c[f])return`rm: cannot remove '${x}': No such file or directory`;if(n.c[f].t=='d'&&!a.some(y=>/^-.*r/.test(y)))return`rm: cannot remove '${x}': Is a directory`;delete n.c[f]}save();return''},
- mv(a){const s=get(parts(a[0]));if(!s)return'mv: no such file';const p=parts(a[0]),f=p.pop();delete get(p).c[f];const d=get(parts(a[1]));const t=parts(a[1]);if(d&&d.t=='d')d.c[f]=s;else{const g=t.pop();get(t).c[g]=s}save();return''},
- cp(a){const s=get(parts(a[0]));if(!s||s.t!='f')return'cp: only files supported';put(a[1],s.d);return''},
- head(a){const n=get(parts(a[a.length-1]));return n&&n.t=='f'?n.d.split('\n').slice(0,10).join('\n'):'head: no such file'},
- tail(a){const n=get(parts(a[a.length-1]));return n&&n.t=='f'?n.d.split('\n').slice(-10).join('\n'):'tail: no such file'},
- wc(a){const n=get(parts(a[a.length-1]));if(!n||n.t!='f')return'wc: no such file';const d=n.d;return`${d.split('\n').length-1} ${d.split(/\s+/).filter(Boolean).length} ${d.length} ${a[a.length-1]}`},
- echo:a=>a.join(' '),
- tree(a){const n=get(parts(a[0]||'.'));if(!n||n.t!='d')return'tree: not a directory';const L=['.'];walk(n,'',(p,c)=>L.push('  '.repeat(p.split('/').length-1)+'└─ '+p.split('/').pop()+(c.t=='d'?'/':'')));return L.slice(0,200).join('\n')},
- grep(a){const f=a.filter(x=>x[0]!='-'),re=new RegExp(f[0]),res=[],chk=(p,t)=>t.split('\n').forEach((l,k)=>re.test(l)&&res.push(`${p}:${k+1}:${l}`));
-  for(const x of f.slice(1)){const n=get(parts(x));if(!n)continue;n.t=='f'?chk(x,n.d):walk(n,x=='.'?'':x,(p,c)=>c.t=='f'&&chk(p,c.d))}return res.slice(0,100).join('\n')},
- download(a){const n=get(parts(a[0]||''));if(!n||n.t!='f')return'download: no such file';card(a[0],n.d);return''},
- sudo:a=>'[simulated] '+a.join(' ')+': ok',apt:()=>'[simulated] apt: nothing to do',
- async git(a){if(a[0]=='clone')return clone(a[1],a[2]);if(a[0]=='status')return'On branch main\nnothing to commit (virtual repo)';return'git: only "clone" and "status" are available here'}
-};
-async function exec(line){
- const outs=[];
- for(let seg of line.split('&&')){seg=seg.trim();if(!seg)continue;
-  let tgt=null,app=false,m=seg.match(/^(.*?)\s*(>>?)\s*(\S+)\s*$/);if(m){seg=m[1];app=m[2]=='>>';tgt=m[3]}
-  const a=tok(seg),c=a.shift();let o;
-  if(!c)continue;if(!CMDS[c])o=`${c}: command not found`;else{try{o=await CMDS[c](a)}catch(e){o=c+': '+e.message}}
-  if(tgt){const n=get(parts(tgt));put(tgt,(app&&n?n.d:'')+o+(o?'\n':''));o=''}
-  outs.push(o)}
- return outs.filter(x=>x!=='').join('\n')}
-/* ---------- file cards ---------- */
-const size=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
-function card(path,content,tag){
- const d=document.createElement('div');d.className='card';
- const name=path.split('/').pop(),lines=content.split('\n').length;
- d.innerHTML='<div class="n"></div><button>Download</button><button class="s">Copy</button><button class="s">View</button><div class="m"></div>';
- d.querySelector('.n').textContent='📄 '+name;d.querySelector('.m').textContent=(tag?tag+' · ':'')+lines+' lines · '+size(content.length)+' · '+path;
- const [b1,b2,b3]=d.querySelectorAll('button');
- b1.onclick=()=>{const a=document.createElement('a');a.href=content.startsWith('data:')?content:URL.createObjectURL(new Blob([content]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
- b2.onclick=async()=>{try{await navigator.clipboard.writeText(content);b2.textContent='Copied ✓'}catch(e){b2.textContent='Failed'}setTimeout(()=>b2.textContent='Copy',1500)};
- b3.onclick=()=>{let p=d.querySelector('pre');if(p){p.remove();b3.textContent='View'}else{p=document.createElement('pre');p.className='v';p.textContent=content.slice(0,6000);d.appendChild(p);b3.textContent='Hide'}};
- out.appendChild(d);down(out)}
-/* ---------- AI (Claude Code style agent) ---------- */
-let hist=[],busy=false;
-const sys=()=>`You are XMM AI, a friendly smart assistant (chat, questions, writing) and a coding agent with a private workspace of files. Current folder: ${pwd()}
-Files here: ${Object.keys((get(cwd)||{c:{}}).c).join(', ')||'(empty)'}
-TOOLS (use exact fences):
-1) Run a command (ls cd cat mkdir touch rm mv cp grep tree head tail wc echo git clone):
-${T}xmm-run
-git clone https://github.com/user/repo
-${T}
-2) Create or fully rewrite a file (always send the WHOLE file, path on the fence line):
-${T}xmm-file path/to/file.js
-...entire file...
-${T}
-Rules: after running tools you will get results back; keep going until done. After a git clone finishes say "Done, I have the files now. What do you want me to do?" To edit a file, cat it first, then send the full edited file with xmm-file. Any other code you show in normal fences becomes a downloadable file card, so give a filename on the fence line (e.g. ${T}js app.js). Be brief. NEVER say things are "in your terminal", "in the virtual filesystem" or mention tools or these fence formats. Just say what you did in plain words ("I cloned it", "I saved it as app.js, tap the card to download").`;
-async function chat(){
- const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('Could not find GROQ_PROXY in /chat/config.js. Type once:  /proxy https://YOUR-WORKER.workers.dev  (saved in this browser)');
- const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:sys()},...hist.slice(-30)]})});
- if(!r.ok){let b='';try{b=(await r.text()).slice(0,200)}catch(e){}throw Error('AI endpoint returned '+r.status+(b?' — '+b:'')+'  (URL: '+px+')')}const j=await r.json();
- const t=j.choices?.[0]?.message?.content??j.content?.[0]?.text??j.text??j.reply??'';
- return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim()}
-const EXT={javascript:'js',js:'js',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',ts:'ts',typescript:'ts',md:'md',markdown:'md',sql:'sql',go:'go',rust:'rs',java:'java',c:'c',cpp:'cpp'};
-function parse(t){
- const runs=[],files=[],cards=[];let n=0;
- const prose=t.replace(new RegExp(T+'([^\\n]*)\\n([\\s\\S]*?)'+T,'g'),(_,info,body)=>{
-  const [lang,...rest]=info.trim().split(/\s+/);
-  if(lang=='xmm-run')body.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>runs.push(s));
-  else if(lang=='xmm-file'&&rest[0])files.push([rest[0],body.replace(/\n$/,'')+'\n']);
-  else if(body.trim().split('\n').length>=2){const nm=rest.find(x=>/\.\w+$/.test(x))||('snippet-'+(++n)+'.'+(EXT[lang.toLowerCase()]||'txt'));cards.push([nm,body.replace(/\n$/,'')+'\n'])}
-  return''});
- return{prose,runs,files,cards}}
-function spinner(){const f='✻✽✶✳✢',d=E('','dim');let k=0;const id=setInterval(()=>{d.textContent=f[k++%5]+' Thinking…';down(out)},180);return()=>{clearInterval(id);d.remove()}}
-const aiLog=(t,c)=>{E(t,c,aiout);down(aiout)};
-const aiCmd=cmd=>{const d=E('','l',aiout);const a=document.createElement('span');a.className='pr';a.textContent='ai@xmmai';const b=document.createElement('span');b.className='pd';b.textContent=short();d.append(a,':',b,'$ '+cmd);down(aiout)};
-async function ai(text){
- hist.push({role:'user',content:text});busy=true;const stop=spinner();
- try{for(let step=0;step<8;step++){
-  const r=await chat();hist.push({role:'assistant',content:r});const {prose,runs,files,cards}=parse(r);
-  if(prose.trim()){const d=E(prose.trim(),'say');}
-  const res=[];
-  for(const [p,c] of files){try{const ex=!!get(parts(p));const fp=put(p,c);card(fp,c,ex?'edited':'created');aiLog('✎ write '+fp,'ok');res.push('wrote '+fp)}catch(e){res.push('error writing '+p+': '+e.message)}}
-  for(const [p,c] of cards){card(p,c,'code')}
-  for(const cmd of runs){
-   const d=E('','tool');d.innerHTML='<b></b>';d.firstChild.textContent='Bash('+cmd+')';aiCmd(cmd);
-   sink=(t,c)=>{aiLog(t,c||'dim')};const o=await exec(cmd);sink=null;
-   const sh=o.split('\n');E((sh.length>8?sh.slice(0,8).join('\n')+`\n… +${sh.length-8} lines`:o)||'(no output)','tout');aiLog(o||'(no output)','l');res.push('$ '+cmd+'\n'+(o||'(no output)'));down(out)}
-  if(!runs.length)break;hist.push({role:'user',content:'[tool results]\n'+res.join('\n')})}
- }catch(e){E('✖ '+e.message,'err')}
- stop();busy=false;saveChat();down(out);i.focus()}
-/* ---------- UI ---------- */
-function upd(){$('#pp').innerHTML='<span class="pr hh">xmm@xmmai:</span><span class="pd">'+short().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>$';document.title='xmm@xmmai: '+short()}
+const down=()=>{out.scrollTop=out.scrollHeight};
+let hist=[],busy=false,cur=null,files={};
 const T0=Date.now();
 const BODY='M10 118C8 52 32 14 62 14S114 52 112 118C112 126 96 130 61 130S10 126 10 118Z';
 const mascotSvg=k=>`<svg viewBox="0 -16 120 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="mg${k}" cx="42%" cy="26%" r="85%"><stop offset="0" stop-color="#f7a782"/><stop offset="1" stop-color="#e06c46"/></radialGradient><clipPath id="mc${k}"><path d="${BODY}"/></clipPath></defs><path d="${BODY}" fill="url(#mg${k})" stroke="#b5452a" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#mc${k})"><ellipse cx="61" cy="122" rx="54" ry="18" fill="#fbc0a4"/></g><path d="M22 106C18 66 32 38 52 28C41 52 39 80 41 108Z" fill="#f9b393"/><ellipse cx="48" cy="74" rx="5.2" ry="12" fill="#111"/><ellipse cx="74" cy="74" rx="5.2" ry="12" fill="#111"/><ellipse cx="46.6" cy="69" rx="1.9" ry="4.5" fill="#fff"/><ellipse cx="72.6" cy="69" rx="1.9" ry="4.5" fill="#fff"/><path d="M48 11C52 -3 67 -10 83 -4C77 2 80 7 83 11Z" fill="#e53935"/><rect x="43" y="8" width="42" height="9" rx="4.5" fill="#fff"/><circle cx="85" cy="-4" r="5.5" fill="#fff"/></svg>`;
@@ -206,7 +88,7 @@ i.addEventListener('input',()=>{mc.classList.add('lean');clearTimeout(lt);lt=set
 function banner(){
  const w=document.createElement('div');w.className='nf';
  const px=getProxy(),on=px&&!/YOUR-/.test(px),up=Math.max(1,Math.round((Date.now()-T0)/60000));
- const rows=[['OS','xmmai v587'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
+ const rows=[['OS','xmmai v588'],['Kernel','xmmai-7.1'],['Uptime',up+' min'],['AI','xmmai servers'],['Status',on?'online':'offline']];
  const inf=document.createElement('pre');inf.className='info';
  const add=(t,c)=>{const e=document.createElement('span');e.className=c||'';e.textContent=t;inf.appendChild(e)};
  add('xmm@xmmai\n','h');add('---------\n');
@@ -214,59 +96,134 @@ function banner(){
  inf.appendChild(document.createTextNode('\n'));
  ['#cc0000','#4e9a06','#c4a000','#3465a4','#75507b','#06989a','#d3d7cf'].forEach(c=>{const e=document.createElement('span');e.style.color=c;e.textContent='██';inf.appendChild(e)});
  w.append(logoEl(),inf);out.appendChild(w);
- E('Ask anything, or type a command. /help','dim')}
-/* ---------- chats / history ---------- */
-const CH=()=>{try{return JSON.parse(localStorage.xmm_chats||'[]')}catch(e){return[]}};
-let cur=null;
-const hid=m=>/^\[(tool results|uploaded)/.test(m.content);
-function saveChat(){if(!hist.length)return;const a=CH(),f=hist.find(m=>m.role=='user'&&!hid(m));if(!cur)cur='c'+Date.now();
- const o={id:cur,t:(f?f.content:'chat').slice(0,60),ts:Date.now(),h:hist.slice(-40)},k=a.findIndex(x=>x.id==cur);k<0?a.unshift(o):a[k]=o;try{localStorage.xmm_chats=JSON.stringify(a.slice(0,30))}catch(e){}}
-const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+ E('Ask anything. Type / to see commands.','dim')}
+function upd(){$('#pp').innerHTML='<span class="pr hh">xmm@xmmai:</span><span class="pd">~</span>$'}
 function promptLine(t){const d=E('','l');d.innerHTML=$('#pp').innerHTML+' ';d.append(document.createTextNode(t))}
+/* ---------- file cards ---------- */
+const size=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
+function card(path,content,tag){
+ const d=document.createElement('div');d.className='card';const name=path.split('/').pop(),lines=content.split('\n').length;
+ d.innerHTML='<div class="n"></div><button>Download</button><button class="s">Copy</button><button class="s">View</button><div class="m"></div>';
+ d.querySelector('.n').textContent='📄 '+name;d.querySelector('.m').textContent=(tag?tag+' · ':'')+lines+' lines · '+size(content.length);
+ const [b1,b2,b3]=d.querySelectorAll('button');
+ b1.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content]));a.download=name;document.body.appendChild(a);a.click();a.remove()};
+ b2.onclick=async()=>{try{await navigator.clipboard.writeText(content);b2.textContent='Copied ✓'}catch(e){b2.textContent='Failed'}setTimeout(()=>b2.textContent='Copy',1500)};
+ b3.onclick=()=>{let p=d.querySelector('pre');if(p){p.remove();b3.textContent='View'}else{p=document.createElement('pre');p.className='v';p.textContent=content.slice(0,6000);d.appendChild(p);b3.textContent='Hide'}};
+ out.appendChild(d);down()}
+/* ---------- AI ---------- */
+const SYS='You are XMM AI, a friendly smart assistant for chat, questions, writing and coding. Be brief and clear. When you write code or a whole file, put it in a fenced code block with the file name on the fence line, like '+T+'js app.js . Every code block becomes a downloadable file card for the user. If the user uploaded a file and asks you to change it, send the WHOLE edited file in one code block using the same file name. Never mention terminals, shells, commands, tools or sandboxes.';
+async function chat(){
+ const px=getProxy();if(!px||/YOUR-/.test(px))throw Error('Could not find GROQ_PROXY in /chat/config.js. Type once:  /proxy https://YOUR-WORKER.workers.dev  (saved in this browser)');
+ const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:getModel(),stream:false,max_tokens:CFG.MAX_TOKENS||8192,messages:[{role:'system',content:SYS},...hist.slice(-30)]})});
+ if(!r.ok){let b='';try{b=(await r.text()).slice(0,200)}catch(e){}throw Error('AI server returned '+r.status+(b?' — '+b:''))}
+ const j=await r.json();
+ const t=j.choices?.[0]?.message?.content??j.content?.[0]?.text??j.text??j.reply??'';
+ return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim()}
+const EXT={javascript:'js',js:'js',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',sh:'sh',ts:'ts',typescript:'ts',md:'md',markdown:'md',sql:'sql',go:'go',rust:'rs',java:'java',c:'c',cpp:'cpp'};
+function parse(t){const cards=[];let n=0;
+ const prose=t.replace(new RegExp(T+'([^\\n]*)\\n([\\s\\S]*?)'+T,'g'),(_,info,body)=>{
+  const [lang='',...rest]=info.trim().split(/\s+/),b=body.replace(/\n$/,'');
+  if(b.split('\n').length<2)return'\n'+b+'\n';
+  const nm=rest.find(x=>/\.\w+$/.test(x))||(/\.\w+$/.test(lang)?lang:null)||('snippet-'+(++n)+'.'+(EXT[lang.toLowerCase()]||'txt'));
+  cards.push([nm,b+'\n']);return''});
+ return{prose,cards}}
+function render(r){const {prose,cards}=parse(r);if(prose.trim())E(prose.trim(),'say');cards.forEach(([n,c])=>{card(n,c,files[n]?'edited':'code');files[n]=c});down();return prose}
+function spinner(){const f='✻✽✶✳✢',d=E('✻ Thinking…','dim');let k=0;const id=setInterval(()=>{d.textContent=f[k++%5]+' Thinking…';down()},180);return()=>{clearInterval(id);d.remove()}}
+async function ai(text){
+ hist.push({role:'user',content:text});busy=true;const stop=spinner();let said='';
+ try{const r=await chat();stop();hist.push({role:'assistant',content:r});said=render(r)}
+ catch(e){stop();hist.pop();E('✖ '+e.message,'err')}
+ busy=false;saveChat();down();
+ if(voice){if(said.trim())speak(said.trim().slice(0,600),()=>{if(voice)listen()});else listen()}
+ i.focus()}
+/* ---------- images ---------- */
+const IMG1=/^(draw|paint|imagine)\s+/i,IMG2=/^(generate|make|create)\s+(me\s+)?(an?\s+)?(image|picture|photo)(\s+of)?\s+/i;
+async function makeImage(prompt){
+ const px=CFG.IMAGE_PROXY;let url=null;
+ if(px&&!/YOUR-/.test(px)){try{const r=await fetch(px,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});const ct=r.headers.get('content-type')||'';
+  if(r.ok){if(ct.startsWith('image/'))url=URL.createObjectURL(await r.blob());else{const j=await r.json();url=j.url||j.image||(j.b64?'data:image/png;base64,'+j.b64:null)}}}catch(e){}}
+ return url||'https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?nologo=true&width=768&height=768'}
+async function image(prompt){
+ busy=true;const stop=spinner();
+ try{const url=await makeImage(prompt);stop();
+  const b=document.createElement('div');b.className='imgbox';const im=document.createElement('img');im.alt=prompt;im.src=url;
+  im.onerror=()=>{b.className='l err';b.textContent='Could not make that picture. Try again in a moment.'};im.onload=down;
+  const dl=document.createElement('button');dl.textContent='Download';
+  dl.onclick=async()=>{try{const bl=await(await fetch(url)).blob(),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='xmmai-image.png';document.body.appendChild(a);a.click();a.remove()}catch(e){window.open(url,'_blank')}};
+  b.append(im,dl);out.appendChild(b);down();
+  hist.push({role:'user',content:'draw '+prompt},{role:'assistant',content:'(drew a picture: '+prompt+')'});saveChat()}
+ catch(e){stop();E('✖ '+e.message,'err')}
+ busy=false;i.focus()}
+/* ---------- voice ---------- */
+let voice=false,rec=null;
+function speak(t,cb){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=cb||null;u.onerror=cb||null;speechSynthesis.speak(u)}catch(e){cb&&cb()}}
+function stopVoice(){voice=false;try{rec&&rec.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){E('Voice is not supported in this browser.','err');voice=false;return}
+ rec=new SR();rec.lang=navigator.language||'en-US';
+ rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t&&!busy){promptLine(t);handle(t)}};
+ rec.onerror=e=>{if(e.error!='no-speech'&&e.error!='aborted'){E('Voice stopped ('+e.error+').','dim');voice=false}};
+ rec.onend=()=>{if(voice&&!busy)setTimeout(()=>{if(voice&&!busy)try{rec.start()}catch(e){}},300)};
+ try{rec.start()}catch(e){}}
+function toggleVoice(){if(voice){stopVoice();E('Voice off.','dim')}else{voice=true;E('Voice on. Speak now. Press Esc or type /voice to stop.','dim');listen()}}
+/* ---------- chats / history ---------- */
+const CH=()=>{try{return JSON.parse(LS.get('xmm_chats')||'[]')}catch(e){return[]}};
+const hid=m=>/^\[uploaded/.test(m.content);
+function saveChat(){if(!hist.length)return;const a=CH(),f=hist.find(m=>m.role=='user'&&!hid(m));if(!cur)cur='c'+Date.now();
+ const o={id:cur,t:(f?f.content:'chat').slice(0,60),ts:Date.now(),h:hist.slice(-40)},k=a.findIndex(x=>x.id==cur);k<0?a.unshift(o):a[k]=o;LS.set('xmm_chats',JSON.stringify(a.slice(0,30)))}
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 function showHist(){const h=$('#hist');h.innerHTML='';if(!h.classList.toggle('on'))return;const a=CH();
  if(!a.length){E('No chats yet.','dim',h);return}
  E('Your chats','ph2',h);
  a.forEach(c=>{const r=document.createElement('div');r.className='hr';const t=document.createElement('span');t.className='dim';t.textContent=ago(c.ts).padEnd(8);const n=document.createElement('span');n.textContent=c.t;const x=document.createElement('button');x.textContent='✕';
-  x.onclick=ev=>{ev.stopPropagation();try{localStorage.xmm_chats=JSON.stringify(CH().filter(y=>y.id!=c.id))}catch(e){}h.classList.remove('on');showHist()};
+  x.onclick=ev=>{ev.stopPropagation();LS.set('xmm_chats',JSON.stringify(CH().filter(y=>y.id!=c.id)));h.classList.remove('on');showHist()};
   r.append(t,n,x);r.onclick=()=>{h.classList.remove('on');openChat(c.id)};h.appendChild(r)})}
-function newChat(){if(busy)return;saveChat();hist=[];cur=null;out.innerHTML='';aiout.innerHTML='';upd();promptLine('neofetch');banner();i.focus()}
+function newChat(){if(busy)return;saveChat();hist=[];cur=null;files={};out.innerHTML='';upd();promptLine('neofetch');banner();i.focus()}
 function openChat(id){if(busy)return;saveChat();const c=CH().find(x=>x.id==id);if(!c)return;hist=c.h;cur=id;out.innerHTML='';E('— chat restored: '+c.t+' —','dim');
- for(const m of hist){if(m.role=='user'){if(!hid(m))promptLine(m.content)}else{const {prose,runs,files,cards}=parse(m.content);if(prose.trim())E(prose.trim(),'say');runs.forEach(cm=>{const d=E('','tool');d.innerHTML='<b></b>';d.firstChild.textContent='Bash('+cm+')'});files.forEach(([p,c])=>card(p,c,'file'));cards.forEach(([p,c])=>card(p,c,'code'))}}down(out)}
+ for(const m of hist){if(m.role=='user'){if(!hid(m))promptLine(m.content)}else render(m.content)}down()}
 $('#hb').onclick=showHist;$('#nb').onclick=newChat;
 document.addEventListener('click',e=>{if(!e.target.closest('#hist,#hb'))$('#hist').classList.remove('on')});
 /* ---------- uploads ---------- */
 const TXT=/\.(txt|md|js|jsx|ts|tsx|json|html?|css|py|sh|yml|yaml|xml|csv|java|c|h|cpp|go|rs|sql|toml|ini|log|env|php|rb|swift|kt)$/i;
-async function upload(files){
- for(const f of files){try{
-  if((f.type.startsWith('text/')||f.type=='application/json'||TXT.test(f.name))&&f.size<400000){const t=await f.text(),fp=put(f.name,t);card(fp,t,'uploaded');
-   hist.push({role:'user',content:'[uploaded file '+fp+']\n'+t.slice(0,12000)+(t.length>12000?'\n…(truncated)':'')})}
-  else if(f.size<2000000){const u=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)}),fp=put(f.name,u);card(fp,u,'uploaded (binary)');
-   hist.push({role:'user',content:'[uploaded binary file '+fp+', '+f.size+' bytes; you cannot read its contents]'})}
-  else E(f.name+': too big (max 2 MB)','err')}catch(e){E('upload failed: '+e.message,'err')}}
- saveChat();E('Got it. Tell me what to do with '+(files.length>1?'these files':'it')+'.','dim');down(out)}
+async function upload(list){
+ for(const f of list){try{
+  if((f.type.startsWith('text/')||f.type=='application/json'||TXT.test(f.name))&&f.size<400000){const t=await f.text();files[f.name]=t;card(f.name,t,'uploaded');
+   hist.push({role:'user',content:'[uploaded file '+f.name+']\n'+t.slice(0,12000)+(t.length>12000?'\n…(truncated)':'')})}
+  else E(f.name+': I can only read text and code files for now.','dim')}catch(e){E('Upload failed: '+e.message,'err')}}
+ saveChat();E('Got it. Tell me what to do with '+(list.length>1?'these files':'it')+'.','dim');down()}
 $('#plus').onclick=()=>$('#f').click();
 $('#f').onchange=e=>{upload([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)upload([...e.dataTransfer.files])});
-/* ---------- live mascot ---------- */
+/* ---------- slash commands ---------- */
+const CMDLIST=[['/voice','talk to me'],['/image','draw a picture'],['/model','pick the AI'],['/new','new chat'],['/chats','your chats'],['/clear','clear the screen'],['/help','all commands']];
+async function command(line){
+ const [c,...a]=line.split(/\s+/),arg=a.join(' ').trim();
+ if(c=='/voice')toggleVoice();
+ else if(c=='/image'){if(!arg)E('Say what to draw, like: /image a cat in a Santa hat','dim');else await image(arg)}
+ else if(c=='/model'){const k=arg.toLowerCase();if(MODELS[k]){LS.set('xmm_model',k);E('AI set to '+k+'.','ok')}else E('Pick the AI: /model fast · /model smart · /model code   (now: '+(LS.get('xmm_model')||'fast')+')','dim')}
+ else if(c=='/new')newChat();
+ else if(c=='/chats')showHist();
+ else if(c=='/clear')out.innerHTML='';
+ else if(c=='/proxy'){LS.set('xmm_proxy',arg);E('Server address saved.','ok')}
+ else if(c=='/help'){CMDLIST.forEach(([k,v])=>E(k.padEnd(9)+v,'dim'));E('Or just type: draw a cat','dim')}
+ else E('Unknown command. Type / to see them all.','dim')}
+async function handle(line){
+ if(line[0]=='/')return command(line);
+ if(IMG1.test(line))return image(line.replace(IMG1,''));
+ if(IMG2.test(line))return image(line.replace(IMG2,''));
+ return ai(line)}
 /* ---------- input ---------- */
-const H=[];let hp=0;
+const H=[];let hp=0;const cm=$('#cmds');
+function cmdPop(){const v=i.value;if(v[0]!='/'||/\s/.test(v)){cm.classList.remove('on');return}cm.innerHTML='';
+ CMDLIST.filter(c=>c[0].startsWith(v)).forEach(([k,d])=>{const r=document.createElement('div');r.innerHTML='<b></b><span></span>';r.firstChild.textContent=k;r.lastChild.textContent=d;r.onclick=()=>{i.value=k+' ';cm.classList.remove('on');i.focus()};cm.appendChild(r)});
+ cm.classList.toggle('on',cm.children.length>0)}
+i.addEventListener('input',cmdPop);
 async function submit(){
- if(busy)return;const line=i.value.trim();i.value='';if(!line)return;H.push(line);hp=H.length;promptLine(line);
- const c=line.split(/\s+/)[0];
- if(c[0]=='/'){
-  if(c=='/terminal'){$('#ai').classList.toggle('on');const on=$('#ai').classList.contains('on');E(on?'AI terminal on — every command the AI runs shows here. Type /terminal again to hide it.':'AI terminal hidden.','dim');if(on)down(aiout)}
-  else if(c=='/clear'){out.innerHTML=''}
-  else if(c=='/new')newChat();
-  else if(c=='/chats')showHist();
-  else if(c=='/reset'){hist=[];E('AI memory cleared.','dim')}
-  else if(c=='/proxy'){try{localStorage.xmm_proxy=line.split(/\s+/)[1]||''}catch(e){}E('endpoint set','ok')}
-  else E(CMDS.help(),'dim')}
- else if(CMDS[c]){busy=true;try{const o=await exec(line);if(o)E(o)}catch(x){E(x.message,'err')}busy=false}
- else await ai(line.replace(/^ai\s+/,''))
- down(out)}
+ if(busy)return;const line=i.value.trim();i.value='';cm.classList.remove('on');if(!line)return;H.push(line);hp=H.length;promptLine(line);await handle(line);down()}
 i.addEventListener('keydown',e=>{
  if(e.key=='ArrowUp'){if(hp>0)i.value=H[--hp];e.preventDefault()}
  else if(e.key=='ArrowDown'){i.value=H[++hp]||'';hp=Math.min(hp,H.length)}
+ else if(e.key=='Escape'){if(voice){stopVoice();E('Voice off.','dim')}}
  else if(e.key=='Enter'){e.preventDefault();submit()}});
 $('#send').onclick=submit;
 upd();promptLine('neofetch');banner();i.focus();try{navigator.serviceWorker&&navigator.serviceWorker.register('/chat/sw.js',{scope:'/chat/'})}catch(e){}

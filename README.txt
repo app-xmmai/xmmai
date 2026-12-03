@@ -1,4 +1,4 @@
-xmmai-v587  (terminal look for app.xmm-ai.com)
+xmmai-v588  (terminal look for app.xmm-ai.com)
 1. In your repo, rename chat/index.html -> chat/index-old.html   (backup, so you can go back)
 2. Upload the new chat/index.html from this zip into chat/
 3. Delete the "terminal" folder from the repo root
