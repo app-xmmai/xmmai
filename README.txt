@@ -1,9 +1,6 @@
-xmmai-v579
-==========
-1. Unzip this into the ROOT of your repo (you get a "terminal" folder next to "chat").
-2. Open terminal/config.js and paste your Worker URL into GROQ_PROXY.
-3. Commit + push. Vercel deploys it. Open https://xmm-ai.com/terminal/
-
-Inside the app:  just type. Shell commands run in the virtual Ubuntu; anything else goes to the AI.
-/terminal = show the AI's live terminal   /clear   /reset   /proxy <url>   /help
-Try:  git clone https://github.com/app-xmmai/xmmai   then   "add a dark mode toggle to chat/styles.css"
+xmmai-v581  (terminal look for app.xmm-ai.com)
+1. In your repo, rename chat/index.html -> chat/index-old.html   (backup, so you can go back)
+2. Upload the new chat/index.html from this zip into chat/
+3. Delete the "terminal" folder from the repo root
+4. Commit. Vercel deploys. Open https://app.xmm-ai.com
+It uses your existing chat/config.js (GROQ_PROXY), manifest.webmanifest, icons and sw.js. Nothing else is touched.
