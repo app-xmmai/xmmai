@@ -48,9 +48,10 @@ window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
 const CLOSE=/\b(portrait|close[- ]?up|headshot|face|logo|icon|wallpaper|pattern|texture|poster|sticker|emblem|badge)\b/i;
 const full=q=>CLOSE.test(q)?q+", highly detailed, sharp focus, clean composition, no deformed features":
  q+", full body shot, the entire subject fully visible from head to feet, complete correct anatomy with all body parts, detailed natural background and environment, wide shot, professional photograph, sharp focus, high detail, no cropping, no deformed or extra limbs";
-const pollinations=(prompt,W,H,sig)=>new Promise(res=>{
+const pollUrl=(q,W,H)=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(full(q))+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
+const pollinationsImg=(prompt,W,H,sig)=>new Promise(res=>{
  const q=String(prompt||"").trim().slice(0,400);if(!q)return res(null);
- const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(full(q))+"?width="+W+"&height="+H+"&model=flux&nologo=true&enhance=true&seed="+Math.floor(Math.random()*1e9);
+ const url=pollUrl(q,W,H);
  const im=new Image();im.referrerPolicy="no-referrer";let done=false;
  const fin=v=>{if(done)return;done=true;clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab);im.onload=im.onerror=null;if(!v)im.src="";res(v)};
  const ab=()=>fin(null),tm=setTimeout(()=>{XMM_RACE_ERR.push("pollinations timeout");fin(null)},45000);
@@ -58,6 +59,40 @@ const pollinations=(prompt,W,H,sig)=>new Promise(res=>{
  im.onload=()=>{if(im.naturalWidth>=512&&im.naturalHeight>=512)fin(url);else{XMM_RACE_ERR.push("pollinations bad image");fin(null)}};
  im.onerror=()=>{XMM_RACE_ERR.push("pollinations failed");fin(null)};
  im.src=url});
+/* Pollinations answers are INSPECTED before they are accepted. Error pictures (rate limit, queue, blank or text-only cards) are rejected,
+   and then the SVG engine is used right away. */
+async function looksBroken(blob){
+ if(blob.size<15000)return"too small";
+ const u=URL.createObjectURL(blob);
+ try{
+  const im=await loadImg(u);
+  if(im.naturalWidth<512||im.naturalHeight<512)return"too small image";
+  const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.drawImage(im,0,0,48,48);
+  const d=x.getImageData(0,0,48,48).data,n=48*48,cnt={};let sum=0,sq=0,top=0;
+  for(let i=0;i<d.length;i+=4){const l=.299*d[i]+.587*d[i+1]+.114*d[i+2];sum+=l;sq+=l*l;const k=(d[i]>>4)+","+(d[i+1]>>4)+","+(d[i+2]>>4);const v=(cnt[k]=(cnt[k]||0)+1);if(v>top)top=v}
+  const m=sum/n,sd=Math.sqrt(Math.max(0,sq/n-m*m));
+  if(sd<12)return"blank";
+  if(top/n>.75)return"one color card";
+  return""
+ }catch(e){return"unreadable"}finally{URL.revokeObjectURL(u)}}
+const pollinations=async(prompt,W,H,sig)=>{
+ const q=String(prompt||"").trim().slice(0,400);if(!q)return null;
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000),ab=()=>ac.abort();
+ if(sig){if(sig.aborted){clearTimeout(tm);return null}sig.addEventListener("abort",ab)}
+ try{
+  const r=await fetch(pollUrl(q,W,H),{signal:ac.signal,referrerPolicy:"no-referrer"});
+  if(!r.ok){XMM_RACE_ERR.push("pollinations http "+r.status);return null}
+  const ct=(r.headers.get("content-type")||"").toLowerCase();
+  if(!/^image\/(jpeg|jpg|png|webp)/.test(ct)){XMM_RACE_ERR.push("pollinations not an image: "+ct);return null}
+  const bl=await r.blob(),why=await looksBroken(bl);
+  if(why){XMM_RACE_ERR.push("pollinations error image: "+why);return null}
+  return URL.createObjectURL(bl)
+ }catch(e){
+  if(sig&&sig.aborted)return null;
+  if(e&&e.name==="AbortError"){XMM_RACE_ERR.push("pollinations timeout");return null}
+  /* the browser could not read the answer (CORS or network): old unchecked path as a last option */
+  return await pollinationsImg(prompt,W,H,sig)
+ }finally{clearTimeout(tm);if(sig)sig.removeEventListener("abort",ab)}};
 /* BUILT-IN TAG: the gray "xmm-ai.com" block with the XMM AI icon is drawn into the picture's pixels before anyone sees it. */
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 async function bake(src,type){
