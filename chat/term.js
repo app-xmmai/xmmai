@@ -44,7 +44,7 @@ log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){c
 
 /* ---------- mascot ---------- */
 const XM=window.XMM_MAS;
-const SVG0='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
+const SVG0='<svg viewBox="-2 -18 50 74" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
 const SVGF=()=>{try{if(window.XMM_X&&XMM_X.svg)return XMM_X.svg()}catch(e){}return SVG0};
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let ptr=null,ptrT=0,voiceOpen=false;

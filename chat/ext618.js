@@ -31,7 +31,7 @@ function draw(S,XM,se){
  var rx={square:0,round:6,pill:15,blob:12}[S.shape]||0,ec=S.ec||"#1b1a19";
  var E={normal:[7,12,0],big:[9,15,0],small:[5,8,0],tall:[7,16,0],wide:[10,10,0],round:[8,10,4]}[S.eyes]||[7,12,0];
  var ey=function(x){return '<rect x="'+(x+3.5-E[0]/2)+'" y="'+(20-E[1]/2)+'" width="'+E[0]+'" height="'+E[1]+'" rx="'+E[2]+'" fill="'+ec+'"/>'};
- var g='<svg viewBox="0 -10 46 66" shape-rendering="'+(rx?"geometricPrecision":"crispEdges")+'">';
+ var g='<svg viewBox="-2 -18 50 74" shape-rendering="'+(rx?"geometricPrecision":"crispEdges")+'">';
  if(se==="thanksgiving")g+='<g fill="#c0392b"><rect x="-6" y="2" width="8" height="24" rx="4" transform="rotate(-30 0 14)"/></g><g fill="#e67e22"><rect x="40" y="2" width="8" height="24" rx="4" transform="rotate(30 46 14)"/></g><g fill="#f1c40f"><rect x="19" y="-9" width="8" height="18" rx="4"/></g>';
  g+='<rect x="0" y="4" width="46" height="42" rx="'+rx+'" fill="'+(se==="thanksgiving"&&!S.color?"#8d5a2e":c)+'"/>'+ey(12)+ey(28)+'<rect x="8" y="46" width="5" height="8" fill="'+c+'"/><rect x="33" y="46" width="5" height="8" fill="'+c+'"/>';
  if(se==="thanksgiving")g+='<path d="M18 29h10l-5 8z" fill="#f5a623"/><rect x="22" y="36" width="3" height="5" rx="1.5" fill="#e03b3b"/>';
