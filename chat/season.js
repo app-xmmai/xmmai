@@ -34,7 +34,7 @@ function apply(entering){
  var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=S.name==="valentine"?"#241018":"#201f1e";
  var inp=document.getElementById("in");
  if(cap){cap.remove();cap=null}
- if(S.name==="christmas"&&inp&&window.XMM_SNOWCAP){cap=document.createElement("div");cap.className="se-cap";cap.setAttribute("aria-hidden","true");inp.appendChild(cap);XMM_SNOWCAP(cap)}
+ 
  clearTimeout(fallT);
  if(S.name==="halloween")scheduleFall();
  if(entering)enter();
