@@ -21,13 +21,14 @@ function idle(){var m=M();return !busy&&!reduce&&!document.hidden&&m&&m.getClien
 /* ---------- snow canvas: ambient (landing) + snowslide bursts ---------- */
 var cv=document.createElement("canvas");cv.id="sn-fall";var cx=cv.getContext("2d"),fl=[],run=false,W=0,H=0,ambient=!isChat&&!reduce;
 function size(){var d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
-function flake(top){return{x:rnd(0,W),y:top?rnd(-H,0):rnd(0,H),r:rnd(1,3),vy:rnd(30,70),ph:rnd(0,6.28),amb:1}}
+var spr=document.createElement("canvas");spr.width=spr.height=32;(function(){var c=spr.getContext("2d"),g=c.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.4,"rgba(255,255,255,.8)");g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(0,0,32,32)})();
+function flake(top){var r=1+Math.pow(Math.random(),2)*3.4;return{x:rnd(0,W),y:top?rnd(-H,0):rnd(0,H),r:r,vy:18+r*15+rnd(0,12),ph:rnd(0,6.28),amb:1}}
 function loop(t){
  cx.clearRect(0,0,W,H);cx.fillStyle="#fff";var dt=.016;
  fl=fl.filter(function(f){
-  f.y+=f.vy*dt;f.x+=Math.sin(f.ph+=dt*1.6)*(f.amb?.35:.15)+(f.vx||0)*dt;
+  f.y+=f.vy*dt;f.x+=Math.sin(f.ph+=dt*(1.1+f.r*.2))*(f.amb?.25+f.r*.18:.15)+(f.vx||0)*dt+(f.amb?.12:0);
   if(f.y>H+6){if(f.amb){f.y=-6;f.x=rnd(0,W)}else return false}
-  cx.globalAlpha=f.amb?.8:.95;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill();return true});
+  cx.globalAlpha=f.amb?Math.min(.95,.35+f.r*.17):.95;cx.drawImage(spr,f.x-f.r*1.8,f.y-f.r*1.8,f.r*3.6,f.r*3.6);return true});
  if(fl.length&&!document.hidden)requestAnimationFrame(loop);else run=false}
 function kick(){if(!run){run=true;requestAnimationFrame(loop)}}
 function rain(x0,x1){for(var i=0;i<150;i++)fl.push({x:rnd(x0-30,x1+30),y:rnd(-200,-10)+(Math.min(innerHeight,500)*0),r:rnd(1.5,4),vy:rnd(300,520),vx:rnd(-30,30),ph:rnd(0,6.28)});kick()}
@@ -44,7 +45,7 @@ function drag(e,el,done){
 function addCap(h){
  if(!h||h.querySelector(":scope>.sn-cap"))return;
  if(getComputedStyle(h).position==="static")h.style.position="relative";
- var c=document.createElement("div");c.className="sn-cap";c.setAttribute("aria-hidden","true");h.appendChild(c);
+ var c=document.createElement("div");c.className="sn-cap";c.setAttribute("aria-hidden","true");h.appendChild(c);if(window.XMM_SNOWCAP)XMM_SNOWCAP(c);
 }
 function scan(){document.querySelectorAll("#in,.tin,.box").forEach(addCap)}
 

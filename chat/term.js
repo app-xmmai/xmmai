@@ -1,6 +1,7 @@
 (()=>{
 "use strict";
-const VER="6.1.7",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="6.1.8",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const syncX=()=>{try{window.XMM_X&&XMM_X.sync&&XMM_X.sync()}catch(e){}};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 /* old PWA caches from earlier versions must not serve the old UI */
@@ -43,7 +44,8 @@ log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){c
 
 /* ---------- mascot ---------- */
 const XM=window.XMM_MAS;
-const SVG='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
+const SVG0='<svg viewBox="0 -10 46 66" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
+const SVGF=()=>{try{if(window.XMM_X&&XMM_X.svg)return XMM_X.svg()}catch(e){}return SVG0};
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let ptr=null,ptrT=0,voiceOpen=false;
 const HARD=/\d\s*[+\-*\/×÷^=]\s*\d|equation|solve|calculat|derivative|integral|algebra|physics|\bmath|theorem|prove|algorithm|\bcode\b|function|compile|chemistr|formula|sqrt|probability|percent|matrix|geometry|statistic|python|javascript|html|css/i;
@@ -81,7 +83,7 @@ function confetti(root){if(reduce)return;const r=(root||mas).getBoundingClientRe
  for(let i=0;i<34;i++)ps.push({x:(r.left+r.width/2)*d,y:(r.top+r.height*.15)*d,vx:(Math.random()-.5)*9*d,vy:(-Math.random()*9-4)*d,s:(3+Math.random()*4)*d,c:C[i%C.length],l:70+Math.random()*30});
  if(!raf)raf=requestAnimationFrame(tick)}
 function tick(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.99;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}raf=ps.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
-mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if(Math.random()<.4)M1.micro(XM.rnd(XM.EXPR.length?["grin","gasp","tongue","widen","roll"]:[]))});$("#vm").addEventListener("click",()=>{awake();M2.hop(true);M2.act(XM.rnd(XM.ACT))});
+mas.addEventListener("click",()=>{awake();try{window.XMM_X&&XMM_X.masClick&&XMM_X.masClick()}catch(e){}M1.hop(true);M1.act(XM.rnd(XM.ACT));if(Math.random()<.4)M1.micro(XM.rnd(XM.EXPR.length?["grin","gasp","tongue","widen","roll"]:[]))});$("#vm").addEventListener("click",()=>{awake();M2.hop(true);M2.act(XM.rnd(XM.ACT))});
 /* life: random blinks, jumps (sometimes with confetti), and sleep after 5 minutes without input */
 (function life(){const w=1200+Math.random()*2800;setTimeout(()=>{
  if(Date.now()-lastActive>300000&&!busy)[M1,M2].forEach(m=>m.sleep(true));
@@ -93,7 +95,7 @@ mas.addEventListener("click",()=>{awake();M1.hop(true);M1.act(XM.rnd(XM.ACT));if
 function welcome(){
  const n=auth&&auth.name||"friend";
  const CT=tab=="code";const S=CT?[["Build a <code>web app</code>","Build a complete, beautiful web app: "],["Fix my <code>bug</code>","/fix "],["Make a <code>Roblox</code> script","Make a Roblox game script: "]]:[["Build me a <code>website</code>","Build me a modern website"],["Make a <code>picture</code> of something","/image "],["Show what you <code>remember</code>","/memory"]];
- const b=el("home",'<div class="hm">'+SVG+'<h1>Hi '+esc(n)+', what are we '+(CT?'coding':'making')+'?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
+ const b=el("home",'<div class="hm">'+SVGF()+'<h1>Hi '+esc(n)+', what are we '+(CT?'coding':'making')+'?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
  b.addEventListener("click",e=>{const c=e.target.closest("[data-s]");if(c){ta.value=S[c.dataset.s][1];ta.focus();ta.dispatchEvent(new Event("input"))}})}
 function dropHome(){const h=log.querySelector(".home");if(h)h.remove()}
 /* ---------- memory ---------- */
@@ -128,7 +130,7 @@ function showInstall(){
  say("Installing is optional. Let’s keep going.")}
 function login(first){return new Promise(res=>{
  const o=document.createElement("div");o.id="lg";
- o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+SVG+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI in your terminal. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
+ o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+SVGF()+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI in your terminal. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
  document.body.appendChild(o);
  const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
  let t=auth&&auth.type=="own"?"own":"free";
@@ -158,7 +160,8 @@ function login(first){return new Promise(res=>{
 function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[],tb:tab};ls.set(K.cur,cur.id);return cur}
 function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");const ct=c.tb=="code"?"code":"chat";if(ct!=tab){tab=ct;ls.set(TABK,tab);try{applyTab()}catch(e){}}cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
 const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
-function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=md(t);return d}
+const mdx=t=>{try{if(window.XMM_X&&XMM_X.render)return XMM_X.render(t,md)}catch(e){}return md(t)};
+function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=mdx(t);return d}
 function persist(){if(!cur)return;cur.t=Date.now();if(!chats.includes(cur))chats.unshift(cur);save()}
 function history(arg){
  const L=chats.slice().sort((a,b)=>b.t-a.t);
@@ -175,11 +178,14 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/fix","fix bugs in the code above",1],["/explain","explain the code above",1],["/review","code review with fixes",1],["/tests","write tests for the code",1],["/refactor","clean up the code",1],["/optimize","make the code faster",1],["/docs","add docs and comments",1],["/convert","convert code to another language"],["/files","list this chat's code files",1],["/zip","download all code files as .zip",1],["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/mcp","connect, list or delete MCP servers"],["/think","turn Think mode on or off",1],["/quiz","quiz me on a topic"],["/fix","fix bugs in the code above",1],["/explain","explain the code above",1],["/review","code review with fixes",1],["/tests","write tests for the code",1],["/refactor","clean up the code",1],["/optimize","make the code faster",1],["/docs","add docs and comments",1],["/convert","convert code to another language"],["/files","list this chat's code files",1],["/zip","download all code files as .zip",1],["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  const cc=CODECMD[c];if(cc){if(c=="/convert"&&!arg)return say("Usage: /convert python (or any language)","er");return send(cc+(arg?(c=="/convert"?" to "+arg+".":"\n\n"+arg):" Use the code from our conversation above (or the attached file).")+" Return complete files, with the file name on each code fence.")}
  switch(c){
+  case"/mcp":if(window.XMM_X&&XMM_X.mcp)await XMM_X.mcp(arg);else say("MCP is not loaded.","er");break;
+  case"/think":if(window.XMM_X&&XMM_X.toggleThink)XMM_X.toggleThink();break;
+  case"/quiz":return send("Make me a quiz"+(arg?" about "+arg:" (ask me what topic if you do not know)")+".");
   case"/files":showFiles();break;
   case"/zip":dlZip();break;
   case"/memory":memCmd(arg);break;
@@ -231,7 +237,7 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
 const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
-const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()||tab=="code"?CODEPOWER:"")+(tab=="code"?CODEMODE:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
+const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_X&&XMM_X.sys?XMM_X.sys():"")+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(short?SHORT:LONG)+(wantsCode()||tab=="code"?CODEPOWER:"")+(tab=="code"?CODEMODE:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"");
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -274,7 +280,7 @@ async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
  if(!auth)await boot();
  if(!cur)newChat();
- dropHome();
+ dropHome();if(!quiet&&window.XMM_X&&XMM_X.reset)XMM_X.reset();
  if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
  let full=text;
@@ -286,15 +292,16 @@ async function send(text,quiet,V){
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
  const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
  const um=XM.detect(text);if(um!=="neutral"&&um!=="curious"){feel(um,hard);setTimeout(()=>{if(busy)feel("think",hard,true)},1300)}else feel("think",hard,true);
- const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";let row=null,out="";
+ const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";syncX();let row=null,out="",followUp=null;
  const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
- const onD=fl=>{out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=md(out);bottom()})}};
+ const onD=fl=>{try{window.XMM_X&&XMM_X.raw&&XMM_X.raw(fl)}catch(e){}out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;row.lastChild.innerHTML=(V?md:mdx)(out);bottom()})}};
  try{
   const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);
   const[clean,facts]=takeMem(out);out=clean||(facts.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
-  if(!row){sp.style.display="none";row=mkRow()}row.lastChild.innerHTML=md(out);
+  if(!row){sp.style.display="none";row=mkRow()}row.lastChild.innerHTML=(V?md:mdx)(out);
   cur.m.push({role:"assistant",content:out});persist();facts.forEach(remember);
+  if(!V&&window.XMM_X&&XMM_X.after)followUp=await XMM_X.after(out);
   if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
   let[mx,hg]=mood(out);if((mx=="neutral"||mx=="curious")&&um!=="neutral")mx=um;feel(mx,hg||hard);(V?M2:M1).jump(mx=="wow"||mx=="happy");
   if(!V)setTimeout(()=>{if(!busy)feel("neutral",false)},6000);
@@ -303,7 +310,8 @@ async function send(text,quiet,V){
   if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
   else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";
    if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("angry",false);cur.m.pop();persist()}}
- finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim()}}
+ finally{clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim();syncX();try{window.XMM_X&&XMM_X.endMsg&&XMM_X.endMsg()}catch(e){}}
+ if(followUp)setTimeout(()=>send(followUp,true),60)}
 
 /* ---------- input ---------- */
 const go=$("#go");
@@ -320,7 +328,7 @@ function drawMenu(){const v=ta.value;mi=mode?[]:items(v);if(!mi.length){menu.sty
 menu.addEventListener("mousedown",e=>e.preventDefault());
 menu.addEventListener("click",e=>{const d=e.target.closest("[data-i]");if(d){ms=+d.dataset.i;useMenu(true)}});
 function useMenu(run){const x=mi[ms];if(!x)return false;const cmd=CMDS.find(c=>c[0]==x[0]);ta.value=x[0]+(cmd&&cmd[2]?"":" ");if(run&&(x[0].startsWith("/history ")||x[0].startsWith("/model ")||(cmd&&cmd[2]))){submit();return true}drawMenu();return true}
-function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight,150)+"px"}
+function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight,150)+"px";syncX()}
 async function submit(){
  const v=ta.value.replace(/\s+$/,"");ta.value="";grow();menu.style.display="none";
  if(mode){const m=mode;mode=null;ta.style.webkitTextSecurity="none";if(!m.secret)say("> "+v,"dim");else say("> ••••••••","dim");return m.res(v.trim()||m.def||"")}
@@ -400,7 +408,7 @@ let pending=[];const PH="Ask";
 const fi=$("#fi");function upload(){fi.click()}
 fi.onchange=()=>{fiOpen=false;[...fi.files].forEach(addFile);fi.value="";setTimeout(syncIn,50);setTimeout(syncIn,400)};
 const plusB=$("#plus"),srchB=document.createElement("button");let plusMode=false;
-function syncIn(){plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
+function syncIn(){syncX();plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
 let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
@@ -494,6 +502,7 @@ function zipBlob(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(l
 function dlZip(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const a=document.createElement("a"),u=URL.createObjectURL(zipBlob(F));a.href=u;a.download=((cur&&cur.name||"project").replace(/[^\w.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"project")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("✓ Downloaded "+F.length+" file"+(F.length>1?"s":"")+" as a .zip","ok")}
 function showFiles(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const d=el("row");d.innerHTML='<span class="or">Files in this chat ('+F.length+')</span>\n'+F.map(f=>esc(f.name)+' <span class="dim">'+(f.text.length<1024?f.text.length+" B":(f.text.length/1024).toFixed(1)+" KB")+"</span>").join("\n")+'\n<button type="button" class="zipb">Download .zip</button>';d.querySelector(".zipb").addEventListener("click",dlZip)}
 applySC();applyTab();
+window.XMM_T={ta,log,go,mas,M1,M2,el,say,esc,md,send:(t,q)=>send(t,q),command,persist,bottom,feel,voiceOn,get cur(){return cur},get busy(){return !!busy},get pending(){return pending.length},get tab(){return tab},ls};
 renderSide();
 boot();
 })();

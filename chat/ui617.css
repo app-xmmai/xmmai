@@ -1,7 +1,7 @@
 /* XMM AI v617 UI: original orange theme + mascot, sidebar open/close, Chat/Code tabs */
 :root{--bg:#1f1e1d;--win:#201f1e;--tx:#f0eee6;--dim:#8f8d86;--dim2:#6c6a64;--ln:#4a4946;--or:#d97757;--code:#171716;--sel:#3a2a24;--card:#2a2927;--side:280px}
 html body{background:var(--win);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-html body #win{background:radial-gradient(#ffffff0a 1px,transparent 1.4px) 0 0/24px 24px,var(--win)!important}
+html body #win{background-color:var(--win)!important;isolation:isolate}
 html body #top{border:0!important;background:none!important;gap:10px}
 /* sidebar */
 html body #side{background:#1b1a19;border-right:1px solid var(--ln)}
@@ -28,10 +28,11 @@ html body #nbtn .pl{font-size:20px;line-height:1}
 @media(max-width:520px){html body #nbtn{padding:0;width:38px}html body #nbtn .nt{display:none}}
 /* desktop: sidebar is pinned, and can be closed with the button inside it */
 @media(min-width:900px){
- html body #win{left:var(--side)!important;width:auto!important;transition:left .22s}
+ html body #win{position:fixed!important;top:var(--xtop,0px)!important;right:0!important;bottom:0!important;left:var(--side)!important;width:auto!important;height:auto!important;transition:left .22s}
  html body #side{transform:none;width:var(--side)}
  html body #sbk,html body #sbtn,html body #nbtn{display:none!important}
  html body.sc #win{left:0!important}
+ html body #side{z-index:31}
  html body.sc #side{transform:translateX(-102%)}
  html body.sc #sbtn,html body.sc #nbtn{display:inline-flex!important}
 }
