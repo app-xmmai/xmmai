@@ -33,7 +33,7 @@ function apply(entering){
  NAMES.forEach(function(n){document.body.classList.toggle("se-"+n,S.name===n)});
  var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=S.name==="valentine"?"#241018":"#201f1e";
  var inp=document.getElementById("in");
- if(cap){cap.remove();cap=null}
+ document.querySelectorAll("#in .se-cap,#in .sn-cap").forEach(function(c){c.remove()});
  
  clearTimeout(fallT);
  if(S.name==="halloween")scheduleFall();

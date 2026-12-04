@@ -1,5 +1,4 @@
 /* XMM AI v618 seasons (chat app) */
-.se-cap{position:absolute;top:-13px;left:20px;right:20px;height:18px;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 /* Christmas: hat only in this season */
 .mas .ht{display:none}body.se-christmas .mas .ht{display:block}
 /* Valentine: everything pink, heart eyes */
@@ -37,3 +36,5 @@ body.se-halloween .mas:not(.pkf) .bd,body.se-halloween .mas:not(.pkf) .e,body.se
 .se-rain span{position:absolute;top:0;line-height:1;will-change:transform;animation:sefall var(--d) linear var(--w) 1 both}
 @keyframes sefall{from{transform:translateY(-14vh) rotate(0)}to{transform:translateY(114vh) rotate(var(--r))}}
 @media(prefers-reduced-motion:reduce){.se-rain,.se-ghost{display:none}}
+
+#in .se-cap,#in .sn-cap{display:none!important}
