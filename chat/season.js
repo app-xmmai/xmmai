@@ -13,7 +13,7 @@ function auto(){
  if(m===12||(m===1&&d===1))return"christmas";
  return""}
 function detect(){var p=pref();if(p==="off")return"";if(NAMES.indexOf(p)>=0)return p;return auto()}
-var S=window.XMM_SEASON={name:detect(),pref:pref(),set:function(p){T.ls.set(K,p);S.pref=p;S.name=detect();apply(true)}};
+var S=window.XMM_SEASON={auto:auto,name:detect(),pref:pref(),set:function(p){T.ls.set(K,p);S.pref=p;S.name=detect();apply(true)}};
 
 function say(el,t,ms){var r=el.getBoundingClientRect(),b=document.createElement("div");b.className="se-say";b.textContent=t;b.style.left=Math.min(innerWidth-60,Math.max(60,r.left+r.width/2))+"px";b.style.top=Math.max(40,r.top-6)+"px";document.body.appendChild(b);requestAnimationFrame(function(){b.classList.add("on")});setTimeout(function(){b.classList.remove("on");setTimeout(function(){b.remove()},220)},ms||1400)}
 function rain(list,n,dur){

@@ -23,8 +23,10 @@ function applyMas(){
 applyMas();
 
 /* mascot as a picture (welcome + login) */
-X.svg=function(){
- var XM=window.XMM_MAS||{},se=(window.XMM_SEASON&&XMM_SEASON.name)||"";
+X.svg=function(cfg,season){
+ var S0=cfg||S,XM=window.XMM_MAS||{},se=season!==undefined?season:(window.XMM_SEASON&&XMM_SEASON.name)||"";
+ return draw(S0,XM,se)};
+function draw(S,XM,se){
  var c=S.color||(getComputedStyle(document.body).getPropertyValue("--or")||"").trim()||"#d97757";
  var rx={square:0,round:6,pill:15,blob:12}[S.shape]||0,ec=S.ec||"#1b1a19";
  var E={normal:[7,12,0],big:[9,15,0],small:[5,8,0],tall:[7,16,0],wide:[10,10,0],round:[8,10,4]}[S.eyes]||[7,12,0];
@@ -35,7 +37,7 @@ X.svg=function(){
  if(se==="thanksgiving")g+='<path d="M18 29h10l-5 8z" fill="#f5a623"/><rect x="22" y="36" width="3" height="5" rx="1.5" fill="#e03b3b"/>';
  if(se==="christmas"&&XM.SVGHAT)g+=XM.SVGHAT;
  if(se==="halloween")g+='<ellipse cx="23" cy="26" rx="27" ry="23" fill="#f08a24"/><rect x="20" y="0" width="6" height="7" fill="#5a8f2b"/><path d="M10 18l7 3-7 3zM36 18l-7 3 7 3zM13 33l5-3 5 3 5-3 5 3-3 4h-14z" fill="#2a1700"/>';
- return g+'</svg>'};
+ return g+'</svg>'}
 
 /* ================= Think button ================= */
 var thk=document.createElement("button");thk.id="thk";thk.type="button";thk.title="Think: the AI reasons longer before it answers";
@@ -215,7 +217,7 @@ function arrive(){
 ta.addEventListener("input",X.sync);X.sync();
 
 /* ================= mascot customizer ================= */
-var panel=null;
+var panel=null,D=null,DS="auto";
 var COLORS=["#d97757","#e5766b","#f5be4f","#7fc38a","#5eead4","#8ab4f8","#a78bfa","#f472b6","#f0eee6"];
 var ECOLORS=["#1b1a19","#ffffff","#8ab4f8","#7fc38a","#e5484d","#f5be4f"];
 function sw(list,cur,attr){return list.map(function(c){return'<button type="button" class="sw'+(cur===c?" on":"")+'" data-'+attr+'="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join("")}
@@ -225,28 +227,40 @@ function buildPanel(){
   panel.addEventListener("click",function(e){
    var b=e.target.closest("button");if(!b)return;var d=b.dataset;
    if(b.id==="masx")return closePanel();
-   if(b.id==="masr"){S=Object.assign({},DEF);saveS();applyMas();return fill()}
-   if(d.color!==undefined)S.color=d.color;else if(d.ec!==undefined)S.ec=d.ec;else if(d.shape)S.shape=d.shape;else if(d.eyes)S.eyes=d.eyes;else if(d.pers)S.pers=d.pers;else if(d.season){if(window.XMM_SEASON)XMM_SEASON.set(d.season);return fill()}
-   saveS();applyMas();fill()});
+   if(b.id==="massave")return savePanel();
+   if(b.id==="masr"){D=Object.assign({},DEF);DS="auto";return fill()}
+   if(d.color!==undefined)D.color=d.color;else if(d.ec!==undefined)D.ec=d.ec;else if(d.shape)D.shape=d.shape;else if(d.eyes)D.eyes=d.eyes;else if(d.pers)D.pers=d.pers;else if(d.season)DS=d.season;else return;
+   fill()});
   panel.addEventListener("input",function(e){var t=e.target;
-   if(t.id==="mass"){S.size=+t.value}else if(t.id==="masc"){S.color=t.value}else if(t.id==="mase"){S.ec=t.value}else if(t.id==="mash"){S.help=+t.value;panel.querySelector("#mashv").textContent=helpLabel()}
-   saveS();applyMas();if(t.id==="mass")panel.querySelector("#massv").textContent=S.size+"%"});
+   if(t.id==="mass"){D.size=+t.value;panel.querySelector("#massv").textContent=D.size+"%"}else if(t.id==="masc"){D.color=t.value}else if(t.id==="mase"){D.ec=t.value}else if(t.id==="mash"){D.help=+t.value;panel.querySelector("#mashv").textContent=helpLabel()}
+   preview()});
   document.addEventListener("pointerdown",function(e){if(panel&&panel.classList.contains("open")&&!panel.contains(e.target)&&!T.mas.contains(e.target))closePanel()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closePanel()})}
+ D=Object.assign({},S);DS=(window.XMM_SEASON&&XMM_SEASON.pref)||"auto";
  fill()}
-function helpLabel(){return["","to the point","short","balanced","thorough","extra helpful"][S.help]}
+function preview(){
+ var box=panel.querySelector("#maspv");if(!box)return;
+ var Z=window.XMM_SEASON,se=DS==="off"?"":DS!=="auto"?DS:(Z?Z.auto():"");
+ box.innerHTML=X.svg(D,se);box.firstChild.style.width=Math.round(64*D.size/100)+"px"}
+function savePanel(){
+ S=Object.assign({},D);saveS();applyMas();
+ if(window.XMM_SEASON&&XMM_SEASON.pref!==DS)XMM_SEASON.set(DS);
+ var b=panel.querySelector("#massave");b.textContent="Saved \u2713";setTimeout(closePanel,600)}
+function helpLabel(){return["","to the point","short","balanced","thorough","extra helpful"][D.help]}
 function fill(){
- var se=(window.XMM_SEASON&&XMM_SEASON.pref)||"auto";
+ var se=DS,top=panel.scrollTop;
  panel.innerHTML='<div class="mph"><b>Customize your mascot</b><button type="button" id="masx" aria-label="Close">✕</button></div>'+
- '<label>Size <span id="massv">'+S.size+'%</span><input type="range" id="mass" min="60" max="170" step="5" value="'+S.size+'"></label>'+
- '<div class="mpr"><span>Color</span><div>'+sw(COLORS,S.color,"color")+'<input type="color" id="masc" value="'+(S.color||"#d97757")+'" aria-label="Custom color"></div></div>'+
- '<div class="mpr"><span>Shape</span><div>'+opts("shape",[["square","Square"],["round","Rounded"],["pill","Pill"],["blob","Blob"]],S.shape)+"</div></div>"+
- '<div class="mpr"><span>Eyes</span><div>'+opts("eyes",[["normal","Normal"],["big","Big"],["small","Small"],["tall","Tall"],["wide","Wide"],["round","Round"]],S.eyes)+"</div></div>"+
- '<div class="mpr"><span>Eye color</span><div>'+sw(ECOLORS,S.ec||"#1b1a19","ec")+'<input type="color" id="mase" value="'+(S.ec||"#1b1a19")+'" aria-label="Custom eye color"></div></div>'+
- '<div class="mpr"><span>Personality</span><div>'+opts("pers",[["friendly","Friendly"],["funny","Funny"],["serious","Serious"],["sassy","Sassy"],["calm","Calm"],["hype","Hype"]],S.pers)+"</div></div>"+
- '<label>How helpful <span id="mashv">'+helpLabel()+'</span><input type="range" id="mash" min="1" max="5" step="1" value="'+S.help+'"></label>'+
+ '<div id="maspv" aria-label="Preview"></div>'+
+ '<label>Size <span id="massv">'+D.size+'%</span><input type="range" id="mass" min="60" max="170" step="5" value="'+D.size+'"></label>'+
+ '<div class="mpr"><span>Color</span><div>'+sw(COLORS,D.color,"color")+'<input type="color" id="masc" value="'+(D.color||"#d97757")+'" aria-label="Custom color"></div></div>'+
+ '<div class="mpr"><span>Shape</span><div>'+opts("shape",[["square","Square"],["round","Rounded"],["pill","Pill"],["blob","Blob"]],D.shape)+"</div></div>"+
+ '<div class="mpr"><span>Eyes</span><div>'+opts("eyes",[["normal","Normal"],["big","Big"],["small","Small"],["tall","Tall"],["wide","Wide"],["round","Round"]],D.eyes)+"</div></div>"+
+ '<div class="mpr"><span>Eye color</span><div>'+sw(ECOLORS,D.ec||"#1b1a19","ec")+'<input type="color" id="mase" value="'+(D.ec||"#1b1a19")+'" aria-label="Custom eye color"></div></div>'+
+ '<div class="mpr"><span>Personality</span><div>'+opts("pers",[["friendly","Friendly"],["funny","Funny"],["serious","Serious"],["sassy","Sassy"],["calm","Calm"],["hype","Hype"]],D.pers)+"</div></div>"+
+ '<label>How helpful <span id="mashv">'+helpLabel()+'</span><input type="range" id="mash" min="1" max="5" step="1" value="'+D.help+'"></label>'+
  '<div class="mpr"><span>Season</span><div>'+opts("season",[["auto","Auto"],["off","Off"],["valentine","Valentine"],["halloween","Halloween"],["thanksgiving","Thanksgiving"],["christmas","Christmas"]],se)+"</div></div>"+
- '<div class="mpf"><button type="button" id="masr">Reset</button></div>'}
+ '<div class="mpf"><button type="button" id="masr">Reset</button><button type="button" id="massave">Save</button></div>';
+ preview();panel.scrollTop=top}
 function closePanel(){if(panel)panel.classList.remove("open")}
 X.masClick=function(){buildPanel();panel.classList.toggle("open")};
 })();

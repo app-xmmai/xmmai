@@ -83,7 +83,7 @@ function confetti(root){if(reduce)return;const r=(root||mas).getBoundingClientRe
  for(let i=0;i<34;i++)ps.push({x:(r.left+r.width/2)*d,y:(r.top+r.height*.15)*d,vx:(Math.random()-.5)*9*d,vy:(-Math.random()*9-4)*d,s:(3+Math.random()*4)*d,c:C[i%C.length],l:70+Math.random()*30});
  if(!raf)raf=requestAnimationFrame(tick)}
 function tick(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.35*devicePixelRatio;p.vx*=.99;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}raf=ps.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
-mas.addEventListener("click",()=>{awake();try{window.XMM_X&&XMM_X.masClick&&XMM_X.masClick()}catch(e){}M1.hop(true);M1.act(XM.rnd(XM.ACT));if(Math.random()<.4)M1.micro(XM.rnd(XM.EXPR.length?["grin","gasp","tongue","widen","roll"]:[]))});$("#vm").addEventListener("click",()=>{awake();M2.hop(true);M2.act(XM.rnd(XM.ACT))});
+mas.addEventListener("click",e=>{awake();try{e.isTrusted&&window.XMM_X&&XMM_X.masClick&&XMM_X.masClick()}catch(e){}M1.hop(true);M1.act(XM.rnd(XM.ACT));if(Math.random()<.4)M1.micro(XM.rnd(XM.EXPR.length?["grin","gasp","tongue","widen","roll"]:[]))});$("#vm").addEventListener("click",()=>{awake();M2.hop(true);M2.act(XM.rnd(XM.ACT))});
 /* life: random blinks, jumps (sometimes with confetti), and sleep after 5 minutes without input */
 (function life(){const w=1200+Math.random()*2800;setTimeout(()=>{
  if(Date.now()-lastActive>300000&&!busy)[M1,M2].forEach(m=>m.sleep(true));

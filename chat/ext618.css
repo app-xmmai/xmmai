@@ -81,3 +81,17 @@ details.th>div{margin-top:6px;white-space:pre-wrap}
 #masp input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--ln);border-radius:6px;background:none;cursor:pointer}
 #masp .mpf{display:flex;justify-content:flex-end}
 #masp .mpf button{font:inherit;font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--ln);background:none;color:var(--dim);cursor:pointer}
+
+/* v624: mascot preview + save */
+#masp>*{flex:none}
+#masp #maspv{display:flex;align-items:flex-end;justify-content:center;min-height:150px;padding:14px;border:1px dashed var(--ln);border-radius:12px;background:var(--win)}
+#maspv svg{height:auto;overflow:visible}
+#masp .mpf{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px;background:#1b1a19;justify-content:space-between;gap:8px}
+#masp .mpf #massave{flex:1;background:var(--or);border-color:var(--or);color:#1b1a19;font-weight:700;font-size:14px}
+/* v624: login blends into the page, no box */
+html body #lg{background-color:var(--win);background-image:radial-gradient(#ffffff0b 1px,transparent 1.5px);background-size:24px 24px;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+html body #lg .lgc{width:min(100%,420px);background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:14px;overflow:visible}
+html body #lg .lgc>svg{overflow:visible;margin-top:16px;flex:none}
+html body #lg .lgc input,html body #lg .lgc select{background:#ffffff0a}
+html body #lg .lgc select option{background:#2a2927}
+html body #lg .lgx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:16px}
