@@ -1,0 +1,45 @@
+/* v660 voice mode UI: rebuilds the look of #vo, keeps all ids/handlers from term.js (hold #vtalk to talk, #vback closes) */
+(function(){
+"use strict";
+var vo=document.getElementById("vo");if(!vo)return;
+var S=function(p,w){return '<svg viewBox="0 0 24 24" width="'+(w||26)+'" height="'+(w||26)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+var ICO={plus:S('<path d="M12 5v14M5 12h14"/>',34),kb:S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14.5h5"/>',30),mic:S('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',30),x:S('<path d="M6 6l12 12M18 6L6 18"/>',34),set:S('<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M10 7h10M4 17h10"/>',26)};
+var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+var time=el("div","v6t","0:00"),pill=el("div","v6p"),cc=el("button",null,'<span class="v6cc">CC</span>'),st=el("button",null,ICO.set);
+cc.setAttribute("aria-label","Captions");st.setAttribute("aria-label","Sound on/off");st.title="Sound on/off";
+pill.append(cc,st);
+var bars=el("div","v6b"),B=[];for(var i=0;i<7;i++){var b=document.createElement("i");bars.appendChild(b);B.push(b)}
+var bar=el("div","v6bar"),plus=el("button","v6c",ICO.plus),mid=el("div","v6pill"),kb=el("button",null,ICO.kb),talk=document.getElementById("vtalk"),back=document.getElementById("vback");
+plus.setAttribute("aria-label","Upload a file");kb.setAttribute("aria-label","Type instead");
+talk.innerHTML=ICO.mic;talk.setAttribute("aria-label","Hold to talk");back.innerHTML=ICO.x;back.setAttribute("aria-label","End voice");
+mid.append(kb,talk);bar.append(plus,mid,back);
+vo.append(time,pill,bars,bar);
+/* actions */
+plus.onclick=function(){var f=document.getElementById("fi");if(f)f.click()};
+kb.onclick=function(){back.click()};              /* closes voice and puts the cursor in the chat box */
+cc.onclick=function(){vo.classList.toggle("nocc");cc.classList.toggle("off",vo.classList.contains("nocc"))};
+st.onclick=function(){var s=document.getElementById("vsnd");if(s)s.click();var on=/on/.test(s&&s.textContent);st.classList.toggle("off",!on)};
+var vs=document.getElementById("vsnd");if(vs)st.classList.toggle("off",!/on/.test(vs.textContent));
+var vst=document.getElementById("vst");if(vst&&(!vst.textContent||matchMedia("(hover:none)").matches))vst.textContent="Hold the mic to talk";
+/* timer + animation run only while voice is open */
+var t0=0,raf=0,lastVa=0,va=document.getElementById("va");
+if(va)new MutationObserver(function(){lastVa=performance.now()}).observe(va,{childList:true,characterData:true,subtree:true});
+var C=[[0,194,255],[120,170,255],[255,200,245],[170,150,250],[0,180,255],[10,140,255],[30,150,255]];
+function mix(a,b,k){return"rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a[1]+(b[1]-a[1])*k)+","+Math.round(a[2]+(b[2]-a[2])*k)+")"}
+function frame(now){
+ if(vo.style.display==="none"||!vo.style.display){raf=0;return}
+ var s=Math.floor((now-t0)/1000);time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
+ var t=now/1000,listening=talk.classList.contains("on"),speaking=(window.speechSynthesis&&speechSynthesis.speaking)||now-lastVa<1400;
+ var amp=listening?.95:speaking?.8:.22;
+ for(var i=0;i<7;i++){
+  var w=(Math.sin(t*(listening?7:speaking?5:2)-i*.9)+1)/2,n=listening?Math.random()*.35:0;
+  var h=Math.max(30,30+(Math.min(1,w*amp+n))*(listening||speaking?64:26));
+  B[i].style.height=h+"px";
+  var k=(Math.sin(t*1.3-i*.8)+1)/2,j=Math.floor(k*(C.length-1)),f=k*(C.length-1)-j;
+  var c1=mix(C[j],C[Math.min(C.length-1,j+1)],f),c2=mix(C[(j+2)%C.length],C[(j+3)%C.length],f);
+  B[i].style.background=h>44?"linear-gradient(180deg,"+c1+","+c2+")":c1;
+ }
+ raf=requestAnimationFrame(frame)}
+function check(){var open=vo.style.display&&vo.style.display!=="none";if(open&&!raf){t0=performance.now();raf=requestAnimationFrame(frame)}}
+new MutationObserver(check).observe(vo,{attributes:true,attributeFilter:["style"]});check();
+})();
