@@ -19,7 +19,7 @@ var IC={
  user:svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.3-5.5 7-5.5s6.4 1.9 7 5.5"/>'),
  arrow:svg('<path d="M4 12h12M12 7l5 5-5 5M20 5v4"/>'),
  pen:svg('<path d="m5 19 .8-3.6L16.6 4.6a2 2 0 0 1 2.8 2.8L8.6 18.2z"/>'),
- star:'<img src="/chat/icon.svg?v=551" alt="" draggable="false">'
+ star:'<img src="/chat/icon.svg?v=658" alt="" draggable="false">'
 };
 /* Turbo Apple: image model icon (an apple, in place of a banana) */
 var APPLE='<svg viewBox="0 0 24 24"><path fill="#ff4d3d" d="M12 7.6c-1.2-.9-3-1.2-4.4-.4C5.500 8.300 5 11 6 14c.9 2.700 2.600 5.500 4.500 5.500.8 0 1-.4 1.500-.4s.7.4 1.500.4c1.900 0 3.600-2.800 4.500-5.500 1-3 .5-5.700-1.600-6.800-1.400-.8-3.200-.5-4.400.4z"/><path fill="none" stroke="#7a4a21" stroke-width="1.4" stroke-linecap="round" d="M12 7.600c0-1.700.7-3 1.700-3.800"/><path fill="#3fbf5a" d="M13.400 4.300c.8-1 2-1.300 3-1.100-.1 1.100-.8 2.100-1.800 2.500-.9.300-1.600-.1-1.200-1.400z"/></svg>';

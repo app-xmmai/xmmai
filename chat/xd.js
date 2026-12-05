@@ -29,7 +29,7 @@ var SH=[
 "#v3Side{--sw:260px;border-right:1px solid #222;transition:margin-left .38s cubic-bezier(.22,1,.36,1)}",
 ".v3-sh{height:56px;padding:0 12px 0 16px;gap:0}",
 ".v3-sh .v3-ib{margin-left:0}",
-".v3-wm{order:0;font-size:0!important;width:26px;height:26px;border-radius:8px;background:url(icon.svg?v=551) center/cover no-repeat;transition:transform .55s cubic-bezier(.22,1,.36,1)}",
+".v3-wm{order:0;font-size:0!important;width:26px;height:26px;border-radius:8px;background:url(icon.svg?v=658) center/cover no-repeat;transition:transform .55s cubic-bezier(.22,1,.36,1)}",
 "#v3Col{order:2;margin-left:auto!important}",
 ".v3-ib{border-radius:9px;transition:background .18s,color .18s,transform .18s}.v3-ib:active{}",
 ".v3-nav{padding:6px 0 0}",
@@ -127,7 +127,7 @@ function buildHero(r){
  var home=r.getElementById("v3Home");if(!home||r.getElementById("xdHero"))return;
  var h=D.createElement("div");h.id="xdHero";
  var fl=FLOAT.map(function(f,i){return '<div class="xd-fl" data-i="'+i+'" style="--x:'+f.x+'px;--y:'+f.y+'px;--s:'+f.s+'px;--d:'+f.d+';--t:'+f.t+';--c1:'+f.c1+';--c2:'+f.c2+'"><div class="pop"><div class="bob" aria-label="'+f.tip+'">'+svg(P[f.p])+'</div></div></div>'}).join("");
- h.innerHTML='<div id="xdStage"><img id="xdIcon" src="icon.svg?v=551" alt="XMM AI" draggable="false">'+fl+'</div><h2 id="xdHead2">Where should we start?</h2>';
+ h.innerHTML='<div id="xdStage"><img id="xdIcon" src="icon.svg?v=658" alt="XMM AI" draggable="false">'+fl+'</div><h2 id="xdHead2">Where should we start?</h2>';
  home.appendChild(h);
  h.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".xd-fl");if(b){FLOAT[+b.dataset.i].fn();return}
   if(e.target.id==="xdIcon"){replay(r)}});
