@@ -3,11 +3,11 @@
 "use strict";
 var vo=document.getElementById("vo");if(!vo)return;
 var S=function(p,w){return '<svg viewBox="0 0 24 24" width="'+(w||26)+'" height="'+(w||26)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
-var ICO={plus:S('<path d="M12 5v14M5 12h14"/>',34),kb:S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14.5h5"/>',30),mic:S('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',30),x:S('<path d="M6 6l12 12M18 6L6 18"/>',34),spk:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>',26),spkoff:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',26)};
+var ICO={plus:S('<path d="M12 5v14M5 12h14"/>',34),kb:S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14.5h5"/>',30),mic:S('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',30),x:S('<path d="M6 6l12 12M18 6L6 18"/>',34),spk:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>',26),set:S('<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M10 7h10M4 17h10"/>',26),spkoff:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',26)};
 var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 var time=el("div","v6t","0:00"),pill=el("div","v6p"),cc=el("button",null,'<span class="v6cc">CC</span>'),st=el("button",null,ICO.spk);
 cc.setAttribute("aria-label","Captions");st.id="v6snd";
-pill.append(cc,st);
+var gb=el("button",null,ICO.set);gb.id="v6set";gb.setAttribute("aria-label","Voice settings");gb.title="Voice settings";pill.append(cc,st,gb);
 var bars=el("div","v6b"),B=[];for(var i=0;i<7;i++){var b=document.createElement("i");bars.appendChild(b);B.push(b)}
 var bar=el("div","v6bar"),plus=el("button","v6c",ICO.plus),mid=el("div","v6pill"),kb=el("button",null,ICO.kb),talk=document.getElementById("vtalk"),back=document.getElementById("vback");
 plus.setAttribute("aria-label","Upload a file");kb.setAttribute("aria-label","Type instead");
@@ -18,6 +18,12 @@ vo.append(time,pill,bars,bar);
 plus.onclick=function(){var f=document.getElementById("fi");if(f)f.click()};
 kb.onclick=function(){back.click()};              /* closes voice and puts the cursor in the chat box */
 cc.onclick=function(){vo.classList.toggle("nocc");cc.classList.toggle("off",vo.classList.contains("nocc"))};
+var menu=el("div","v6m");menu.hidden=true;vo.appendChild(menu);
+function gnow(){try{return localStorage.getItem("xmm.vgender")==="male"?"male":"female"}catch(e){return"female"}}
+function paintMenu(){var g=gnow();menu.innerHTML='<div class="v6mh">AI voice</div><button type="button" data-g="female" class="'+(g==="female"?"on":"")+'">Female voice</button><button type="button" data-g="male" class="'+(g==="male"?"on":"")+'">Male voice</button>'}
+gb.onclick=function(e){e.stopPropagation();paintMenu();menu.hidden=!menu.hidden};
+menu.onclick=function(e){e.stopPropagation();var b=e.target.closest("button[data-g]");if(!b)return;try{localStorage.setItem("xmm.vgender",b.dataset.g)}catch(x){}paintMenu();var V=window.XMM_VOICE,v=document.getElementById("vsnd");if(V&&(!v||/on/.test(v.textContent))){V.stop();V.speak("Hi, this is how I sound.")}setTimeout(function(){menu.hidden=true},350)};
+vo.addEventListener("click",function(){menu.hidden=true});
 var vs=document.getElementById("vsnd");
 function paintSnd(){var on=!vs||/on/.test(vs.textContent);st.innerHTML=on?ICO.spk:ICO.spkoff;st.classList.toggle("off",!on);st.setAttribute("aria-pressed",String(!on));var l=on?"Mute AI voice":"Unmute AI voice";st.setAttribute("aria-label",l);st.title=l}
 st.onclick=function(){window.__xmmAutoMuted=false;if(vs)vs.click();paintSnd()};

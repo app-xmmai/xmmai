@@ -56,14 +56,20 @@ function nonEnglish(t){
  if(letters>=8&&acc/letters>.12&&e<2)return true;
  return false}
 
+function words(t){return String(t||"").trim().split(/\s+/).filter(Boolean)}
+function engHits(t){var n=0;words(t.toLowerCase().replace(/[^\p{L}'’\s]/gu," ")).forEach(function(x){if(SETS.en[x])n++});return n}
+/* auto-detected text is another language only if it is a real sentence (3+ words), clearly not English, and the English attempt is not English-looking */
+function foreign(auto,en){if(words(auto).length<3&&!/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]{4,}/.test(auto))return false;if(!nonEnglish(auto))return false;var latin=!/(?!\p{Script=Latin})\p{L}/u.test(auto);if(latin&&engHits(en||"")>=2)return false;return true}
 function sndBtn(){return d.getElementById("v6snd")}
 function sndOn(){var v=d.getElementById("vsnd");return !v||/on/.test(v.textContent)}
 function setSnd(on){var v=d.getElementById("vsnd");if(v&&sndOn()!==on)v.click()}
 function heard(text){
- if(nonEnglish(text)){
+ var fx=window.__xmmForeign;window.__xmmForeign=undefined;
+ var isF=fx!==undefined?fx:(words(text).length>=3&&nonEnglish(text));
+ if(isF){
   var wasOn=sndOn();setSnd(false);if(wasOn)window.__xmmAutoMuted=true;
   var b=sndBtn();if(b)bubble(b,"Sorry, I can only speak English. In other languages I reply in text!",{side:innerWidth<600?"bottom":"left",ms:5000,key:"voice"})}
  else if(window.__xmmAutoMuted){window.__xmmAutoMuted=false;setSnd(true);hide("voice")}}
 
-window.XMM_V675={bubble:bubble,hide:hide,heard:heard,nonEnglish:nonEnglish};
+window.XMM_V675={foreign:foreign,bubble:bubble,hide:hide,heard:heard,nonEnglish:nonEnglish};
 })();

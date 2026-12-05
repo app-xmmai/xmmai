@@ -64,3 +64,18 @@ html body #lg#lg .lgc button.lgi{display:block;margin:14px auto 0;padding:6px 10
 html body #lg#lg .lgc button.lgi:hover{color:var(--tx7)!important}
 html body #lg#lg .lgx{top:calc(14px + env(safe-area-inset-top,0px));right:16px}
 @media(max-width:420px){html body #lg#lg .lgc{padding:26px 18px 18px!important;border-radius:22px!important}}
+
+/* ---------- v676: equal round buttons, light-blue Think, voice menu ---------- */
+html body #in :is(#plus,#thk,#vbtn,#go){width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border-radius:50%!important;flex:0 0 42px!important;display:inline-flex;align-items:center;justify-content:center}
+html body #in #thk span{display:none!important}
+html body #in #thk svg{width:19px!important;height:19px!important}
+html body #in #thk{transition:background .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease}
+html body #in #thk.on{background:rgba(56,152,255,.28)!important;border-color:#4aa8ff!important;color:#8cc8ff!important;box-shadow:0 0 0 3px rgba(74,168,255,.2)!important}
+@media(prefers-color-scheme:light){html body #in #thk.on{background:rgba(10,102,214,.14)!important;border-color:#1a7af0!important;color:#0a66d6!important}}
+.pic img{object-fit:contain}
+html body #vo .v6m{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:5;min-width:180px;padding:6px;border-radius:16px;background:#2b2b2d;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+html body #vo .v6m[hidden]{display:none}
+html body #vo .v6m .v6mh{padding:6px 10px 4px;font:600 12px system-ui;color:#9a9aa0}
+html body #vo .v6m button{width:100%;height:auto;display:block;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#fff;font:500 15px system-ui;cursor:pointer}
+html body #vo .v6m button.on{background:rgba(74,168,255,.22);color:#8cc8ff}
+html body #vo .v6m button.on::after{content:"\2713";float:right}

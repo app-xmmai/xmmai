@@ -28,6 +28,9 @@ addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey)return;const t=e.t
 /* chat page gets a floating Donate button */
 if(/^\/chat/.test(location.pathname)||document.getElementById("msg")){const b=document.createElement("button");b.className="dnFab";b.textContent="Donate";b.setAttribute("data-donate","1");const f=()=>document.body.appendChild(b);document.body?f():addEventListener("DOMContentLoaded",f)}
 /* once a day */
-try{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem("xmm_donate_day")!==d){localStorage.setItem("xmm_donate_day",d);setTimeout(open,4000)}}catch(_){setTimeout(open,4000)}
+/* once a day, and only after you typed a message to the AI */
+try{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem("xmm_donate_day")!==d){let armed=false;const typed=()=>{const t=document.getElementById("ta");return t&&t.value.trim()&&t.value.trim()[0]!=="/"};const arm=()=>{if(armed)return;armed=true;try{localStorage.setItem("xmm_donate_day",d)}catch(_){}setTimeout(open,6000)};
+addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&e.target&&e.target.id==="ta"&&typed())arm()},true);
+addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#go")&&typed())arm()},true)}}catch(_){}
 }
 })();
