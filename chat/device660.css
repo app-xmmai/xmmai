@@ -1,23 +1,7 @@
 /* v660 per-device UIs. iPhone/iPad/PC/TV = transparent glass, separate floating pieces. Android = connected solid (classic). Foldable = Android + two panes when unfolded. */
 :root{--g-bg:rgba(255,255,255,.07);--g-bd:rgba(255,255,255,.16);--g-bl:blur(18px) saturate(150%)}
 /* ---------- glass family (iPhone, iPad, PC, TV) ---------- */
-html.g660 body #win{background:transparent!important}
-html.g660 body #top{background:transparent!important;border:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
-html.g660 body :is(#sbtn,#nbtn,#plus,#go,#vbtn,#snew,#sx){background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;color:#fff!important;border-radius:999px!important;-webkit-backdrop-filter:var(--g-bl);backdrop-filter:var(--g-bl);box-shadow:none!important}
-html.g660 body #go{background:rgba(255,255,255,.22)!important}
-html.g660 body #in{background:var(--g-bg)!important;border:1px solid var(--g-bd)!important;border-radius:26px!important;-webkit-backdrop-filter:var(--g-bl);backdrop-filter:var(--g-bl);box-shadow:0 10px 40px rgba(0,0,0,.35)!important;margin-bottom:max(10px,env(safe-area-inset-bottom,0px))!important}
-html.g660 body #in #ta{background:transparent!important;color:#fff}
-html.g660 body .sep{display:none}
-html.g660 body #hint{display:none}
-html.g660 body .u{background:var(--g-bg)!important;border:1px solid var(--g-bd);border-radius:16px!important;padding:9px 14px!important;-webkit-backdrop-filter:var(--g-bl);backdrop-filter:var(--g-bl)}
-html.g660 body :is(.box,.cb){background:rgba(0,0,0,.28)!important;border:1px solid var(--g-bd)!important;border-radius:16px!important;-webkit-backdrop-filter:var(--g-bl);backdrop-filter:var(--g-bl)}
-html.g660 body .cb header{background:transparent!important}
-html.g660 body #side{background:rgba(18,18,22,.55)!important;border:0!important;border-right:1px solid var(--g-bd)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%)}
-html.g660 body #side .si{border-radius:14px}
-html.g660 body #side .si.on,html.g660 body #side .si:hover{background:var(--g-bg)!important}
-html.g660 body #menu{background:rgba(24,24,28,.7)!important;border:1px solid var(--g-bd)!important;border-radius:16px!important;-webkit-backdrop-filter:var(--g-bl);backdrop-filter:var(--g-bl)}
 /* iPhone: floating, rounded, edge to edge */
-html.d-iphone body #in{width:calc(100% - 20px)!important}
 /* iPad: same, just wider */
 html.d-ipad body :is(#log,#in){max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
 html.d-ipad body{font-size:17px}html.d-ipad body #ta{font-size:18px!important}
@@ -25,9 +9,6 @@ html.d-ipad body #log{padding:28px 32px 12px!important}
 /* PC: like the iPhone one, centered column */
 html.d-pc body :is(#log,#in){max-width:820px}
 /* ---------- Android: connected, solid, like the classic UI ---------- */
-html.d-android body #win,html.d-fold body #win{background:var(--win)!important}
-html.d-android body #top,html.d-fold body #top{background:var(--win)!important;border-bottom:1px solid var(--ln)!important}
-html.d-android body #in,html.d-fold body #in{border-radius:16px!important}
 /* ---------- Foldable: Android look; unfolded = sidebar pinned next to chat ---------- */
 @media(min-width:640px){
  html.d-fold{--side:300px}
