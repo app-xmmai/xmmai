@@ -1,0 +1,30 @@
+/* v660 voice mode: dark screen, timer, CC + settings pill, wave bars, caption bubble, + / keyboard / mic / X bar (no camera) */
+html body #vo{background:#111113!important;display:none;color:#fff;padding:0!important;gap:0!important;text-align:left;font-family:-apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;overflow:hidden}
+html body #vo>#vm,html body #vo>#vsnd{display:none!important}
+.v6t{position:absolute;left:22px;top:calc(env(safe-area-inset-top,0px) + 22px);font:700 22px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.v6p{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;gap:6px;align-items:center;padding:8px 14px;border-radius:999px;background:#2b2b2d}
+html body #vo .v6p button{width:42px;height:34px;display:grid;place-items:center;border-radius:10px;color:#fff;padding:0;background:none;border:0;cursor:pointer}
+html body #vo .v6p button.off{opacity:.45}
+.v6cc{font:800 12px/1 -apple-system,system-ui,sans-serif;background:#f2f2f2;color:#2b2b2d;border-radius:6px;padding:6px 7px;letter-spacing:.3px}
+.v6b{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);height:140px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,5.6vw,34px);pointer-events:none}
+.v6b i{opacity:1!important;display:block;width:clamp(16px,3.6vw,30px);height:30px;border-radius:999px;background:#00bfff;transition:height .08s linear,background .15s linear}
+html body #vo #vcap{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);max-width:none;width:auto;min-height:0;margin:0;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+html body #vo #vu{margin:0;color:#9a9aa0;font-size:15px;min-height:0;padding-left:6px}
+html body #vo #va{display:inline-block;max-width:min(560px,86%);background:#28282b;color:#fff;border-radius:22px;padding:18px 22px;font-size:20px;line-height:1.45;max-height:34vh;overflow:auto;pointer-events:auto}
+html body #vo #va:empty{display:none}
+html body #vo.nocc #vcap{display:none}
+html body #vo #vst{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);text-align:center;color:#6f6f75;font-size:13px;min-height:0;pointer-events:none}
+.v6bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;justify-content:center;gap:16px;padding:0 20px}
+html body #vo .v6c{width:107px;height:107px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:none;border:1.5px solid #3a3a3d;padding:0;cursor:pointer}
+html body #vo .v6c{width:78px;height:78px}
+.v6pill{height:78px;flex:1 1 auto;max-width:330px;border-radius:999px;border:1.5px solid #3a3a3d;display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+html body #vo .v6pill button{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #vo #vtalk{border:0!important;border-radius:50%!important;padding:0!important;color:#fff!important;font-size:0;transition:background .15s,transform .15s}
+html body #vo #vtalk.on{background:#0a73e8!important;color:#fff!important;transform:scale(1.1)}
+html body #vo #vback{position:static!important;width:78px;height:78px;border-radius:50%;background:#0a6ee6!important;color:#fff!important;display:grid;place-items:center;padding:0;flex:none}
+html body #vo #vback:active{transform:scale(.94)}
+html.d-tv body #vo .v6b{transform:translateY(-50%) scale(1.7)}
+html.d-tv body #vo #va{font-size:30px;max-width:60%}
+html.d-tv body #vo .v6t{font-size:34px}
+html.d-pc body #vo .v6bar,html.d-ipad body #vo .v6bar{max-width:640px;margin:0 auto}
+html.d-pc body #vo #vcap,html.d-ipad body #vo #vcap{left:50%;transform:translateX(-50%);max-width:640px;width:calc(100% - 36px)}
