@@ -7,7 +7,7 @@
 <meta name="description" content="Download SimpleLauncher, a lightweight Minecraft launcher for Windows 10/11 and Debian or Ubuntu based Linux.">
 <meta name="theme-color" content="#0a0e18">
 <link rel="canonical" href="https://simplelauncher.xmm-ai.com/">
-<link rel="icon" href="/simplelauncher/favicon.png">
+<link rel="icon" href="/simplelauncher/favicon.png?v=650">
 <style>@font-face{font-family:M;font-weight:400;font-display:swap;src:url(/chat/fonts/montserrat-latin-400-normal.woff2) format("woff2")}@font-face{font-family:M;font-weight:500;font-display:swap;src:url(/chat/fonts/montserrat-latin-500-normal.woff2) format("woff2")}@font-face{font-family:M;font-weight:600;font-display:swap;src:url(/chat/fonts/montserrat-latin-600-normal.woff2) format("woff2")}@font-face{font-family:M;font-weight:700;font-display:swap;src:url(/chat/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 :root{--bg:#0a0e18;--s:#111827;--line:#212b40;--tx:#e6e9ff;--mu:#919bb5;--ac:#2b4bff;--ac2:#4a66ff;--sky:#4495ff}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -31,7 +31,7 @@ h1{font-size:clamp(34px,6.4vw,66px);line-height:1.1;letter-spacing:-.03em}h1 em{
 .tabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .tabs button{font:600 14px M,sans-serif;background:none;border:1px solid transparent;color:var(--mu);padding:10px 16px;border-radius:10px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--s);border-color:var(--line);color:var(--tx)}
-.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s);box-shadow:0 30px 80px rgba(0,0,0,.5)}.shot img{width:100%;aspect-ratio:1366/693;object-fit:cover}
+.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--s);box-shadow:0 30px 80px rgba(0,0,0,.5)}.shot img{width:100%;aspect-ratio:1365/720;object-fit:cover}
 section{padding-top:110px}h2{font-size:clamp(28px,4.4vw,44px);letter-spacing:-.025em;line-height:1.2;text-align:center}
 .sub{color:var(--mu);text-align:center;max-width:620px;margin:10px auto 42px}
 .kick{color:var(--sky);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
@@ -55,24 +55,26 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="#top"><img src="/simplelauncher/img/icon.png" alt="">SimpleLauncher</a>
+<header><div class="wrap"><a class="brand" href="#top"><img src="/simplelauncher/img/icon.png?v=650" alt="">SimpleLauncher</a>
 <nav><a href="#features">Features</a><a href="#mods">Mods</a><a href="#install">Install</a><a href="#faq">FAQ</a><a class="btn" href="#get">Download</a></nav></div></header>
 <main class="wrap" id="top">
-<div class="hero"><img class="logo" src="/simplelauncher/img/icon.png" alt="">
+<div class="hero"><img class="logo" src="/simplelauncher/img/icon.png?v=650" alt="">
 <h1>A fresh breeze for <em>your launcher.</em></h1>
 <p class="lead">Your versions, mods and playtime in one lightweight app for Windows and Linux.</p>
 <div class="dl" id="get"><a class="btn big" id="dl-win" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download for Windows</a><a class="btn big alt" id="dl-lin" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download for Linux</a></div>
-<p class="meta">Windows 10/11 64-bit · Debian and Ubuntu based Linux</p>
-<div class="show"><div class="shot"><img src="/simplelauncher/img/home.webp" width="1366" height="693" id="screen" alt="SimpleLauncher Home screen"></div><div class="tabs"><button type="button" aria-pressed="true" data-i="home">Home</button><button type="button" aria-pressed="false" data-i="versions">Versions</button><button type="button" aria-pressed="false" data-i="browse">Browse</button><button type="button" aria-pressed="false" data-i="stats">Stats</button><button type="button" aria-pressed="false" data-i="settings">Settings</button></div></div></div>
-<section id="features"><h2>Everything in its place</h2><p class="sub">A clean interface with a top bar, big artwork and one Launch button.</p>
-<div class="feat "><div><span class="kick">Home</span><h3>Your character, front and center</h3><p>Turn your skin around, make it walk, wave or sneak, then press Launch.</p></div><div class="shot"><img src="/simplelauncher/img/home.webp" width="1366" height="693" loading="lazy" alt="Your character, front and center"></div></div>
-<div class="feat flip"><div><span class="kick">Versions</span><h3>Every version kept separate</h3><p>Each version and loader has its own mods and settings.</p></div><div class="shot"><img src="/simplelauncher/img/versions.webp" width="1366" height="693" loading="lazy" alt="Every version kept separate"></div></div>
-<div class="feat "><div><span class="kick">Stats</span><h3>See your playtime</h3><p>Total playtime, versions and installed mods at a glance.</p></div><div class="shot"><img src="/simplelauncher/img/stats.webp" width="1366" height="693" loading="lazy" alt="See your playtime"></div></div>
+<p class="meta">Version 1.16.6 · Windows 10/11 64-bit · Debian and Ubuntu based Linux</p>
+<div class="show"><div class="shot"><img src="/simplelauncher/img/home.webp" width="1366" height="693" id="screen" alt="SimpleLauncher Home screen"></div><div class="tabs"><button type="button" aria-pressed="true" data-i="home">Home</button><button type="button" aria-pressed="false" data-i="library">Library</button><button type="button" aria-pressed="false" data-i="mods">Mods</button><button type="button" aria-pressed="false" data-i="modpacks">Modpacks</button><button type="button" aria-pressed="false" data-i="resourcepacks">Resource packs</button><button type="button" aria-pressed="false" data-i="news">News</button></div></div></div>
+<section id="features"><h2>Everything in its place</h2><p class="sub">A slim side rail, big artwork and one Play button, inspired by the Modrinth and CurseForge launchers.</p>
+<div class="feat "><div><span class="kick">Home</span><h3>Everything one click away</h3><p>A big Play button, your instances and what's new, all on the Home screen.</p></div><div class="shot"><img src="/simplelauncher/img/home.webp" width="1365" height="720" loading="lazy" alt="SimpleLauncher Home screen with a big Play button"></div></div>
+<div class="feat flip"><div><span class="kick">Library</span><h3>Every instance kept separate</h3><p>Art tiles for each version and loader. Hover a tile and press Play, or filter by Fabric, Forge, NeoForge, Quilt and Vanilla.</p></div><div class="shot"><img src="/simplelauncher/img/library.webp" width="1365" height="720" loading="lazy" alt="Library with instance tiles"></div></div>
+<div class="feat "><div><span class="kick">Jump back in</span><h3>Pick up where you left off</h3><p>Your recent instances, playtime and the latest Minecraft release or snapshot, right under the Play button.</p></div><div class="shot"><img src="/simplelauncher/img/news.webp" width="1365" height="720" loading="lazy" alt="Jump back in row and news cards"></div></div>
 </section>
-<section id="mods"><h2>Mods without the hunt</h2><p class="sub">Browse Modrinth and CurseForge inside the launcher and install with one click.</p>
-<div class="shot"><img src="/simplelauncher/img/browse.webp" width="1366" height="693" loading="lazy" alt="Browse Mods screen"></div></section>
+<section id="mods"><h2>Mods without the hunt</h2><p class="sub">Browse Modrinth and CurseForge inside the launcher, with filters, sorting and one-click install.</p>
+<div class="shot"><img src="/simplelauncher/img/mods.webp" width="1365" height="720" loading="lazy" alt="Browse Mods with Modrinth and CurseForge filters"></div>
+<div class="feat" style="margin-top:56px"><div><span class="kick">Modpacks</span><h3>Install a whole pack</h3><p>Pick a CurseForge modpack and it becomes a new instance in your library.</p></div><div class="shot"><img src="/simplelauncher/img/modpacks.webp" width="1365" height="720" loading="lazy" alt="Browse modpacks"></div></div>
+<div class="feat flip"><div><span class="kick">Resource packs</span><h3>Change how Minecraft looks</h3><p>Search, sort and add resource packs to the instance you choose.</p></div><div class="shot"><img src="/simplelauncher/img/resourcepacks.webp" width="1365" height="720" loading="lazy" alt="Browse resource packs"></div></div></section>
 <section><h2>Built to stay simple</h2><p class="sub">The things you need, without digging for them.</p>
-<div class="grid"><div class="card"><h3>Pick your loader</h3><p>Vanilla, Fabric, Forge, NeoForge and Quilt.</p></div><div class="card"><h3>Your files stay</h3><p>Existing game files aren't overwritten.</p></div><div class="card"><h3>Bring your own game</h3><p>Add a version you already downloaded.</p></div><div class="card"><h3>Ely.by accounts</h3><p>Sign in and switch between accounts in Settings.</p></div><div class="card"><h3>Set your memory</h3><p>Choose the default RAM for your games.</p></div><div class="card"><h3>Proxy support</h3><p>Set an optional proxy for blocked networks.</p></div></div></section>
+<div class="grid"><div class="card"><h3>Pick your loader</h3><p>Vanilla, Fabric, Forge, NeoForge and Quilt.</p></div><div class="card"><h3>Your files stay</h3><p>Existing game files aren't overwritten.</p></div><div class="card"><h3>Bring your own game</h3><p>Add a version you already downloaded.</p></div><div class="card"><h3>Ely.by accounts</h3><p>Sign in and switch between accounts in Settings.</p></div><div class="card"><h3>Set your memory</h3><p>Choose the default RAM for your games.</p></div><div class="card"><h3>Proxy support</h3><p>Set an optional proxy for blocked networks.</p></div><div class="card"><h3>Rocket launch screen</h3><p>A pixel rocket counts down and lifts off while your game loads.</p></div><div class="card"><h3>Dark, fast interface</h3><p>A slim icon rail with back and forward buttons, like the big launchers.</p></div><div class="card"><h3>Modrinth and CurseForge</h3><p>Mods, modpacks and resource packs from both sites in one place.</p></div></div></section>
   <section id="install">
     <h2>Install in three steps</h2>
     <p class="sub">Pick your system.</p>
@@ -88,7 +90,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
       <li><h3>Download the file</h3><p>Use the Download button. The file usually lands in your Downloads folder.</p></li>
       <li><h3>Run the install command</h3><p>apt also installs what the launcher needs.</p>
         <div class="code"><code>cd ~/Downloads
-sudo apt install ./simplelauncher_1_8_0_all.deb</code><button class="copy" type="button">Copy</button></div></li>
+sudo apt install ./simplelauncher_1_16_6_all.deb</code><button class="copy" type="button">Copy</button></div></li>
       <li><h3>Open SimpleLauncher</h3><p>Find it in your app menu under Games, sign in with Ely.by and choose a version.</p></li>
     </ol>
     <p class="req">Needs Python 3.9 or newer, GTK 3 and WebKitGTK. Java for the game is downloaded when needed.</p>
