@@ -479,7 +479,7 @@ function vstart(){
  const V=window.XMM_VOICE;if(V){V.stop();V.unlock()}
  holding=true;vtext="";vtalk.classList.add("on");M2.set("listen",false);$("#vu").textContent="Listening…";$("#va").textContent="";vstat("Release to send");
  if(V&&V.canRecord){try{const me=ear=V.listen();me.ready.catch(e=>{if(ear!==me)return;ear=null;vfail(e&&/NotAllowed|Permission|Security/i.test(e.name||"")?"Allow the microphone in your browser settings.":"No microphone was found.")})}catch(e){ear=null;vfail("Couldn’t start the microphone.")}}
- else if(SR){rec=new SR();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=true;
+ else if(SR){rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=true;
   rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;vtext=t;$("#vu").textContent=t};
   rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed")vstat("Allow the microphone to talk.")};
   rec.onend=()=>{rec=null;vfinish()};try{rec.start()}catch(e){}}
@@ -490,7 +490,7 @@ function vstop(quiet){if(!holding)return;holding=false;vtalk.classList.remove("o
  if(rec){if(quiet){try{rec.onend=null;rec.abort()}catch(e){}rec=null}else try{rec.stop()}catch(e){}}}
 function vfinish(){holding=false;vtalk.classList.remove("on");const t=vtext.trim();if(!voiceOpen)return;
  if(!t){M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="I didn’t hear anything. Hold and talk.";return}
- $("#vu").textContent=t;vused=true;send(t,true,true)}
+ $("#vu").textContent=t;vused=true;try{window.XMM_V675&&XMM_V675.heard(t)}catch(e){}send(t,true,true)}
 vtalk.addEventListener("pointerdown",e=>{e.preventDefault();vtalk.setPointerCapture&&vtalk.setPointerCapture(e.pointerId);vstart()});
 ["pointerup","pointercancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));
 if(!window.PointerEvent){vtalk.addEventListener("touchstart",e=>{e.preventDefault();vstart()});["touchend","touchcancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));vtalk.addEventListener("mousedown",vstart);addEventListener("mouseup",()=>vstop())}
@@ -511,7 +511,7 @@ const sl=document.getElementById("sl"),wide=()=>matchMedia("(min-width:900px)").
 function renderSide(){if(!sl)return;const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">'+(tab=="code"?"No code projects yet. Describe what to build!":"No chats yet. Say hi!")+'</div>'}
 function applySC(){document.body.classList.toggle("sc",wide()&&!!ls.get(SCK,false))}
 function applyTab(){document.body.dataset.tab=tab;document.querySelectorAll("#stabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));const n=document.getElementById("snew");if(n)n.textContent=tab=="code"?"+ New project":"+ New chat";ta.placeholder=tab=="code"?"Describe what to build, or paste code":"Ask";renderSide()}
-function setTab(t){if(t==tab)return;tab=t;ls.set(TABK,tab);applyTab();const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);if(L[0])openChat(L[0].id);else{newChat();log.innerHTML="";welcome()}renderSide();ta.focus()}
+function setTab(t){if(t==tab)return;tab=t;ls.set(TABK,tab);applyTab();const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);if(L[0])openChat(L[0].id);else{newChat();log.innerHTML="";welcome()}renderSide();closeSide();ta.focus()}
 const openSide=()=>{renderSide();if(wide()){ls.set(SCK,false);applySC()}else document.body.classList.add("so")};
 const closeSide=()=>{if(wide()){ls.set(SCK,true);applySC()}else document.body.classList.remove("so")};
 const hideSide=()=>document.body.classList.remove("so");

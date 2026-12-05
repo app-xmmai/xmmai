@@ -3,10 +3,10 @@
 "use strict";
 var vo=document.getElementById("vo");if(!vo)return;
 var S=function(p,w){return '<svg viewBox="0 0 24 24" width="'+(w||26)+'" height="'+(w||26)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
-var ICO={plus:S('<path d="M12 5v14M5 12h14"/>',34),kb:S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14.5h5"/>',30),mic:S('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',30),x:S('<path d="M6 6l12 12M18 6L6 18"/>',34),set:S('<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M10 7h10M4 17h10"/>',26)};
+var ICO={plus:S('<path d="M12 5v14M5 12h14"/>',34),kb:S('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14.5h5"/>',30),mic:S('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',30),x:S('<path d="M6 6l12 12M18 6L6 18"/>',34),spk:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>',26),spkoff:S('<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',26)};
 var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
-var time=el("div","v6t","0:00"),pill=el("div","v6p"),cc=el("button",null,'<span class="v6cc">CC</span>'),st=el("button",null,ICO.set);
-cc.setAttribute("aria-label","Captions");st.setAttribute("aria-label","Sound on/off");st.title="Sound on/off";
+var time=el("div","v6t","0:00"),pill=el("div","v6p"),cc=el("button",null,'<span class="v6cc">CC</span>'),st=el("button",null,ICO.spk);
+cc.setAttribute("aria-label","Captions");st.id="v6snd";
 pill.append(cc,st);
 var bars=el("div","v6b"),B=[];for(var i=0;i<7;i++){var b=document.createElement("i");bars.appendChild(b);B.push(b)}
 var bar=el("div","v6bar"),plus=el("button","v6c",ICO.plus),mid=el("div","v6pill"),kb=el("button",null,ICO.kb),talk=document.getElementById("vtalk"),back=document.getElementById("vback");
@@ -18,8 +18,10 @@ vo.append(time,pill,bars,bar);
 plus.onclick=function(){var f=document.getElementById("fi");if(f)f.click()};
 kb.onclick=function(){back.click()};              /* closes voice and puts the cursor in the chat box */
 cc.onclick=function(){vo.classList.toggle("nocc");cc.classList.toggle("off",vo.classList.contains("nocc"))};
-st.onclick=function(){var s=document.getElementById("vsnd");if(s)s.click();var on=/on/.test(s&&s.textContent);st.classList.toggle("off",!on)};
-var vs=document.getElementById("vsnd");if(vs)st.classList.toggle("off",!/on/.test(vs.textContent));
+var vs=document.getElementById("vsnd");
+function paintSnd(){var on=!vs||/on/.test(vs.textContent);st.innerHTML=on?ICO.spk:ICO.spkoff;st.classList.toggle("off",!on);st.setAttribute("aria-pressed",String(!on));var l=on?"Mute AI voice":"Unmute AI voice";st.setAttribute("aria-label",l);st.title=l}
+st.onclick=function(){window.__xmmAutoMuted=false;if(vs)vs.click();paintSnd()};
+if(vs){paintSnd();new MutationObserver(paintSnd).observe(vs,{childList:true,characterData:true,subtree:true})}
 var vst=document.getElementById("vst");if(vst&&(!vst.textContent||matchMedia("(hover:none)").matches))vst.textContent="Hold the mic to talk";
 /* timer + animation run only while voice is open */
 var t0=0,raf=0,lastVa=0,va=document.getElementById("va");

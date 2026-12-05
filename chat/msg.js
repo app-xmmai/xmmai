@@ -1,4 +1,4 @@
-/* v672 message menu. Phone: tap or hold a message. PC: right-click (or the ⋯ button). Yours: Edit + Copy. AI: Copy. */
+/* v672 message menu. Phone: tap or hold a message. PC: right-click. Yours: Edit + Copy. AI: Copy. */
 (function(){
 "use strict";
 var d=document,log=d.getElementById("log");if(!log)return;
@@ -36,13 +36,8 @@ log.addEventListener("touchmove",function(e){if(!start)return;var p=e.touches[0]
 ["touchend","touchcancel"].forEach(function(t){log.addEventListener(t,function(){lastTouch=Date.now();cancel()},{passive:true})});
 /* tap on a phone */
 log.addEventListener("click",function(e){var r=row(e.target);if(!r||own(e.target)||Date.now()-lastTouch>800||Date.now()-openedAt<700)return;e.stopPropagation();open(r,e.clientX,e.clientY)});
-/* ⋯ button for mouse users */
-var more=d.createElement("button");more.type="button";more.id="mmore";more.textContent="⋯";more.setAttribute("aria-label","Message menu");more.hidden=true;d.body.appendChild(more);var over=null;
-log.addEventListener("mouseover",function(e){if(Date.now()-lastTouch<1500)return;var r=row(e.target);if(!r)return;over=r;var b=r.getBoundingClientRect();more.hidden=false;
- more.style.top=Math.max(8,Math.min(b.top,innerHeight-40))+"px";more.style.left=Math.max(8,Math.min(innerWidth-40,r.classList.contains("u")?b.left-38:b.right-32))+"px"});
-more.onclick=function(e){e.stopPropagation();if(over&&over.isConnected){var b=more.getBoundingClientRect();open(over,b.left,b.bottom);openedAt=0}};
-log.addEventListener("scroll",function(){more.hidden=true;close();cancel()},{passive:true});
-["pointerdown","touchstart"].forEach(function(t){d.addEventListener(t,function(e){if(menu&&!menu.contains(e.target)&&Date.now()-openedAt>350&&e.target!==more)close()},{capture:true,passive:true})});
+log.addEventListener("scroll",function(){close();cancel()},{passive:true});
+["pointerdown","touchstart"].forEach(function(t){d.addEventListener(t,function(e){if(menu&&!menu.contains(e.target)&&Date.now()-openedAt>350)close()},{capture:true,passive:true})});
 d.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 addEventListener("resize",close);
 })();

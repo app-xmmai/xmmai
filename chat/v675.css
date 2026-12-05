@@ -1,0 +1,66 @@
+/* XMM AI v675. Loaded last. Bubble pop-ups, login redesign, composer buttons pinned to the bottom, smooth "Thinking" text. */
+:root{--xb-bg:#2a2a2e;--xb-tx:#f4f4f5;--xb-ln:rgba(255,255,255,.14)}
+@media(prefers-color-scheme:light){:root{--xb-bg:#fff;--xb-tx:#111;--xb-ln:rgba(0,0,0,.12)}}
+
+/* ---------- chat-bubble pop-up (Think + voice) ---------- */
+.xb{position:fixed;z-index:2147483001;left:0;top:0;display:flex;align-items:center;gap:6px;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:9px 8px 9px 14px;border-radius:16px;background:var(--xb-bg);color:var(--xb-tx);border:1px solid var(--xb-ln);box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1.35 -apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;opacity:0;transform:translateY(var(--xb-from,6px)) scale(.96);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.9,.3,1);will-change:opacity,transform}
+.xb.show{opacity:1;transform:none}
+.xb .xt{flex:1;min-width:0}
+.xb .xx{flex:none;width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;opacity:.6;cursor:pointer;transition:opacity .15s,background .15s}
+.xb .xx:hover{opacity:1;background:rgba(127,127,127,.2)}
+.xb .xx svg{width:12px;height:12px}
+.xb::after{content:"";position:absolute;width:10px;height:10px;background:var(--xb-bg);border:1px solid var(--xb-ln);transform:rotate(45deg)}
+.xb[data-side=top]::after{bottom:-6px;left:var(--ax,50%);margin-left:-5px;border-top:0;border-left:0}
+.xb[data-side=bottom]::after{top:-6px;left:var(--ax,50%);margin-left:-5px;border-bottom:0;border-right:0}
+.xb[data-side=left]::after{right:-6px;top:var(--ay,50%);margin-top:-5px;border-bottom:0;border-left:0}
+.xb[data-side=bottom]{--xb-from:-6px}
+@media(prefers-reduced-motion:reduce){.xb{transition:opacity .01s}}
+
+/* ---------- composer: buttons stay at the bottom when the prompt gets tall ---------- */
+html body #in{align-items:flex-end!important;border-radius:28px!important}
+html body #in #ta{margin:0 0 8px!important;align-self:flex-end}
+html body #in :is(#plus,#thk,#vbtn,#go){align-self:flex-end;flex:none}
+
+/* ---------- Thinking label: one smooth shimmer, no emoji ---------- */
+details.th summary{list-style:none}
+details.th summary::-webkit-details-marker{display:none}
+details.th .thl{display:inline-block;background:linear-gradient(90deg,var(--dim,#8f8d86) 0%,var(--dim,#8f8d86) 35%,var(--tx7,#fff) 50%,var(--dim,#8f8d86) 65%,var(--dim,#8f8d86) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:xth 2.2s linear infinite;animation-delay:var(--ph,0s)}
+@keyframes xth{from{background-position:125% 0}to{background-position:-125% 0}}
+details.th{transition:border-color .3s ease,background .3s ease}
+@media(prefers-reduced-motion:reduce){details.th .thl{animation:none;-webkit-text-fill-color:currentColor;color:var(--dim)}}
+
+/* ---------- voice screen: mute button ---------- */
+html body #vo .v6p button#v6snd{transition:opacity .2s ease,background .2s ease}
+html body #vo .v6p button#v6snd:hover{background:rgba(255,255,255,.08)}
+html body #vo .v6p button#v6snd svg{transition:transform .2s cubic-bezier(.2,.9,.3,1)}
+html body #vo .v6p button#v6snd:active svg{transform:scale(.88)}
+
+/* ---------- login redesign ---------- */
+html body #lg#lg{background:radial-gradient(900px 420px at 50% -8%,rgba(127,127,127,.16),transparent 70%),var(--bg7)!important;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))!important;align-items:center}
+html body #lg#lg .lgc{position:relative;width:min(100%,400px)!important;box-sizing:border-box;padding:30px 24px 22px!important;gap:0!important;background:rgba(127,127,127,.07)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(0,0,0,.28)!important;display:flex;flex-direction:column;text-align:left;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);max-height:calc(var(--app-h,100dvh) - 24px);overflow-y:auto}
+html body #lg#lg .lgc>img.appico{display:block!important;width:60px!important;height:60px!important;margin:0 auto 14px!important;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+html body #lg#lg h2{margin:0;text-align:center;font:650 23px/1.2 var(--sf,system-ui);letter-spacing:-.02em;color:var(--tx7)}
+html body #lg#lg .lgs{margin:6px 0 18px;text-align:center;font-size:14px;color:var(--dim)}
+html body #lg#lg .lgc #lgth{order:-1;align-self:flex-end;width:auto;margin:0 0 6px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;position:static}
+html body #lg#lg .lgc #lgth button{flex:none;min-height:28px;padding:4px 11px!important;font:600 12px var(--sf,system-ui);border-radius:999px!important}
+html body #lg#lg .lgc>label,html body #lg#lg .lgk label{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:.01em}
+html body #lg#lg .lgc :is(input,select){height:46px;padding:0 14px;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:12px!important;background:rgba(127,127,127,.08)!important;color:var(--tx7);font:500 15px var(--sf,system-ui);outline:0!important;box-shadow:none!important;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+html body #lg#lg .lgc :is(input,select):focus,html body #lg#lg .lgc :is(input,select):focus-visible{border-color:var(--tx7)!important;box-shadow:0 0 0 3px rgba(127,127,127,.22)!important;outline:0!important}
+html body #lg#lg .lgo{display:flex;flex-direction:column;gap:8px;margin:2px 0 16px}
+html body #lg#lg .lgc .lgo button{position:relative;display:block;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px 12px 44px!important;border-radius:14px!important;background:rgba(127,127,127,.07)!important;border:1px solid var(--line)!important;color:var(--tx7)!important;box-shadow:none!important;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+html body #lg#lg .lgc .lgo button::before{content:"";position:absolute;left:15px;top:50%;width:16px;height:16px;margin-top:-8px;box-sizing:border-box;border:2px solid var(--dim);border-radius:50%;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+html body #lg#lg .lgc .lgo button.on{border-color:var(--tx7)!important;background:rgba(127,127,127,.13)!important}
+html body #lg#lg .lgc .lgo button.on::before{border-color:var(--tx7);background:var(--tx7);box-shadow:inset 0 0 0 3px var(--bg7)}
+html body #lg#lg .lgc .lgo button b{display:block;font:600 15px var(--sf,system-ui);color:var(--tx7)!important}
+html body #lg#lg .lgc .lgo button small{display:block;margin-top:2px;font:400 12.5px/1.35 var(--sf,system-ui);color:var(--dim)!important}
+html body #lg#lg .lgk{margin:0 0 4px}
+html body #lg#lg .lger{min-height:0;margin:0 0 10px;font-size:13px;color:var(--er,#e5766b)}
+html body #lg#lg .lger:empty{display:none}
+html body #lg#lg .lgc button.lgg{width:100%;height:48px;padding:0 18px!important;border:0!important;border-radius:14px!important;background:var(--tx7)!important;color:var(--bg7)!important;font:650 15px var(--sf,system-ui);box-shadow:none!important;cursor:pointer;transition:transform .15s ease,opacity .15s ease}
+html body #lg#lg .lgc button.lgg *{color:inherit!important}
+html body #lg#lg .lgc button.lgg:hover{opacity:.92}
+html body #lg#lg .lgc button.lgg:active{transform:scale(.985)}
+html body #lg#lg .lgc button.lgi{display:block;margin:14px auto 0;padding:6px 10px!important;background:transparent!important;border:0!important;color:var(--dim)!important;font:500 13px var(--sf,system-ui);text-decoration:none;cursor:pointer}
+html body #lg#lg .lgc button.lgi:hover{color:var(--tx7)!important}
+html body #lg#lg .lgx{top:calc(14px + env(safe-area-inset-top,0px));right:16px}
+@media(max-width:420px){html body #lg#lg .lgc{padding:26px 18px 18px!important;border-radius:22px!important}}

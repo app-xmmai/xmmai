@@ -44,11 +44,11 @@ var thk=document.createElement("button");thk.id="thk";thk.type="button";thk.titl
 thk.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.4 1 2.5h6c0-1.1.3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Think</span>';
 var chipEl=$("#mchip");if(chipEl)IN.insertBefore(thk,chipEl);else IN.insertBefore(thk,go);
 function paintThink(){thk.classList.toggle("on",think);thk.setAttribute("aria-pressed",think)}
-X.toggleThink=function(){think=!think;ls.set("xmm618.think",think);paintThink();T.say(think?"💭 Think is on. I will reason longer before I answer.":"Think is off.","dim")};
+X.toggleThink=function(){think=!think;ls.set("xmm618.think",think);paintThink();if(think&&window.XMM_V675)XMM_V675.bubble(thk,"I will think harder",{side:"top",ms:1200,key:"think"});else if(window.XMM_V675)XMM_V675.hide("think")};
 thk.onclick=function(){X.toggleThink();ta.focus()};paintThink();
 var th=null,tStart=0;
 X.raw=function(fl){if(!think)return;var m=fl.match(/<think>([\s\S]*?)(<\/think>|$)/);if(!m)return;if(!tStart)tStart=Date.now();if(!th||!th.done)th={t:m[1].trim(),done:m[2]!=="",s:Math.max(1,Math.round((Date.now()-tStart)/1000))}};
-function thHtml(){return th&&th.t?'<details class="th"><summary>💭 '+(th.done?"Thought for "+th.s+"s":"Thinking…")+'</summary><div>'+esc(th.t)+"</div></details>":""}
+function thHtml(){if(!(th&&th.t))return"";var ph="-"+((Date.now()%1800)/1000).toFixed(2)+"s";return'<details class="th'+(th.done?" done":"")+'" style="--ph:'+ph+'"><summary>'+(th.done?"Thought for "+th.s+"s":'<span class="thl">Thinking</span>')+'</summary><div>'+esc(th.t)+"</div></details>"}
 X.endMsg=function(){th=null;tStart=0};
 
 /* ================= system prompt additions ================= */
