@@ -3,15 +3,16 @@
 "use strict";
 try{
  var ua=navigator.userAgent||"",mm=function(q){try{return matchMedia(q).matches}catch(e){return false}};
- var standalone=navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)");
+ var wrap=/XMMAI-Desktop/.test(ua)||!!window.xmmDesktop||/; wv\)/.test(ua)||(document.referrer||"").indexOf("android-app://")===0;
+ var standalone=wrap||navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)");
  var has=new URLSearchParams(location.search).get("ico")==="5",K="xmm.ico5",ok=false;
  try{ok=localStorage.getItem(K)==="1"}catch(e){}
  if(!standalone){
   /* in a browser tab: put the marker in the address so Add to Home Screen (iOS) saves it */
   if(!has){var u=new URL(location.href);u.searchParams.set("ico","5");history.replaceState(null,"",u.pathname+u.search+u.hash)}
   return}
- if(has){try{localStorage.setItem(K,"1")}catch(e){}return}
- if(ok)return;
+ if(has&&!wrap){try{localStorage.setItem(K,"1")}catch(e){}return}
+ if(ok&&!wrap)return;
  function show(){
   if(document.getElementById("oldapp"))return;
   var d=document.createElement("div");d.id="oldapp";

@@ -30,9 +30,9 @@ function art(c,g){
  raf=requestAnimationFrame(frame)}
 function build(now){
 var g=document.createElement("div");g.id="xg";
-g.innerHTML='<div class="s s1"><img src="icon.svg?v=658" alt=""></div><div class="s s2"><div class="sp"></div></div>'+
+g.innerHTML='<div class="s s1"><img src="icon.svg?v=659" alt=""></div><div class="s s2"><div class="sp"></div></div>'+
 '<div class="s s3"><div class="art"><canvas></canvas></div><div class="fm"><form class="fi" autocomplete="off">'+
-'<div class="wm"><img src="icon.svg?v=658" alt="">XMM AI</div>'+
+'<div class="wm"><img src="icon.svg?v=659" alt="">XMM AI</div>'+
 '<input type="text" id="xgU" placeholder="Username" maxlength="24" autocapitalize="off" spellcheck="false" enterkeyhint="go">'+
 '<button class="go" type="submit" disabled>Sign in</button>'+
 '<div class="tm">By continuing you agree to the <a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy</a></div></form></div></div>';
