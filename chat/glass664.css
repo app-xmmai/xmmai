@@ -162,3 +162,20 @@ html body .cb pre{padding:14px 16px!important;font-size:13.5px!important}
 }
 html body #log .u,html body #log>.u{margin:0 0 16px auto!important;float:none}
 html body #log .u+.a,html body #log .u{clear:both}
+/* ---------- v665 fixes ---------- */
+/* background lives on the canvas layer itself so nothing can paint over it */
+#dots660{opacity:1!important;background:radial-gradient(60% 45% at 12% 8%,rgba(255,130,90,.26),transparent 70%),radial-gradient(55% 50% at 92% 88%,rgba(86,110,255,.30),transparent 70%),radial-gradient(40% 35% at 70% 20%,rgba(190,90,255,.14),transparent 70%),#08080d}
+html body{background:transparent!important}
+/* composer text box: no inner box/ring, ever */
+html body #in #ta,html body #in #ta:focus,html body #in #ta:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:0 6px!important}
+html body :is(input,select,textarea):not(#ta):focus{border-color:rgba(255,160,120,.7)!important;box-shadow:0 0 0 4px rgba(255,138,91,.16)!important}
+html body #in:focus-within{box-shadow:var(--gl-hi),var(--gl-sh),0 0 0 3px rgba(255,138,91,.14)!important}
+/* user bubble: never wraps letter by letter */
+html body #log .u{display:block!important;width:max-content!important;min-width:44px;max-width:min(86%,640px)!important;box-sizing:border-box}
+html body #log .u>div{white-space:pre-wrap!important;word-break:normal!important;overflow-wrap:anywhere;min-width:0;width:auto!important;display:block}
+/* desktop with the sidebar collapsed: just two floating buttons, no wide empty bar */
+@media(min-width:900px){html body.sc #top{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:absolute;left:0;right:0;top:0;margin:14px 16px 0!important}}
+html body #in #plus{border:1px solid var(--glb)!important}
+@media(prefers-color-scheme:light){#dots660{background:radial-gradient(60% 45% at 12% 8%,rgba(255,150,110,.35),transparent 70%),radial-gradient(55% 50% at 92% 88%,rgba(110,140,255,.35),transparent 70%),#eef0f7}}
+html body #log>.u>div,html body #log .u>div{max-width:none!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
+html body #log>.u{justify-content:flex-start!important;padding:10px 16px!important;background:rgba(255,138,91,.16)!important;margin-left:auto!important}
