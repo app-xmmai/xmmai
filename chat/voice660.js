@@ -29,7 +29,7 @@ function mix(a,b,k){return"rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a
 function frame(now){
  if(vo.style.display==="none"||!vo.style.display){raf=0;return}
  var s=Math.floor((now-t0)/1000);time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
- var t=now/1000,listening=talk.classList.contains("on"),speaking=(window.speechSynthesis&&speechSynthesis.speaking)||now-lastVa<1400;
+ var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||now-lastVa<1400;
  var amp=listening?.95:speaking?.8:.22;
  for(var i=0;i<7;i++){
   var w=(Math.sin(t*(listening?7:speaking?5:2)-i*.9)+1)/2,n=listening?Math.random()*.35:0;

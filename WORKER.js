@@ -41,12 +41,24 @@ export default {
       if (!K) return json(request, 500, { error: { message: "GROQ_API_KEY missing on Worker" } });
       const inc = await request.formData();
       const fd = new FormData();
-      fd.append("file", inc.get("file"), "a.webm");
+      const f = inc.get("file");
+      fd.append("file", f, (f && f.name) || "a.webm");
       fd.append("model", "whisper-large-v3-turbo");
       const lg = inc.get("language"); if (lg) fd.append("language", lg);
       const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + K }, body: fd });
       const h = new Headers(cors(request)); h.set("Content-Type", "application/json");
       return new Response(await r.text(), { status: r.status, headers: h });
+    }
+
+    // Text to speech backup: free online voice, used when the browser has no voice for the language
+    if (new URL(request.url).pathname === "/tts" && request.method === "GET") {
+      const u = new URL(request.url);
+      const q = (u.searchParams.get("q") || "").slice(0, 200);
+      const tl = (u.searchParams.get("tl") || "en").replace(/[^a-zA-Z-]/g, "").slice(0, 10);
+      if (!q) return json(request, 400, { error: "No text" });
+      const r = await fetch("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(q), { headers: { "User-Agent": "Mozilla/5.0" } });
+      if (!r.ok) return json(request, 502, { error: "Voice server said " + r.status });
+      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
     }
 
     // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)

@@ -158,7 +158,9 @@ function login(first){return new Promise(res=>{
 
 /* ---------- chats ---------- */
 function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[],tb:tab};ls.set(K.cur,cur.id);return cur}
-function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");const ct=c.tb=="code"?"code":"chat";if(ct!=tab){tab=ct;ls.set(TABK,tab);try{applyTab()}catch(e){}}cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");c.m.forEach(m=>m.role=="user"?userRow(m.content):asstRow(m.content));stick=true;bottom(true)}
+function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");const ct=c.tb=="code"?"code":"chat";if(ct!=tab){tab=ct;ls.set(TABK,tab);try{applyTab()}catch(e){}}cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");drawMsgs();stick=true;bottom(true)}
+function drawMsgs(){cur.m.forEach(m=>{(m.role=="user"?userRow(m.content):asstRow(m.content))._m=m})}
+function editMsg(m,text,pre){if(busy)return;const i=cur?cur.m.indexOf(m):-1;if(i>=0){cur.m.splice(i);persist();log.innerHTML="";drawMsgs()}stick=true;send((pre||"")+text)}
 const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
 const mdx=t=>{try{if(window.XMM_X&&XMM_X.render)return XMM_X.render(t,md)}catch(e){}return md(t)};
 function asstRow(t){const d=el("a",'<span class="dot">●</span><div class="body"></div>');d.lastChild.innerHTML=mdx(t);return d}
@@ -316,8 +318,8 @@ async function send(text,quiet,V){
  /* follow-up questions about the last picture send it again */
  if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot)\b|عکس|تصویر/i.test(text))liveImgs=lastImg.d;
  if(!liveImgs.length)liveImgs=null;
- if(!quiet)userRow(text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):""));
- cur.m.push({role:"user",content:full});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
+ const urow=quiet?null:userRow(text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):""));
+ cur.m.push({role:"user",content:full});if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
  const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
@@ -330,12 +332,12 @@ async function send(text,quiet,V){
   const[clean,facts]=takeMem(out);out=clean||(facts.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
   if(!row){sp.style.display="none";row=mkRow()}row.lastChild.innerHTML=(V?md:mdx)(out);
-  cur.m.push({role:"assistant",content:out});persist();facts.forEach(remember);
+  cur.m.push({role:"assistant",content:out});if(!V&&row)row._m=cur.m[cur.m.length-1];persist();facts.forEach(remember);
   if(!V&&window.XMM_X&&XMM_X.after)followUp=await XMM_X.after(out);
   if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
   let[mx,hg]=mood(out);if((mx=="neutral"||mx=="curious")&&um!=="neutral")mx=um;feel(mx,hg||hard);(V?M2:M1).jump(mx=="wow"||mx=="happy");
   if(!V)setTimeout(()=>{if(!busy)feel("neutral",false)},6000);
-  if(V&&vsound&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(out.replace(/```[\s\S]*?```/g,""))) }}
+  if(V&&vsound&&voiceOpen&&window.XMM_VOICE)XMM_VOICE.speak(out)}
  catch(e){
   if(ac.signal.aborted){if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
   else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";if(auth.type!="own"&&/no free server/i.test(m))m="Server overloaded, try again in a minute.";
@@ -463,31 +465,35 @@ addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length){e.pr
 ta.addEventListener("paste",e=>{const f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();[...f].forEach(addFile)}});
 /* ---------- /voice ---------- */
 const vo=$("#vo"),vtalk=$("#vtalk"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let vsound=ls.get("xmm5.vsound",false),holding=false,rec=null,mr=null,vtext="",vused=false;
+let vsound=ls.get("xmm5.vsound",true),holding=false,rec=null,mr=null,vtext="",vused=false;
 const vs=$("#vsnd");const vsDraw=()=>vs.textContent="Sound: "+(vsound?"on":"off");vsDraw();
-vs.onclick=()=>{vsound=!vsound;ls.set("xmm5.vsound",vsound);vsDraw();if(!vsound&&window.speechSynthesis)speechSynthesis.cancel()};
-function voiceOn(){if(!auth)return;voiceOpen=true;vused=false;vo.style.display="flex";mas.style.display="none";ta.blur();M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="Hold the button and talk.";vstat("")}
-function voiceOff(){voiceOpen=false;vstop(true);if(window.speechSynthesis)speechSynthesis.cancel();vo.style.display="none";mas.style.display="";M1.set("neutral",false);if(busy)busy.abort();if(vused&&cur&&chats.includes(cur))openChat(cur.id);ta.focus()}
+vs.onclick=()=>{vsound=!vsound;ls.set("xmm5.vsound",vsound);vsDraw();if(!vsound&&window.XMM_VOICE)XMM_VOICE.stop()};
+function voiceOn(){if(!auth)return;voiceOpen=true;vused=false;vo.style.display="flex";mas.style.display="none";window.XMM_VOICE&&XMM_VOICE.unlock();ta.blur();M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="Hold the button and talk.";vstat("")}
+function voiceOff(){voiceOpen=false;vstop(true);window.XMM_VOICE&&XMM_VOICE.stop();vo.style.display="none";mas.style.display="";M1.set("neutral",false);if(busy)busy.abort();if(vused&&cur&&chats.includes(cur))openChat(cur.id);ta.focus()}
 $("#vback").onclick=voiceOff;
 const vstat=t=>$("#vst").textContent=t;
+let ear=null;
+function vfail(t){holding=false;vtalk.classList.remove("on");vstat(t);$("#vu").textContent="";M2.set("sad",false)}
 function vstart(){
  if(holding||!voiceOpen)return;if(busy){vstat("Wait, I’m still answering…");return}
- holding=true;vtext="";vtalk.classList.add("on");M2.set("listen",false);$("#vu").textContent="Listening…";$("#va").textContent="";if(window.speechSynthesis)speechSynthesis.cancel();
- if(SR){rec=new SR();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=true;
-  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;vtext=t;$("#vu").textContent=t};
+ const V=window.XMM_VOICE;if(V){V.stop();V.unlock()}
+ holding=true;vtext="";vtalk.classList.add("on");M2.set("listen",false);$("#vu").textContent="Listening…";$("#va").textContent="";vstat("Release to send");
+ if(V&&V.canRecord){try{const me=ear=V.listen();me.ready.catch(e=>{if(ear!==me)return;ear=null;vfail(e&&/NotAllowed|Permission|Security/i.test(e.name||"")?"Allow the microphone in your browser settings.":"No microphone was found.")})}catch(e){ear=null;vfail("Couldn’t start the microphone.")}}
+ else if(SR){rec=new SR();rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;vtext=t;$("#vu").textContent=t};
   rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed")vstat("Allow the microphone to talk.")};
-  rec.onend=()=>{rec=null;vfinish()};try{rec.start()}catch{}}
- else if(navigator.mediaDevices&&window.MediaRecorder){
-  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(!holding){st.getTracks().forEach(t=>t.stop());return}const ch=[];mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);
-   mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());mr=null;$("#vu").textContent="…";try{const fd=new FormData();fd.append("file",new Blob(ch,{type:"audio/webm"}),"a.webm");const base=String(CFG.GROQ_PROXY||"").replace(/\/+$/,"");const r=await fetch(base+"/stt",{method:"POST",body:fd});const j=await r.json();vtext=(j.text||"").trim()}catch{vtext=""}vfinish()};mr.start()}).catch(()=>{holding=false;vtalk.classList.remove("on");vstat("Allow the microphone to talk.");M2.set("sad",false)})}
- else{holding=false;vtalk.classList.remove("on");vstat("This browser can’t hear you. Try Chrome or Safari.");M2.set("sad",false)}}
-function vstop(quiet){if(!holding)return;holding=false;vtalk.classList.remove("on");if(quiet){try{rec&&(rec.onend=null,rec.abort())}catch{}rec=null;try{mr&&mr.state!="inactive"&&(mr.onstop=null,mr.stop())}catch{}mr=null;return}
- if(rec)try{rec.stop()}catch{}else if(mr&&mr.state!="inactive")mr.stop()}
+  rec.onend=()=>{rec=null;vfinish()};try{rec.start()}catch(e){}}
+ else vfail("This browser can’t use the microphone. On iPhone, open app.xmm-ai.com in Safari.")}
+function vstop(quiet){if(!holding)return;holding=false;vtalk.classList.remove("on");
+ if(ear){const me=ear;ear=null;if(quiet)return me.cancel();$("#vu").textContent="…";vstat("Listening to what you said…");
+  me.stop().then(t=>{vtext=t;vstat("Hold the mic to talk");vfinish()},e=>vfail("Couldn’t transcribe: "+(e.message||"no connection")));return}
+ if(rec){if(quiet){try{rec.onend=null;rec.abort()}catch(e){}rec=null}else try{rec.stop()}catch(e){}}}
 function vfinish(){holding=false;vtalk.classList.remove("on");const t=vtext.trim();if(!voiceOpen)return;
  if(!t){M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="I didn’t hear anything. Hold and talk.";return}
  $("#vu").textContent=t;vused=true;send(t,true,true)}
 vtalk.addEventListener("pointerdown",e=>{e.preventDefault();vtalk.setPointerCapture&&vtalk.setPointerCapture(e.pointerId);vstart()});
 ["pointerup","pointercancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));
+if(!window.PointerEvent){vtalk.addEventListener("touchstart",e=>{e.preventDefault();vstart()});["touchend","touchcancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));vtalk.addEventListener("mousedown",vstart);addEventListener("mouseup",()=>vstop())}
 vtalk.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("keydown",e=>{if(!voiceOpen)return;if(e.key=="Escape"){e.preventDefault();voiceOff()}else if(e.code=="Space"&&!e.repeat){e.preventDefault();vstart()}});
 document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDefault();vstop()}});
@@ -537,7 +543,7 @@ function zipBlob(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(l
 function dlZip(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const a=document.createElement("a"),u=URL.createObjectURL(zipBlob(F));a.href=u;a.download=((cur&&cur.name||"project").replace(/[^\w.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"project")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("✓ Downloaded "+F.length+" file"+(F.length>1?"s":"")+" as a .zip","ok")}
 function showFiles(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const d=el("row");d.innerHTML='<span class="or">Files in this chat ('+F.length+')</span>\n'+F.map(f=>esc(f.name)+' <span class="dim">'+(f.text.length<1024?f.text.length+" B":(f.text.length/1024).toFixed(1)+" KB")+"</span>").join("\n")+'\n<button type="button" class="zipb">Download .zip</button>';d.querySelector(".zipb").addEventListener("click",dlZip)}
 applySC();applyTab();
-window.XMM_T={ta,log,go,mas,M1,M2,el,say,esc,md,send:(t,q)=>send(t,q),command,persist,bottom,feel,voiceOn,get cur(){return cur},get busy(){return !!busy},get pending(){return pending.length},get tab(){return tab},ls};
+window.XMM_T={edit:editMsg,ta,log,go,mas,M1,M2,el,say,esc,md,send:(t,q)=>send(t,q),command,persist,bottom,feel,voiceOn,get cur(){return cur},get busy(){return !!busy},get pending(){return pending.length},get tab(){return tab},ls};
 renderSide();
 boot();
 })();
