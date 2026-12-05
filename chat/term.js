@@ -130,7 +130,7 @@ function showInstall(){
  say("Installing is optional. Let’s keep going.")}
 function login(first){return new Promise(res=>{
  const o=document.createElement("div");o.id="lg";
- o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+ICO+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI in your terminal. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
+ o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+ICO+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
  document.body.appendChild(o);
  const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
  let t=auth&&auth.type=="own"?"own":"free";
@@ -178,7 +178,7 @@ function showModels(L,t){
  const d=el("box");d.style.display="block";d.innerHTML='<h4>'+(t||"Models")+'</h4><div style="padding:16px 20px">'+L.map(n=>'<div class="it" data-m="'+esc(n)+'"><span style="width:2ch;color:var(--or)">'+(n==curModel()?"●":"")+"</span><b>"+esc(n)+'</b><span style="margin-left:auto;width:auto">'+esc((MODELS.find(x=>x[0]==n)||[])[1]||"")+"</span></div>").join("")+'<div class="dim" style="margin-top:8px">Tap one, or type /model sun'+(auth&&auth.type=="own"?"<br>These also work with your own API key (it runs on: "+esc(auth.model)+"). Change that with /login.":"")+'</div></div>';
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)command("/model "+i.dataset.m)})}
 /* ---------- commands ---------- */
-const CMDS=[["/mcp","connect, list or delete MCP servers"],["/think","turn Think mode on or off",1],["/quiz","quiz me on a topic"],["/fix","fix bugs in the code above",1],["/explain","explain the code above",1],["/review","code review with fixes",1],["/tests","write tests for the code",1],["/refactor","clean up the code",1],["/optimize","make the code faster",1],["/docs","add docs and comments",1],["/convert","convert code to another language"],["/files","list this chat's code files",1],["/zip","download all code files as .zip",1],["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/model","pick the AI: engine, sun or galaxy"],["/export","download this chat",1],["/help","show all commands",1]];
+const CMDS=[["/mcp","connect, list or delete MCP servers"],["/think","turn Think mode on or off",1],["/quiz","quiz me on a topic"],["/fix","fix bugs in the code above",1],["/explain","explain the code above",1],["/review","code review with fixes",1],["/tests","write tests for the code",1],["/refactor","clean up the code",1],["/optimize","make the code faster",1],["/docs","add docs and comments",1],["/convert","convert code to another language"],["/files","list this chat's code files",1],["/zip","download all code files as .zip",1],["/memory","show, add or delete saved memory"],["/voice","talk with your voice",1],["/image","make a picture (or just ask: draw a cat)"],["/rename","rename this chat"],["/delete","delete a chat"],["/clear","clear the screen",1],["/continue","keep writing",1],["/retry","answer again",1],["/copy","copy last answer",1],["/short","tiny answers",1],["/long","longer answers",1],["/login","switch account or API key",1],["/logout","log out and remove my key",1],["/export","download this chat",1],["/help","show all commands",1]];
 async function command(line){
  const [c,...r]=line.trim().split(/\s+/),arg=r.join(" ");
  const cc=CODECMD[c];if(cc){if(c=="/convert"&&!arg)return say("Usage: /convert python (or any language)","er");return send(cc+(arg?(c=="/convert"?" to "+arg+".":"\n\n"+arg):" Use the code from our conversation above (or the attached file).")+" Return complete files, with the file name on each code fence.")}
@@ -230,7 +230,7 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  let t=" TODAY'S DATE (read from the user's phone, always trust it over your training data): "+d.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+", local time "+d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})+(tz?" ("+tz+")":"")+". Current season: "+season+". When asked about the date, day, time, year or season, answer from this exactly.";
  if(m==12&&day>=24&&day<=26)t+=" IT IS CHRISTMAS RIGHT NOW 🎄: be warm and festive, greet with Merry Christmas once early in the chat, use festive emojis (🎄🎅❄️🎁⭐), and keep a cheerful holiday mood. Your mascot is wearing a Santa hat.";
  else if(m==12&&day<24)t+=" It is the Christmas season ("+(25-day)+" days until Christmas Day) 🎄: be festive and cheerful, sprinkle in light holiday spirit and emojis (🎄🎅❄️🎁), and you may mention Christmas is coming. Your mascot is wearing a Santa hat.";
- else if(m==12&&day>26)t+=" It is the holiday week between Christmas and New Year 🎆: stay festive and mention the New Year coming when it fits. Your mascot still wears its Santa hat.";
+ else if(m==12&&day>26)t+=" It is the holiday week between Christmas and New Year 🎆: stay festive and mention the New Year coming when it fits.";
  else if(m==1&&day<=2)t+=" It is New Year's time 🎆: be festive.";
  else if(m==10&&day==31)t+=" It is Halloween 🎃: be playfully spooky.";
  else if(m==2&&day==14)t+=" It is Valentine's Day 💝: be warm.";
@@ -286,7 +286,16 @@ async function freeFallback(ms,onD,sig){
  try{const r=await fetch(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL||"openai/gpt-oss-120b",messages:cm,stream:false,temperature:0.6,max_tokens:1500}),signal:sig});
   if(r.ok){const j=await r.json(),tx=j.choices&&j.choices[0]&&(j.choices[0].message&&j.choices[0].message.content||j.choices[0].text);if(tx&&tx.trim()){onD(tx);return{text:tx,fin:"stop"}}}}catch(e){if(sig.aborted)throw e}
  throw new Error("no free server answered")}
+/* pictures go to the Groq vision model with a short prompt: each image costs about 2K tokens */
+async function askVision(onD,sig){
+ const hist=cur.m.slice(-7,-1).map(x=>({role:x.role,content:String(x.content).slice(0,1500)}));
+ const ask=String(cur.m[cur.m.length-1].content).slice(0,6000);
+ const ms=[{role:"system",content:"You are XMM AI, a helpful assistant by XMM-AI Corporation. You can see the attached pictures. Look carefully and answer from what is really visible, including any text in them. If something is unclear, say so. Reply in the user's language."},...hist,{role:"user",content:[{type:"text",text:ask},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}];
+ const model=CFG.VISION_MODEL||"qwen/qwen3.8-27b",body={messages:ms,stream:true,temperature:0.4,max_tokens:1200};
+ if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:/api\.groq\.com/.test(auth.base)?model:auth.model,...body},onD,sig);
+ return streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model,...body},onD,sig)}
 async function ask_ai(onD,sig){
+ if(liveImgs){try{return await askVision(onD,sig)}catch(e){if(sig.aborted)throw e;throw new Error(e.status==429||e.status==413?"The picture server is at its limit. Wait a minute, or send fewer pictures.":"Couldn’t analyze the picture ("+(e.message||"failed")+")")}}
  const ms=ctxMsgs();
  if(auth.type=="own"){const T={"xmmai-7.1 sun":" MODE: fast. Answer quickly and briefly.","xmmai-7.1 galaxy":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmai-7.1 sun"?3000:8000},onD,sig)}
  if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;say("Web search is busy, answering without it…")}}
@@ -295,6 +304,7 @@ async function ask_ai(onD,sig){
  catch(e){if(sig.aborted)throw e;say("Main server busy, trying another server...");return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
+ for(let i=0;imgBusy&&i<100;i++)await new Promise(r=>setTimeout(r,100));
  if(!auth)await boot();
  if(!cur)newChat();
  dropHome();if(!quiet&&window.XMM_X&&XMM_X.reset)XMM_X.reset();
@@ -303,6 +313,9 @@ async function send(text,quiet,V){
  let full=text;
  att.filter(a=>a.kind=="txt").forEach(a=>{full="File "+a.name+":\n```\n"+a.text+"\n```\n\n"+full});
  liveImgs=att.filter(a=>a.kind=="img").map(a=>a.data);
+ /* follow-up questions about the last picture send it again */
+ if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot)\b|عکس|تصویر/i.test(text))liveImgs=lastImg.d;
+ if(!liveImgs.length)liveImgs=null;
  if(!quiet)userRow(text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):""));
  cur.m.push({role:"user",content:full});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
@@ -349,7 +362,7 @@ function grow(){ta.style.height="1.5em";ta.style.height=Math.min(ta.scrollHeight
 async function submit(){
  const v=ta.value.replace(/\s+$/,"");ta.value="";grow();menu.style.display="none";
  if(mode){const m=mode;mode=null;ta.style.webkitTextSecurity="none";if(!m.secret)say("> "+v,"dim");else say("> ••••••••","dim");return m.res(v.trim()||m.def||"")}
- if(!v.trim()){if(pending.length){send("Explain this in simple words.");}return}hist.unshift(v);hp=-1;stick=true;dropHome();
+ if(!v.trim()){if(pending.length||imgBusy){send("Explain this in simple words.");}return}hist.unshift(v);hp=-1;stick=true;dropHome();
  if(v[0]=="/"){userRow(v);try{await command(v)}catch(e){say("✗ "+e.message,"er")}return}
  send(v)}
 ta.addEventListener("input",()=>{grow();ms=0;drawMenu()});
@@ -430,12 +443,17 @@ let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
 srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Groq). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
+const MAXIMG=3;let imgBusy=0,lastImg=null;
+/* resize and re-encode to JPEG so phone photos upload fast and stay under Groq's request limit */
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{try{const k=Math.min(1,1568/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.86))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};
+ i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
 function addFile(f){
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
- if(f.type.startsWith("image/")){
-  if(!auth||auth.type!="own"){say("XMM AI servers can’t see pictures yet. Use /login with your own vision model, or upload a text or code file.");return}
-  if(f.size>4e6)return say("That picture is over 4 MB.","er");
-  const r=new FileReader();r.onload=()=>{pending.push({name:f.name,kind:"img",data:r.result});ok()};r.readAsDataURL(f);return}
+ if(f.type.startsWith("image/")||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)){
+  if(pending.filter(a=>a.kind=="img").length+imgBusy>=MAXIMG)return say("Up to "+MAXIMG+" pictures per message.","er");
+  if(f.size>25e6)return say("That picture is over 25 MB.","er");
+  imgBusy++;shrink(f).then(data=>{pending.push({name:f.name||"picture.jpg",kind:"img",data});ok();try{syncIn()}catch(e){}},()=>say("I couldn’t open that picture. Try a JPG or PNG.","er")).finally(()=>imgBusy--);return}
  if(/pdf|zip|word|officedocument|audio|video/i.test(f.type)||/\.(pdf|zip|docx?|xlsx?|pptx?|mp3|mp4)$/i.test(f.name))return say("I can read text and code files only. For a PDF, copy the text instead.");
  if(f.size>1.5e6)return say("That file is too big (limit 1.5 MB).","er");
  const r=new FileReader();r.onload=()=>{const t=String(r.result);if(t.includes("\u0000"))return say("That looks like a binary file. I can read text and code files only.");
@@ -476,7 +494,7 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 
 /* ---------- start ---------- */
 async function boot(){
- if(!auth){say("Welcome to XMM AI — in your terminal.","or");await login(true);window.__xmmFresh=true}
+ if(!auth){await login(true);window.__xmmFresh=true}
  newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type a message below, or tap + New chat at the top.")}else{log.innerHTML="";welcome()}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});

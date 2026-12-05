@@ -133,8 +133,10 @@ export default {
     const isIran = country === "IR";
     const HKEY = env.HORMOUZ_API_KEY;
     // Web search models only exist on Groq, so they never go to Hormouz.
-    let order = isIran ? ["hormouz", "groq"] : ["groq", "hormouz"];
-    if (isSearch || !HKEY) order = order.filter((n) => n === "groq");
+    // Pictures always go to the Groq vision model (MODEL) first, from every country.
+    const hasImage = Array.isArray(payload.messages) && payload.messages.some((m) => m && Array.isArray(m.content) && m.content.some((c) => c && c.type === "image_url"));
+    let order = isIran && !hasImage ? ["hormouz", "groq"] : ["groq", "hormouz"];
+    if (isSearch || hasImage || !HKEY) order = order.filter((n) => n === "groq");
 
     let lastStatus = 503, lastMsg = "All servers are busy";
     for (let i = 0; i < order.length; i++) {

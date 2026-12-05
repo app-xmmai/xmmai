@@ -1,0 +1,78 @@
+/* XMM AI v667: flat see-through UI, full-screen chat, no mascot, no model button. Loaded last. */
+:root{--blur:blur(3px);--glass:rgba(24,24,27,.32);--line:rgba(255,255,255,.14);--bg7:#0e0e10;--tx7:#f4f4f5}
+html,html body{background:var(--bg7)!important;overflow:hidden}
+#dots660,#cf,#mas,#vm,.mas,#masp,.dk-say,#mchip,#hint,.sep,#xsnow,canvas[id*=snow]{display:none!important}
+html body #lg{background:var(--bg7)!important}
+/* the chat is the whole screen */
+html body #win{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:0!important;padding-right:0!important;transition:none!important}
+html:not(.pwa) body #win{position:fixed!important;top:var(--xtop,0px)!important;height:var(--app-h,100dvh)!important;bottom:auto!important}
+html body{--sb:0px}
+@media(min-width:900px){html body{--sb:calc(var(--side,280px) + 4px)}html body.sc{--sb:0px}}
+html body #win #log,html body.n660 #win #log{position:absolute!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box;text-align:left;
+ padding:calc(env(safe-area-inset-top,0px) + 76px) max(16px,calc((100% - var(--sb) - 1100px)/2)) calc(var(--inh,90px) + 24px) max(calc(var(--sb) + 16px),calc((100% + var(--sb) - 1100px)/2))!important;overscroll-behavior:contain}
+html body #log>*{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+html body #log :is(img,video,canvas,iframe){max-width:100%}
+html body #log :is(pre,table){max-width:100%;overflow-x:auto;overflow-wrap:normal}
+html body #log table{display:block}
+html body.n660 #win #log{display:flex!important;flex-direction:column;justify-content:safe center;text-align:center}
+html body.n660 #log>*{flex:none}
+/* input floats over the chat */
+html body #win #in,html body.n660 #win #in{position:absolute!important;z-index:6;left:calc(var(--sb) + max(10px,(100% - var(--sb) - 820px)/2))!important;right:max(10px,calc((100% - var(--sb) - 820px)/2))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;width:auto!important;max-width:none!important;margin:0!important}
+html body #win #top{position:absolute!important;z-index:5;left:var(--sb)!important;right:0!important;top:env(safe-area-inset-top,0px)!important;margin:0!important;padding:10px 12px!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
+html body #win #top *{pointer-events:auto}
+html body #top .tt{pointer-events:none}
+/* flat glass: see everything behind, very weak blur, no bevels, glows or 3D */
+html body :is(#in,#menu,#side,#sbtn,#nbtn,#sx,#plus,#thk,#vbtn,#go,#snew,#stabs,.u,.cb,.box,.home .cards button){background:var(--glass)!important;-webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}
+html body #in:focus-within{background:var(--glass)!important;border-color:rgba(255,255,255,.3)!important;box-shadow:none!important}
+html body #in :is(#plus,#thk,#vbtn){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important}
+html body #thk.on{background:rgba(255,255,255,.18)!important}
+html body #go,html body #snew{background:rgba(255,255,255,.88)!important;color:#0e0e10!important;border-color:transparent!important}
+html body #menu{background:rgba(24,24,27,.72)!important}
+html body #side{background:rgba(20,20,23,.55)!important}
+html body #stabs button{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html body #stabs button.on{background:rgba(255,255,255,.14)!important}
+html body :is(button,.si,#in,.u,.cb){transform:none!important;translate:none!important;scale:none!important;filter:none!important}
+html body button:active{opacity:.65}
+html body :is(#in,#top,#side) *::before,html body :is(#in,#top)::before,html body :is(#in,#top)::after{box-shadow:none!important}
+html body .appico{filter:none!important;box-shadow:none!important;width:64px!important;height:64px!important}
+html body #in #ta{flex:1;min-width:0}
+@media(prefers-color-scheme:light){
+ :root{--glass:rgba(255,255,255,.38);--line:rgba(0,0,0,.12);--bg7:#f6f6f7;--tx7:#111}
+ html body #side{background:rgba(255,255,255,.7)!important}
+ html body #menu{background:rgba(255,255,255,.82)!important}
+ html body #go,html body #snew{background:#111!important;color:#fff!important}
+ html body #stabs button.on,html body #thk.on{background:rgba(0,0,0,.1)!important}
+ html body #in:focus-within{border-color:rgba(0,0,0,.3)!important}
+}
+/* mascot art gone everywhere in the app */
+#xsplash,.appico,#lg .lgc>img,#lg .lgc>svg,.home .hm>img,.home .hm>svg{display:none!important}
+html body #win #menu{background:rgba(24,24,27,.93)!important}
+html body #win #in #go{background:rgba(255,255,255,.9)!important;color:#0e0e10!important;border:0!important;box-shadow:none!important}
+html body #fbtn{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:8px 14px!important;color:var(--tx7)!important}
+html body #win #in #thk{min-width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+html body #win #in #thk svg{width:18px!important;height:18px!important;flex:none}
+@media(max-width:600px){html body #win #in #thk{width:40px;padding:0!important}}
+html body #lg .lgc{box-shadow:none!important;transform:none!important}
+html body #lg .lgc :is(button,input){box-shadow:none!important;transform:none!important;border-radius:16px!important}
+html body #lg .lgc .lgo button{background:rgba(127,127,127,.12)!important;border:1px solid var(--line)!important;color:var(--tx7)!important}
+html body #lg .lgc .lgo button.on{border-color:var(--tx7)!important}
+html body #lg .lgc .lgo button *{color:inherit!important}
+html body #lg .lgc button.lgi{background:transparent!important;border:0!important;color:var(--tx7)!important}
+@media(min-width:901px){html body.cxo #win{right:var(--pw)!important}}
+@media(prefers-color-scheme:light){
+ html body #win #menu{background:rgba(255,255,255,.95)!important}
+ html body #win #in #go{background:#111!important;color:#fff!important}
+ html body #lg{background:var(--bg7)!important}
+ html body #lg .lgc input{border:1px solid var(--line)!important}
+ html body .fc{background:var(--glass)!important;border-color:var(--line)!important}
+ html body .fc :not(.dl):not(.dl *){color:#111!important}
+}
+html body #lg#lg .lgc .lgo button{background:rgba(127,127,127,.12)!important;color:var(--tx7)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body #lg#lg .lgc .lgo button.on{border-color:var(--tx7)!important}
+html body #lg#lg .lgc button.lgi{background:transparent!important;color:var(--tx7)!important;border:0!important;box-shadow:none!important}
+@media(prefers-color-scheme:light){
+ html body .fc :is(button,a,[class*=ic]):not(.dl){background:rgba(0,0,0,.07)!important;border-color:var(--line)!important;color:#111!important}
+ html body .fc .dl{background:#111!important;color:#fff!important}
+ html body .fc .dl *{color:#fff!important}
+ html body #menu *{color:#222!important}
+}
