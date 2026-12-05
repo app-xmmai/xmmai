@@ -5,7 +5,7 @@ html,html body{background:var(--bg7)!important;overflow:hidden}
 html body #lg{background:var(--bg7)!important}
 /* the chat is the whole screen */
 html body #win{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:0!important;padding-right:0!important;transition:none!important}
-html:not(.pwa) body #win{position:fixed!important;top:var(--xtop,0px)!important;height:var(--app-h,100dvh)!important;bottom:auto!important}
+html:not(.pwa) body #win{position:fixed!important;top:var(--xtop,0px)!important;height:calc(var(--app-h,100dvh) - var(--xtop,0px))!important;min-height:0!important;bottom:auto!important;box-sizing:border-box}
 html body{--sb:0px}
 @media(min-width:900px){html body{--sb:calc(var(--side,280px) + 4px)}html body.sc{--sb:0px}}
 html body #win #log,html body.n660 #win #log{position:absolute!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box;text-align:left;
