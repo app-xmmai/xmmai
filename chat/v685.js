@@ -37,7 +37,12 @@
   menu.addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b)return;t.setModel(b.dataset.m);paint();menu.classList.remove("on")});
   d.addEventListener("click",function(){menu.classList.remove("on")});
   /* donate: phone uses the top-bar button, PC gets this one */
-  var dn=mk("button","xdon","Donate");dn.type="button";dn.addEventListener("click",function(){if(window.XMM_DONATE)window.XMM_DONATE()});d.body.appendChild(dn);
+  var HT='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="fill:#ff5a7a;stroke:none"><path d="M12 21s-7.5-4.6-9.6-9.1C1 8.7 2.7 5 6.2 5c2.1 0 3.6 1.2 5.8 3.4C14.2 6.2 15.7 5 17.8 5c3.5 0 5.2 3.7 3.8 6.9C19.5 16.4 12 21 12 21z"/></svg>';
+  var tp=mk("div","xtop");
+  var nc=mk("button","xnewc",'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span>');nc.type="button";
+  nc.addEventListener("click",function(){if(T()&&T().fresh)T().fresh()});
+  var dn=mk("button","xdon",HT+'<span>Donate</span>');dn.type="button";dn.addEventListener("click",function(){if(window.XMM_DONATE)window.XMM_DONATE()});
+  tp.appendChild(nc);tp.appendChild(dn);d.body.appendChild(tp);
   return true}
  var n=0,iv=setInterval(function(){if(init()||++n>60)clearInterval(iv)},200);
  /* New models popup: once per release, after the login screen is gone */
