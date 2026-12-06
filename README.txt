@@ -1,4 +1,6 @@
-xmmai-v698
+xmmai-v699
+0. NEW LANDING PAGE (index.html): rebuilt to match the screencast style: light mint hero with floating pill nav, phone mockup, floating cards, orbit feature section, dark dotted-globe section, step cards, tabs, project cards, device cards, FAQ accordion, green footer card. Smooth dialog animation (install popup). No zoom on mobile.
+   WWW: landing page is served at www.xmm-ai.com and bare xmm-ai.com 308-redirects to www.xmm-ai.com (middleware.js + vercel.json, kept from v698). In Vercel > Domains add BOTH domains, and set a DNS CNAME for www to cname.vercel-dns.com.
 1. NEW forced "Install XMM AI" screen, app.xmm-ai.com ONLY (not web.xmm-ai.com). Cannot be skipped. File: chat/forceinstall.js (it has a note for Claude at the top: how it works + how to test)
    The old inline install code at the bottom of chat/index.html was removed (this replaces it).
 2. Top bar is now frosted glass (transparent + weak blur) instead of a black bar. File: chat/v696.css
