@@ -65,5 +65,31 @@ html body #log>.u>span:first-child,html body .u>span:first-child{display:none!im
 <script src="/chat/persona.js?v=600"></script><script src="/chat/news2026.js?v=600"></script><script src="/chat/mascot.js?v=626"></script>
 <script src="/chat/codex.js?v=677"></script><script src="/chat/term.js?v=682"></script><script src="/chat/ext618.js?v=675"></script><script src="/chat/season.js?v=624"></script><script src="/chat/voice660.js?v=676"></script>
 <script src="/chat/imgrace.js?v=600"></script><script src="/chat/donate.js?v=676"></script>
-<script src="/chat/native.js?v=600"></script><script src="/chat/v667.js?v=674"></script><script src="/chat/theme.js?v=682"></script><script src="/chat/speech.js?v=676"></script><script src="/chat/msg.js?v=675"></script><script src="/chat/v675.js?v=676"></script><script src="/chat/v678.js?v=682"></script></body>
+<script src="/chat/native.js?v=600"></script><script src="/chat/v667.js?v=674"></script><script src="/chat/theme.js?v=682"></script><script src="/chat/speech.js?v=676"></script><script src="/chat/msg.js?v=675"></script><script src="/chat/v675.js?v=676"></script><script src="/chat/v678.js?v=682"></script><script>
+/* app.xmm-ai.com only: install screen unless running as an installed app. Skip = this session. web.xmm-ai.com is untouched. */
+(function(){try{
+if(location.hostname!=="app.xmm-ai.com")return;
+var ua=navigator.userAgent||"",mm=function(q){try{return matchMedia(q).matches}catch(e){return false}};
+if(/XMMAI-Desktop/.test(ua)||window.xmmDesktop||/; wv\)/.test(ua)||(document.referrer||"").indexOf("android-app://")===0||navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)"))return;
+try{if(sessionStorage.getItem("xmm.skipinstall")==="1")return}catch(e){}
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+var steps=ios?["Open <b>app.xmm-ai.com</b> in <b>Safari</b>","Tap <b>Share</b>","Tap <b>Add to Home Screen</b>, then <b>Add</b>"]
+:and?["Open <b>app.xmm-ai.com</b> in <b>Chrome</b>","Tap the <b>\u22EE</b> menu","Tap <b>Install app</b> (or <b>Add to Home screen</b>)"]
+:["Open <b>app.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Click the <b>install icon</b> in the address bar","Click <b>Install</b>. XMM AI opens in its own window","Safari on Mac: <b>File \u2192 Add to Dock</b>"];
+function show(){
+ if(document.getElementById("xgate"))return;
+ var d=document.createElement("div");d.id="xgate";
+ d.style.cssText="position:fixed;inset:0;z-index:2147483600;background:#0e0e10;color:#f4f4f5;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color-scheme:dark";
+ d.innerHTML='<div style="width:100%;max-width:380px;margin:auto;text-align:center"><img src="/chat/pwa-192.png?v=658" width="84" height="84" alt="" style="border-radius:20px;margin-bottom:16px"><h2 style="margin:0 0 6px;font-size:26px;letter-spacing:-.02em">Install XMM AI</h2><p style="margin:0 0 18px;color:#a1a1aa;font-size:14px">Add it to your device to use it like an app.</p><ol style="text-align:left;margin:0 0 18px;padding:0;list-style:none;counter-reset:s">'+steps.map(function(x){return'<li style="counter-increment:s;position:relative;padding:11px 0 11px 38px;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px"><span style="position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:#f4f4f5;color:#0e0e10;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center">'+(steps.indexOf(x)+1)+'</span>'+x+'</li>'}).join("")+'</ol><button id="xginst" type="button" style="display:none;width:100%;height:46px;border-radius:8px;border:0;background:#f4f4f5;color:#0e0e10;font:600 15px inherit;font-family:inherit;cursor:pointer;margin-bottom:10px">Install XMM AI</button><button id="xgskip" type="button" style="width:100%;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#f4f4f5;font-size:15px;font-family:inherit;cursor:pointer">Skip</button></div>';
+ (document.body||document.documentElement).appendChild(d);
+ document.documentElement.style.overflow="hidden";
+ var ib=d.querySelector("#xginst");
+ function chk(){ib.style.display=window.__xmmInstall?"block":"none"}chk();var iv=setInterval(chk,500);
+ ib.onclick=function(){try{window.__xmmInstall.prompt();window.__xmmInstall=null;chk()}catch(e){}};
+ d.querySelector("#xgskip").onclick=function(){try{sessionStorage.setItem("xmm.skipinstall","1")}catch(e){}clearInterval(iv);d.remove();document.documentElement.style.overflow=""};
+}
+if(document.body)show();else document.addEventListener("DOMContentLoaded",show);
+}catch(e){}})();
+</script>
+</body>
 </html>

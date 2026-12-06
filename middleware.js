@@ -1,7 +1,8 @@
 // Host router (Vercel Routing Middleware).
 //   xmm-ai.com         -> main site (canonical, served directly)
 //   www.xmm-ai.com     -> 308 redirect to https://xmm-ai.com (same path + query)
-//   app.xmm-ai.com     -> Chat    (/chat/index.html)   [rewrite on "/"]
+//   web.xmm-ai.com     -> Chat, normal web version (/chat/index.html) [rewrite on "/"]
+//   app.xmm-ai.com     -> Chat, shows the install screen unless installed as an app (/chat/index.html) [rewrite on "/"]
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
 //   simplelauncher.xmm-ai.com -> Simple Launcher (/simplelauncher/index.html) [rewrite on "/"]
@@ -13,6 +14,7 @@ const ROOT = 'xmm-ai.com';
 const MAIN = 'https://' + ROOT;
 const PAGES = {
   app: '/chat/index.html',
+  web: '/chat/index.html',
   support: '/support/index.html',
   status: '/status/index.html',
   simplelauncher: '/simplelauncher/index.html',

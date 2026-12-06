@@ -304,7 +304,7 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
       <p>Chat, create, and understand images with one fast assistant.</p>
       <button class="more" type="button" aria-expanded="false">Details</button>
       <div class="det"><div><div>Fast streaming chat, image drawing, photo and file analysis, and a code agent that builds websites and apps with live preview. Live voice mode, saved chats, and it installs like an app. Chats stay on your device, with no ads and no tracking.
-        <div class="acts"><a class="btn sm" href="#download" data-dl="1">Download</a><a class="btn sm o" href="https://app.xmm-ai.com/">Open XMM AI</a></div></div></div></div>
+        <div class="acts"><a class="btn sm" href="#download" data-dl="1">Download</a><a class="btn sm o" href="https://web.xmm-ai.com/">Open XMM AI</a></div></div></div></div>
     </article>
     <article class="card rv" data-c="tool app">
       <h3>XMM Maps</h3>
@@ -394,7 +394,7 @@ footer{border-top:1px solid var(--ln);background:var(--bg);padding:26px 20px 40p
 <script>
 (function(){"use strict";
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-var INSTALL="https://app.xmm-ai.com/?install=1";
+var INSTALL="https://web.xmm-ai.com/";
 
 /* accent color */
 var ACC=[["orange","#d97757"],["green","#7fc38a"],["blue","#6aa9ff"],["pink","#e58fc0"]],ai=0;
@@ -424,7 +424,7 @@ var OUT={
 "/about":function(){a("XMM-AI Corporation makes digital apps that feel simple, fast and useful. Founder and CEO: <span class=\"or\">Mohammad Yasin Bayat</span>. Starting with XMM AI, our assistant. 💜")},
 "/apps":function(){a("<div class=\"c\"><b>XMM AI</b><span><a href=\""+INSTALL+"\">chat, images, code</a></span><b>XMM Maps</b><span><a href=\"https://map.xmm-ai.com/\">places and directions</a></span><b>SpikeDash</b><span><a href=\"/downloads/SpikeDash.html\">arcade dash game</a></span><b>Launcher</b><span><a href=\"https://simplelauncher.xmm-ai.com/\">Minecraft launcher</a></span></div>");document.getElementById("products").scrollIntoView({behavior:"smooth"})},
 "/features":function(){a("💬 Fast streaming chat<br>🧑‍💻 Builds websites and apps with live preview<br>🎨 Draws images (say <code>make image of ...</code>)<br>🎙️ Voice mode · 🌍 5 languages<br>🔒 Chats stay on your device, no ads")},
-"/install":function(){a("Open <a href=\""+INSTALL+"\">app.xmm-ai.com</a> and install it like an app on iPhone, iPad, Android or desktop. 🚀")},
+"/install":function(){a("Open <a href=\"https://app.xmm-ai.com/\">app.xmm-ai.com</a> and install it like an app on iPhone, iPad, Android or desktop. 🚀")},
 "/maps":function(){a("Opening <a href=\"https://map.xmm-ai.com/\">map.xmm-ai.com</a> ... 🗺️")},
 "/donate":function(){if(window.XMM_DONATE)XMM_DONATE();a("Thank you 💛 USDT and Bitcoin wallets are in the popup.")},
 "/discord":function(){a("Join us on <a href=\"https://discord.gg/Bb9x8rMe5\" target=\"_blank\" rel=\"noopener\">Discord</a> 💬")},
@@ -492,7 +492,7 @@ else rv.forEach(function(x){x.classList.add("in")});
 <div class="dlm" id="dlm" role="dialog" aria-modal="true" aria-labelledby="dlt"><div class="dlb" id="dlb"></div></div>
 <script id="v608dlj">
 (function(){
-var m=document.getElementById("dlm"),b=document.getElementById("dlb"),APP="https://app.xmm-ai.com/";
+var m=document.getElementById("dlm"),b=document.getElementById("dlb"),APP="https://app.xmm-ai.com/",WEB="https://web.xmm-ai.com/";
 var S={
  android:["Open <a href=\""+APP+"\">app.xmm-ai.com</a> in <b>Chrome</b>","Tap the <b>\u22EE</b> menu (top right)","Tap <b>Install app</b> or <b>Add to Home screen</b>","Confirm, then open XMM AI from your app list"],
  pc:["Open <a href=\""+APP+"\">app.xmm-ai.com</a> in <b>Chrome, Edge or Brave</b>","Click the <b>install icon</b> in the address bar","Click <b>Install</b>. XMM AI opens in its own window"],
@@ -502,10 +502,9 @@ var N={android:"Android",pc:"PC",ios:"iOS"};
 function guess(){var u=navigator.userAgent||"";if(/iphone|ipad|ipod/i.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return"ios";if(/android/i.test(u))return"android";return"pc"}
 function close(){m.classList.remove("on")}
 function show(t){
- b.innerHTML='<h3 id="dlt">Install XMM-AI?</h3><p>Choose your device to see how to install it as an app.</p>'
- +'<div class="dlt" role="tablist">'+["android","pc","ios"].map(function(k){return'<button type="button" role="tab" data-t="'+k+'" aria-selected="'+(k===t)+'">'+N[k]+'</button>'}).join("")+'</div>'
- +'<ol class="dls">'+S[t].map(function(x){return"<li>"+x+"</li>"}).join("")+'</ol>'
- +'<a class="dlc" href="'+APP+'">Continue in browser</a>'
+ b.innerHTML='<h3 id="dlt">Get XMM AI</h3>'
+ +'<a class="dlc" href="'+APP+'">Install XMM AI</a>'
+ +'<a class="dlc" href="'+WEB+'" style="margin-top:10px;background:transparent;color:inherit;border:1px solid currentColor">Web XMM AI</a>'
  +'<button class="dlx" type="button" data-x="1">Close</button>';
  m.classList.add("on")}
 document.addEventListener("click",function(e){
