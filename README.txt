@@ -1,6 +1,11 @@
-xmmai-v695
-1. Chat text no longer goes under the top bar (phone + PC). New file: chat/v693.css, chat/v695.css, chat/v695.js
-2. New Donate page (full page, QR codes, USDT + Bitcoin tabs, copy buttons, light/dark). File: chat/donate.js
-3. Upload/replace these in your repo: chat/index.html, chat/v693.css, chat/v695.css, chat/v695.js, chat/donate.js, index.html
-4. Commit. Vercel deploys.
-Optional: open chat/donate.js and set USDT_NET to your USDT network (for example "BEP-20") so it shows on the page.
+xmmai-v698
+1. NEW forced "Install XMM AI" screen, app.xmm-ai.com ONLY (not web.xmm-ai.com). Cannot be skipped. File: chat/forceinstall.js (it has a note for Claude at the top: how it works + how to test)
+   The old inline install code at the bottom of chat/index.html was removed (this replaces it).
+2. Top bar is now frosted glass (transparent + weak blur) instead of a black bar. File: chat/v696.css
+3. Think button yellow + chat blur (v695), donate page (donate.js), see earlier notes.
+4. ?ico=5 is gone from the address. Files: chat/pwa622.js, chat/manifest.webmanifest (start_url is now "/"). The old "update, reinstall" notice is retired.
+5. WWW IS FORCED: xmm-ai.com now redirects to www.xmm-ai.com (middleware.js + vercel.json). Links/canonical/sitemap/robots updated. app./web./support./status. etc are untouched.
+   In Vercel > Domains: add BOTH xmm-ai.com and www.xmm-ai.com to the project, and have a DNS record for www (CNAME to cname.vercel-dns.com).
+Upload/replace in your repo: middleware.js, vercel.json, robots.txt, sitemap.xml, all changed html files (just copy the whole zip), chat/pwa622.js, chat/manifest.webmanifest, chat/index.html, chat/forceinstall.js, chat/v693.css, chat/v695.css, chat/v695.js, chat/v696.css, chat/donate.js, index.html
+Commit. Vercel deploys.
+Optional: open chat/donate.js and set USDT_NET to your USDT network (for example "BEP-20").

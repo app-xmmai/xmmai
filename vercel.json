@@ -5,10 +5,10 @@
       "has": [
         {
           "type": "host",
-          "value": "^www\\.xmm-ai\\.com$"
+          "value": "^xmm-ai\\.com$"
         }
       ],
-      "destination": "https://xmm-ai.com/:path*",
+      "destination": "https://www.xmm-ai.com/:path*",
       "permanent": true
     },
     {
