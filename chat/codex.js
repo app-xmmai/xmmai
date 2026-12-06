@@ -79,7 +79,7 @@ addEventListener("keydown",e=>{if(e.key=="Escape"&&body.classList.contains("cxo"
 /* top bar button */
 const tb=document.createElement("button");tb.id="fbtn";tb.type="button";tb.hidden=true;
 const top=document.getElementById("top");top.insertBefore(tb,document.getElementById("nbtn"));
-tb.onclick=()=>{if(body.classList.contains("cxo"))close();else open(all().length-1,"code")};
+tb.hidden=false;tb.textContent="Donate";tb.onclick=()=>{if(window.XMM_DONATE)window.XMM_DONATE()};
 let pend=false;
-new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;const n=all().length;tb.hidden=!n;body.classList.toggle("hasf",!!n);tb.textContent="▤ Files "+n;if(body.classList.contains("cxo"))draw()})}).observe(log,{childList:true,subtree:true});
+new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;const n=all().length;body.classList.toggle("hasf",!!n);if(body.classList.contains("cxo"))draw()})}).observe(log,{childList:true,subtree:true});
 })();

@@ -130,7 +130,10 @@ export default {
     // Web search: the client may ask for a Groq Compound model (built-in web search). Everything else stays on MODEL.
     const SEARCH_MODELS = ["groq/compound", "groq/compound-mini"];
     const isSearch = SEARCH_MODELS.includes(payload.model);
-    payload.model = isSearch ? payload.model : MODEL;
+    const ALLOWED = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+    const wanted = payload.model;
+    payload.model = isSearch ? wanted : (ALLOWED.includes(wanted) ? wanted : MODEL);
+    if (payload.model === "llama-3.1-8b-instant") delete payload.reasoning_effort;
     // Respect what the client asks for, but never exceed the model's real limit.
     payload.max_tokens = Math.max(16, Math.min(Number(payload.max_tokens) || 1024, ceiling));
     delete payload.max_completion_tokens;
@@ -138,7 +141,7 @@ export default {
     delete payload.reasoning_format;
     // No hidden thinking = much faster first token (the client also sends /no_think).
     if (isSearch) delete payload.reasoning_effort;
-    else if (!payload.reasoning_effort) payload.reasoning_effort = "none";
+    else if (!payload.reasoning_effort && payload.model === MODEL) payload.reasoning_effort = "none";
 
     // ---- Provider order: Iran IP -> Hormouz first, then Groq. Everywhere else -> Groq first, then Hormouz.
     const country = (request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "").toUpperCase();
