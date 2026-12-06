@@ -1,0 +1,40 @@
+/* XMM AI v618 seasons (chat app) */
+/* Christmas: hat only in this season */
+.mas .ht{display:none}body.se-christmas .mas .ht{display:block}
+/* Valentine: everything pink, heart eyes */
+body.se-valentine{--or:#ff5c9a;--win:#241018;--bg:#1e0d14;--out:#2d1520;--card:#3a1a2b;--ln:#6a3450;--dim:#c79bb0;--dim2:#9a6d82;--tx:#ffe9f1;--sel:#4a1f36;--code:#190a11}
+body.se-valentine #side{background:#1d0c13}
+body.se-valentine .u{background:#34182a}
+body.se-valentine .mas .e{background:transparent!important;overflow:visible;box-shadow:none}
+body.se-valentine .mas .e::before{content:"\2764";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:15px;line-height:1;color:#ff3b7a;text-shadow:0 0 4px #ff3b7a88}
+body.se-valentine .mas.blk .e::before,body.se-valentine .mas.slp .e::before{font-size:8px}
+/* Thanksgiving: warm theme + turkey */
+body.se-thanksgiving{--or:#e08a2e;--sel:#3a2a1c}
+body.se-thanksgiving .mas .bd{background:#8d5a2e!important}
+.mas .tk,.mas .pk{display:none}
+body.se-thanksgiving .mas .tk{display:block;position:absolute;inset:0;pointer-events:none}
+.tk i{position:absolute;display:block;width:11px;height:26px;border-radius:6px 6px 3px 3px;left:17px;top:-9px;transform-origin:50% 100%}
+.tk .f1{background:#c0392b;transform:rotate(-62deg) translateY(-6px)}.tk .f2{background:#e67e22;transform:rotate(-31deg) translateY(-10px)}.tk .f3{background:#f1c40f;transform:translateY(-12px)}.tk .f4{background:#e67e22;transform:rotate(31deg) translateY(-10px)}.tk .f5{background:#c0392b;transform:rotate(62deg) translateY(-6px)}
+.tk .bk{width:0;height:0;border:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid #f5a623;border-radius:0;left:17px;top:28px;transform:none}
+.tk .wt{width:4px;height:8px;border-radius:2px;background:#e03b3b;left:21px;top:36px;transform:none}
+/* Halloween: pumpkin head */
+body.se-halloween{--or:#ff8a1f;--sel:#3a2210}
+body.se-halloween .mas .pk{display:block;position:absolute;left:-5px;top:-3px;width:56px;height:50px;z-index:3;pointer-events:none;transform-origin:50% 100%}
+body.se-halloween .mas:not(.pkf) .bd,body.se-halloween .mas:not(.pkf) .e,body.se-halloween .mas:not(.pkf) .mo,body.se-halloween .mas:not(.pkf) .gl{visibility:hidden}
+.pk .pb{position:absolute;inset:6px 0 0;background:radial-gradient(circle at 35% 30%,#ffb04a,#f08a24 55%,#c9650f);border-radius:50% 50% 46% 46%/58% 58% 42% 42%;box-shadow:inset -4px -3px 0 #0003}
+.pk .ps{position:absolute;left:24px;top:0;width:8px;height:9px;background:#5a8f2b;border-radius:2px 2px 0 0;transform:rotate(8deg)}
+.pk .pe{position:absolute;top:20px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #2a1700;filter:drop-shadow(0 0 3px #ffd34d)}
+.pk .pe.a{left:11px}.pk .pe.b{left:35px}
+.pk .pm{position:absolute;left:14px;top:34px;width:28px;height:9px;background:#2a1700;clip-path:polygon(0 0,12% 70%,26% 20%,40% 90%,55% 20%,70% 90%,86% 20%,100% 0,92% 100%,8% 100%);filter:drop-shadow(0 0 3px #ffd34d)}
+.mas.pkf .pk{animation:pkfall 2.6s ease-in-out 1 both}
+@keyframes pkfall{0%{transform:none}10%{transform:rotate(8deg)}22%{transform:rotate(-14deg) translateY(2px)}34%{transform:rotate(26deg) translate(6px,10px)}52%{transform:translate(16px,90px) rotate(110deg);opacity:1}56%{transform:translate(16px,90px) rotate(110deg);opacity:0}70%{transform:translateY(-70px);opacity:0}72%{opacity:1}88%{transform:translateY(6px)}100%{transform:none;opacity:1}}
+.se-say{position:fixed;z-index:80;pointer-events:none;padding:6px 11px;border-radius:12px;background:#fff;color:#1b1a19;font:700 14px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,-100%) scale(.7);transition:opacity .16s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.se-say.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.se-say::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.se-ghost{position:fixed;z-index:79;width:92px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 0 14px #cfd6ff99)}
+.se-rain{position:fixed;inset:0;z-index:78;pointer-events:none;overflow:hidden}
+.se-rain span{position:absolute;top:0;line-height:1;will-change:transform;animation:sefall var(--d) linear var(--w) 1 both}
+@keyframes sefall{from{transform:translateY(-14vh) rotate(0)}to{transform:translateY(114vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.se-rain,.se-ghost{display:none}}
+
+#in .se-cap,#in .sn-cap{display:none!important}
