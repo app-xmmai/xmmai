@@ -2,7 +2,6 @@
 :root{--blur:blur(3px);--glass:rgba(24,24,27,.32);--line:rgba(255,255,255,.14);--bg7:#0e0e10;--tx7:#f4f4f5}
 html,html body{background:var(--bg7)!important;overflow:hidden}
 #dots660,#cf,#mas,#vm,.mas,#masp,.dk-say,#mchip,#hint,.sep,#xsnow,canvas[id*=snow]{display:none!important}
-html body #lg{background:var(--bg7)!important}
 /* the chat is the whole screen */
 html body #win{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;padding-left:0!important;padding-right:0!important;transition:none!important}
 html:not(.pwa) body #win{position:fixed!important;top:var(--xtop,0px)!important;height:calc(var(--app-h,100dvh) - var(--xtop,0px))!important;min-height:0!important;bottom:auto!important;box-sizing:border-box}
@@ -45,46 +44,28 @@ html body #in #ta{flex:1;min-width:0}
  html body #in:focus-within{border-color:rgba(0,0,0,.3)!important}
 }
 /* mascot art gone everywhere in the app */
-#xsplash,.appico,#lg .lgc>img,#lg .lgc>svg,.home .hm>img,.home .hm>svg{display:none!important}
+#xsplash,.appico,.home .hm>img,.home .hm>svg{display:none!important}
 html body #win #menu{background:rgba(24,24,27,.93)!important}
 html body #win #in #go{background:rgba(255,255,255,.9)!important;color:#0e0e10!important;border:0!important;box-shadow:none!important}
 html body #fbtn{background:var(--glass)!important;-webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:8px 14px!important;color:var(--tx7)!important}
 html body #win #in #thk{min-width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 html body #win #in #thk svg{width:18px!important;height:18px!important;flex:none}
 @media(max-width:600px){html body #win #in #thk{width:40px;padding:0!important}}
-html body #lg .lgc{box-shadow:none!important;transform:none!important}
-html body #lg .lgc :is(button,input){box-shadow:none!important;transform:none!important;border-radius:16px!important}
-html body #lg .lgc .lgo button{background:rgba(127,127,127,.12)!important;border:1px solid var(--line)!important;color:var(--tx7)!important}
-html body #lg .lgc .lgo button.on{border-color:var(--tx7)!important}
-html body #lg .lgc .lgo button *{color:inherit!important}
-html body #lg .lgc button.lgi{background:transparent!important;border:0!important;color:var(--tx7)!important}
 @media(min-width:901px){html body.cxo #win{right:var(--pw)!important}}
 @media(prefers-color-scheme:light){
  html body #win #menu{background:rgba(255,255,255,.95)!important}
  html body #win #in #go{background:#111!important;color:#fff!important}
- html body #lg{background:var(--bg7)!important}
- html body #lg .lgc input{border:1px solid var(--line)!important}
  html body .fc{background:var(--glass)!important;border-color:var(--line)!important}
  html body .fc :not(.dl):not(.dl *){color:#111!important}
 }
-html body #lg#lg .lgc .lgo button{background:rgba(127,127,127,.12)!important;color:var(--tx7)!important;border:1px solid var(--line)!important;box-shadow:none!important}
-html body #lg#lg .lgc .lgo button.on{border-color:var(--tx7)!important}
-html body #lg#lg .lgc button.lgi{background:transparent!important;color:var(--tx7)!important;border:0!important;box-shadow:none!important}
 @media(prefers-color-scheme:light){
  html body .fc :is(button,a,[class*=ic]):not(.dl){background:rgba(0,0,0,.07)!important;border-color:var(--line)!important;color:#111!important}
  html body .fc .dl{background:#111!important;color:#fff!important}
  html body .fc .dl *{color:#fff!important}
  html body #menu *{color:#222!important}
 }
-/* theme switch on login */
-html body #lg#lg .lgc #lgth{display:flex;gap:4px;padding:4px;margin:0 0 14px;border:1px solid var(--line);border-radius:999px}
-html body #lg#lg .lgc #lgth button{flex:1;min-height:36px;padding:6px 10px;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--tx7)!important;font:600 14px var(--sf,system-ui);box-shadow:none!important;cursor:pointer}
-html body #lg#lg .lgc #lgth button.on{background:var(--tx7)!important;color:var(--bg7)!important}
-html body #lg#lg .lgc{max-height:calc(var(--app-h,100dvh) - 24px);overflow-y:auto}
 @media(prefers-color-scheme:light){
  html body #log .home .cards code,html body #log .home .cards button code{color:#111!important;background:rgba(0,0,0,.07)!important;-webkit-text-fill-color:#111}
- html body #lg#lg .lgc button.lgg{background:#111!important;color:#fff!important;border:0!important;box-shadow:none!important}
- html body #lg#lg .lgc button.lgg *{color:#fff!important}
 }
 /* round send button */
 html body #win #in #go{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px;flex:0 0 42px!important;aspect-ratio:1/1;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;line-height:1}

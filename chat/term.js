@@ -129,31 +129,30 @@ function showInstall(){
  if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
  say("Installing is optional. Let’s keep going.")}
 function login(first){return new Promise(res=>{
- const o=document.createElement("div");o.id="lg";
- o.innerHTML='<div class="lgc">'+(first?"":'<button class="lgx" type="button" aria-label="Close">✕</button>')+ICO+'<h2>Welcome to XMM AI</h2><p class="lgs">Free AI. Pick how you want to start.</p><label>What should I call you?<input id="lgn" maxlength="30" placeholder="friend" autocomplete="off"></label><div class="lgo"><button type="button" data-t="free" class="on"><b>XMM AI servers</b><small>Free. No account, no key needed</small></button><button type="button" data-t="own"><b>Your own API key</b><small>Groq, OpenAI, OpenRouter or any compatible API</small></button></div><div class="lgk" hidden><label>Provider<select id="lgp"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label id="lgbw" hidden>API base URL (ends with /v1)<input id="lgb" value="https://" autocomplete="off"></label><label>API key (stays in this browser)<input id="lgk" type="password" autocomplete="off"></label><label>Model<input id="lgm" autocomplete="off"></label></div><div class="lger"></div><button class="lgg" type="button">Start chatting →</button><button class="lgi" type="button">Install XMM AI (optional)</button></div>';
+ const o=document.createElement("div");o.id="xl";
+ o.innerHTML='<div class="xl-l"><div class="xl-brand"><img src="/chat/pwa-512.png?v=659" alt="" width="34" height="34"><span>XMM AI</span></div>'+(first?"":'<button class="xl-x" type="button" aria-label="Close">✕</button>')+'<div class="xl-box"><h1>Welcome to XMM AI</h1><div class="xl-sw"><label class="xl-f"><span>What should I call you?</span><input id="xl-n" maxlength="30" placeholder="friend" autocomplete="off"></label><button type="button" class="xl-b xl-p" id="xl-go">Continue with XMM AI servers</button><div class="xl-or"><i></i><span>OR</span><i></i></div><button type="button" class="xl-b" id="xl-own">Use your own API key</button><div class="xl-k" hidden><label class="xl-f"><span>Provider</span><select id="xl-p"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label class="xl-f" id="xl-bw" hidden><span>API base URL (ends with /v1)</span><input id="xl-b" value="https://" autocomplete="off"></label><label class="xl-f"><span>API key (stays in this browser)</span><input id="xl-k" type="password" autocomplete="off"></label><label class="xl-f"><span>Model</span><input id="xl-m" autocomplete="off"></label><button type="button" class="xl-b xl-p" id="xl-gk">Continue with my key</button></div></div><div class="xl-er"></div><p class="xl-sub">Free. No account, no key needed. Everything stays on your device.</p><button type="button" class="xl-i">Install XMM AI (optional)</button></div><p class="xl-t"><a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></div><div class="xl-r" aria-hidden="true"><div class="xl-a1"></div><div class="xl-a2"><b>72%</b><small>Chats answered instantly</small><div class="xl-dots"></div></div><div class="xl-a3"></div><div class="xl-a4"></div><h2>Your smart assistant. Instantly<em>.</em></h2></div>';
  document.body.appendChild(o);
  const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
- let t=auth&&auth.type=="own"?"own":"free";
- $("#lgn").value=auth&&auth.name||"";
- const setT=x=>{t=x;o.querySelectorAll(".lgo button").forEach(b=>b.classList.toggle("on",b.dataset.t==x));$(".lgk").hidden=x!="own"};
- const setP=()=>{const i=$("#lgp").selectedIndex;$("#lgbw").hidden=i!=3;$("#lgm").value=P[i][1]};
- setP();setT(t);
- if(auth&&auth.type=="own"){$("#lgk").value=auth.key||"";$("#lgm").value=auth.model||""}
- o.querySelectorAll(".lgo button").forEach(b=>b.onclick=()=>setT(b.dataset.t));
- $("#lgp").onchange=setP;
- const close=r=>{o.classList.add("out");setTimeout(()=>o.remove(),550);res(r)};
- const go=()=>{
-  let a={type:"free",name:($("#lgn").value||"").trim()||"friend"},er=$(".lger");er.textContent="";
-  if(t=="own"){const i=$("#lgp").selectedIndex;let base=i==3?$("#lgb").value.trim():P[i][0],key=$("#lgk").value.trim(),model=$("#lgm").value.trim();
-   try{new URL(base)}catch{er.textContent="Please enter a full API address, like https://api.example.com/v1";return}
-   if(!key){er.textContent="Please paste your API key.";return}
-   if(!model){er.textContent="Please type a model name.";return}
-   a={type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:a.name}}
-  auth=a;modelCache=null;ls.set(K.auth,a);M1.hop(true);close(a)};
- $(".lgg").onclick=go;$(".lgi").onclick=()=>showInstall();
- o.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="BUTTON"){e.preventDefault();go()}});
- const x=$(".lgx");if(x)x.onclick=()=>close(auth);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("in");$("#lgn").focus({preventScroll:true})}));
+ const dots=$(".xl-dots");for(let n=0;n<28;n++){const d=document.createElement("i");if([3,10,16,23].includes(n))d.className="b";else if([6,13,20,27].includes(n))d.className="r";else if(n%3==1)d.className="g";dots.appendChild(d)}
+ $("#xl-n").value=auth&&auth.name||"";
+ const setP=()=>{const i=$("#xl-p").selectedIndex;$("#xl-bw").hidden=i!=3;$("#xl-m").value=P[i][1]};setP();
+ $("#xl-p").onchange=setP;
+ const own=()=>{const k=$(".xl-k"),on=k.hidden;k.hidden=!on;$("#xl-go").hidden=on;$("#xl-own").textContent=on?"Use XMM AI servers instead":"Use your own API key";if(on)$("#xl-k").focus()};
+ if(auth&&auth.type=="own"){$("#xl-k").value=auth.key||"";$("#xl-m").value=auth.model||"";own()}
+ $("#xl-own").onclick=own;
+ const close=r=>{o.classList.add("out");setTimeout(()=>o.remove(),450);res(r)};
+ const done=a=>{auth=a;modelCache=null;ls.set(K.auth,a);try{M1.hop(true)}catch(e){}close(a)};
+ const nm=()=>($("#xl-n").value||"").trim()||"friend",er=$(".xl-er");
+ $("#xl-go").onclick=()=>{er.textContent="";done({type:"free",name:nm()})};
+ $("#xl-gk").onclick=()=>{er.textContent="";const i=$("#xl-p").selectedIndex;const base=i==3?$("#xl-b").value.trim():P[i][0],key=$("#xl-k").value.trim(),model=$("#xl-m").value.trim();
+  try{new URL(base)}catch{er.textContent="Please enter a full API address, like https://api.example.com/v1";return}
+  if(!key){er.textContent="Please paste your API key.";return}
+  if(!model){er.textContent="Please type a model name.";return}
+  done({type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:nm()})};
+ $(".xl-i").onclick=()=>showInstall();
+ o.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="BUTTON"&&e.target.tagName!="SELECT"){e.preventDefault();($(".xl-k").hidden?$("#xl-go"):$("#xl-gk")).click()}});
+ const x=$(".xl-x");if(x)x.onclick=()=>close(auth);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("in");$("#xl-n").focus({preventScroll:true})}));
 })}
 
 /* ---------- chats ---------- */

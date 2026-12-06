@@ -20,7 +20,7 @@ function apply(){
  [].forEach.call(document.querySelectorAll("#lgth button"),function(b){var on=b.dataset.th===now();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
 function set(v){pick=v;try{localStorage.setItem(K,v)}catch(e){}apply()}
 function addButtons(){
- var box=document.querySelector("#lg .lgc");if(!box||box.querySelector("#lgth"))return;
+ return;var box=null;
  var d=document.createElement("div");d.id="lgth";d.setAttribute("role","group");d.setAttribute("aria-label","Theme");
  [["dark","☾ Dark"],["light","☀ Light"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.dataset.th=x[0];b.textContent=x[1];b.onclick=function(){set(x[0])};d.appendChild(b)});
  var h=box.querySelector("label");box.insertBefore(d,h);apply()}

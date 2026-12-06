@@ -33,8 +33,6 @@ html body #mchip{background:none;border:0;color:var(--dim);font:inherit;font-siz
 html body #in #mchip+#go{margin-left:0}
 html body #hint{justify-content:center}
 html body .row{white-space:pre-wrap}
-html body #lg .lgc{background:#1a1b27;border-color:var(--ln)}
-#lg .lgc>svg{width:60px}
 /* mascot: normal, happy, angry */
 html body #in #mas{position:absolute;left:22px;bottom:100%;width:48px;height:48px;display:block;cursor:pointer}
 html body #vm{width:96px;height:96px;position:relative}

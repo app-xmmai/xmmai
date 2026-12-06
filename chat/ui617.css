@@ -58,5 +58,3 @@ html body #hint{justify-content:center}
 html body .row{white-space:pre-wrap}
 html body .row .zipb{margin-top:6px;font:inherit;font-size:13px;padding:7px 12px;background:var(--card);border:1px solid var(--ln);border-radius:9px;color:var(--tx);cursor:pointer}
 html body .row .zipb:hover{border-color:var(--or);color:var(--or)}
-html body #lg .lgc{background:var(--card);border-color:var(--ln)}
-#lg .lgc>svg{width:60px}
