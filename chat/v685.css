@@ -111,7 +111,7 @@ html body.x678 .home .cards{display:none!important}
 @media(max-width:899px){
  #xsugpc{display:none!important}
  .home .xsug{width:min(100%,420px);margin-top:18px}
- html body.x678 #top .tt{visibility:hidden}
+ 
 }
 
 /* v689: model picker + donate button + "New models" popup */
@@ -150,3 +150,6 @@ html body #fbtn:not([hidden]){display:inline-flex!important;align-items:center}
  html body.x678.x678.x678 #win #in.vb:not(.typing):not(.busy) #go{display:none!important}
  html body.x678.x678.x678 #win #in.vb.typing #vbtn,html body.x678.x678.x678 #win #in.vb.busy #vbtn{display:none!important}
 }
+
+/* v691: no model button anywhere (use /model) */
+#xmodel,#xmenu{display:none!important}
