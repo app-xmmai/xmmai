@@ -1,4 +1,4 @@
-/* XMM AI v678: Claude-style layout. Sidebar (New, Search, Code, Files, Plugins, Recents, user menu),
+/* xllm v678: Claude-style layout. Sidebar (New, Search, Code, Files, Plugins, Recents, user menu),
    centered greeting + composer, Settings window. Dark by default, light supported. */
 html body.x678{
  --b-bg:#1b1b1a;--b-side:#1b1b1a;--b-ln:#2f2f2d;--b-hov:#2a2a28;--b-act:#2f2f2d;--b-card:#2b2b29;--b-cardln:#3d3d3a;

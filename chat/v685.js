@@ -1,4 +1,4 @@
-/* XMM AI v685: on PC the Chat/Code switcher moves into the chat input; on phone it stays out of the way (hidden by CSS). */
+/* xllm v685: on PC the Chat/Code switcher moves into the chat input; on phone it stays out of the way (hidden by CSS). */
 (function(){
  var d=document;
  function wide(){try{return matchMedia("(min-width:900px)").matches}catch(e){return true}}

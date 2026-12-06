@@ -1,4 +1,4 @@
-/* XMM AI v503: card sidebar, split glass composer (mobile + desktop) */
+/* xllm v503: card sidebar, split glass composer (mobile + desktop) */
 :root{--v5-side:#0e0e11;--v5-card:rgba(255,255,255,.075);--v5-cb:rgba(255,255,255,.09);--v5-tx:#f3f3f6;--v5-mu:rgba(255,255,255,.52);--v5-glass:rgba(255,255,255,.085);--v5-gb:rgba(255,255,255,.17)}
 @media (prefers-color-scheme:light){:root{--v5-side:#e8eaf0;--v5-card:#fff;--v5-cb:rgba(0,0,0,.05);--v5-tx:#111216;--v5-mu:rgba(0,0,0,.5);--v5-glass:rgba(255,255,255,.55);--v5-gb:rgba(0,0,0,.09)}}
 /* ---------- sidebar = card grid ---------- */

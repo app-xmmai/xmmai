@@ -1,4 +1,4 @@
-/* XMM AI v678: Claude-style sidebar, user menu, chat search and Settings window.
+/* xllm v678: Claude-style sidebar, user menu, chat search and Settings window.
    Every button here does something real. Uses window.XMM_T2 (exposed by term.js). */
 (function(){
 "use strict";
@@ -151,9 +151,9 @@ var P={
  account:function(){return'<h3>Account</h3><p class="sub">Your name is used in the greeting and by the assistant. It is stored only in this browser.</p>'+
   row("Profile",'Signed in on this device','<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
   row("Name","Shown in your greeting",'<input class="x678-in" id="x678nm" type="text" maxlength="40" value="'+esc(name())+'" aria-label="Your name">')+
-  (installed()||window.xmmDesktop?"":row("Install app","Use XMM AI like a normal app",'<button class="x678-b" type="button" data-do="install">Install</button>'))+
+  (installed()||window.xmmDesktop?"":row("Install app","Use xllm like a normal app",'<button class="x678-b" type="button" data-do="install">Install</button>'))+
   row("Log out","Logs you out and wipes everything saved on this device",'<button class="x678-b dg" type="button" data-do="logout">Log out</button>')},
- appearance:function(){var th=window.XMM_THEME?XMM_THEME.get():"dark";return'<h3>Appearance</h3><p class="sub">Choose how XMM AI looks on this device.</p>'+
+ appearance:function(){var th=window.XMM_THEME?XMM_THEME.get():"dark";return'<h3>Appearance</h3><p class="sub">Choose how xllm looks on this device.</p>'+
   row("Theme","Dark or light",'<div class="x678-sg" role="group" aria-label="Theme"><button type="button" data-th="dark" class="'+(th==="dark"?"on":"")+'">Dark</button><button type="button" data-th="light" class="'+(th==="light"?"on":"")+'">Light</button></div>')+
   row("Text size","Size of chat messages",'<div class="x678-sg" role="group" aria-label="Text size">'+[["14.5","Small"],["","Default"],["17","Large"]].map(function(x){return'<button type="button" data-fs="'+x[0]+'" class="'+(fs===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>')+
   row("Sidebar","Show or hide the chat list",'<button class="x678-b" type="button" data-do="sidebar">'+(wide()&&body.classList.contains("sc")?"Show sidebar":"Hide sidebar")+'</button>')},
@@ -161,7 +161,7 @@ var P={
   row("Short answers","Keep replies brief unless you ask for more",'<button type="button" class="x678-tg'+(T.short?" on":"")+'" role="switch" aria-checked="'+T.short+'" aria-label="Short answers" data-do="short"></button>')+
   row("Export this chat","Download the current conversation as text",'<button class="x678-b" type="button" data-do="export">Export</button>')+
   row("Clear this screen","Hides messages on screen, keeps your saved chat",'<button class="x678-b" type="button" data-do="clear">Clear</button>')},
- memory:function(){var m=memArr();return'<h3>Memory</h3><p class="sub">Things XMM AI remembers about you. Say “remember that…” in a chat, or add one here.</p>'+
+ memory:function(){var m=memArr();return'<h3>Memory</h3><p class="sub">Things xllm remembers about you. Say “remember that…” in a chat, or add one here.</p>'+
   '<form class="x678-add" data-f="mem"><input class="x678-in" id="x678mi" type="text" maxlength="300" placeholder="Add something to remember" aria-label="Add memory"><button class="x678-b pr" type="submit">Add</button></form>'+
   (m.length?m.map(function(x,i){return'<div class="x678-mem"><span>'+esc(x)+'</span><button type="button" data-md="'+i+'" aria-label="Delete this memory" title="Delete">✕</button></div>'}).join("")+'<div style="margin-top:12px"><button class="x678-b dg" type="button" data-do="memclear">'+(armed==="memclear"?"Click again to confirm":"Delete all memory")+'</button></div>':'<p class="sub">Nothing saved yet.</p>')},
  plugins:function(){return'<h3>Plugins</h3><p class="sub">Connect MCP tools so the assistant can use them in chat.</p>'+
@@ -170,7 +170,7 @@ var P={
   row("Export all chats","Download "+T.chats.length+" chat"+(T.chats.length===1?"":"s")+" as a JSON file",'<button class="x678-b" type="button" data-do="exportall">Export</button>')+
   row("Delete all chats","This cannot be undone",'<button class="x678-b dg" type="button" data-do="delall">'+(armed==="delall"?"Click again to confirm":"Delete all")+'</button>')+
   '<div class="x678-lk" style="margin-top:14px"><a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy<span>↗</span></a><a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms of Use<span>↗</span></a></div>'},
- about:function(){return'<h3>About</h3><p class="sub">XMM AI v678 · by XMM-AI Corporation</p>'+
+ about:function(){return'<h3>About</h3><p class="sub">xllm v678 · by XMM-AI Corporation</p>'+
   '<div class="x678-lk"><a href="https://support.xmm-ai.com" target="_blank" rel="noopener">Support<span>↗</span></a><a href="https://status.xmm-ai.com" target="_blank" rel="noopener">System status<span>↗</span></a><a href="https://discord.gg/Bb9x8rMe5" target="_blank" rel="noopener">Community on Discord<span>↗</span></a><a href="https://www.xmm-ai.com/child-safety" target="_blank" rel="noopener">Child safety<span>↗</span></a><a href="mailto:support@xmm-ai.com">support@xmm-ai.com<span>✉</span></a></div>'}
 };
 function show(p){curP=p;armed=0;pn.innerHTML=P[p]();[].forEach.call(st.querySelectorAll("nav button"),function(b){var on=b.dataset.p===p;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}

@@ -1,4 +1,4 @@
-/* XMM AI v503 ui */
+/* xllm v503 ui */
 (function(){
 var $=function(s){return document.querySelector(s)};
 var IC={

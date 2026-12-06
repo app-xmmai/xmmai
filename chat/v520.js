@@ -1,4 +1,4 @@
-/* XMM AI v520: PC UI like Kimi, phone UI like the new Siri app (iOS 27). Runs inside the v316 shadow root, on top of kui/kmob/xd/v510.
+/* xllm v520: PC UI like Kimi, phone UI like the new Siri app (iOS 27). Runs inside the v316 shadow root, on top of kui/kmob/xd/v510.
    Every button here calls a real app action. No demo content. */
 (function(){
 "use strict";
@@ -211,7 +211,7 @@ function build(){
  var bk=mk("button","k5Back",S(P.back));bk.setAttribute("aria-label","Back to conversations");bk.onclick=newChat;top.insertBefore(bk,top.firstChild);
  /* dock */
  var dock=r.getElementById("v3Dock"),comp=r.getElementById("v3Comp");
- dock.insertBefore(mk("div","k5Word","XMM AI"),dock.firstChild);
+ dock.insertBefore(mk("div","k5Word","xllm"),dock.firstChild);
  var strip=mk("div","k5Strip");
  var s1=mk("button",null,S(P.note)+"<span>New note</span>");s1.onclick=notes;
  var s2=mk("button",null,S(P.plug)+"<span>MCP servers</span>");s2.onclick=function(){nav("plugins")};
@@ -253,7 +253,7 @@ function feed(force){
  if(!force&&s===sig&&f.firstChild)return;sig=s;
  var keep=f.querySelector(".q input"),hadFocus=keep&&r.activeElement===keep,top=f.scrollTop;
  f.textContent="";
- var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=659";im.alt="XMM AI";g.appendChild(im);
+ var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=659";im.alt="xllm";g.appendChild(im);
  g.appendChild(mk("p",null,"")).textContent=n?"Hi "+n+",":"Hi there,";
  g.appendChild(mk("h2",null,"")).textContent="How can I help?";f.appendChild(g);
  var sg=mk("div",null,null,"sg");SUG.forEach(function(x){var b=mk("button",null,S(x[0])+"<b></b><small></small>");b.children[1].textContent=x[1];b.children[2].textContent=x[2];b.onclick=x[3];sg.appendChild(b)});f.appendChild(sg);

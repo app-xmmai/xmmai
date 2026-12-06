@@ -1,4 +1,4 @@
-/* XMM AI v675: shared chat-bubble pop-up (Think + voice) and the English-only voice check.
+/* xllm v675: shared chat-bubble pop-up (Think + voice) and the English-only voice check.
    window.XMM_V675 = { bubble(anchor,text,opts), hide(key), heard(text), nonEnglish(text) } */
 (function(){
 "use strict";

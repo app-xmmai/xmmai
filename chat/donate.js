@@ -56,17 +56,17 @@ html[data-theme="light"] #dnBg .dnGlow{opacity:.7}
 document.head.appendChild(st);
 const I={heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.7-9.2C.8 8.6 2.4 4.8 6 4.8c2.1 0 3.6 1.1 4.5 2.5.4.6 1.1.6 1.5 0 .9-1.4 2.4-2.5 4.5-2.5 3.6 0 5.2 3.8 3.7 7C19.5 16.4 12 21 12 21z"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',cp:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>'};
 const pane=(k,name,addr,net,note)=>`<div class="dnPane" data-p="${k}"><div class="dnQr">${qrSvg(k)}</div>${net?`<div class="dnNet">${net}</div>`:""}<button class="dnAddr" type="button" data-c="${addr}" aria-label="Copy ${name} address">${addr}</button><button class="dnCopy" type="button" data-c="${addr}">${I.cp}<span>Copy ${name} address</span></button><p class="dnNote">${note}</p></div>`;
-const bg=document.createElement("div");bg.id="dnBg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");bg.setAttribute("aria-label","Donate to XMM AI");
+const bg=document.createElement("div");bg.id="dnBg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");bg.setAttribute("aria-label","Donate to xllm");
 bg.innerHTML=`<div class="dnGlow"></div>
-<div class="dnBar"><b>XMM AI</b><button class="dnX" type="button" aria-label="Close">${I.x}</button></div>
+<div class="dnBar"><b>xllm</b><button class="dnX" type="button" aria-label="Close">${I.x}</button></div>
 <div class="dnPage">
-<div class="dnHero"><div class="dnHeart">${I.heart}</div><h1>Help keep XMM AI <span>free</span></h1>
-<p class="dnLead">Hi, I'm XMM, a solo developer. XMM AI has no ads and no paywall, and every donation, big or small, helps me keep it running and make it better. Thank you 💛</p></div>
+<div class="dnHero"><div class="dnHeart">${I.heart}</div><h1>Help keep xllm <span>free</span></h1>
+<p class="dnLead">Hi, I'm XMM, a solo developer. xllm has no ads and no paywall, and every donation, big or small, helps me keep it running and make it better. Thank you 💛</p></div>
 <div class="dnWhy"><div><b>🆓</b><span><em>Free for everyone</em>No account needed</span></div><div><b>🖥️</b><span><em>Keeps it running</em>Servers cost money</span></div><div><b>🚀</b><span><em>Builds new things</em>Made by one person</span></div></div>
 <div class="dnCard"><div class="dnTabs" role="tablist"><button type="button" role="tab" data-t="usdt" class="on">USDT</button><button type="button" role="tab" data-t="btc">Bitcoin</button></div>
 ${pane("usdt","USDT",USDT,USDT_NET,"Send only USDT to this address. Please double-check the network in your wallet and try a small test amount first.")}
 ${pane("btc","Bitcoin",BTC,"Bitcoin network","Send only Bitcoin (BTC) to this address. Scan the code or copy the address.")}</div>
-<p class="dnFoot"><b>Can't donate right now?</b><br>No worries at all. Telling a friend about XMM AI helps just as much.</p>
+<p class="dnFoot"><b>Can't donate right now?</b><br>No worries at all. Telling a friend about xllm helps just as much.</p>
 <button class="dnClose" type="button">Close</button></div>`;
 const toast=document.createElement("div");toast.id="dnToast";toast.textContent="Address copied ✓";toast.setAttribute("role","status");
 const add=()=>{document.body.appendChild(bg);document.body.appendChild(toast)};document.body?add():addEventListener("DOMContentLoaded",add);

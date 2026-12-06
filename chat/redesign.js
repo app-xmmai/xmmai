@@ -13,7 +13,7 @@ function toast(t){var e=$("#toast");if(!e)return;e.textContent=t;e.hidden=false;
 function init(){
  var side=$("#sideChat");if(!side||side.dataset.x)return;side.dataset.x=1;
  // ---- sidebar
- var wm=document.createElement("div");wm.className="xwm serif";wm.textContent="XMM AI";
+ var wm=document.createElement("div");wm.className="xwm serif";wm.textContent="xllm";
  var nav=document.createElement("div");nav.className="xnav";
  [["chats","Chats",function(){click('#chatNav [data-k="newchat"]')}],
   ["code","Code",function(){click("#sideCode")}]].forEach(function(n){

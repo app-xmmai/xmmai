@@ -1,4 +1,4 @@
-/* XMM AI v617 UI: original orange theme + mascot, sidebar open/close, Chat/Code tabs */
+/* xllm v617 UI: original orange theme + mascot, sidebar open/close, Chat/Code tabs */
 :root{--bg:#1f1e1d;--win:#201f1e;--tx:#f0eee6;--dim:#8f8d86;--dim2:#6c6a64;--ln:#4a4946;--or:#d97757;--code:#171716;--sel:#3a2a24;--card:#2a2927;--side:280px}
 html body{background:var(--win);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 html body #win{background-color:var(--win)!important;isolation:isolate}

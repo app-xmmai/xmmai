@@ -1,4 +1,4 @@
-/* XMM AI v618: glowing dot wave, voice/send button, Think, answer boxes, mascot panel */
+/* xllm v618: glowing dot wave, voice/send button, Think, answer boxes, mascot panel */
 /* ---- glowing dots that ripple out of the screen ---- */
 @property --gr{syntax:"<percentage>";inherits:false;initial-value:0%}
 html body #win::before,html body #win::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;

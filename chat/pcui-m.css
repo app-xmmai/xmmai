@@ -1,4 +1,4 @@
-/* XMM AI phone/tablet layout (v486): same look as the PC screen, chat box stays at the bottom. */
+/* xllm phone/tablet layout (v486): same look as the PC screen, chat box stays at the bottom. */
 html body #viewChat.empty .cl-greet{display:none!important}
 html body .pc-word{display:none!important;text-align:center;font:800 clamp(54px,18vw,80px)/1 var(--cl-sans,system-ui);letter-spacing:.02em;color:var(--cl-txt);opacity:.94;user-select:none}
 html body #viewChat.empty .pc-word{display:block!important}

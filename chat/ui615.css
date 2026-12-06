@@ -1,4 +1,4 @@
-/* XMM AI v615 UI */
+/* xllm v615 UI */
 :root{--bg:#11121a;--win:#13141d;--tx:#eceefa;--dim:#9a9db4;--dim2:#6d7088;--ln:#2b2d3e;--or:#8b93ff;--code:#0c0d13;--sel:#25274a;--side:280px}
 html body{background:var(--win);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 html body #win{background:radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/24px 24px,var(--win)!important}

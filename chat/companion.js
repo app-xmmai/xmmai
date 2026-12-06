@@ -68,7 +68,7 @@ function initStretch(){
 }
 stretchAllowed().then(function(ok){if(ok)initStretch()});
 
-/* ================= CODE EDITOR → XMM AI ENGINE 5.2 ================= */
+/* ================= CODE EDITOR → xllm ENGINE 5.2 ================= */
 var prevMode=null;
 function toEngine(){return;
  var a=api();if(!a.S)return;

@@ -1,4 +1,4 @@
-/* XMM AI v618: realistic snow cap generator (landing page + chat). XMM_SNOWCAP(el) paints a lumpy, soft snow drift as the element's background. */
+/* xllm v618: realistic snow cap generator (landing page + chat). XMM_SNOWCAP(el) paints a lumpy, soft snow drift as the element's background. */
 (function(){
 "use strict";
 var rnd=function(a,b){return a+Math.random()*(b-a)};

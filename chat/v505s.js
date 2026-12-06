@@ -1,4 +1,4 @@
-/* XMM AI v505: card sidebar + pill composer inside the v3 shadow root (phone + PC identical) */
+/* xllm v505: card sidebar + pill composer inside the v3 shadow root (phone + PC identical) */
 (function(){
 var CSS=`
 :host{--c-side:#eceef3;--c-card:#fff;--c-tx:#111216;--c-mu:rgba(0,0,0,.45);--c-gl:rgba(255,255,255,.75);--c-gb:rgba(0,0,0,.08)}

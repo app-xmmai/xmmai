@@ -1,4 +1,4 @@
-/* XMM AI v608: "Install XMM-AI?" dialog with Android / PC / iOS tabs (PWA steps) and a "Continue in browser" button.
+/* xllm v608: "Install XMM-AI?" dialog with Android / PC / iOS tabs (PWA steps) and a "Continue in browser" button.
    Opens only when the page is opened with ?install=1 (the "Get XMM-AI" buttons). It no longer appears on the login screen.
    Never shown inside the desktop app or an installed app. Unsupported: iOS 14 and lower, Android 4.5 and lower. */
 (function(){

@@ -1,4 +1,4 @@
-/* XMM AI v591: file cards + code side panel (terminal style) */
+/* xllm v591: file cards + code side panel (terminal style) */
 (function(){
 "use strict";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

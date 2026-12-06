@@ -1,4 +1,4 @@
-/* XMM AI v696: top bar is a real frosted-glass bar (was a flat black strip).
+/* xllm v696: top bar is a real frosted-glass bar (was a flat black strip).
    The chat now runs under the top bar the same way it runs under the input:
    transparent, weak blur, and it fades out toward the bottom edge so text under the
    buttons stays calm. NOTE FOR CLAUDE: if the owner ever says "text must not go under the

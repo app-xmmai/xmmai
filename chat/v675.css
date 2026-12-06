@@ -1,4 +1,4 @@
-/* XMM AI v675. Loaded last. Bubble pop-ups, login redesign, composer buttons pinned to the bottom, smooth "Thinking" text. */
+/* xllm v675. Loaded last. Bubble pop-ups, login redesign, composer buttons pinned to the bottom, smooth "Thinking" text. */
 :root{--xb-bg:#2a2a2e;--xb-tx:#f4f4f5;--xb-ln:rgba(255,255,255,.14)}
 @media(prefers-color-scheme:light){:root{--xb-bg:#fff;--xb-tx:#111;--xb-ln:rgba(0,0,0,.12)}}
 

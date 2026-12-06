@@ -1,4 +1,4 @@
-/* XMM AI gemini.css — Gemini look (final layer, loaded last). */
+/* xllm gemini.css — Gemini look (final layer, loaded last). */
 html:root:root:root{--gw:272px;--dw:272px;--cl-bg:#131314;--cl-bg2:#131314;--cl-card:#1e1f20;--cl-card2:#282a2c;--cl-sheet:#1e1f20;--cl-txt:#e3e3e3;--cl-mut:#9aa0a6;--cl-line:rgba(255,255,255,.08);--cl-glass:#282a2c;--cl-glass2:#282a2c;--cl-glass-b:#333537;--cl-acc:#a8c7fa;--cl-blue:#a8c7fa;--ip-blue:#a8c7fa;--cl-sans:"Google Sans Text","Google Sans",Roboto,"Segoe UI",Arial,sans-serif}
 html:root body.cl-sbhide{--dw:0px}
 html,html body,html body #shell-chat,html body #mainChat,html body #viewChat,html body #zhero{background:#131314!important;font-family:var(--cl-sans)}

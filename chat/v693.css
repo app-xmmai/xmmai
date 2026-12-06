@@ -1,4 +1,4 @@
-/* XMM AI v693: chat text never goes under the top bar (phone + PC).
+/* xllm v693: chat text never goes under the top bar (phone + PC).
    The chat log now starts BELOW the bar, so messages are clipped at the bar's
    bottom edge instead of sliding behind it. */
 html body.x678{--xbar:calc(62px + env(safe-area-inset-top,0px))}

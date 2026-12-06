@@ -1,4 +1,4 @@
-/* XMM AI v316 (light-DOM part). The whole interface lives in a Shadow DOM (see v316.js), so no old stylesheet can touch it.
+/* xllm v316 (light-DOM part). The whole interface lives in a Shadow DOM (see v316.js), so no old stylesheet can touch it.
    This file only (1) frames the two hosts, (2) styles the chat messages the engine renders into the new frame, (3) colour variables for old pop-up sheets. */
 html:root{--cl-bg:#191919;--cl-bg2:#191919;--cl-card:#303030;--cl-card2:#303030;--cl-sheet:#303030;--cl-txt:#efefef;--cl-mut:#9a9a9a;--cl-line:rgba(255,255,255,.12);--cl-acc:#d97757;--cl-danger:#ef6a5e;--cl-serif:"Tiempos Text","Source Serif 4",Georgia,serif;--cl-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 html:root[data-cl-theme="light"]{--cl-bg:#faf9f5;--cl-bg2:#faf9f5;--cl-card:#ffffff;--cl-card2:#f3f2ec;--cl-sheet:#ffffff;--cl-txt:#141413;--cl-mut:#73726c;--cl-line:rgba(0,0,0,.12)}

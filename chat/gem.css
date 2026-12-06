@@ -1,4 +1,4 @@
-/* XMM AI v489: Gemini-style layout for PC and phones. Open sidebar, collapsed icon rail, "Where should we start?" page with dotted glow. */
+/* xllm v489: Gemini-style layout for PC and phones. Open sidebar, collapsed icon rail, "Where should we start?" page with dotted glow. */
 :root{--gw:64px;--gs:#1e1e1f;--gb:#131314;--gt:#e3e3e3;--gm:#9aa0a6;--gh:#2b2b2d}
 html body.cl-drawer{--gw:288px}
 html body{background:var(--gb)!important;font-family:"Google Sans","Product Sans",-apple-system,"Segoe UI",system-ui,sans-serif}

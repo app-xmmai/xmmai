@@ -1,4 +1,4 @@
-/* XMM AI v600: desktop bridge (Linux .deb / Windows .exe). Local vision models, AI terminal control. */
+/* xllm v600: desktop bridge (Linux .deb / Windows .exe). Local vision models, AI terminal control. */
 (function(){"use strict";
 var N=window.xmmaiNative,CFG=window.XMM_CONFIG||{},LS=localStorage,LOCAL=null,of=window.fetch.bind(window);
 var css=document.createElement("style");css.textContent=".v3-model{display:none!important}"+
@@ -15,7 +15,7 @@ function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;"
 window.fetch=function(u,o){try{if(LOCAL&&typeof u==="string"&&CFG.GROQ_PROXY&&u.indexOf(CFG.GROQ_PROXY)===0&&o&&o.body){var b=JSON.parse(o.body);b.model="local";return of(LOCAL,Object.assign({},o,{body:JSON.stringify(b)}))}}catch(e){}return of(u,o)};
 function gb(n){return(n/1073741824).toFixed(2)+" GB"}
 function dialog(){
- if(!N){location.href="/chat/?install=1";alert("Install the XMM AI desktop app (Windows .exe or Linux .deb) to run local models.");return}
+ if(!N){location.href="/chat/?install=1";alert("Install the xllm desktop app (Windows .exe or Linux .deb) to run local models.");return}
  var d=document.createElement("div");d.id="xmd";d.innerHTML='<div class="w"><h2>Install local model</h2><div class="m" style="opacity:.65;margin-bottom:8px">Vision models that run offline on this computer.</div><div class="l"></div><div style="text-align:right;margin-top:12px"><button class="g x">Close</button></div></div>';
  document.body.appendChild(d);var L=d.querySelector(".l"),t;
  d.querySelector(".x").onclick=function(){clearInterval(t);d.remove()};

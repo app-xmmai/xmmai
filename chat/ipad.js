@@ -1,5 +1,5 @@
-/* XMM AI v117 */
-/* XMM AI ipad.js v1 — tablet-app layer on top of clone.js: drawer nav, pages, plus menu, feedback card. Loaded last. */
+/* xllm v117 */
+/* xllm ipad.js v1 — tablet-app layer on top of clone.js: drawer nav, pages, plus menu, feedback card. Loaded last. */
 (function(){
 "use strict";
 var $=function(s,r){return(r||document).querySelector(s)};
@@ -83,7 +83,7 @@ function splitPins(){
 /* ============ top bar + empty state ============ */
 function buildTop(){
  var t=$("#clTop");if(!t||t.__ip)return false;t.__ip=1;
- var m=el("button","ip-pill",IC.spark+"<span>XMM AI</span>");m.id="ipModel";m.type="button";
+ var m=el("button","ip-pill",IC.spark+"<span>xllm</span>");m.id="ipModel";m.type="button";
  t.insertBefore(m,t.children[1]);
  m.onclick=function(e){e.stopPropagation();var b=$("#modeBtn");if(b)b.click()};
  return true;
@@ -167,12 +167,12 @@ var PAGES={
  scheduled:function(p){
   var L=ld("xmm.ip.sched",[]);
   p.innerHTML=header("Scheduled")+'<div class="ip-b"><div class="ip-w">'+
-   '<div class="ip-lbl">New scheduled prompt</div><textarea class="ip-in" id="ipSTx" placeholder="What should XMM AI do? e.g. Give me a morning briefing" dir="auto"></textarea>'+
+   '<div class="ip-lbl">New scheduled prompt</div><textarea class="ip-in" id="ipSTx" placeholder="What should xllm do? e.g. Give me a morning briefing" dir="auto"></textarea>'+
    '<input class="ip-in" id="ipSAt" type="datetime-local"><select class="ip-in" id="ipSRep"><option value="once">Once</option><option value="daily">Every day</option><option value="weekly">Every week</option></select>'+
    '<button class="ip-btn" id="ipSAdd" type="button">Schedule</button>'+
    '<div class="ip-lbl" style="margin-top:26px">Upcoming</div>'+
    (L.length?L.map(function(s){return'<div class="ip-card" data-id="'+s.id+'"><b dir="auto">'+esc(s.text)+'</b><span>'+new Date(s.at).toLocaleString()+' · '+({once:"Once",daily:"Every day",weekly:"Every week"}[s.rep])+'</span><br><button class="ip-btn r" data-del="'+s.id+'" style="margin-top:10px;height:36px;padding:0 16px">Delete</button></div>'}).join(""):'<div class="ip-empty" style="padding:24px">Nothing scheduled.</div>')+
-   '<div class="ip-lbl">Scheduled prompts run while XMM AI is open in your browser or installed app.</div></div></div>';
+   '<div class="ip-lbl">Scheduled prompts run while xllm is open in your browser or installed app.</div></div></div>';
   menuBtn(p);
   var d=new Date(Date.now()+3600e3);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("#ipSAt").value=d.toISOString().slice(0,16);
   p.onclick=function(e){
@@ -222,7 +222,7 @@ var PAGES={
   p.onclick=function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k,on=!b.classList.contains("on");b.classList.toggle("on",on);sk[k]=on;var s=ld("xmm.skills",{});s[k]=on;sv("xmm.skills",s)};
  },
  memory:function(p,o){
-  p.innerHTML=header("Memory","back")+'<div class="ip-b"><div class="ip-w"><div class="ip-lbl">What XMM AI should always remember about you</div><textarea class="ip-in" id="ipMem" maxlength="2000" placeholder="e.g. I am a developer. I prefer short answers." dir="auto">'+esc(memText())+'</textarea><div class="ip-lbl">Used in every chat while the Memory plugin is on. Saved automatically.</div></div></div>';
+  p.innerHTML=header("Memory","back")+'<div class="ip-b"><div class="ip-w"><div class="ip-lbl">What xllm should always remember about you</div><textarea class="ip-in" id="ipMem" maxlength="2000" placeholder="e.g. I am a developer. I prefer short answers." dir="auto">'+esc(memText())+'</textarea><div class="ip-lbl">Used in every chat while the Memory plugin is on. Saved automatically.</div></div></div>';
   menuBtn(p);
   $("#ipMem").oninput=function(){setMem(this.value)};
  },
@@ -275,7 +275,7 @@ function tickSched(){
  });
  if(!ch)return;sv("xmm.ip.sched",L);
  due.forEach(function(s,i){
-  try{if("Notification" in window&&Notification.permission==="granted")new Notification("XMM AI",{body:s.text})}catch(_){}
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("xllm",{body:s.text})}catch(_){}
   if(i===0){try{API().newChat()}catch(_){}setTimeout(function(){try{API().send(s.text)}catch(_){}},120)}
  });
  if(PAGE==="scheduled")PAGES.scheduled(pageEl);
@@ -294,7 +294,7 @@ function feedback(){
 }
 function settingsExtras(){
  var sb=$("#clSet .cl-sb");if(!sb||$(".ip-x",sb)||!$(".cl-prof",sb))return;
- var d=el("div","cl-grp ip-x",'<button class="cl-row" type="button" data-ipx="cust">'+IC.cust+'<span class="rt">Customize XMM AI<small>Personality, memory, plugins and more</small></span></button><button class="cl-row" type="button" data-ipx="export">'+IC.dl+'<span class="rt">Export chats<small>Download all your chats as a file</small></span></button><button class="cl-row" type="button" data-ipx="sched">'+IC.sched+'<span class="rt">Scheduled prompts</span></button>');
+ var d=el("div","cl-grp ip-x",'<button class="cl-row" type="button" data-ipx="cust">'+IC.cust+'<span class="rt">Customize xllm<small>Personality, memory, plugins and more</small></span></button><button class="cl-row" type="button" data-ipx="export">'+IC.dl+'<span class="rt">Export chats<small>Download all your chats as a file</small></span></button><button class="cl-row" type="button" data-ipx="sched">'+IC.sched+'<span class="rt">Scheduled prompts</span></button>');
  var prof=$(".cl-prof",sb);prof.parentNode.insertBefore(d,prof.nextSibling);
  d.onclick=function(e){var b=e.target.closest("[data-ipx]");if(!b)return;var k=b.dataset.ipx;
   if(k==="export"){var blob=new Blob([JSON.stringify(ld("xmm.chats",[]),null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xmm-ai-chats.json";document.body.appendChild(a);a.click();a.remove();return}
@@ -309,18 +309,18 @@ function SW(icon,t,sub,key,on){return'<div class="ip-row" style="cursor:default"
 var SP={
  root:function(){var n=String(ld("xmm.name","")||"").trim()||"XMM User";
   return'<div class="ip-grp"><button class="ip-row" data-g="account" type="button"><span class="ip-av">'+esc(n.charAt(0).toUpperCase())+'</span><span class="t">'+esc(n)+'<small>Account</small></span>'+IC.chev.replace("<svg",'<svg class="ch"')+'</button></div>'+
-  '<div class="ip-grp"><button class="ip-row" data-g="customize" type="button">'+IC.cust+'<span class="t">Customize XMM AI<small>Personality, memory, plugins and more</small></span>'+IC.chev.replace("<svg",'<svg class="ch"')+'</button></div>'+
+  '<div class="ip-grp"><button class="ip-row" data-g="customize" type="button">'+IC.cust+'<span class="t">Customize xllm<small>Personality, memory, plugins and more</small></span>'+IC.chev.replace("<svg",'<svg class="ch"')+'</button></div>'+
   '<div class="ip-grp">'+R(IC.cust,"General","","","general")+R(IC.globe,"Voice","","","voice")+R(IC.shield,"Privacy and security","","","privacy")+R(IC.files,"Storage","","","storage")+R(IC.dl,"Data controls","","","data")+'</div>'+
   '<div class="ip-grp">'+R(IC.plus,"Install app","","","install")+R(IC.person,"About","","","about")+'</div>'+
   '<div class="ip-grp">'+R(IC.x,"Log out","","","logout","dg xbo")+'</div>'},
  account:function(){return'<div class="ip-lbl">Name</div><input class="ip-in" id="ipNm2" maxlength="40" value="'+esc(String(ld("xmm.name","")||""))+'" placeholder="Your name" dir="auto">'},
  general:function(){var l=ld("xmm.cl.links","tab");return'<div class="ip-grp">'+R(IC.globe,"Language","",esc(langName()),"lang")+SW(IC.sched,"Haptic feedback","","hap",hapOn())+'<div class="ip-row" style="cursor:default">'+IC.globe2+'<span class="t">Open links in</span><select id="ipLinks" class="ip-in" style="width:auto;margin:0;padding:8px 10px"><option value="tab"'+(l==="tab"?" selected":"")+'>New tab</option><option value="same"'+(l==="same"?" selected":"")+'>This tab</option></select></div></div>'},
- notif:function(){var p="Notification" in window?Notification.permission:"denied",on=ld("xmm.cl.notif","")==="yes"&&p==="granted";return'<div class="ip-grp">'+SW(IC.sched,"Response notifications","Get notified when XMM AI finishes a reply while you are away.","notif",on)+'</div>'+(p==="denied"?'<div class="ip-lbl">Notifications are blocked for this site. Allow them in your browser settings.</div>':"")},
+ notif:function(){var p="Notification" in window?Notification.permission:"denied",on=ld("xmm.cl.notif","")==="yes"&&p==="granted";return'<div class="ip-grp">'+SW(IC.sched,"Response notifications","Get notified when xllm finishes a reply while you are away.","notif",on)+'</div>'+(p==="denied"?'<div class="ip-lbl">Notifications are blocked for this site. Allow them in your browser settings.</div>':"")},
  voice:function(){return'<div class="ip-grp">'+R(IC.globe,"Voice language","Voice mode and dictation use this language.",esc(langName()),"lang")+'</div>'},
  privacy:function(){return'<div class="ip-grp">'+R(IC.shield,"Privacy policy","","","l:/privacy")+R(IC.files,"Terms of Service","","","l:/terms")+R(IC.person,"Support","","","l:/support")+'</div>'},
  storage:function(){var n=(ld("xmm.chats",[])||[]).length,kb=0;try{kb=Math.round((localStorage.getItem("xmm.chats")||"").length/1024)}catch(e){}return'<div class="ip-grp"><div class="ip-row" style="cursor:default">'+IC.files+'<span class="t">Chats on this device<small>'+n+' chats · about '+kb+' KB</small></span></div></div><div class="ip-grp">'+R(IC.trash,"Delete all chats","","","clear","dg")+'</div>'},
  data:function(){return'<div class="ip-grp">'+R(IC.dl,"Export chats","Download all chats as a file","","export")+R(IC.trash,"Delete all chats","","","clear","dg")+'</div>'},
- about:function(){return'<div class="ip-grp"><div class="ip-row" style="cursor:default"><img src="icon.svg?v=659" width="36" height="36" style="border-radius:10px" alt=""><span class="t">XMM AI<small>by XMM Bayat · v117</small></span></div></div><div class="ip-lbl" style="text-align:center">© XMMAI. All rights reserved.</div>'},
+ about:function(){return'<div class="ip-grp"><div class="ip-row" style="cursor:default"><img src="icon.svg?v=659" width="36" height="36" style="border-radius:10px" alt=""><span class="t">xllm<small>by XMM Bayat · v117</small></span></div></div><div class="ip-lbl" style="text-align:center">© XMMAI. All rights reserved.</div>'},
  lang:function(){var L=[["de","Deutsch"],["en","English"],["fa","فارسی"],["ar","العربية"],["es","Español"]],c=langCode();return'<div class="ip-grp">'+L.map(function(l){return'<button class="ip-row ip-opt'+(l[0]===c?" on":"")+'" data-lg="'+l[0]+'"><span class="t">'+l[1]+'</span>'+IC.check.replace("<svg",'<svg class="ck"')+'</button>'}).join("")+'</div>'}
 };
 var STT={root:"Settings",account:"Account",general:"General",notif:"Notifications",voice:"Voice",privacy:"Privacy and security",storage:"Storage",data:"Data controls",about:"About",lang:"Language"};
@@ -358,7 +358,7 @@ window.addEventListener("click",function(e){if(e.target.closest&&e.target.closes
 /* ============ voice screen (video style) ============ */
 function voiceUI(){
  var v=$("#clVoice");if(!v||v.__ip)return;var bar=$(".cl-vbar",v),x=$("#cvX",v),mic=$("#cvMic",v),plus=$("#cvPlus",v),spk=$("#cvSpk",v);if(!bar||!x||!mic||!plus)return;v.__ip=1;
- var pill=el("div","ip-vpill");pill.appendChild(plus);pill.appendChild(el("span","ip-vph","Ask XMM AI"));if(spk)pill.appendChild(spk);pill.appendChild(mic);
+ var pill=el("div","ip-vpill");pill.appendChild(plus);pill.appendChild(el("span","ip-vph","Ask xllm"));if(spk)pill.appendChild(spk);pill.appendChild(mic);
  bar.insertBefore(pill,bar.firstChild);
 }
 /* ============ boot ============ */

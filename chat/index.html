@@ -47,17 +47,67 @@ html body #log>.u>span:first-child,html body .u>span:first-child{display:none!im
 }
 </style><link rel="stylesheet" href="/chat/v667.css?v=674"><link rel="stylesheet" href="/chat/v675.css?v=676"><link rel="stylesheet" href="/chat/v678.css?v=678"><link rel="stylesheet" href="/chat/v682.css?v=682"><link rel="stylesheet" href="/chat/v685.css?v=691"><link rel="stylesheet" href="/chat/v693.css?v=693"><link rel="stylesheet" href="/chat/v695.css?v=695"><link rel="stylesheet" href="/chat/v696.css?v=696"></head>
 <body>
-<div id="xsplash" aria-hidden="true"></div>
-<style>#xsplash{position:fixed;inset:0;z-index:2147483000;background:#201f1e;display:flex;align-items:center;justify-content:center;animation:xsp .15s linear 1s forwards}#xsplash svg{width:112px;height:auto;overflow:visible}@keyframes xsp{to{opacity:0;visibility:hidden}}</style>
-<script>(function(){var n=new Date(),m=n.getMonth()+1,x=m===12||(m===1&&n.getDate()===1);document.getElementById("xsplash").innerHTML='<img src="/chat/pwa-512.png?v=667" alt="" width="112" height="112" style="display:block;width:112px;height:112px">';setTimeout(function(){var s=document.getElementById("xsplash");if(s)s.remove()},1150)})()</script>
+<div id="xl2" aria-hidden="true"><div class="xw">
+<svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="xrb" gradientUnits="userSpaceOnUse" x1="80" y1="0" x2="240" y2="0"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".2" stop-color="#ffb02e"/><stop offset=".4" stop-color="#e8ff3a"/><stop offset=".6" stop-color="#2dffa0"/><stop offset=".8" stop-color="#2fb6ff"/><stop offset="1" stop-color="#b04dff"/></linearGradient>
+<linearGradient id="xrs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".35" stop-color="#ffd02e"/><stop offset=".65" stop-color="#2dffa0"/><stop offset="1" stop-color="#b04dff"/></linearGradient></defs>
+<g class="cl"><path class="c0" pathLength="100" d="M100 164H226A44 44 0 0 0 232 76A62 62 0 0 0 118 66A49 49 0 0 0 100 164Z"/></g>
+<g class="cr"><g class="hue"><path class="c1" d="M100 164H226A44 44 0 0 0 232 76A62 62 0 0 0 118 66A49 49 0 0 0 100 164Z"/></g></g>
+<g class="mk"><g transform="translate(148 184) scale(.5)"><rect y="4" width="46" height="42" rx="3" fill="#d9694a"/><rect x="8" y="44" width="5" height="10" rx="1" fill="#d9694a"/><rect x="33" y="44" width="5" height="10" rx="1" fill="#d9694a"/><rect x="12" y="14" width="7" height="12" rx="1" fill="#160c0a"/><rect x="28" y="14" width="7" height="12" rx="1" fill="#160c0a"/></g></g>
+<rect class="ln" x="80" y="118" width="160" height="4" rx="2" fill="#fff"/>
+<g class="sp"><g class="s1"><circle cx="160" cy="120" r="30" fill="none" stroke="url(#xrs)" stroke-width="5" stroke-linecap="round" stroke-dasharray="60 130"/></g><g class="s2"><circle cx="160" cy="120" r="19" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 94"/></g><g class="s3"><circle cx="160" cy="120" r="40" fill="none" stroke="url(#xrs)" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 243"/></g><circle class="s4" cx="160" cy="120" r="5" fill="#fff"/></g>
+</svg>
+<div class="tx ta"><span>xllm</span></div><div class="tx ta r"><span>xllm</span></div>
+<div class="tx tb"><span>xmm large language model</span></div>
+</div></div>
+<style>
+#xl2{position:fixed;inset:0;z-index:2147483000;background:#0b0b0c;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease;overflow:hidden}
+#xl2.out{opacity:0;pointer-events:none}
+#xl2 .xw{position:relative;width:min(88vw,360px);aspect-ratio:320/240;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+#xl2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#xl2 *{will-change:transform,opacity}
+#xl2 .cl,#xl2 .cr,#xl2 .mk,#xl2 .ln,#xl2 .sp,#xl2 .s1,#xl2 .s2,#xl2 .s3,#xl2 .hue{transform-box:fill-box;transform-origin:center}
+#xl2 .c0,#xl2 .c1{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#xl2 .c0{stroke:#fff;stroke-dasharray:100;animation:xc 5s linear both}
+#xl2 .cl{animation:xcs 5s cubic-bezier(.4,0,.2,1) both}
+#xl2 .c1{stroke:url(#xrb)}
+#xl2 .cr{opacity:0;animation:xcr 5s ease both;filter:drop-shadow(0 0 7px rgba(255,255,255,.35)) drop-shadow(0 0 16px rgba(120,160,255,.55))}
+#xl2 .hue{animation:xhue 1.1s linear infinite}
+#xl2 .mk{opacity:0;animation:xmk 5s cubic-bezier(.5,0,.2,1) both}
+#xl2 .ln{opacity:0;animation:xln 5s cubic-bezier(.5,0,.2,1) both}
+#xl2 .sp{opacity:0;animation:xsp2 5s ease both}
+#xl2 .s1{animation:xrot .9s linear infinite}#xl2 .s2{animation:xrot .7s linear infinite reverse}#xl2 .s3{animation:xrot 1.6s linear infinite}
+#xl2 .s4{transform-box:fill-box;transform-origin:center;animation:xpu .5s ease-in-out infinite alternate}
+#xl2 .tx{position:absolute;left:50%;top:50%;width:100vw;margin-left:-50vw;text-align:center;color:#fff;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
+#xl2 .tx span{display:inline-block;opacity:0}
+#xl2 .ta span{font-size:clamp(54px,17vw,84px);font-weight:700;letter-spacing:-2px;animation:xta 5s cubic-bezier(.3,0,.2,1) both}
+#xl2 .ta.r{filter:drop-shadow(0 0 14px rgba(255,255,255,.25)) drop-shadow(0 0 26px rgba(120,160,255,.55))}
+#xl2 .ta.r span{background:linear-gradient(90deg,#ff3b6b,#ffb02e,#e8ff3a,#2dffa0,#2fb6ff,#b04dff,#ff3b6b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:xtr 5s cubic-bezier(.3,0,.2,1) both,xbg 1.2s linear infinite}
+#xl2 .tb span{font-size:clamp(17px,5.6vw,26px);font-weight:600;letter-spacing:.5px;animation:xtb 5s cubic-bezier(.3,0,.2,1) both}
+@keyframes xc{0%{stroke-dashoffset:100}12%{stroke-dashoffset:0}60%{stroke-dashoffset:100}62%{stroke-dashoffset:100}70%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes xcs{0%{opacity:1;transform:scale(1)}18%{opacity:1;transform:scale(1)}26%{opacity:0;transform:scale(.7)}61%{opacity:0;transform:scale(1)}62%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}82%{opacity:0;transform:scale(.6)}100%{opacity:0}}
+@keyframes xcr{0%,69%{opacity:0}72%{opacity:1}78%{opacity:1;transform:scale(1)}82%{opacity:0;transform:scale(.6)}100%{opacity:0}}
+@keyframes xhue{to{filter:hue-rotate(360deg)}}
+@keyframes xmk{0%,6%{opacity:0;transform:translateY(14px) scale(.4)}12%{opacity:1;transform:translateY(0) scale(1)}18%{opacity:1;transform:translateY(0) scale(1)}28%{opacity:1;transform:translateY(-64px) scale(5)}34%{opacity:1;transform:translateY(-64px) scale(9,.04)}36%,100%{opacity:0;transform:translateY(-64px) scale(9,.04)}}
+@keyframes xln{0%,33%{opacity:0;transform:scaleX(.1)}36%{opacity:1;transform:scaleX(1)}40%{opacity:1;transform:scaleX(1) scaleY(1)}43%,100%{opacity:0;transform:scaleX(1) scaleY(.1)}}
+@keyframes xta{0%,35%{opacity:0;transform:scaleY(.05);filter:blur(12px)}42%{opacity:1;transform:scaleY(1);filter:blur(0)}54%{opacity:1;transform:scale(1);filter:blur(0)}60%,100%{opacity:0;transform:scale(1.12);filter:blur(10px)}}
+@keyframes xtr{0%,43%{opacity:0;transform:scale(1)}47%{opacity:1;transform:scale(1)}54%{opacity:1;transform:scale(1);filter:blur(0)}60%,100%{opacity:0;transform:scale(1.12);filter:blur(10px)}}
+@keyframes xbg{to{background-position:300% 0}}
+@keyframes xtb{0%,52%{opacity:0;transform:scale(.88);filter:blur(10px)}58%{opacity:1;transform:scale(1);filter:blur(0)}62%{opacity:1;transform:scale(1);filter:blur(0)}67%,100%{opacity:0;transform:scale(1.06);filter:blur(8px)}}
+@keyframes xsp2{0%,79%{opacity:0;transform:scale(.4)}84%{opacity:1;transform:scale(1)}97%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes xrot{to{transform:rotate(360deg)}}
+@keyframes xpu{from{transform:scale(.6);opacity:.6}to{transform:scale(1.25);opacity:1}}
+</style>
+<script>setTimeout(function(){var s=document.getElementById("xl2");if(s){s.classList.add("out");setTimeout(function(){s.remove()},350)}},5000)</script>
+
 <div id="win">
-  <div id="top"><button id="sbtn" type="button" aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="tt">XMM AI</span><button id="nbtn" type="button" aria-label="New chat" title="New chat"><span class="pl">+</span><span class="nt"> New chat</span></button></div>
+  <div id="top"><button id="sbtn" type="button" aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="tt">xllm</span><button id="nbtn" type="button" aria-label="New chat" title="New chat"><span class="pl">+</span><span class="nt"> New chat</span></button></div>
   <div id="log" aria-live="polite"></div>
  <div class="sep"></div>
  <div id="in"><div id="menu"></div><button id="plus" aria-label="Upload a file" title="Upload a file">+</button><div id="mas" class="mas" aria-hidden="true" hidden></div><span class="p">&gt;</span><textarea id="ta" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ask"></textarea><button id="go" aria-label="Send" title="Send">↑</button><input id="fi" type="file" multiple hidden accept=".txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.py,.html,.css,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.log,.ini,.toml,image/*"></div>
  <div id="hint"><span>/ for commands · Esc to stop</span><span class="h2">/voice · /image</span></div>
 </div>
-<div id="sbk"></div><aside id="side" aria-label="Your chats"><div class="sh"><b>XMM AI</b><button id="sx" type="button" aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div><div id="stabs" role="tablist"><button type="button" role="tab" data-tab="chat" class="on">Chat</button><button type="button" role="tab" data-tab="code">&lt;/&gt; Code</button></div><button id="snew" type="button">+ New chat</button><div id="scode"><button type="button" data-c="/fix">Fix bugs</button><button type="button" data-c="/explain">Explain</button><button type="button" data-c="/review">Review</button><button type="button" data-c="/tests">Write tests</button><button type="button" data-c="/refactor">Refactor</button><button type="button" data-c="/optimize">Optimize</button><button type="button" data-c="/docs">Add docs</button><button type="button" data-c="/convert">Convert</button><button type="button" data-c="/files">Files</button><button type="button" data-c="/zip">Get .zip</button></div><div id="sl"></div></aside>
+<div id="sbk"></div><aside id="side" aria-label="Your chats"><div class="sh"><b>xllm</b><button id="sx" type="button" aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div><div id="stabs" role="tablist"><button type="button" role="tab" data-tab="chat" class="on">Chat</button><button type="button" role="tab" data-tab="code">&lt;/&gt; Code</button></div><button id="snew" type="button">+ New chat</button><div id="scode"><button type="button" data-c="/fix">Fix bugs</button><button type="button" data-c="/explain">Explain</button><button type="button" data-c="/review">Review</button><button type="button" data-c="/tests">Write tests</button><button type="button" data-c="/refactor">Refactor</button><button type="button" data-c="/optimize">Optimize</button><button type="button" data-c="/docs">Add docs</button><button type="button" data-c="/convert">Convert</button><button type="button" data-c="/files">Files</button><button type="button" data-c="/zip">Get .zip</button></div><div id="sl"></div></aside>
 <div id="vo"><button id="vback">← Back to chat</button><button id="vsnd">Sound: off</button><div id="vm" class="mas"></div><div id="vcap"><div id="vu"></div><div id="va"></div></div><button id="vtalk">Hold to talk</button><div id="vst">Or hold the Space key</div></div>
 <canvas id="cf"></canvas>
 <script>(function(){function f(){try{var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||document.documentElement.clientHeight;if(navigator.standalone===true){var sw=screen.width,sh=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(sw,sh):Math.max(sw,sh);if(full>h&&full-h<120)h=full}document.documentElement.style.setProperty("--app-h",Math.round(h)+"px")}catch(e){}}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,150)});addEventListener("pageshow",f);if(window.visualViewport)visualViewport.addEventListener("resize",f);setTimeout(f,300)})()</script>

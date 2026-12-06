@@ -1,4 +1,4 @@
-/* XMM AI v697: the "?ico=5" marker is gone.
+/* xllm v697: the "?ico=5" marker is gone.
    Before, this file added ?ico=5 to the address and the manifest start_url was "/?ico=5", so an
    "update, reinstall" notice could tell old installs from new ones.
    NOTE FOR CLAUDE: that notice is retired on purpose (the owner does not want ?ico=5 in the address).

@@ -1,4 +1,4 @@
-/* XMM AI v505: shared card sidebar + single pill composer (mobile + PC identical) */
+/* xllm v505: shared card sidebar + single pill composer (mobile + PC identical) */
 :root{--v5-side:#eceef3;--v5-card:#fff;--v5-cb:rgba(0,0,0,.04);--v5-tx:#111216;--v5-mu:rgba(0,0,0,.45);--v5-glass:rgba(255,255,255,.72);--v5-gb:rgba(0,0,0,.08)}
 @media (prefers-color-scheme:dark){:root{--v5-side:#0e0e11;--v5-card:#1b1b20;--v5-cb:rgba(255,255,255,.07);--v5-tx:#f3f3f6;--v5-mu:rgba(255,255,255,.5);--v5-glass:rgba(255,255,255,.09);--v5-gb:rgba(255,255,255,.16)}}
 html.dark{--v5-side:#0e0e11;--v5-card:#1b1b20;--v5-cb:rgba(255,255,255,.07);--v5-tx:#f3f3f6;--v5-mu:rgba(255,255,255,.5);--v5-glass:rgba(255,255,255,.09);--v5-gb:rgba(255,255,255,.16)}

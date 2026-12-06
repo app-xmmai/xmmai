@@ -1,4 +1,4 @@
-/* XMM AI kui.js (v461): one clean layout for phones and PC — round menu button, model pill, welcome screen,
+/* xllm kui.js (v461): one clean layout for phones and PC — round menu button, model pill, welcome screen,
    suggestion pills, pill composer and a pushing sidebar. Runs inside the v316 shadow root. */
 (function(){
 "use strict";
@@ -151,7 +151,7 @@ function build(){
   item("Preview panel","",IC.panel,function(){closeMenu();var b=$("#v3PanelBtn");if(b)b.click()});
   item("Settings","",IC.gear,function(){closeMenu();settings()})};
  acts.appendChild(n);acts.appendChild(m);top.appendChild(acts);
- var home=mk("div","kHome",'<img src="icon.svg?v=659" alt="XMM AI"><h2>Welcome to XMM AI. Ask me anything.</h2>');
+ var home=mk("div","kHome",'<img src="icon.svg?v=659" alt="xllm"><h2>Welcome to xllm. Ask me anything.</h2>');
  $("#v3Home").appendChild(home);
  var chips=mk("div","kChips");
  [["Maps",IC.map,openMaps],["Build",IC.code,function(){var b=r.querySelector('.v3-seg [data-m="code"]');if(b)b.click();type("Build ")}],

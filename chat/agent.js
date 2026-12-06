@@ -1,4 +1,4 @@
-/* XMM AI agent: sandbox terminal (real git clone, node, python), file cards, compare box, quiz box.
+/* xllm agent: sandbox terminal (real git clone, node, python), file cards, compare box, quiz box.
    The sandbox lives inside the user's browser (virtual disk in IndexedDB). It never touches the user's computer. */
 (()=>{
 "use strict";
@@ -212,7 +212,7 @@ CMD.python3=CMD.python;CMD.ll=(a,i,w)=>CMD.ls(["-l",...a],i,w);
 /* ---------- git (real, via isomorphic-git and our Worker as CORS proxy) ---------- */
 async function repoRoot(p){let d=p;for(;;){if(await isDir(d+"/.git"))return d;if(d==="/")return null;d=dirOf(d)}}
 async function gitCmd(a,w){
- await needGit();const g=window.git,fs=FS,http=window.GitHttp,sub=a[0],args=a.slice(1),au={name:"XMM AI",email:"ai@xmm-ai.com"};
+ await needGit();const g=window.git,fs=FS,http=window.GitHttp,sub=a[0],args=a.slice(1),au={name:"xllm",email:"ai@xmm-ai.com"};
  if(!sub){w("usage: git clone|status|log|branch|init|add|commit|ls-files|remote\n");return 1}
  try{
   if(sub==="clone"){let url=args.find(x=>!x.startsWith("-"));const rest=args.filter(x=>!x.startsWith("-")&&x!==url);

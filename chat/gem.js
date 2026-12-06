@@ -1,4 +1,4 @@
-/* XMM AI v489: Gemini-style layout (PC + phone). Builds sidebar rows, rail, start page, Turbo Apple image model tag. */
+/* xllm v489: Gemini-style layout (PC + phone). Builds sidebar rows, rail, start page, Turbo Apple image model tag. */
 (function(){"use strict";
 var B=document.body,$=function(s,r){return(r||document).querySelector(s)};
 var pcq=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)");
@@ -42,7 +42,7 @@ function build(){
  var dh=$(".cl-dh",d),ds=$("#clDs",d),db=$(".cl-db",d);if(!dh||!ds||!db)return false;
  if(!$(".gm-lg",dh)){
   var lg=el("button","gm-lg",IC.star+'<span class="gm-nm" style="display:none"></span>');lg.type="button";lg.setAttribute("aria-label","Menu");lg.onclick=function(e){e.stopPropagation();menu()};
-  var nm=el("span","gm-nm","XMM AI");
+  var nm=el("span","gm-nm","xllm");
   var hs=el("button","gm-hb",IC.search);hs.type="button";hs.setAttribute("aria-label","Search chats");hs.onclick=function(e){e.stopPropagation();closeIfPhone();openSearch()};
   var tg=el("button","gm-hb",IC.panel);tg.type="button";tg.setAttribute("aria-label","Close sidebar");tg.onclick=function(e){e.stopPropagation();menu()};
   dh.appendChild(el("span","",""));dh.firstChild&&0;dh.insertBefore(lg,dh.firstChild);dh.appendChild(nm);dh.appendChild(hs);dh.appendChild(tg);
@@ -63,7 +63,7 @@ function build(){
  }
  if(!$(".gm-usr",db)){
   var av=$("#clAv",db),ac=el("button","gm-act",IC.act+"<span>Activity</span>");ac.type="button";ac.onclick=function(e){e.stopPropagation();closeIfPhone();openSearch()};
-  var us=el("div","gm-usr");var un=el("span","gm-un",uname()||"XMM AI");var ge=el("button","gm-gear",IC.gear);ge.type="button";ge.setAttribute("aria-label","Settings");ge.onclick=function(e){e.stopPropagation();closeIfPhone();openSettings()};
+  var us=el("div","gm-usr");var un=el("span","gm-un",uname()||"xllm");var ge=el("button","gm-gear",IC.gear);ge.type="button";ge.setAttribute("aria-label","Settings");ge.onclick=function(e){e.stopPropagation();closeIfPhone();openSettings()};
   if(av)us.appendChild(av);us.appendChild(un);us.appendChild(ge);db.insertBefore(ac,db.firstChild);db.appendChild(us)}
  /* top bar: Get app */
  if(!$("#gmGet")&&!installed()){var g=el("button","gm-get",IC.dl+"<span>Get app</span>");g.id="gmGet";g.type="button";g.onclick=function(){var b=$('[data-act="install"]');if(b)b.click()};var pill=$("#clPill",top);top.insertBefore(g,pill||null)}

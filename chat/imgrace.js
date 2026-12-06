@@ -43,7 +43,7 @@ const genSVG=async(prompt,W,H,sig)=>{
   }catch(e){if(e&&e.name==="AbortError")return null;XMM_RACE_ERR.push(String(e&&e.message||e))}}
  return null};
 window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
-/* BUILT-IN TAG: the gray "xmm-ai.com" block with the XMM AI icon is drawn into the picture's pixels before anyone sees it. */
+/* BUILT-IN TAG: the gray "xmm-ai.com" block with the xllm icon is drawn into the picture's pixels before anyone sees it. */
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 async function bake(src,type){
  const bl=await (await fetch(src)).blob(),u=URL.createObjectURL(bl);

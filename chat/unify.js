@@ -1,4 +1,4 @@
-/* XMM AI: one layout for every screen. Wide = sidebar beside chat (PC UI). Narrow = same UI, sidebar slides over. Reacts to rotation live. */
+/* xllm: one layout for every screen. Wide = sidebar beside chat (PC UI). Narrow = same UI, sidebar slides over. Reacts to rotation live. */
 (function(){
   "use strict";
   var b=document.body,mq=matchMedia("(max-width:767px)"),K="xmm.sidec",wide=false;

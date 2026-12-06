@@ -1,4 +1,4 @@
-/* XMM AI v695: (1) no pop-up bubble when you tap Think, only the button turns yellow
+/* xllm v695: (1) no pop-up bubble when you tap Think, only the button turns yellow
    (2) tells the CSS how tall the chat input is, so the chat can run under it (weak blur) */
 (function(){
 function hookBubble(){var b=window.XMM_V675;if(!b||b.__x695||!b.bubble)return;var o=b.bubble;b.bubble=function(a,t,opts){if(opts&&opts.key==="think")return;return o.apply(this,arguments)};b.__x695=1}

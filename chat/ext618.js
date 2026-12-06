@@ -1,4 +1,4 @@
-/* XMM AI v618 extensions: answer boxes (compare, map, quiz), /mcp, Think button, mascot customizer, voice/send button + mascot gag */
+/* xllm v618 extensions: answer boxes (compare, map, quiz), /mcp, Think button, mascot customizer, voice/send button + mascot gag */
 (function(){
 "use strict";
 var T=window.XMM_T;if(!T)return;
@@ -127,7 +127,7 @@ async function rpc(s,method,params,notify){
  if(!msg)throw new Error("The server sent a reply this app cannot read.");
  if(msg.error)throw new Error(msg.error.message||"MCP error");
  return msg.result}
-async function init(s){var r=await rpc(s,"initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"XMM AI",version:"6.1.8"}});try{await rpc(s,"notifications/initialized",null,true)}catch(e){}s.ready=true;return r}
+async function init(s){var r=await rpc(s,"initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"xllm",version:"6.1.8"}});try{await rpc(s,"notifications/initialized",null,true)}catch(e){}s.ready=true;return r}
 async function connect(url,key){
  if(!/^https?:\/\//i.test(url))url="https://"+url;
  var s={url:url,key:key||"",on:true,tools:[]};

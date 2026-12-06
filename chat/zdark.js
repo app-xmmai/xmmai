@@ -1,4 +1,4 @@
-/* XMM AI — start screen ("Create anything you can imagine") + no intro animation */
+/* xllm — start screen ("Create anything you can imagine") + no intro animation */
 (function(){
  try{var c=document.getElementById("cine");if(c)c.remove()}catch(e){}
  var host=document.getElementById("mainChat")||document.body;

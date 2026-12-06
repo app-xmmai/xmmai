@@ -1,4 +1,4 @@
-/* XMM AI v591: Codex-like layout, terminal look */
+/* xllm v591: Codex-like layout, terminal look */
 :root{--pw:min(46vw,720px)}
 #top{border-bottom:1px solid #1d2023!important;padding:8px 14px!important;gap:14px}
 #top #nbtn{margin-left:auto}

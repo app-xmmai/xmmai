@@ -1,4 +1,4 @@
-/* XMM AI v667: flat see-through UI, full-screen chat, no mascot, no model button. Loaded last. */
+/* xllm v667: flat see-through UI, full-screen chat, no mascot, no model button. Loaded last. */
 :root{--blur:blur(3px);--glass:rgba(24,24,27,.32);--line:rgba(255,255,255,.14);--bg7:#0e0e10;--tx7:#f4f4f5}
 html,html body{background:var(--bg7)!important;overflow:hidden}
 #dots660,#cf,#mas,#vm,.mas,#masp,.dk-say,#mchip,#hint,.sep,#xsnow,canvas[id*=snow]{display:none!important}

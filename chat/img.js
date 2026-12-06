@@ -25,7 +25,7 @@ root.innerHTML=`<header class="sv-top"><h1>Images</h1></header><button class="sv
 <div class="sv-scroll"><div class="sv-grid" id="svGrid"></div></div>
 <div class="sv-pop" id="svPop" hidden><b>Style</b><div class="sv-chips" id="svStyles"></div><b>Shape</b><div class="sv-chips" id="svRatios"></div></div>
 <div class="sv-bar"><textarea id="svPrompt" rows="1" placeholder="Describe a new image" dir="auto"></textarea><button class="sv-go" id="svGo" aria-label="Generate">${svg("send")}</button></div>
-<div class="sv-view" id="svView" hidden><div class="frame"><div class="sv-wrap"><img id="svImg" alt="" hidden><span class="gtag"><i></i>XMM AI</span></div><div class="sv-busy xbusy" id="svBusy" hidden><div><b>Servers are overloaded</b><span>Try again in 45 seconds.</span><button class="xretry" id="svRetry">Try again</button></div></div><div class="sv-load" id="svLoad"><div class="gdots" id="svGd">${window.XMM_DOTS?window.XMM_DOTS():""}</div></div></div><div class="sv-acts"><button id="svDl">Save</button><button id="svRe">Redo</button><button id="svClose">Close</button></div></div>`;
+<div class="sv-view" id="svView" hidden><div class="frame"><div class="sv-wrap"><img id="svImg" alt="" hidden><span class="gtag"><i></i>xllm</span></div><div class="sv-busy xbusy" id="svBusy" hidden><div><b>Servers are overloaded</b><span>Try again in 45 seconds.</span><button class="xretry" id="svRetry">Try again</button></div></div><div class="sv-load" id="svLoad"><div class="gdots" id="svGd">${window.XMM_DOTS?window.XMM_DOTS():""}</div></div></div><div class="sv-acts"><button id="svDl">Save</button><button id="svRe">Redo</button><button id="svClose">Close</button></div></div>`;
 document.body.appendChild(root);
 const toast=t=>{const e=$("#toast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
 const mk=(p,w,h,seed)=>"data:,";
@@ -35,7 +35,7 @@ chip($("#svRatios"),Object.keys(RATIOS),()=>ratio,v=>ratio=v);
 function draw(){const g=$("#svGrid");
  if(tab==="trend"){g.innerHTML=TREND.map((t,i)=>{const[a,b]=t[2];return`<button class="sv-card sk" data-i="${i}" style="--ar:${a}/${b}"><img alt="" src="${W+t[1]}?width=520" loading="lazy"><span>${t[0]}</span></button>`}).join("");
   g.querySelectorAll("img").forEach(im=>{const ok=()=>{im.classList.add("ld");im.parentNode.classList.remove("sk")};im.onload=ok;im.onerror=()=>{im.parentNode.remove()};if(im.complete&&im.naturalWidth)ok()})}
- else g.innerHTML=hist.length?hist.map((x,i)=>`<button class="sv-card" data-h="${i}" style="--ar:1/1"><img class="ld" src="${x.url}" alt="" loading="lazy">${/^data:/.test(x.url)?"":'<b class="gtag"><i></i>XMM AI</b>'}<span>${(x.prompt||"").replace(/</g,"&lt;")}</span></button>`).join(""):'<div class="sv-empty">No images yet. Describe one below.</div>'}
+ else g.innerHTML=hist.length?hist.map((x,i)=>`<button class="sv-card" data-h="${i}" style="--ar:1/1"><img class="ld" src="${x.url}" alt="" loading="lazy">${/^data:/.test(x.url)?"":'<b class="gtag"><i></i>xllm</b>'}<span>${(x.prompt||"").replace(/</g,"&lt;")}</span></button>`).join(""):'<div class="sv-empty">No images yet. Describe one below.</div>'}
 $("#svGrid").onclick=e=>{const c=e.target.closest(".sv-card");if(!c)return;
  if(c.dataset.i){const t=TREND[+c.dataset.i],pr=$("#svPrompt");pr.value=t[0]+", ";pr.focus()}
  else if(c.dataset.h){const x=hist[+c.dataset.h];showUrl(x.url,x.prompt)}};
