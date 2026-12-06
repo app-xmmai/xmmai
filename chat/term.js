@@ -197,7 +197,7 @@ async function command(line){
   case"/continue":if(cur&&cur.m.length)return send("Continue exactly where you stopped. Do not repeat anything.",true);say("Nothing to continue.");break;
   case"/retry":{if(!cur||!cur.m.length)return say("Nothing to retry.");while(cur.m.length&&cur.m[cur.m.length-1].role=="assistant")cur.m.pop();const l=cur.m.pop();if(!l)return;return send(l.content)}
   case"/login":await login();break;
-  case"/logout":auth=null;modelCache=null;localStorage.removeItem(K.auth);say("✓ Logged out. Your API key was removed from this browser.","ok");await boot();break;
+  case"/logout":{auth=null;modelCache=null;chats=[];memory=[];cur=null;try{localStorage.clear();sessionStorage.clear()}catch{}try{window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch{}try{indexedDB.databases&&indexedDB.databases().then(d=>d.forEach(x=>x.name&&indexedDB.deleteDatabase(x.name)))}catch{}try{document.cookie.split(";").forEach(c=>{const n=c.split("=")[0].trim();if(n)document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"})}catch{}setTimeout(()=>location.replace("/chat/"),150);break}
   case"/model":{
    const L=MODELS.map(x=>x[0]);if(!arg)return showModels(L);
    const q=arg.toLowerCase();let m=L.find(x=>x.toLowerCase()==q);const part=L.filter(x=>x.toLowerCase().includes(q));
@@ -500,8 +500,8 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 
 /* ---------- start ---------- */
 async function boot(){
- if(!auth){await login(true);window.__xmmFresh=true}
- newChat();if(window.__xmmFresh){window.__xmmFresh=false;say("Hello there, "+((auth&&auth.name)||"friend")+" 👋","or");say("Type a message below, or tap + New chat at the top.")}else{log.innerHTML="";welcome()}ta.focus()}
+ if(!auth)await login(true);
+ newChat();log.innerHTML="";welcome();try{renderSide()}catch(e){}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("textarea,button"))e.preventDefault();lt=n},{passive:false});

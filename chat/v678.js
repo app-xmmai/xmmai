@@ -152,7 +152,7 @@ var P={
   row("Profile",'Signed in on this device','<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
   row("Name","Shown in your greeting",'<input class="x678-in" id="x678nm" type="text" maxlength="40" value="'+esc(name())+'" aria-label="Your name">')+
   (installed()||window.xmmDesktop?"":row("Install app","Use XMM AI like a normal app",'<button class="x678-b" type="button" data-do="install">Install</button>'))+
-  row("Log out","Removes your key from this browser",'<button class="x678-b dg" type="button" data-do="logout">Log out</button>')},
+  row("Log out","Logs you out and wipes everything saved on this device",'<button class="x678-b dg" type="button" data-do="logout">Log out</button>')},
  appearance:function(){var th=window.XMM_THEME?XMM_THEME.get():"dark";return'<h3>Appearance</h3><p class="sub">Choose how XMM AI looks on this device.</p>'+
   row("Theme","Dark or light",'<div class="x678-sg" role="group" aria-label="Theme"><button type="button" data-th="dark" class="'+(th==="dark"?"on":"")+'">Dark</button><button type="button" data-th="light" class="'+(th==="light"?"on":"")+'">Light</button></div>')+
   row("Text size","Size of chat messages",'<div class="x678-sg" role="group" aria-label="Text size">'+[["14.5","Small"],["","Default"],["17","Large"]].map(function(x){return'<button type="button" data-fs="'+x[0]+'" class="'+(fs===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>')+
