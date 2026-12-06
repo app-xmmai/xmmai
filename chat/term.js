@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VER="6.1.8",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
+const VER="6.1.9",CFG=window.XMM_CONFIG||{},K={chats:"xmm5.chats",auth:"xmm5.auth",cur:"xmm5.cur",cv:"xmm5.cv"};
 const syncX=()=>{try{window.XMM_X&&XMM_X.sync&&XMM_X.sync()}catch(e){}};
 const $=s=>document.querySelector(s),log=$("#log"),ta=$("#ta"),menu=$("#menu"),mas=$("#mas");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -95,7 +95,7 @@ mas.addEventListener("click",e=>{awake();try{e.isTrusted&&window.XMM_X&&XMM_X.ma
 function welcome(){
  const n=auth&&auth.name||"friend";
  const CT=tab=="code";const S=CT?[["Build a <code>web app</code>","Build a complete, beautiful web app: "],["Fix my <code>bug</code>","/fix "],["Make a <code>Roblox</code> script","Make a Roblox game script: "]]:[["Build me a <code>website</code>","Build me a modern website"],["Make a <code>picture</code> of something","/image "],["Show what you <code>remember</code>","/memory"]];
- const b=el("home",'<div class="hm">'+ICO+'<h1>Hi '+esc(n)+', what are we '+(CT?'coding':'making')+'?</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
+ const b=el("home",'<div class="hm">'+ICO+'<h1>'+(function(){const h=new Date().getHours();return h<5?'Working late':h<12?'Good morning':h<18?'Good afternoon':'Good evening'})()+', '+esc(n)+'</h1></div><div class="cards">'+S.map((s,i)=>'<button type="button" data-s="'+i+'">'+s[0]+'</button>').join("")+'</div>');
  b.addEventListener("click",e=>{const c=e.target.closest("[data-s]");if(c){ta.value=S[c.dataset.s][1];ta.focus();ta.dispatchEvent(new Event("input"))}})}
 function dropHome(){const h=log.querySelector(".home");if(h)h.remove()}
 /* ---------- memory ---------- */
@@ -543,6 +543,7 @@ function zipBlob(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(l
 function dlZip(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const a=document.createElement("a"),u=URL.createObjectURL(zipBlob(F));a.href=u;a.download=((cur&&cur.name||"project").replace(/[^\w.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"project")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("✓ Downloaded "+F.length+" file"+(F.length>1?"s":"")+" as a .zip","ok")}
 function showFiles(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const d=el("row");d.innerHTML='<span class="or">Files in this chat ('+F.length+')</span>\n'+F.map(f=>esc(f.name)+' <span class="dim">'+(f.text.length<1024?f.text.length+" B":(f.text.length/1024).toFixed(1)+" KB")+"</span>").join("\n")+'\n<button type="button" class="zipb">Download .zip</button>';d.querySelector(".zipb").addEventListener("click",dlZip)}
 applySC();applyTab();
+window.XMM_T2={get chats(){return chats},get auth(){return auth},setName(n){n=String(n||"").trim().slice(0,40);if(!n)return false;auth=Object.assign({},auth||{type:"free"},{name:n});ls.set(K.auth,auth);return true},open:openChat,fresh:freshChat,setTab,command,renderSide,get tab(){return tab},get short(){return !!short},setShort(v){short=!!v;ls.set("xmm5.short",short)},mem:{get:()=>memory.slice(),set(a){memory=a.map(x=>String(x).slice(0,300)).slice(-100);ls.set(MK,memory)}},delAll(){chats=[];ls.set(K.chats,chats);freshChat()},del(id){const was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide()}};
 window.XMM_T={edit:editMsg,ta,log,go,mas,M1,M2,el,say,esc,md,send:(t,q)=>send(t,q),command,persist,bottom,feel,voiceOn,get cur(){return cur},get busy(){return !!busy},get pending(){return pending.length},get tab(){return tab},ls};
 renderSide();
 boot();
