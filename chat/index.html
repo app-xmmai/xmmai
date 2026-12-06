@@ -50,17 +50,16 @@ html body #log>.u>span:first-child,html body .u>span:first-child{display:none!im
 <div id="xl2" aria-hidden="true"><div class="xw">
 <svg viewBox="100 100 300 300" xmlns="http://www.w3.org/2000/svg"><defs>
 <path id="xp1" pathLength="100" d="M160 268C140 262 138 215 165 205C160 175 185 160 210 168C215 135 250 115 280 125C305 130 322 148 325 168C355 172 362 215 345 240C335 262 310 276 270 277C230 279 190 275 160 268Z"/>
-<path id="xp2" pathLength="100" d="M268 212C262 190 290 180 308 192"/>
 <path id="xp3" pathLength="100" d="M155 322C200 335 280 336 322 346C348 354 342 386 316 389C300 390 291 384 291 378"/>
 <linearGradient id="xrb" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="350" y2="0"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".2" stop-color="#ffb02e"/><stop offset=".4" stop-color="#e8ff3a"/><stop offset=".6" stop-color="#2dffa0"/><stop offset=".8" stop-color="#2fb6ff"/><stop offset="1" stop-color="#b04dff"/></linearGradient>
 <linearGradient id="xrs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b6b"/><stop offset=".35" stop-color="#ffd02e"/><stop offset=".65" stop-color="#2dffa0"/><stop offset="1" stop-color="#b04dff"/></linearGradient></defs>
-<g class="cl"><use href="#xp1" class="d1"/><use href="#xp2" class="d1"/></g>
+<g class="cl"><use href="#xp1" class="d1"/></g>
 <g class="sw"><use href="#xp3" class="d2"/></g>
-<g class="cr"><g class="hue"><use href="#xp1" class="d1 rb"/><use href="#xp2" class="d1 rb"/><use href="#xp3" class="d2 rb"/></g></g>
+<g class="cr"><g class="hue"><use href="#xp1" class="d1 rb"/><use href="#xp3" class="d2 rb"/></g></g>
 <rect class="ln" x="150" y="248" width="200" height="4" rx="2" fill="#fff"/>
 <g class="sp"><g class="s1"><circle cx="250" cy="250" r="34" fill="none" stroke="url(#xrs)" stroke-width="6" stroke-linecap="round" stroke-dasharray="70 144"/></g><g class="s2"><circle cx="250" cy="250" r="21" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round" stroke-dasharray="30 102"/></g><g class="s3"><circle cx="250" cy="250" r="46" fill="none" stroke="url(#xrs)" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="9 280"/></g><circle class="s4" cx="250" cy="250" r="6" fill="#fff"/></g>
 </svg>
-<div class="tx ta"><span><i style="--i:0">x</i><i style="--i:1">l</i><i style="--i:2">l</i><i style="--i:3">m</i></span></div><div class="tx ta r"><span><i style="--i:0">x</i><i style="--i:1">l</i><i style="--i:2">l</i><i style="--i:3">m</i></span></div>
+<div class="tx ta"><span>xllm</span></div>
 <div class="tx tb"><span>xmm large language model</span></div>
 </div></div>
 <style>
@@ -83,24 +82,17 @@ html body #log>.u>span:first-child,html body .u>span:first-child{display:none!im
 #xl2 .s4{transform-box:fill-box;transform-origin:center;animation:xpu .5s ease-in-out infinite alternate}
 #xl2 .tx{position:absolute;left:50%;top:50%;width:100vw;margin-left:-50vw;text-align:center;color:#fff;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
 #xl2 .tx>span{display:inline-block;opacity:0}
-#xl2 .ta>span{font-size:clamp(54px,17vw,84px);font-weight:700;letter-spacing:-2px;animation:xta 12s cubic-bezier(.3,0,.2,1) both}
-#xl2 .ta i{display:inline-block;font-style:normal;animation:xw 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.16s)}
-#xl2 .ta.r{filter:drop-shadow(0 0 14px rgba(255,255,255,.2)) drop-shadow(0 0 28px rgba(120,160,255,.55))}
-#xl2 .ta.r>span{animation-name:xtr}
-#xl2 .ta.r i{background:linear-gradient(90deg,#ff3b6b,#ffb02e,#e8ff3a,#2dffa0,#2fb6ff,#b04dff,#ff3b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:xw 1.2s ease-in-out infinite,xbg 1.8s linear infinite;animation-delay:calc(var(--i)*-.16s),calc(var(--i)*-.3s)}
+#xl2 .ta>span{font-size:clamp(54px,17vw,84px);font-weight:700;letter-spacing:-2px;animation:xta 12s cubic-bezier(.4,0,.2,1) both}
 #xl2 .tb>span{font-size:clamp(17px,5.6vw,26px);font-weight:600;letter-spacing:.5px;animation:xtb 12s cubic-bezier(.3,0,.2,1) both}
-@keyframes xc{0%{stroke-dashoffset:100}6%{stroke-dashoffset:0}20%{stroke-dashoffset:0}21%{stroke-dashoffset:100}64%{stroke-dashoffset:100}70%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes xcw{0%{stroke-dashoffset:100}6%{stroke-dashoffset:0}25%{stroke-dashoffset:0}26%{stroke-dashoffset:100}64%{stroke-dashoffset:100}70%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes xcs{0%,14%{opacity:1;transform:scale(1)}20%{opacity:0;transform:scale(.6)}63.9%{opacity:0;transform:scale(1)}64%,90%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(.6)}}
-@keyframes xsw{0%,14%{opacity:1;transform:none}20%{opacity:1;transform:translate(2px,-106px) scale(1.7)}24%{opacity:1;transform:translate(2px,-106px) scale(1.15,.03)}25%{opacity:0;transform:translate(2px,-106px) scale(1.15,.03)}63.9%{opacity:0;transform:none}64%,90%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(.6)}}
-@keyframes xcr{0%,70%{opacity:0;transform:scale(1)}76%,90%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(.6)}}
+@keyframes xc{0%{stroke-dashoffset:100}5%{stroke-dashoffset:0}17%{stroke-dashoffset:0}18%{stroke-dashoffset:100}58%{stroke-dashoffset:100}64%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes xcw{0%{stroke-dashoffset:100}5%{stroke-dashoffset:0}22%{stroke-dashoffset:0}23%{stroke-dashoffset:100}58%{stroke-dashoffset:100}64%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes xcs{0%,12%{opacity:1;transform:scale(1)}17%{opacity:0;transform:scale(.6)}57.9%{opacity:0;transform:scale(1)}58%,90%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(.6)}}
+@keyframes xsw{0%,12%{opacity:1;transform:none}17%{opacity:1;transform:translate(2px,-106px) scale(1.7)}20.5%{opacity:1;transform:translate(2px,-106px) scale(1.15,.03)}22%{opacity:0;transform:translate(2px,-106px) scale(1.15,.03)}57.9%{opacity:0;transform:none}58%,90%{opacity:1;transform:none}92%,100%{opacity:0;transform:scale(.6)}}
+@keyframes xcr{0%,64%{opacity:0;transform:scale(1)}70%,90%{opacity:1;transform:scale(1)}92%,100%{opacity:0;transform:scale(.6)}}
 @keyframes xhue{to{filter:hue-rotate(360deg)}}
-@keyframes xln{0%,22%{opacity:0;transform:scaleX(.7)}24.5%{opacity:1;transform:scaleX(1)}26%{opacity:1;transform:scaleX(1)}29%,100%{opacity:0;transform:scaleX(1) scaleY(.1)}}
-@keyframes xta{0%,25%{opacity:0;transform:scaleY(.05);filter:blur(12px)}29.5%{opacity:1;transform:scaleY(1);filter:blur(0)}50%{opacity:1;transform:scale(1);filter:blur(0)}55%,100%{opacity:0;transform:scale(1.12);filter:blur(10px)}}
-@keyframes xtr{0%,30%{opacity:0;transform:scale(1);filter:blur(0)}37%{opacity:1;transform:scale(1);filter:blur(0)}50%{opacity:1;transform:scale(1);filter:blur(0)}55%,100%{opacity:0;transform:scale(1.12);filter:blur(10px)}}
-@keyframes xw{0%,100%{transform:translateY(0)}50%{transform:translateY(-.14em)}}
-@keyframes xbg{to{background-position:200% 0}}
-@keyframes xtb{0%,50%{opacity:0;transform:scale(.88);filter:blur(10px)}55%{opacity:1;transform:scale(1);filter:blur(0)}63%{opacity:1;transform:scale(1);filter:blur(0)}67%,100%{opacity:0;transform:scale(1.06);filter:blur(8px)}}
+@keyframes xln{0%,18.5%{opacity:0;transform:scaleX(.7)}20.5%{opacity:1;transform:scaleX(1)}23%{opacity:1;transform:scaleX(1)}26%,100%{opacity:0;transform:scaleX(1) scaleY(.1)}}
+@keyframes xta{0%,21%{opacity:0;transform:scaleY(.05);filter:blur(12px)}25%{opacity:1;transform:scaleY(1);filter:blur(0)}36%{opacity:1;transform:scale(1);filter:blur(0)}43%,100%{opacity:0;transform:scaleX(2.2);filter:blur(10px)}}
+@keyframes xtb{0%,35%{opacity:0;transform:scale(.9);filter:blur(8px);clip-path:inset(-20% 50% -20% 50%)}44%{opacity:1;transform:scale(1);filter:blur(0);clip-path:inset(-20% -5% -20% -5%)}55%{opacity:1;transform:scale(1);filter:blur(0);clip-path:inset(-20% -5% -20% -5%)}59%,100%{opacity:0;transform:scale(1.06);filter:blur(8px);clip-path:inset(-20% -5% -20% -5%)}}
 @keyframes xsp2{0%,91%{opacity:0;transform:scale(.4)}93%{opacity:1;transform:scale(1)}99%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
 @keyframes xrot{to{transform:rotate(360deg)}}
 @keyframes xpu{from{transform:scale(.6);opacity:.6}to{transform:scale(1.25);opacity:1}}
