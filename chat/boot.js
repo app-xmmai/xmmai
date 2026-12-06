@@ -1,5 +1,5 @@
 /* XMM AI v494: Pixel / Gemini-style startup animation inside the loading screen (#xl). Plays about 5 s, then the app fades in. */
-(function(){var h=location.hostname;if(!/^app\./.test(h)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return;var x=document.getElementById("xl");if(!x||x.querySelector(".gx"))return;
+(function(){var h=location.hostname;if(!/^xllm-pwa\./.test(h)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h))return;var x=document.getElementById("xl");if(!x||x.querySelector(".gx"))return;
 var G='<img src="/chat/icon.svg?v=659" alt="XMM AI" draggable="false">';
 var S='<svg viewBox="0 0 24 24"><defs><linearGradient id="gxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ec5ff"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#7fd6ff"/></linearGradient></defs><path fill="url(#gxg)" d="M12 0C12.6 7 17 11.4 24 12C17 12.6 12.6 17 12 24C11.4 17 7 12.6 0 12C7 11.4 11.4 7 12 0Z"/></svg>';
 var d=document.createElement("div");d.className="gx";

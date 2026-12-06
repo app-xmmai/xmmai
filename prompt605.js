@@ -1,4 +1,4 @@
-/* XMM AI v607: every link to app.xmm-ai.com first asks "Install the app?"; also the Download platform picker. */
+/* XMM AI v607: every link to xllm-pwa.xmm-ai.com first asks "Install the app?"; also the Download platform picker. */
 (function(){
 "use strict";
 if(window.__xmmPrompt)return;window.__xmmPrompt=1;
@@ -40,7 +40,7 @@ function pick(){
  m.classList.add("on")}
 function ios(){
  b.innerHTML='<h3>Install on iOS</h3><p>Install XMM AI as a PWA:</p><ol class="xds">'
- +'<li>Go to <b>app.xmm-ai.com</b></li><li>Tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b></li></ol>'
+ +'<li>Go to <b>xllm-pwa.xmm-ai.com</b></li><li>Tap <b>Share</b></li><li>Tap <b>Add to Home Screen</b></li></ol>'
  +'<button class="xdx" type="button" data-a="back">Back</button>'}
 document.addEventListener("click",function(e){
  var t=e.target.closest("[data-a]");
@@ -58,7 +58,7 @@ document.addEventListener("click",function(e){
  var l=e.target.closest("a[href]");
  if(!l||m.contains(l)||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
  var h=l.href||"";
- if(/^https?:\/\/app\.xmm-ai\.com(\/|\?|#|$)/i.test(h)){
+ if(/^https?:\/\/xllm-pwa\.xmm-ai\.com(\/|\?|#|$)/i.test(h)){
   e.preventDefault();ask(h,l.target==="_blank")}
 },true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});

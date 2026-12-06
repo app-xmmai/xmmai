@@ -1,6 +1,6 @@
 /* XMM donate v693: full donate page (opens from the Donate buttons, /donate, or any [data-donate]) */
 (()=>{
-const isApp=/^(app|web)\.xmm-ai\.com$/.test(location.hostname);
+const isApp=/^(xllm-pwa|xllm)\.xmm-ai\.com$/.test(location.hostname);
 const USDT="0xb5bd002c147f531008869ea4e1207cd722a65bb9",BTC="bc1qsxg93duquu043n3gh0nll3h9lnzs2tcvqcfxfw";
 /* Set the USDT network here (for example "BEP-20" or "ERC-20") and it shows on the page. Left empty on purpose. */
 const USDT_NET="";

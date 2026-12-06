@@ -1,7 +1,13 @@
 xmmai-v699
+E. COMPANY NAME = "XMM AI Cloud" (not Corporation). New cloud icon ONLY on the main landing page (nav logo + favicon + apple icon: media/cloud-*.png/ico). The xllm icon (chat/ + PWA icons) is unchanged. The AI prompts (chat/app.js, chat/term.js) know the company is XMM AI Cloud.
+A. RENAMED HOSTS: app.xmm-ai.com -> xllm-pwa.xmm-ai.com (install page), web.xmm-ai.com -> xllm.xmm-ai.com (web chat). Old app./web. 308-redirect to the new ones (middleware.js). All links, vercel.json rules, guards, support pages updated.
+   VERCEL > Domains: ADD xllm-pwa.xmm-ai.com and xllm.xmm-ai.com (CNAME to cname.vercel-dns.com). Keep app. and web. so they can redirect.
+B. AI NAME = xllm, COMPANY = XMM AI (CEO Mohammad Yasin Bayat). System prompts updated in chat/app.js and chat/term.js. Title/manifest renamed to xllm.
+C. INSTALL SCREEN now shows 100% in a normal browser tab (chat/forceinstall.js): removed false "installed" signals (browser fullscreen, in-app browsers), z-index max, hides everything else, re-shows itself every second.
+D. LANDING PAGE: dark mode, "CEO Mohammad Yasin Bayat", no "Corporation", projects section moved above the globe section.
 0. NEW LANDING PAGE (index.html): rebuilt to match the screencast style: light mint hero with floating pill nav, phone mockup, floating cards, orbit feature section, dark dotted-globe section, step cards, tabs, project cards, device cards, FAQ accordion, green footer card. Smooth dialog animation (install popup). No zoom on mobile.
    WWW: landing page is served at www.xmm-ai.com and bare xmm-ai.com 308-redirects to www.xmm-ai.com (middleware.js + vercel.json, kept from v698). In Vercel > Domains add BOTH domains, and set a DNS CNAME for www to cname.vercel-dns.com.
-1. NEW forced "Install XMM AI" screen, app.xmm-ai.com ONLY (not web.xmm-ai.com). Cannot be skipped. File: chat/forceinstall.js (it has a note for Claude at the top: how it works + how to test)
+1. NEW forced "Install XMM AI" screen, xllm-pwa.xmm-ai.com ONLY (not xllm.xmm-ai.com). Cannot be skipped. File: chat/forceinstall.js (it has a note for Claude at the top: how it works + how to test)
    The old inline install code at the bottom of chat/index.html was removed (this replaces it).
 2. Top bar is now frosted glass (transparent + weak blur) instead of a black bar. File: chat/v696.css
 3. Think button yellow + chat blur (v695), donate page (donate.js), see earlier notes.

@@ -73,7 +73,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "https://xllm-pwa.xmm-ai.com/",
       "permanent": false
     },
     {
@@ -84,7 +84,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "https://xllm-pwa.xmm-ai.com/",
       "permanent": false
     },
     {
@@ -95,7 +95,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "https://xllm-pwa.xmm-ai.com/",
       "permanent": false
     },
     {
@@ -106,7 +106,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "https://xllm-pwa.xmm-ai.com/",
       "permanent": false
     },
     {
@@ -158,7 +158,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^app\\.xmm-ai\\.com$"
+          "value": "^xllm-pwa\\.xmm-ai\\.com$"
         }
       ],
       "destination": "/",
@@ -169,7 +169,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^app\\.xmm-ai\\.com$"
+          "value": "^xllm-pwa\\.xmm-ai\\.com$"
         }
       ],
       "destination": "/",
@@ -256,7 +256,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(www\\.|app\\.)?xmm-ai\\.com$"
+          "value": "^(www\\.|xllm-pwa\\.)?xmm-ai\\.com$"
         }
       ],
       "destination": "https://map.xmm-ai.com/",
@@ -267,7 +267,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(www\\.|app\\.)?xmm-ai\\.com$"
+          "value": "^(www\\.|xllm-pwa\\.)?xmm-ai\\.com$"
         }
       ],
       "destination": "https://map.xmm-ai.com/?q=:q",
@@ -307,7 +307,7 @@
     },
     {
       "source": "/app",
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "https://xllm-pwa.xmm-ai.com/",
       "permanent": false
     }
   ],
@@ -399,7 +399,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^app\\.xmm-ai\\.com$"
+          "value": "^xllm-pwa\\.xmm-ai\\.com$"
         }
       ],
       "destination": "/chat/index.html"
@@ -459,7 +459,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^app\\.xmm-ai\\.com$"
+          "value": "^xllm-pwa\\.xmm-ai\\.com$"
         }
       ],
       "destination": "/chat/why.html"

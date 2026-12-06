@@ -1,8 +1,9 @@
 // Host router (Vercel Routing Middleware).
 //   www.xmm-ai.com     -> main site (canonical, served directly)
 //   xmm-ai.com         -> 308 redirect to https://www.xmm-ai.com (same path + query)  [WWW IS FORCED, owner request v698]
-//   web.xmm-ai.com     -> Chat, normal web version (/chat/index.html) [rewrite on "/"]
-//   app.xmm-ai.com     -> Chat, shows the install screen unless installed as an app (/chat/index.html) [rewrite on "/"]
+//   app.xmm-ai.com / web.xmm-ai.com (OLD) -> 308 to xllm-pwa. / xllm.xmm-ai.com
+//   xllm.xmm-ai.com     -> Chat, normal web version (/chat/index.html) [rewrite on "/"]
+//   xllm-pwa.xmm-ai.com     -> Chat, shows the install screen unless installed as an app (/chat/index.html) [rewrite on "/"]
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
 //   simplelauncher.xmm-ai.com -> Simple Launcher (/simplelauncher/index.html) [rewrite on "/"]
@@ -13,13 +14,15 @@ export const config = { matcher: ['/((?!_vercel).*)'] };
 const ROOT = 'xmm-ai.com';
 const MAIN = 'https://www.' + ROOT;
 const PAGES = {
-  app: '/chat/index.html',
-  web: '/chat/index.html',
+  'xllm-pwa': '/chat/index.html',
+  xllm: '/chat/index.html',
   support: '/support/index.html',
   status: '/status/index.html',
   simplelauncher: '/simplelauncher/index.html',
   map: '/map/index.html',
 };
+// old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
+const OLD = { app: 'xllm-pwa', web: 'xllm' };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
 export default function middleware(request) {
@@ -40,7 +43,8 @@ export default function middleware(request) {
 
   // official subdomains
   const sub = host.endsWith('.' + ROOT) ? host.slice(0, -(ROOT.length + 1)) : '';
-  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: 'https://app.' + ROOT + '/', 'Cache-Control': 'no-store' } });
+  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: 'https://xllm-pwa.' + ROOT + '/', 'Cache-Control': 'no-store' } });
+  if (OLD[sub]) return new Response(null, { status: 308, headers: { Location: 'https://' + OLD[sub] + '.' + ROOT + url.pathname + url.search, 'Cache-Control': 'no-store' } });
   if (PAGES[sub]) {
     if (url.pathname === '/') {
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL(PAGES[sub], request.url).toString() } });
