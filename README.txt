@@ -1,6 +1,6 @@
-xmmai-v581  (terminal look for app.xmm-ai.com)
-1. In your repo, rename chat/index.html -> chat/index-old.html   (backup, so you can go back)
-2. Upload the new chat/index.html from this zip into chat/
-3. Delete the "terminal" folder from the repo root
-4. Commit. Vercel deploys. Open https://app.xmm-ai.com
-It uses your existing chat/config.js (GROQ_PROXY), manifest.webmanifest, icons and sw.js. Nothing else is touched.
+xmmai-v693
+1. Chat text no longer goes under the top bar (phone + PC). New file: chat/v693.css
+2. New Donate page (full page, QR codes, USDT + Bitcoin tabs, copy buttons, light/dark). File: chat/donate.js
+3. Upload/replace these in your repo: chat/index.html, chat/v693.css, chat/donate.js, index.html
+4. Commit. Vercel deploys.
+Optional: open chat/donate.js and set USDT_NET to your USDT network (for example "BEP-20") so it shows on the page.
