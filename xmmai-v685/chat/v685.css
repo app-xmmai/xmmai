@@ -1,0 +1,67 @@
+/* XMM AI v685: everything transparent with a weak blur (phone + PC),
+   tiny one-row composer on phone, no Chat/Code switcher on phone,
+   Chat/Code switcher lives inside the composer on PC. */
+
+/* ---------- background the glass sits on ---------- */
+html:root:root{background:#06090c url(/chat/voice-bg-4k.webp) center/cover no-repeat fixed!important}
+@media (orientation:landscape){html:root:root{background-image:url(/chat/voice-bg-4k-land.webp)!important}}
+html[data-theme="light"]:root:root{background:linear-gradient(135deg,#f3f5f9,#dfe5ee) fixed!important}
+html body.x678.x678.x678,html body.x678.x678.x678 #win{background:transparent!important}
+html body.x678.x678.x678 #dots660,html body.x678.x678.x678 #cf{display:none!important}
+
+/* ---------- glass tokens (override the solid v678 palette) ---------- */
+html body.x678.x678.x678{
+ --b-bg:transparent;--b-side:rgba(255,255,255,.05);--b-card:rgba(255,255,255,.07);
+ --b-ln:rgba(255,255,255,.13);--b-cardln:rgba(255,255,255,.17);
+ --b-hov:rgba(255,255,255,.10);--b-act:rgba(255,255,255,.15);--b-u:rgba(255,255,255,.10);
+ --b-ov:rgba(0,0,0,.25);--b-sh:0 10px 40px rgba(0,0,0,.35);
+ --g-blur:blur(8px) saturate(1.15);--g-pop:rgba(18,22,26,.42)}
+html[data-theme="light"] body.x678.x678.x678{
+ --b-side:rgba(255,255,255,.35);--b-card:rgba(255,255,255,.4);
+ --b-ln:rgba(0,0,0,.10);--b-cardln:rgba(0,0,0,.12);
+ --b-hov:rgba(0,0,0,.06);--b-act:rgba(0,0,0,.09);--b-u:rgba(255,255,255,.5);
+ --b-ov:rgba(255,255,255,.25);--b-sh:0 10px 40px rgba(0,0,0,.14);--g-pop:rgba(255,255,255,.6)}
+
+/* ---------- weak blur on every surface ---------- */
+html body.x678.x678.x678 :is(#side,#top,#win #in,#win #log .u,.cb,#x678menu,#x678set,.x678-ft,#x678toast,.home .cards>*){
+ -webkit-backdrop-filter:var(--g-blur)!important;backdrop-filter:var(--g-blur)!important}
+html body.x678.x678.x678 :is(#x678menu,#x678set,#x678toast){background:var(--g-pop)!important}
+html body.x678.x678.x678 #side{background:var(--b-side)!important}
+html body.x678.x678.x678 #top{background:transparent!important;border-bottom:1px solid var(--b-ln)!important}
+html body.x678.x678.x678 #win #in{background:var(--b-card)!important;border:1px solid var(--b-cardln)!important;box-shadow:0 4px 24px rgba(0,0,0,.2)!important}
+html body.x678.x678.x678 #win #in:focus-within{background:var(--b-card)!important;border-color:rgba(255,255,255,.3)!important}
+html body.x678.x678.x678 #win #in #ta,html body.x678.x678.x678 #win #in #ta:focus{background:transparent!important;border:0!important;box-shadow:none!important}
+html body.x678.x678.x678 #win #log .u{background:var(--b-u)!important;border:1px solid var(--b-ln)!important}
+html body.x678.x678.x678 .cb{background:var(--b-card)!important}
+html body.x678.x678.x678 #win #in #go{background:rgba(255,255,255,.88)!important;color:#0b0b0d!important}
+html[data-theme="light"] body.x678.x678.x678 #win #in #go{background:rgba(20,20,22,.85)!important;color:#fff!important}
+html body.x678.x678.x678 #side .si:hover,html body.x678.x678.x678 #side .si.on{background:var(--b-hov)!important}
+.x678-ov{background:var(--b-ov)!important}
+
+html body.x678.x678.x678 #win #in #plus{font-size:0!important}
+
+/* ---------- PC: Chat/Code switcher sits inside the chat input ---------- */
+@media(min-width:900px){
+ html body.x678.x678.x678 #win #in #x678under{display:flex!important;order:1;width:auto!important;margin:0 auto 0 4px!important;padding:2px;gap:2px;flex:none;align-items:center;justify-content:flex-start;border-radius:11px;background:var(--b-hov);border:1px solid var(--b-ln)}
+ html body.x678.x678.x678 #win #in #plus{margin-right:0!important}
+ html body.x678.x678.x678 #win #in #thk{order:3}
+ html body.x678.x678.x678 #win #in #vbtn{order:4}
+ html body.x678.x678.x678 #win #in #go{order:5}
+ html body.x678.x678.x678 #win #in #x678under button{padding:5px 11px;border-radius:9px;font:500 12.5px/1 var(--b-sans);color:var(--b-dim)}
+ html body.x678.x678.x678 #win #in #x678under button.on{background:var(--b-act);color:var(--b-tx)}
+}
+
+/* ---------- PHONE: tiny one-row composer, no Chat/Code switcher ---------- */
+@media(max-width:899px){
+ html body.x678.x678.x678 #x678under{display:none!important}
+ html body.x678.x678.x678 #win #in{flex-wrap:nowrap!important;align-items:center!important;gap:2px!important;width:calc(100% - 24px)!important;max-width:520px!important;min-height:0!important;margin:0 auto max(6px,env(safe-area-inset-bottom,0px))!important;padding:3px 4px 3px 6px!important;border-radius:22px!important;box-shadow:0 2px 12px rgba(0,0,0,.18)!important}
+ html body.x678.x678.x678 #win #in #ta{order:2!important;flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:22px!important;max-height:84px!important;padding:5px 4px!important;margin:0!important;font-size:16px!important;line-height:1.35!important}
+ html body.x678.x678.x678 #win #in :is(#plus,#thk,#vbtn,#go){width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;flex:0 0 30px!important;margin:0!important}
+ html body.x678.x678.x678 #win #in #plus{order:1!important}
+ html body.x678.x678.x678 #win #in #plus::before{width:17px!important;height:17px!important}
+ html body.x678.x678.x678 #win #in #thk{order:3!important}
+ html body.x678.x678.x678 #win #in #vbtn{order:4!important}
+ html body.x678.x678.x678 #win #in #go{order:5!important;border-radius:50%!important;font-size:15px!important}
+ html body.x678.x678.x678 #win #in #mchip,html body.x678.x678.x678 #win #in .p{display:none!important}
+ html body.x678.x678.x678 #top{padding-top:max(0px,env(safe-area-inset-top,0px))}
+}

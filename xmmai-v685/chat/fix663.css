@@ -1,0 +1,11 @@
+/* v663: old orange dot bg removed, landing gap closed, icons never squished */
+html body #win::before,html body #win::after{display:none!important;content:none!important;background:none!important;animation:none!important}
+html body #win{background-image:none!important}
+/* empty chat: welcome + input sit together in the middle, no giant gap */
+html body.n660 #log{flex:0 0 auto!important;margin-top:auto!important;padding:0 22px 64px!important;text-align:center;max-width:820px}
+html body.n660 #log .row.or{font-size:19px;line-height:1.4}
+html body.n660 #in{margin:0 auto auto!important}
+html body.n660 #hint{display:none!important}
+/* icons keep their shape */
+#xsplash img,.mas,.mas *{flex:none}
+#xsplash img{object-fit:contain;aspect-ratio:1/1;height:auto}
