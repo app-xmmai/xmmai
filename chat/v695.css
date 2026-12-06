@@ -1,0 +1,34 @@
+/* XMM AI v695: think button turns yellow (no border), chat input + top bar are transparent with a weak blur */
+
+/* think button: only turns yellow when on, never a border */
+html body.x678.x678.x678.x678 #win #in #thk.on,
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in #thk.on{
+ background:rgba(250,204,21,.20)!important;color:#facc15!important;border:0!important;border-color:transparent!important;box-shadow:none!important;outline:0!important}
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in #thk.on{background:rgba(234,179,8,.22)!important;color:#b88700!important}
+html body.x678.x678.x678.x678 #win #in #thk.on svg{stroke:currentColor}
+html body.x678.x678.x678.x678 #win #in #thk:focus,html body.x678.x678.x678.x678 #win #in #thk:focus-visible{outline:0!important;box-shadow:none!important}
+
+/* chat input: transparent, weak blur */
+html body.x678.x678.x678.x678 #win #in,
+html body.x678.x678.x678.x678 #win #in:focus-within{
+ background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;
+ -webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html body.x678.x678.x678.x678 #win #in:focus-within{border-color:rgba(255,255,255,.2)!important}
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in,
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in:focus-within{background:rgba(255,255,255,.12)!important;border-color:rgba(0,0,0,.12)!important}
+
+/* top bar: same, transparent with weak blur */
+html body.x678 #win::before{background:transparent!important;
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-theme="light"] body.x678 #win::before{background:transparent!important;border-bottom-color:rgba(0,0,0,.08)}
+
+/* v695: think button = a round button that only turns yellow (no square, no tap flash, no pop-up) */
+html body.x678.x678.x678.x678 #win #in #thk{border-radius:50%!important;-webkit-tap-highlight-color:transparent;outline:0!important}
+html body.x678.x678.x678.x678 #win #in :is(#plus,#thk,#vbtn,#go){-webkit-tap-highlight-color:transparent}
+html body.x678.x678.x678.x678 #win #in #thk::before,html body.x678.x678.x678.x678 #win #in #thk::after{display:none!important}
+
+/* v695: the chat now runs UNDER the input, so the weak blur has something to blur
+   (before, the input sat below the chat and nothing was behind it) */
+html body.x678.x678.x678.x678 #win #log{margin-bottom:calc(-1 * var(--xin,60px))!important;padding-bottom:calc(var(--xin,60px) + 16px)!important}
+html body.x678.x678.x678.x678.e678 #win #log{margin-bottom:0!important;padding-bottom:0!important}
+html body.x678.x678.x678.x678 #win #in{z-index:7!important;position:relative!important}
