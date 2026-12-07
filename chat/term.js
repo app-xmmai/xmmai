@@ -342,7 +342,9 @@ async function send(text,quiet,V){
  cur.m.push({role:"user",content:full});if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
- const G=["✻","✽","✶","✳","·"];const iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3);if(!(n%12))w=WORDS[Math.floor(Math.random()*WORDS.length)];sp.innerHTML=G[n++%G.length]+" "+w+"… <em>(esc to interrupt · "+s+"s)</em>"},150);
+ sp.innerHTML='<span class="tk"><i></i><i></i><i></i></span><span class="tw sw">'+w+'</span><span class="td"><b>.</b><b>.</b><b>.</b></span> <em></em>';
+ const tw=sp.querySelector(".tw"),te=sp.querySelector("em");let lastS=-1,lastW=t0;te.textContent="(esc to interrupt · 0s)";
+ const iv=setInterval(()=>{const now=Date.now(),s=Math.floor((now-t0)/1e3);if(s!==lastS){lastS=s;te.textContent="(esc to interrupt · "+s+"s)"}if(now-lastW>3200){lastW=now;let nw=w;while(nw===w)nw=WORDS[Math.floor(Math.random()*WORDS.length)];w=nw;tw.textContent=w;tw.classList.remove("sw");void tw.offsetWidth;tw.classList.add("sw")}},250);
  const um=XM.detect(text);if(um!=="neutral"&&um!=="curious"){feel(um,hard);setTimeout(()=>{if(busy)feel("think",hard,true)},1300)}else feel("think",hard,true);
  const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";syncX();let row=null,out="",followUp=null,fin=0;
  const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
