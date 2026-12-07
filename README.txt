@@ -1,3 +1,6 @@
+v711: version bump of v710 (chat pictures+code saved in IndexedDB, minimal landing page). No other changes.
+v710 FIX: chats now keep pictures and code. chat/term.js: full chats (uploaded pictures, generated images, files) are saved in IndexedDB (database xllm-chats); localStorage keeps a light text copy and no longer fails silently when full. Image requests now save the user line + the picture. Reopen a chat = pictures come back. chat/index.html: term.js?v=710.
+v710 LANDING: index.html rebuilt minimal and professional (one accent, no orbit/globe/floating cards). Same links, install dialog, FAQ, donate and snow hooks.
 xmmai-v710
 NEW v710: rules.txt (top level) = one file with all AI rules and facts. chat/rules.js makes the AI read it FIRST before every answer (added to the start of the system prompt). Edit rules.txt to change what the AI knows. Includes: xllm free no paid plans, SpikeDash (web Geometry Dash), SimpleLauncher (cracked, Ely.by, simplelauncher.xmm-ai.com), how long it took (Mohammad Yasin Bayat, 3-5 months, solo), donation heart button.
 E. COMPANY NAME = "XMM AI Cloud" (not Corporation). New cloud icon ONLY on the main landing page (nav logo + favicon + apple icon: media/cloud-*.png/ico). The xllm icon (chat/ + PWA icons) is unchanged. The AI prompts (chat/app.js, chat/term.js) know the company is XMM AI Cloud.

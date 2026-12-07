@@ -8,7 +8,19 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 try{if(ls.get(K.cv)!==VER){ls.set(K.cv,VER);navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}}catch{}
 const TABK="xmm617.tab",SCK="xmm617.sc";let tab=ls.get(TABK,"chat")=="code"?"code":"chat";
 let auth=ls.get(K.auth,null),chats=ls.get(K.chats,[]),cur=null,busy=null,mode=null,pick=null,lastActive=Date.now(),modelCache=null;
-const save=()=>{ls.set(K.chats,chats.slice(0,200));try{renderSide()}catch(e){}};
+/* v710 STORAGE: full chats (with pictures) live in IndexedDB; localStorage keeps a light text copy for instant start. */
+const lite=c=>Object.assign({},c,{m:(c.m||[]).map(m=>{if(!m.imgs&&!m.img)return m;const r=Object.assign({},m);r.hasImg=(m.imgs?m.imgs.length:0)+(m.img?1:0);delete r.imgs;delete r.img;return r})});
+const lsTry=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const IDBN="xllm-chats";let idbT=0,idbBusy=0;
+const idbOpen=()=>new Promise((res,rej)=>{try{const q=indexedDB.open(IDBN,1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+const idbPut=v=>idbOpen().then(d=>new Promise(res=>{try{const tx=d.transaction("s","readwrite");tx.objectStore("s").put(v,"chats");tx.oncomplete=()=>{d.close();res(true)};tx.onerror=tx.onabort=()=>{d.close();res(false)}}catch(e){res(false)}})).catch(()=>false);
+const idbGet=()=>idbOpen().then(d=>new Promise(res=>{try{const r=d.transaction("s","readonly").objectStore("s").get("chats");r.onsuccess=()=>{d.close();res(r.result||null)};r.onerror=()=>{d.close();res(null)}}catch(e){res(null)}})).catch(()=>null);
+const idbFlush=()=>{clearTimeout(idbT);idbT=0;const all=chats.slice(0,200);return idbPut(all)};
+const idbSoon=()=>{if(idbT)return;idbT=setTimeout(idbFlush,250)};
+const save=()=>{const all=chats.slice(0,200),l=all.map(lite);if(!lsTry(K.chats,l)){if(!lsTry(K.chats,l.slice(0,60)))lsTry(K.chats,l.slice(0,20))}idbSoon();try{renderSide()}catch(e){}};
+addEventListener("pagehide",()=>{try{idbFlush()}catch(e){}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"){try{idbFlush()}catch(e){}}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const blobToData=u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res(u);f.readAsDataURL(b)})).catch(()=>u);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?"now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":s<604800?Math.floor(s/86400)+"d ago":Math.floor(s/604800)+"w ago"};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -165,9 +177,16 @@ function login(first){return new Promise(res=>{
 })}
 
 /* ---------- chats ---------- */
+idbGet().then(full=>{try{if(!full||!full.length)return;let touched=false;full.forEach(fc=>{const lc=chats.find(x=>x.id==fc.id);if(!lc){chats.push(fc);touched=true;return}
+ if((fc.m||[]).length>(lc.m||[]).length&&(fc.t||0)>=(lc.t||0)&&lc!==cur){lc.m=fc.m;touched=true;return}
+ (lc.m||[]).forEach((m,i)=>{const f=fc.m&&fc.m[i];if(f&&f.role==m.role&&(f.imgs||f.img)&&!(m.imgs||m.img)){if(f.imgs)m.imgs=f.imgs;if(f.img)m.img=f.img;if(f.prompt&&!m.prompt)m.prompt=f.prompt;touched=true}})});
+ if(!touched)return;chats.sort((a,b)=>(b.t||0)-(a.t||0));try{renderSide()}catch(e){}
+ if(cur&&!busy&&cur.m&&cur.m.some(m=>m.imgs||m.img)&&log){log.innerHTML="";drawMsgs()}}catch(e){}});
 function newChat(){cur={id:uid(),name:"New chat",t:Date.now(),m:[],tb:tab};ls.set(K.cur,cur.id);return cur}
 function openChat(id){const c=chats.find(x=>x.id==id);if(!c)return say("No such chat.","er");const ct=c.tb=="code"?"code":"chat";if(ct!=tab){tab=ct;ls.set(TABK,tab);try{applyTab()}catch(e){}}cur=c;ls.set(K.cur,c.id);log.innerHTML="";say("Resumed “"+c.name+"” • "+c.m.length+" messages");drawMsgs();stick=true;bottom(true)}
-function drawMsgs(){cur.m.forEach(m=>{(m.role=="user"?userRow(m.content):asstRow(m.content))._m=m})}
+const thumbs=(row,imgs)=>{try{if(!imgs||!imgs.length)return;const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";imgs.forEach(u=>{const i=new Image();i.src=u;i.alt="";i.style.cssText="max-width:180px;max-height:180px;border-radius:10px;border:1px solid rgba(128,128,128,.25)";w.appendChild(i)});row.lastChild.appendChild(w)}catch(e){}};
+function imgRow(m){const w=el("a",'<span class="dot">●</span><div class="body"></div>');const im=new Image();im.alt=m.prompt||"";im.referrerPolicy="no-referrer";im.src=m.img;fillPic(w.querySelector(".body"),im,m.prompt||String(m.content||"").replace(/^\[Image\]\s*/,""));return w}
+function drawMsgs(){cur.m.forEach(m=>{let r;if(m.role=="user"){r=userRow(m.disp||m.content);thumbs(r,m.imgs)}else r=m.img?imgRow(m):asstRow(m.content);r._m=m})}
 function editMsg(m,text,pre){if(busy)return;const i=cur?cur.m.indexOf(m):-1;if(i>=0){cur.m.splice(i);persist();log.innerHTML="";drawMsgs()}stick=true;send((pre||"")+text)}
 const userRow=t=>el("u","<span>&gt;</span><div>"+esc(t)+"</div>");
 const mdx=t=>{try{if(window.XMM_X&&XMM_X.render)return XMM_X.render(t,md)}catch(e){}return md(t)};
@@ -330,7 +349,7 @@ async function send(text,quiet,V){
  if(!auth)await boot();
  if(!cur)newChat();
  dropHome();if(!quiet&&window.XMM_X&&XMM_X.reset)XMM_X.reset();
- if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
+ if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);cur.m.push({role:"user",content:text});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
  let full=text;
  att.filter(a=>a.kind=="txt").forEach(a=>{full="File "+a.name+":\n```\n"+a.text+"\n```\n\n"+full});
@@ -338,8 +357,8 @@ async function send(text,quiet,V){
  /* follow-up questions about the last picture send it again */
  if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot)\b|عکس|تصویر/i.test(text))liveImgs=lastImg.d;
  if(!liveImgs.length)liveImgs=null;
- const urow=quiet?null:userRow(text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):""));
- cur.m.push({role:"user",content:full});if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
+ const disp=text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):"");const urow=quiet?null:userRow(disp);if(urow&&liveImgs&&att.some(a=>a.kind=="img"))thumbs(urow,att.filter(a=>a.kind=="img").map(a=>a.data));
+ cur.m.push(Object.assign({role:"user",content:full},att.length?{disp:disp}:{},att.some(a=>a.kind=="img")?{imgs:att.filter(a=>a.kind=="img").map(a=>a.data)}:{}));if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
  sp.innerHTML='<span class="tk"><i></i><i></i><i></i></span><span class="tw sw">'+w+'</span><span class="td"><b>.</b><b>.</b><b>.</b></span> <em></em>';
@@ -453,11 +472,14 @@ async function image(p){
  if(src)await new Promise(res=>{im.onload=res;im.onerror=()=>{im.dataset.bad=1;res()};im.src=src});else im.dataset.bad=1;
  clearInterval(iv);
  if(im.dataset.bad){w.remove();say("✗ Could not make that picture. Try again in a minute.","er");feel("sad",false);return}
- const IX=window.XMM_IMG_KIND||"png";body.innerHTML='<div class="pic"></div><div class="fc"><div class="fm"><i class="fi">'+esc(IX)+'</i><span class="ft"><b>xmmai-image.'+esc(IX)+'</b><small>Image · “'+esc(p.slice(0,60))+'”</small></span></div><div class="fb"><button class="dl" data-dl type="button">↓ Download</button></div></div>';
+ fillPic(body,im,p);{const sv=src;(async()=>{try{const d=/^blob:/.test(sv)?await blobToData(sv):sv;if(cur){cur.m.push({role:"assistant",content:"[Image] "+p,img:d,prompt:p});persist();idbFlush()}}catch(e){}})()}
+ feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
+function fillPic(body,im,p){
+const IX=window.XMM_IMG_KIND||"png";body.innerHTML='<div class="pic"></div><div class="fc"><div class="fm"><i class="fi">'+esc(IX)+'</i><span class="ft"><b>xmmai-image.'+esc(IX)+'</b><small>Image · “'+esc(p.slice(0,60))+'”</small></span></div><div class="fb"><button class="dl" data-dl type="button">↓ Download</button></div></div>';
  im.className="rev";const pic=body.querySelector(".pic");
  if(window.XMM_TAG_OVERLAY){/* only if the tag could not be built into the pixels */const pw=document.createElement("span");pw.className="pw";pw.appendChild(im);const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png" alt="">xmm-ai.com';pw.appendChild(tg);pic.appendChild(pw)}else pic.appendChild(im);
  body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image."+(window.XMM_IMG_KIND||"png");a.target="_blank";a.rel="noopener";a.click()};
- feel("happy",false);M1.jump(true);setTimeout(()=>feel("neutral",false),5000);bottom(true)}
+}
 /* ---------- /upload ---------- */
 let pending=[];const PH="Ask";
 const fi=$("#fi");function upload(){fi.click()}
