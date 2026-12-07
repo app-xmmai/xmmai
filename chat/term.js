@@ -288,7 +288,7 @@ async function streamTo(url,headers,body,onD,sig){
  {const nt=r.headers.get("X-XMM-Notice");if(nt)say(nt)}
  return sse(r,onD,sig)}
 const compactMs=ms=>{const sys=(ms.find(x=>x.role=="system")||{content:""}).content;const tail=ms.filter(x=>x.role!="system").slice(-8).map(x=>({role:x.role,content:typeof x.content=="string"?x.content.slice(0,6000):(Array.isArray(x.content)?(x.content.find(c=>c.type=="text")||{text:""}).text.slice(0,6000):"")}));
- return[{role:"system",content:"You are xllm, a helpful assistant by XMM-AI Corporation. Reply in the user's language. "+SHORT},...tail]};
+ return[{role:"system",content:"You are xllm, a helpful assistant made by the company XMM AI Cloud. Reply in the user's language. "+SHORT},...tail]};
 async function freeFallback(ms,onD,sig){
  const F=CFG.FREE_AI||[];if(!F.length)throw new Error("no free server answered");
  const cm=compactMs(ms);
@@ -312,7 +312,7 @@ async function freeFallback(ms,onD,sig){
 async function askVision(onD,sig){
  const hist=cur.m.slice(-7,-1).map(x=>({role:x.role,content:String(x.content).slice(0,1500)}));
  const ask=String(cur.m[cur.m.length-1].content).slice(0,6000);
- const ms=[{role:"system",content:"You are xllm, a helpful assistant by XMM-AI Corporation. You can see the attached pictures. Look carefully and answer from what is really visible, including any text in them. If something is unclear, say so. Reply in the user's language."},...hist,{role:"user",content:[{type:"text",text:ask},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}];
+ const ms=[{role:"system",content:"You are xllm, a helpful assistant made by the company XMM AI Cloud. You can see the attached pictures. Look carefully and answer from what is really visible, including any text in them. If something is unclear, say so. Reply in the user's language."},...hist,{role:"user",content:[{type:"text",text:ask},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}];
  const model=CFG.VISION_MODEL||"qwen/qwen3.8-27b",body={messages:ms,stream:true,temperature:0.4,max_tokens:1200};
  if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:/api\.groq\.com/.test(auth.base)?model:auth.model,...body},onD,sig);
  return streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model,...body},onD,sig)}
@@ -320,10 +320,10 @@ async function ask_ai(onD,sig){
  if(liveImgs){try{return await askVision(onD,sig)}catch(e){if(sig.aborted)throw e;throw new Error(e.status==429||e.status==413?"The picture server is at its limit. Wait a minute, or send fewer pictures.":"Couldn’t analyze the picture ("+(e.message||"failed")+")")}}
  const ms=ctxMsgs();
  if(auth.type=="own"){const T={"xllm fast lite 7.0":" MODE: fast. Answer quickly and briefly.","xllm 7.0":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xllm fast lite 7.0"?3000:8000},onD,sig)}
- if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;say("Web search is busy, answering without it…")}}
+ if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
  try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:MC().id,messages:withSys(px),stream:true,temperature:MC().temp,...(MC().effort?{reasoning_effort:MC().effort}:{}),max_tokens:wantsCode()?MC().code:MC().txt},onD,sig)}
- catch(e){if(sig.aborted)throw e;say("Main server busy, trying another server...");return freeFallback(ms,onD,sig)}}
+ catch(e){if(sig.aborted)throw e;return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
  for(let i=0;imgBusy&&i<100;i++)await new Promise(r=>setTimeout(r,100));
@@ -362,8 +362,9 @@ async function send(text,quiet,V){
   if(V&&vsound&&voiceOpen&&window.XMM_VOICE)XMM_VOICE.speak(out)}
  catch(e){
   if(ac.signal.aborted){fin=1;if(out&&row&&!V){window.__xmmFin=1;try{row.lastChild.innerHTML=mdx(out)}finally{window.__xmmFin=0}}if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
-  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";if(auth.type!="own"&&/no free server/i.test(m))m="Server overloaded, try again in a minute.";
-   if(V)$("#va").textContent="Oops: "+m;else say("✗ "+m,"er");feel("angry",false);cur.m.pop();persist()}}
+  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";const weak=auth.type!="own"&&!/picture|analy[sz]e/i.test(m);if(weak)m="Weak connection to XMM AI servers. Please try again.";
+   const mkRetry=()=>{const b=document.createElement("button");b.type="button";b.className="xretry";b.textContent="↻ Try again";return b};
+   if(V){const va=$("#va");va.textContent=(weak?"":"Oops: ")+m;if(weak){const b=mkRetry();b.onclick=()=>{va.textContent="";send(text,true,V)};va.appendChild(document.createElement("br"));va.appendChild(b)}}else{const r2=say("✗ "+m,"er");if(weak){const b=mkRetry();b.onclick=()=>{r2.remove();send(text,true,V)};r2.appendChild(document.createTextNode(" "));r2.appendChild(b)}}feel("angry",false);cur.m.pop();persist()}}
  finally{fin=1;clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim();syncX();try{window.XMM_X&&XMM_X.endMsg&&XMM_X.endMsg()}catch(e){}}
  if(followUp)setTimeout(()=>send(followUp,true),60)}
 

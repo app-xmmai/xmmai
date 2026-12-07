@@ -1,0 +1,30 @@
+/* v704 voice mode: glowing orb, glass controls */
+html body #vo{background:radial-gradient(120% 80% at 50% 28%,#16204a 0%,#0a0d1f 45%,#000 100%)!important}
+html body #vo .v6b{display:none!important}
+html body #vo .v6t{left:18px;top:calc(env(safe-area-inset-top,0px) + 18px);padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:600 15px/1 system-ui,-apple-system,sans-serif;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+html body #vo .v6t::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d6a;box-shadow:0 0 8px #ff4d6a;animation:v7bl 1.4s ease-in-out infinite}
+html body #vo .v6p{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;top:calc(env(safe-area-inset-top,0px) + 10px)}
+.v7o{position:absolute;left:50%;top:38%;width:min(56vw,250px);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);--l:0;pointer-events:none;animation:v7br 4.5s ease-in-out infinite}
+.v7o .v7g{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,rgba(110,140,255,.55),rgba(170,100,255,.22) 45%,transparent 70%);opacity:calc(.35 + var(--l)*.65);transform:scale(calc(1 + var(--l)*.25))}
+.v7o .v7c{position:absolute;inset:0;border-radius:50%;overflow:hidden;transform:scale(calc(1 + var(--l)*.1));box-shadow:0 0 calc(30px + var(--l)*70px) rgba(110,140,255,.6)}
+.v7o .v7c::before{content:"";position:absolute;inset:-25%;background:conic-gradient(from 0deg,#3aa0ff,#8a6bff,#ff6bd5,#ffb36b,#3affc9,#3aa0ff);animation:v7sp 7s linear infinite}
+.v7o .v7c::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.7),rgba(255,255,255,.05) 36%,rgba(5,8,25,.55) 100%)}
+.v7o .v7r{position:absolute;inset:-6%;border-radius:50%;border:2px solid rgba(140,170,255,.45);opacity:calc(.2 + var(--l)*.6);transform:scale(calc(1 + var(--l)*.2))}
+.v7o .v7r2{inset:-14%;border-color:rgba(190,140,255,.3);transform:scale(calc(1 + var(--l)*.32))}
+.v7o .v7k{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;opacity:.92;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.v7s{position:absolute;left:0;right:0;top:calc(38% + min(28vw,125px) + 34px);text-align:center;color:#b9c2e0;font:600 15px system-ui,-apple-system,sans-serif;letter-spacing:.4px;pointer-events:none}
+html body #vo[data-st=listening] .v7s{color:#7fe3ff}html body #vo[data-st=speaking] .v7s{color:#d6b8ff}
+html body #vo #vst{display:none!important}
+html body #vo #vcap{left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);align-items:center;text-align:center}
+html body #vo #vu{padding:0;color:#8f98b8;font-size:14px;text-align:center;align-self:center}
+html body #vo #va{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px;padding:14px 20px;font-size:18px;text-align:left;max-width:min(560px,100%)}
+html body #vo #va .xretry{margin:8px 0 0;color:#fff;border-color:rgba(255,255,255,.5)}html body #vo #va .xretry:hover{background:#fff;color:#111}
+html body #vo .v6c{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body #vo .v6pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body #vo #vtalk{background:linear-gradient(135deg,#2f8bff,#8a5bff)!important;box-shadow:0 6px 24px rgba(80,120,255,.45);width:68px;height:68px;transition:transform .18s,box-shadow .18s}
+html body #vo #vtalk.on{background:linear-gradient(135deg,#00d4ff,#6b7bff)!important;transform:scale(1.14);box-shadow:0 0 0 8px rgba(80,160,255,.2),0 0 34px rgba(0,200,255,.65)}
+html body #vo #vback{background:linear-gradient(135deg,#ff5a6e,#e8344d)!important;box-shadow:0 6px 22px rgba(255,70,95,.4)}
+@keyframes v7sp{to{transform:rotate(360deg)}}
+@keyframes v7br{0%,100%{scale:1}50%{scale:1.035}}
+@keyframes v7bl{0%,100%{opacity:1}50%{opacity:.35}}
+html.d-tv body #vo .v7o{width:min(34vw,420px)}

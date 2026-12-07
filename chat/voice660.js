@@ -13,7 +13,8 @@ var bar=el("div","v6bar"),plus=el("button","v6c",ICO.plus),mid=el("div","v6pill"
 plus.setAttribute("aria-label","Upload a file");kb.setAttribute("aria-label","Type instead");
 talk.innerHTML=ICO.mic;talk.setAttribute("aria-label","Hold to talk");back.innerHTML=ICO.x;back.setAttribute("aria-label","End voice");
 mid.append(kb,talk);bar.append(plus,mid,back);
-vo.append(time,pill,bars,bar);
+var orb=el("div","v7o",'<i class="v7g"></i><i class="v7r v7r1"></i><i class="v7r v7r2"></i><span class="v7c"></span><svg class="v7k" viewBox="100 100 300 300" aria-hidden="true"><path d="M160 268C140 262 138 215 165 205C160 175 185 160 210 168C215 135 250 115 280 125C305 130 322 148 325 168C355 172 362 215 345 240C335 262 310 276 270 277C230 279 190 275 160 268Z"/><path d="M155 322C200 335 280 336 322 346C348 354 342 386 316 389C300 390 291 384 291 378"/></svg>'),lab=el("div","v7s","Hold the mic to talk"),L=0;
+vo.append(time,pill,bars,orb,lab,bar);
 /* actions */
 plus.onclick=function(){var f=document.getElementById("fi");if(f)f.click()};
 kb.onclick=function(){back.click()};              /* closes voice and puts the cursor in the chat box */
@@ -47,6 +48,8 @@ function frame(now){
   var c1=mix(C[j],C[Math.min(C.length-1,j+1)],f),c2=mix(C[(j+2)%C.length],C[(j+3)%C.length],f);
   B[i].style.background=h>44?"linear-gradient(180deg,"+c1+","+c2+")":c1;
  }
+ var lv=listening?.55+Math.random()*.45:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*.16;orb.style.setProperty("--l",L.toFixed(3));
+ var stt=listening?"listening":speaking?"speaking":"idle";if(vo.dataset.st!==stt){vo.dataset.st=stt;lab.textContent=stt==="listening"?"Listening…":stt==="speaking"?"xllm is speaking…":"Hold the mic to talk"}
  raf=requestAnimationFrame(frame)}
 function check(){var open=vo.style.display&&vo.style.display!=="none";if(open&&!raf){t0=performance.now();raf=requestAnimationFrame(frame)}}
 new MutationObserver(check).observe(vo,{attributes:true,attributeFilter:["style"]});check();
