@@ -32,24 +32,15 @@ st.onclick=function(){window.__xmmAutoMuted=false;if(vs)vs.click();paintSnd()};
 if(vs){paintSnd();new MutationObserver(paintSnd).observe(vs,{childList:true,characterData:true,subtree:true})}
 var vst=document.getElementById("vst");if(vst&&(!vst.textContent||matchMedia("(hover:none)").matches))vst.textContent="Hold the mic to talk";
 /* timer + animation run only while voice is open */
-var t0=0,raf=0,lastVa=0,va=document.getElementById("va");
+var lastL="",sec=-1,t0=0,raf=0,lastVa=0,va=document.getElementById("va");
 if(va)new MutationObserver(function(){lastVa=performance.now()}).observe(va,{childList:true,characterData:true,subtree:true});
 var C=[[0,194,255],[120,170,255],[255,200,245],[170,150,250],[0,180,255],[10,140,255],[30,150,255]];
 function mix(a,b,k){return"rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a[1]+(b[1]-a[1])*k)+","+Math.round(a[2]+(b[2]-a[2])*k)+")"}
 function frame(now){
  if(vo.style.display==="none"||!vo.style.display){raf=0;return}
- var s=Math.floor((now-t0)/1000);time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
+ var s=Math.floor((now-t0)/1000);if(s!==sec){sec=s;time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
  var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||(now-lastVa<1400&&!/^(Hold the button|I didn|Allow|No micro|Couldn|This browser)/.test(va.textContent||""));
- var amp=listening?.95:speaking?.8:.22;
- for(var i=0;i<7;i++){
-  var w=(Math.sin(t*(listening?7:speaking?5:2)-i*.9)+1)/2,n=listening?Math.random()*.35:0;
-  var h=Math.max(30,30+(Math.min(1,w*amp+n))*(listening||speaking?64:26));
-  B[i].style.height=h+"px";
-  var k=(Math.sin(t*1.3-i*.8)+1)/2,j=Math.floor(k*(C.length-1)),f=k*(C.length-1)-j;
-  var c1=mix(C[j],C[Math.min(C.length-1,j+1)],f),c2=mix(C[(j+2)%C.length],C[(j+3)%C.length],f);
-  B[i].style.background=h>44?"linear-gradient(180deg,"+c1+","+c2+")":c1;
- }
- var lv=(listening&&window.XMM_VLEVEL!=null)?window.XMM_VLEVEL:listening?0:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*(lv>L?.28:.09);orb.style.setProperty("--l",L.toFixed(3));
+ var lv=(listening&&window.XMM_VLEVEL!=null)?window.XMM_VLEVEL:listening?0:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*(lv>L?.28:.09);var lt=L.toFixed(2);if(lt!==lastL){lastL=lt;orb.style.setProperty("--l",lt)}
  var thinking=!listening&&!speaking&&!!(window.XMM_T&&XMM_T.busy);var stt=listening?"listening":speaking?"speaking":thinking?"thinking":"idle";if(vo.dataset.st!==stt){vo.dataset.st=stt;lab.textContent=stt==="listening"?"Listening…":stt==="speaking"?"":stt==="thinking"?"Thinking…":"Hold the mic to talk"}
  raf=requestAnimationFrame(frame)}
 function check(){var open=vo.style.display&&vo.style.display!=="none";if(open&&!raf){t0=performance.now();raf=requestAnimationFrame(frame)}}

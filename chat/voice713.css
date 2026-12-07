@@ -42,3 +42,9 @@ html body #vo #vtalk{touch-action:none;-webkit-tap-highlight-color:transparent}
 html body #vo #vtalk *{pointer-events:none}
 html body #vo[data-st=speaking] #vtalk svg{opacity:1}
 html body #vo[data-st=speaking] #vtalk::after{display:none}
+/* v718: old iPhones. No aspect-ratio / inset (iOS < 15), no blur or drop-shadow (very slow). */
+html body #vo .v7o{width:78vw!important;height:78vw!important;max-width:340px;max-height:340px;animation:none!important;
+ background:radial-gradient(circle,rgba(60,120,255,.2) 0%,rgba(40,90,255,.08) 45%,rgba(40,90,255,0) 70%)}
+html body #vo .v7d{position:absolute;top:0;left:0;width:100%;height:100%;filter:none}
+html body #vo *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #vo .v6t::before{animation:none!important}
