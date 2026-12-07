@@ -1,14 +1,14 @@
 /* xllm v720: half-cloud background + loader morph + cleaner, richer main UI. Loads last. */
 
 /* ---------- cloud background (half cloud, gray outline, not filled) ---------- */
-#x720bg{position:fixed;left:0;bottom:-40vw;width:100vw;height:75vw;opacity:0;pointer-events:none;z-index:0;contain:layout style}
+#x720bg{position:fixed;left:7vw;bottom:-18vw;width:86vw;height:64vw;opacity:0;pointer-events:none;z-index:0;contain:layout style}
 #x720bg svg,#x720bg .gy{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 #x720bg .sr{filter:drop-shadow(0 0 8px rgba(255,255,255,.35)) drop-shadow(0 0 18px rgba(120,160,255,.55))}
 #x720bg .pr{fill:none;stroke:url(#x720g);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;animation:x720h 1.6s linear infinite}
 #x720bg .pg,#x720bg .pl{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #x720bg .pg{stroke:rgba(168,171,182,.36);stroke-width:1.2}
 #x720bg .pl{stroke:rgba(168,171,182,.10);stroke-width:6}
-#x720bg .gy{-webkit-mask-image:radial-gradient(ellipse 72% 86% at 50% 50%,#000 36%,transparent 100%);mask-image:radial-gradient(ellipse 72% 86% at 50% 50%,#000 36%,transparent 100%)}
+#x720bg .gy{-webkit-mask-image:radial-gradient(ellipse 85% 100% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 85% 100% at 50% 50%,#000 58%,transparent 100%)}
 #x720bg.fin .sr{display:none}
 #x720bg.fin .gy{animation:x720f 12s ease-in-out infinite}
 html[data-theme="light"] #x720bg .pg{stroke:rgba(80,84,96,.34)}
@@ -78,3 +78,9 @@ html body #snew{border-radius:14px!important;font-weight:600}
  html body #win#win#win #in#in#in#in{border-radius:26px!important}
  html body .home .hm h1,html body .home h1{font-size:clamp(28px,8.4vw,38px)!important}
 }
+
+/* ---------- v721: clean loader -> background hand-off ---------- */
+/* while the cloud flies to the background, the swirl + text fade out together (they used to stay frozen on screen) */
+html body #xl2.m .sw,html body #xl2.m .tc,html body #xl2.m .tx{animation:x721o .3s ease forwards!important}
+html body #xl2.m .d1,html body #xl2.m .d2{animation:none!important}
+@keyframes x721o{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(6px)}}

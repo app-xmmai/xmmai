@@ -1,4 +1,4 @@
-/* xllm v720: half-cloud background, loader cloud morphs into it, UI loads bottom to top.
+/* xllm v721 (loader hand-off fix + smaller cloud) / v720: half-cloud background, loader cloud morphs into it, UI loads bottom to top.
    NOTE FOR CLAUDE: loader length D must equal the loader length in index.html (8s). */
 (function(){
 "use strict";
@@ -16,8 +16,11 @@ function build(){
  gy=bg.querySelector(".gy");pr=bg.querySelector(".pr");pg=bg.querySelector(".pg");pl=bg.querySelector(".pl");
 }
 function fin(){
- var vw=innerWidth,vh=innerHeight,W=vw<700?vw*1.3:Math.min(vw*.82,1400),H=W*VB.h/VB.w;
- return{left:(vw-W)/2,width:W,height:H,top:vh-H*.5,bottom:-H*.5,k:W/VB.w};
+ /* v721: cloud always fits the screen width and at least 60% of it is visible (mobile + pc) */
+ var vw=innerWidth,vh=innerHeight,W=vw<700?Math.min(vw*.86,460):Math.min(vw*.4,620),H=W*VB.h/VB.w,SHOW=.65,lift=0,c=document.getElementById("in");
+ /* lift the cloud above the message box so the box never hides it */
+ try{if(c){var r=c.getBoundingClientRect();if(r.height>0)lift=Math.max(0,Math.min(110,vh-r.top-4))}}catch(e){}
+ return{left:(vw-W)/2,width:W,height:H,top:vh-H*SHOW-lift,bottom:lift-H*(1-SHOW),k:W/VB.w};
 }
 function setSw(v){pg.style.strokeWidth=v;pr.style.strokeWidth=v;pl.style.strokeWidth=v*5}
 function place(){
