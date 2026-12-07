@@ -519,7 +519,7 @@ function voiceOff(){voiceOpen=false;vstop(true);window.XMM_VOICE&&XMM_VOICE.stop
 $("#vback").onclick=voiceOff;
 const vstat=t=>$("#vst").textContent=t;
 let ear=null;
-function vfail(t){holding=false;vtalk.classList.remove("on");vstat(t);$("#vu").textContent="";M2.set("sad",false)}
+function vfail(t){holding=false;vtalk.classList.remove("on");vstat(t);$("#va").textContent=t;$("#vu").textContent="";M2.set("sad",false)}
 function vstart(){
  if(holding||!voiceOpen)return;if(busy){vstat("Wait, I’m still answering…");return}
  const V=window.XMM_VOICE;if(V){V.stop();V.unlock()}

@@ -55,20 +55,21 @@ var canRecord=!!(AC&&((navigator.mediaDevices&&navigator.mediaDevices.getUserMed
 function listen(){
  if(!ctx||ctx.state==="closed")ctx=new AC();if(ctx.resume)try{ctx.resume()}catch(e){}
  var bufs=[],len=0,stream=null,src=null,node=null,mute=null,dead=false,rate=ctx.sampleRate;
- function end(){dead=true;try{node&&(node.onaudioprocess=null,node.disconnect());src&&src.disconnect();mute&&mute.disconnect()}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null}
+ function end(){dead=true;window.XMM_VLEVEL=null;try{node&&(node.onaudioprocess=null,node.disconnect());src&&src.disconnect();mute&&mute.disconnect()}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null}
  var ready=getMic().then(function(s){if(dead){s.getTracks().forEach(function(t){t.stop()});return false}stream=s;
-  src=ctx.createMediaStreamSource(s);node=ctx.createScriptProcessor(4096,1,1);mute=ctx.createGain();mute.gain.value=0;
-  node.onaudioprocess=function(e){if(len>rate*60)return;var d=new Float32Array(e.inputBuffer.getChannelData(0));bufs.push(d);len+=d.length};
+  src=ctx.createMediaStreamSource(s);node=ctx.createScriptProcessor(2048,1,1);mute=ctx.createGain();mute.gain.value=0;
+  node.onaudioprocess=function(e){if(len>rate*60)return;var d=new Float32Array(e.inputBuffer.getChannelData(0));bufs.push(d);len+=d.length;var q=0;for(var i=0;i<d.length;i++)q+=d[i]*d[i];window.XMM_VLEVEL=Math.min(1,Math.sqrt(q/d.length)*9)};
   src.connect(node);node.connect(mute);mute.connect(ctx.destination);return true});
- return{ready:ready,cancel:end,
-  stop:function(){end();if(len<rate*.35)return Promise.resolve("");
+ function finish(){var live=!!stream;end();if(!live)return Promise.reject(new Error("the mic was still starting, hold again"));if(len<rate*.35)return Promise.resolve("");
    var all=new Float32Array(len),o=0;bufs.forEach(function(b){all.set(b,o);o+=b.length});
    var k=rate/16000,out=all;if(k>1){out=new Float32Array(Math.floor(len/k));for(var i=0;i<out.length;i++){var a=Math.floor(i*k),b=Math.min(len,Math.floor((i+1)*k)),sum=0;for(var j=a;j<b;j++)sum+=all[j];out[i]=sum/Math.max(1,b-a)}}
    var wb=wav(out,k>1?16000:rate);
    function stt(lang){var fd=new FormData();fd.append("file",wb,"a.wav");if(lang)fd.append("language",lang);return fetch(base()+"/stt",{method:"POST",body:fd}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));return String(j.text||"").trim()})})}
    /* always try English first; the free-detect copy only decides if it was really another language */
    var en=stt("en"),auto=stt("").catch(function(){return null});window.__xmmForeign=false;
-   return en.then(function(et){return auto.then(function(at){var f=!!(at&&window.XMM_V675&&XMM_V675.foreign(at,et));window.__xmmForeign=f;return f?at:et})})}}}
+   return en.then(function(et){return auto.then(function(at){var f=!!(at&&window.XMM_V675&&XMM_V675.foreign(at,et));window.__xmmForeign=f;return f?at:et})})}
+ /* record a short tail after release so the last word is not cut off */
+ return{ready:ready,cancel:end,stop:function(){return new Promise(function(r){setTimeout(r,stream?220:0)}).then(finish)}}}
 window.XMM_VOICE={gender:gender,speak:speak,stop:stop,unlock:unlock,listen:listen,canRecord:canRecord};
 ["touchend","mousedown"].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest("#vbtn,#vo"))unlock()},true)});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#vbtn"))unlock()},true);

@@ -39,7 +39,7 @@ function mix(a,b,k){return"rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a
 function frame(now){
  if(vo.style.display==="none"||!vo.style.display){raf=0;return}
  var s=Math.floor((now-t0)/1000);time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
- var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||(now-lastVa<1400&&!/^(Hold the button|Just start|I didn)/.test(va.textContent||""));
+ var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||(now-lastVa<1400&&!/^(Hold the button|I didn|Allow|No micro|Couldn|This browser)/.test(va.textContent||""));
  var amp=listening?.95:speaking?.8:.22;
  for(var i=0;i<7;i++){
   var w=(Math.sin(t*(listening?7:speaking?5:2)-i*.9)+1)/2,n=listening?Math.random()*.35:0;
@@ -49,7 +49,7 @@ function frame(now){
   var c1=mix(C[j],C[Math.min(C.length-1,j+1)],f),c2=mix(C[(j+2)%C.length],C[(j+3)%C.length],f);
   B[i].style.background=h>44?"linear-gradient(180deg,"+c1+","+c2+")":c1;
  }
- var lv=(listening&&window.XMM_VLEVEL!=null)?window.XMM_VLEVEL:listening?.55+Math.random()*.45:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*.16;orb.style.setProperty("--l",L.toFixed(3));
+ var lv=(listening&&window.XMM_VLEVEL!=null)?window.XMM_VLEVEL:listening?0:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*(lv>L?.28:.09);orb.style.setProperty("--l",L.toFixed(3));
  var thinking=!listening&&!speaking&&!!(window.XMM_T&&XMM_T.busy);var stt=listening?"listening":speaking?"speaking":thinking?"thinking":"idle";if(vo.dataset.st!==stt){vo.dataset.st=stt;lab.textContent=stt==="listening"?"Listening…":stt==="speaking"?"":stt==="thinking"?"Thinking…":"Hold the mic to talk"}
  raf=requestAnimationFrame(frame)}
 function check(){var open=vo.style.display&&vo.style.display!=="none";if(open&&!raf){t0=performance.now();raf=requestAnimationFrame(frame)}}
