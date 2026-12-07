@@ -1,4 +1,4 @@
-/* XMM AI v489 phone UI: new Siri app look (iOS 27): black canvas, pink/blue/purple/orange glow, iMessage-style bubbles, "Search or Ask" pill, history list, voice orb. Phones/tablets only. */
+/* xllm v489 phone UI: new Siri app look (iOS 27): black canvas, pink/blue/purple/orange glow, iMessage-style bubbles, "Search or Ask" pill, history list, voice orb. Phones/tablets only. */
 :root{--sr-pink:#ff4f8b;--sr-blue:#3d7bff;--sr-purple:#9a5cff;--sr-orange:#ff9a3d;--sr-card:#1c1c1e;--sr-card2:#2c2c2e}
 html body{background:#000!important}
 html body #mainChat{background:radial-gradient(120% 55% at 50% 112%,rgba(154,92,255,.34),transparent 60%),radial-gradient(70% 40% at 12% 108%,rgba(255,79,139,.30),transparent 65%),radial-gradient(70% 40% at 92% 108%,rgba(61,123,255,.30),transparent 65%),radial-gradient(50% 30% at 55% 100%,rgba(255,154,61,.22),transparent 70%),#000!important}

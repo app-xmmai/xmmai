@@ -1,4 +1,4 @@
-/* XMM AI xd.js — new PC UI (video reference). Desktop only: wide screen + mouse. Phones/tablets keep their own UI.
+/* xllm xd.js — new PC UI (video reference). Desktop only: wide screen + mouse. Phones/tablets keep their own UI.
    The visible app is the shadow-DOM layer from v316.js, so this file adds its styles + elements into that shadow root. */
 (function(){
 "use strict";
@@ -29,7 +29,7 @@ var SH=[
 "#v3Side{--sw:260px;border-right:1px solid #222;transition:margin-left .38s cubic-bezier(.22,1,.36,1)}",
 ".v3-sh{height:56px;padding:0 12px 0 16px;gap:0}",
 ".v3-sh .v3-ib{margin-left:0}",
-".v3-wm{order:0;font-size:0!important;width:26px;height:26px;border-radius:8px;background:url(icon.svg?v=473) center/cover no-repeat;transition:transform .55s cubic-bezier(.22,1,.36,1)}",
+".v3-wm{order:0;font-size:0!important;width:26px;height:26px;border-radius:8px;background:url(icon.svg?v=659) center/cover no-repeat;transition:transform .55s cubic-bezier(.22,1,.36,1)}",
 "#v3Col{order:2;margin-left:auto!important}",
 ".v3-ib{border-radius:9px;transition:background .18s,color .18s,transform .18s}.v3-ib:active{}",
 ".v3-nav{padding:6px 0 0}",
@@ -127,7 +127,7 @@ function buildHero(r){
  var home=r.getElementById("v3Home");if(!home||r.getElementById("xdHero"))return;
  var h=D.createElement("div");h.id="xdHero";
  var fl=FLOAT.map(function(f,i){return '<div class="xd-fl" data-i="'+i+'" style="--x:'+f.x+'px;--y:'+f.y+'px;--s:'+f.s+'px;--d:'+f.d+';--t:'+f.t+';--c1:'+f.c1+';--c2:'+f.c2+'"><div class="pop"><div class="bob" aria-label="'+f.tip+'">'+svg(P[f.p])+'</div></div></div>'}).join("");
- h.innerHTML='<div id="xdStage"><img id="xdIcon" src="icon.svg?v=473" alt="XMM AI" draggable="false">'+fl+'</div><h2 id="xdHead2">Where should we start?</h2>';
+ h.innerHTML='<div id="xdStage"><img id="xdIcon" src="icon.svg?v=659" alt="xllm" draggable="false">'+fl+'</div><h2 id="xdHead2">Where should we start?</h2>';
  home.appendChild(h);
  h.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".xd-fl");if(b){FLOAT[+b.dataset.i].fn();return}
   if(e.target.id==="xdIcon"){replay(r)}});
@@ -194,7 +194,7 @@ function dataToFile(u,n){var a=u.split(","),m=/:(.*?);/.exec(a[0])[1],b=atob(a[1
 function grid(tab,again){
  var g=up.querySelector(".grid");if(tab!=="creations"&&!again)harvest(function(){grid(tab,1)});var a=tab==="creations"?[]:recent();
  var h='<button class="cam" type="button" aria-label="Camera">'+svg(P.cam)+'</button>';
- if(tab==="creations"){var cr=myGenerated();if(!cr.length){g.innerHTML=h+'<span class="em">Images you make with XMM AI show up here</span>';return}for(var j=0;j<Math.min(cr.length,12);j++)h+='<button class="th" type="button" data-u="'+cr[j].replace(/"/g,"&quot;")+'" aria-label="Creation"><img alt="" draggable="false" src="'+cr[j].replace(/"/g,"&quot;")+'"></button>';g.innerHTML=h;markSel();return}
+ if(tab==="creations"){var cr=myGenerated();if(!cr.length){g.innerHTML=h+'<span class="em">Images you make with xllm show up here</span>';return}for(var j=0;j<Math.min(cr.length,12);j++)h+='<button class="th" type="button" data-u="'+cr[j].replace(/"/g,"&quot;")+'" aria-label="Creation"><img alt="" draggable="false" src="'+cr[j].replace(/"/g,"&quot;")+'"></button>';g.innerHTML=h;markSel();return}
  for(var i=0,N=isDesk()?6:Math.min(Math.max(a.length,5),12);i<N;i++)h+=a[i]?'<button class="th" type="button" data-i="'+i+'" aria-label="Recent upload"><img alt="" draggable="false" src="'+a[i]+'"></button>':'<span class="sk"></span>';
  g.innerHTML=h;markSel();
 }

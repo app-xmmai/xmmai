@@ -1,4 +1,4 @@
-/* XMM AI clone.css v89 — new UI layer (matches reference video). Loaded last. */
+/* xllm clone.css v89 — new UI layer (matches reference video). Loaded last. */
 :root{
   --cl-bg:#141414;--cl-bg2:#0f0f0f;--cl-card:#1f1f1f;--cl-card2:#272727;--cl-sheet:#171717;
   --cl-txt:#f3f2ee;--cl-mut:#9b9a95;--cl-line:rgba(255,255,255,.08);
@@ -82,7 +82,7 @@ html body .m-acts .icon-btn:active,html body .m-acts .cl-act:active{}
 html body .m-acts .icon-btn.on{color:var(--cl-txt)!important}
 html body .m-acts svg{width:21px;height:21px;transform:none!important}
 html body .m-acts small,html body .m-acts .sp{display:none!important}
-#msgs .m-bot:last-child:has(.m-acts)::after{content:"XMM AI is AI and can make mistakes.";display:block;margin-top:22px;font:14px var(--cl-sans);color:var(--cl-mut)}
+#msgs .m-bot:last-child:has(.m-acts)::after{content:"xllm is AI and can make mistakes.";display:block;margin-top:22px;font:14px var(--cl-sans);color:var(--cl-mut)}
 .cl-notif{background:var(--cl-card);border-radius:22px;padding:16px;margin:8px 0 22px;animation:clRise .45s var(--ez) both}
 .cl-notif .nh{display:flex;gap:14px;align-items:flex-start}
 .cl-notif .ni{width:46px;height:46px;border-radius:12px;border:1px solid var(--cl-line);display:grid;place-items:center;flex:none;color:var(--cl-txt)}

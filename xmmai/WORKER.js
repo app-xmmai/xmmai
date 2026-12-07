@@ -3,6 +3,7 @@
  * 1. Cloudflare dashboard -> your Worker -> paste this file -> Deploy
  * 2. Settings -> Variables and Secrets, add:
  *      GROQ_API_KEY  (secret)   = your Groq API key (starts with gsk_)
+ *      HORMOUZ_API_KEY (secret) = your Hormouz key (second server, used first for Iran IPs)
  *      MAX_OUT       (optional) = max output tokens per request (default 16384 = the model's ceiling)
  * 3. The model is forced to qwen/qwen3.8-27b for every request.
  *
@@ -12,6 +13,14 @@
  */
 
 const MODEL = "qwen/qwen3.8-27b";
+// Second provider (Hormouz). Only this ONE model is ever used on Hormouz.
+// Secret needed: HORMOUZ_API_KEY
+const HORMOUZ_URL = "https://api.hormouz.net/v1/chat/completions";
+const HORMOUZ_MODEL = "google/gemma-4-26b-a4b-it:free";
+const CONNECT_TIMEOUT_MS = 25000;
+// Shown in the chat by the site (sent in the X-XMM-Notice header). Never names the provider.
+const NOTICE_BUSY = "Main server busy, trying another server...";
+const NOTICE_IRAN = "Using Iran compatible servers...";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODEL_MAX_OUT = 16384; // Groq's documented max completion tokens for this model
 
@@ -32,7 +41,8 @@ export default {
       if (!K) return json(request, 500, { error: { message: "GROQ_API_KEY missing on Worker" } });
       const inc = await request.formData();
       const fd = new FormData();
-      fd.append("file", inc.get("file"), "a.webm");
+      const f = inc.get("file");
+      fd.append("file", f, (f && f.name) || "a.webm");
       fd.append("model", "whisper-large-v3-turbo");
       const lg = inc.get("language"); if (lg) fd.append("language", lg);
       const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + K }, body: fd });
@@ -40,14 +50,40 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: h });
     }
 
+    // Text to speech backup: free online voice, used when the browser has no voice for the language
+    if (new URL(request.url).pathname === "/tts" && request.method === "GET") {
+      const u = new URL(request.url);
+      const q = (u.searchParams.get("q") || "").slice(0, 200);
+      const tl = (u.searchParams.get("tl") || "en").replace(/[^a-zA-Z-]/g, "").slice(0, 10);
+      if (!q) return json(request, 400, { error: "No text" });
+      const r = await fetch("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(q), { headers: { "User-Agent": "Mozilla/5.0" } });
+      if (!r.ok) return json(request, 502, { error: "Voice server said " + r.status });
+      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
+    }
+
     // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)
     if (new URL(request.url).pathname === "/weather") return handleWeather(request);
+
+    // Diagnostics: open  <worker-url>/hormouz-test  in a browser. Shows your detected country and what Hormouz answers.
+    if (new URL(request.url).pathname === "/hormouz-test") {
+      const country = request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "";
+      if (!env.HORMOUZ_API_KEY) return json(request, 200, { country, hormouz_key: false, hint: "Add the HORMOUZ_API_KEY secret to this Worker" });
+      try {
+        const r = await callHormouz({ messages: [{ role: "user", content: "Say OK" }], stream: false, max_tokens: 20 }, env.HORMOUZ_API_KEY);
+        const t = await r.text();
+        return json(request, 200, { country, hormouz_key: true, hormouz_status: r.status, model: HORMOUZ_MODEL, hormouz_answer: t.slice(0, 600) });
+      } catch (e) {
+        return json(request, 200, { country, hormouz_key: true, hormouz_error: String((e && e.message) || e) });
+      }
+    }
 
     // Health check: open the Worker URL in a browser to see how it is configured
     if (request.method === "GET") {
       return json(request, 200, {
         ok: true,
         has_key: !!(env.GROQ_API_KEY || env.API_KEY),
+        has_hormouz_key: !!env.HORMOUZ_API_KEY,
+        country: request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "",
         api_url: GROQ_URL,
         model: MODEL,
         max_output_tokens: ceiling
@@ -91,51 +127,133 @@ export default {
     try { payload = await request.json(); } catch { payload = {}; }
     if (!payload || typeof payload !== "object") payload = {};
 
-    // Web search: the client may ask for a GPT-OSS model with Groq browser_search (built-in web search). Everything else stays on MODEL.
-    const SEARCH_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-    const isSearch = SEARCH_MODELS.includes(payload.model) && Array.isArray(payload.tools) && payload.tools.some(t => t && t.type === "browser_search");
-    payload.model = isSearch ? payload.model : MODEL;
+    // Web search: the client may ask for a Groq Compound model (built-in web search). Everything else stays on MODEL.
+    const SEARCH_MODELS = ["groq/compound", "groq/compound-mini"];
+    const isSearch = SEARCH_MODELS.includes(payload.model);
+    const ALLOWED = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+    const wanted = payload.model;
+    payload.model = isSearch ? wanted : (ALLOWED.includes(wanted) ? wanted : MODEL);
+    if (payload.model === "llama-3.1-8b-instant") delete payload.reasoning_effort;
     // Respect what the client asks for, but never exceed the model's real limit.
     payload.max_tokens = Math.max(16, Math.min(Number(payload.max_tokens) || 1024, ceiling));
     delete payload.max_completion_tokens;
     delete payload.response_format;
     delete payload.reasoning_format;
     // No hidden thinking = much faster first token (the client also sends /no_think).
-    if (isSearch) { payload.reasoning_effort = "low"; payload.tools = [{ type: "browser_search" }]; }
-    else if (!payload.reasoning_effort) payload.reasoning_effort = "none";
+    if (isSearch) delete payload.reasoning_effort;
+    else if (!payload.reasoning_effort && payload.model === MODEL) payload.reasoning_effort = "none";
 
-    let groqRes = await callGroq(payload, KEY);
+    // ---- Provider order: Iran IP -> Hormouz first, then Groq. Everywhere else -> Groq first, then Hormouz.
+    const country = (request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "").toUpperCase();
+    const isIran = country === "IR";
+    const HKEY = env.HORMOUZ_API_KEY;
+    // Web search models only exist on Groq, so they never go to Hormouz.
+    // Pictures always go to the Groq vision model (MODEL) first, from every country.
+    const hasImage = Array.isArray(payload.messages) && payload.messages.some((m) => m && Array.isArray(m.content) && m.content.some((c) => c && c.type === "image_url"));
+    let order = isIran && !hasImage ? ["hormouz", "groq"] : ["groq", "hormouz"];
+    if (isSearch || hasImage || !HKEY) order = order.filter((n) => n === "groq");
 
-    // If this model/account rejects reasoning_effort, retry once without it.
-    if (groqRes.status === 400 && payload.reasoning_effort) {
-      const txt = await groqRes.clone().text();
-      if (/reasoning/i.test(txt)) {
-        delete payload.reasoning_effort;
-        groqRes = await callGroq(payload, KEY);
-      }
-    }
-
-    if (!groqRes.ok) {
-      const txt = await groqRes.text();
-      let msg = txt.slice(0, 300);
+    let lastStatus = 503, lastMsg = "All servers are busy";
+    for (let i = 0; i < order.length; i++) {
+      const name = order[i];
+      let res;
       try {
-        const j = JSON.parse(txt);
-        msg = (j.error && (j.error.message || j.error)) || j.message || msg;
-      } catch {}
-      return json(request, groqRes.status, {
-        error: {
-          message: `Upstream ${groqRes.status} from ${new URL(GROQ_URL).host} (model ${MODEL}): ${
-            typeof msg === "string" ? msg : JSON.stringify(msg)
-          }`
-        }
-      });
+        res = name === "groq" ? await tryGroq(payload, KEY) : await callHormouz(payload, HKEY);
+      } catch (e) {
+        lastStatus = 503; lastMsg = String((e && e.message) || e).slice(0, 200);
+        continue;
+      }
+      if (!res.ok) {
+        const txt = await res.text();
+        lastStatus = res.status;
+        lastMsg = txt.slice(0, 300);
+        try { const j = JSON.parse(txt); lastMsg = (j.error && (j.error.message || j.error)) || j.message || lastMsg; } catch {}
+        if (typeof lastMsg !== "string") lastMsg = JSON.stringify(lastMsg);
+        continue; // try the next server
+      }
+      let notice = "";
+      if (isIran && i === 0 && name === "hormouz") notice = NOTICE_IRAN;
+      else if (i > 0) notice = NOTICE_BUSY;
+      const headers = new Headers(res.headers);
+      Object.entries(cors(request)).forEach(([k, v]) => headers.set(k, v));
+      if (notice) headers.set("X-XMM-Notice", notice);
+      return new Response(res.body, { status: res.status, headers });
     }
 
-    const headers = new Headers(groqRes.headers);
-    Object.entries(cors(request)).forEach(([k, v]) => headers.set(k, v));
-    return new Response(groqRes.body, { status: groqRes.status, headers });
+    return json(request, lastStatus, {
+      error: { message: `All servers failed (last ${lastStatus}): ${lastMsg}` }
+    });
   }
 };
+
+// Groq call, with the one-time retry if the model rejects reasoning_effort.
+async function tryGroq(payload, key) {
+  let r = await callGroq(payload, key);
+  if (r.status === 400 && payload.reasoning_effort) {
+    const txt = await r.clone().text();
+    if (/reasoning/i.test(txt)) {
+      const p2 = { ...payload }; delete p2.reasoning_effort;
+      r = await callGroq(p2, key);
+    }
+  }
+  return r;
+}
+
+// Gemma-style models often reject a "system" role or two messages with the same role in a row.
+// So for Hormouz: fold system text into the first user message and merge same-role neighbours.
+function hormouzMessages(msgs) {
+  const flat = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((x) => x && x.type === "text").map((x) => x.text).join("\n") : "");
+  const sys = [], rest = [];
+  for (const m of Array.isArray(msgs) ? msgs : []) {
+    if (!m) continue;
+    if (m.role === "system") sys.push(flat(m.content));
+    else rest.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.content });
+  }
+  const out = [];
+  for (const m of rest) {
+    const last = out[out.length - 1];
+    if (last && last.role === m.role && typeof last.content === "string" && typeof m.content === "string") last.content += "\n\n" + m.content;
+    else out.push({ ...m });
+  }
+  if (sys.length) {
+    const pre = sys.filter(Boolean).join("\n\n");
+    if (!out.length || out[0].role !== "user") out.unshift({ role: "user", content: pre });
+    else if (typeof out[0].content === "string") out[0].content = pre + "\n\n" + out[0].content;
+    else out[0].content = [{ type: "text", text: pre }, ...out[0].content];
+  }
+  return out;
+}
+
+async function postHormouz(body, key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CONNECT_TIMEOUT_MS);
+  try {
+    return await fetch(HORMOUZ_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+  } finally { clearTimeout(timer); }
+}
+
+// Hormouz call: forced model, Groq-only options removed. If it says "bad request", retry once with a minimal body.
+async function callHormouz(payload, key) {
+  const full = {
+    model: HORMOUZ_MODEL,
+    messages: hormouzMessages(payload.messages),
+    stream: payload.stream === true,
+    temperature: payload.temperature,
+    max_tokens: payload.max_tokens
+  };
+  if (full.temperature === undefined) delete full.temperature;
+  let r = await postHormouz(full, key);
+  if (r.status === 400 || r.status === 422) {
+    const mini = { model: HORMOUZ_MODEL, messages: full.messages, stream: full.stream, max_tokens: Math.min(Number(full.max_tokens) || 2048, 4096) };
+    r = await postHormouz(mini, key);
+  }
+  return r;
+}
 
 function callGroq(payload, key) {
   return fetch(GROQ_URL, {
@@ -158,6 +276,7 @@ function cors(request) {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Expose-Headers": "X-XMM-Notice",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
   };

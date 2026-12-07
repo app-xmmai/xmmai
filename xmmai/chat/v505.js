@@ -1,4 +1,4 @@
-/* XMM AI v505: card time labels + image thumbs */
+/* xllm v505: card time labels + image thumbs */
 (function(){
 function fmt(ts){if(!ts)return"";var d=new Date(ts),n=new Date(),y=new Date(n-864e5);
  if(d.toDateString()===n.toDateString())return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});

@@ -1,4 +1,4 @@
-/* XMM AI v501 kmob.js: phone composer (pill -> rounded square, sliding send button) and new-chat page. Phones only. */
+/* xllm v501 kmob.js: phone composer (pill -> rounded square, sliding send button) and new-chat page. Phones only. */
 (function(){
 "use strict";
 var D=document,r,root,ta,mirror;
@@ -49,7 +49,7 @@ function build(){
  mirror.style.cssText="position:absolute;left:-9999px;top:0;height:0;min-height:0;visibility:hidden;overflow:hidden;box-sizing:border-box;border:0;padding:6px 8px;font:17px/24px var(--sans)";
  root.appendChild(mirror);
  var home=D.createElement("div");home.id="mHome";
- home.innerHTML='<div id="mHead"><img src="icon.svg?v=473" alt="XMM AI"><p></p><h2>What can we make today?</h2></div>';
+ home.innerHTML='<div id="mHead"><img src="icon.svg?v=659" alt="xllm"><p></p><h2>What can we make today?</h2></div>';
  r.getElementById("v3Home").appendChild(home);
  function greet(){var n=name(),p=home.querySelector("p"),t=n?"Hi "+n+",":"Hi there,";if(p.textContent!==t)p.textContent=t}
  greet();setInterval(greet,1500);

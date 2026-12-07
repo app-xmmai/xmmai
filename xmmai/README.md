@@ -14,7 +14,7 @@ Chat, analyze images, create images, write code and more, all in one fast, priva
 [![No build step](https://img.shields.io/badge/build-none-brightgreen)](#-getting-started)
 [![Languages](https://img.shields.io/badge/languages-5-blue)](#-languages)
 
-[**Live site**](https://xmm-ai.com) · [**Open the chat**](https://xmm-ai.com/chat/) · [**Install on your phone**](https://app.xmm-ai.com/?install=1) · [**Report a bug**](../../issues)
+[**Live site**](https://xmm-ai.com) · [**Open the chat**](https://xmm-ai.com/chat/) · [**Install on your phone**](https://xllm-pwa.xmm-ai.com/?install=1) · [**Report a bug**](../../issues)
 
 </div>
 
@@ -340,7 +340,7 @@ XMM AI is a PWA, so no app store is needed.
 **Desktop**
 Use the install icon in the address bar of Chrome or Edge to open XMM AI in its own focused window.
 
-Tap **Install the App** on the landing page. It opens app.xmm-ai.com and shows the install popup.
+Tap **Install the App** on the landing page. It opens xllm-pwa.xmm-ai.com and shows the install popup.
 
 ## 🌐 Languages
 

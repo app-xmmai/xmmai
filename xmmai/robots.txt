@@ -5,4 +5,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xmm-ai.com/sitemap.xml
+Sitemap: https://www.xmm-ai.com/sitemap.xml

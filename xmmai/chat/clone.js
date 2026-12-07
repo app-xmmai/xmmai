@@ -1,4 +1,4 @@
-/* XMM AI clone.js v89 — new UI layer: drawer, top bar, greeting, composer, sheets, settings, voice screen. Loaded last. */
+/* xllm clone.js v89 — new UI layer: drawer, top bar, greeting, composer, sheets, settings, voice screen. Loaded last. */
 (function(){
 "use strict";
 var $=function(s,r){return(r||document).querySelector(s)};
@@ -116,7 +116,7 @@ try{var SS=window.speechSynthesis;if(SS&&!SS.__cl){var _sp=SS.speak.bind(SS);SS.
 function greetWord(){var h=new Date().getHours();return h>=5&&h<12?"Good morning":h>=12&&h<18?"Good afternoon":"Good evening"}
 function buildGreeting(){
  var cv=$("#convo");if(!cv||$(".cl-greet",cv))return;
- var g=el("div","cl-greet");g.innerHTML='<img class="cl-logo" src="icon.svg?v=473" alt=""><div class="cl-gt"></div>';
+ var g=el("div","cl-greet");g.innerHTML='<img class="cl-logo" src="icon.svg?v=659" alt=""><div class="cl-gt"></div>';
  cv.insertBefore(g,cv.firstChild);
 }
 function updGreeting(){var t=$(".cl-gt");if(!t)return;var n=uname(),s=greetWord()+(n?", "+n:"");if(t.textContent!==s)t.textContent=s}
@@ -237,7 +237,7 @@ function ensureComposer(){
   msg.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement===msg||Date.now()-keep<450)return;if(!hasContent())setExp(false)},220)});
   msg.addEventListener("input",function(){setExp(true)});
   comp.addEventListener("pointerdown",function(){keep=Date.now()});
-  var dock=comp.parentNode;if(dock&&!$(".cl-tip",dock)){tip=el("div","cl-tip","Try voice mode to talk with XMM AI");dock.appendChild(tip);
+  var dock=comp.parentNode;if(dock&&!$(".cl-tip",dock)){tip=el("div","cl-tip","Try voice mode to talk with xllm");dock.appendChild(tip);
    if(!ld("xmm.cl.tip",0)){setTimeout(function(){tip.classList.add("on");sv("xmm.cl.tip",1);setTimeout(function(){tip.classList.remove("on")},6500)},2200)}
    document.addEventListener("pointerdown",function(){if(tip)tip.classList.remove("on")},true)}}
  return true;
@@ -260,7 +260,7 @@ function tick(){
   else if(comp.classList.contains("cl-exp")&&document.activeElement!==msg&&Date.now()-keep>700)setExp(false);
   if(!comp.classList.contains("cl-exp")&&innerWidth<=820&&!document.body.classList.contains("ip")&&!chatEmpty())setExp(true);
   var empty=chatEmpty(),exp=comp.classList.contains("cl-exp");
-  var txt=comp.classList.contains("cl-listen")?"Listening…":"Ask XMM AI";
+  var txt=comp.classList.contains("cl-listen")?"Listening…":"Ask xllm";
   if(ph){if(ph.textContent!==txt)ph.textContent=txt;ph.classList.toggle("hide",!!msg.value)}
  }
  var vw=$("#mainChat");if(vw){var pg=$("#viewSearch")&&!$("#viewSearch").hidden||$("#viewNotebooks")&&!$("#viewNotebooks").hidden;vw.dataset.vw=pg?"page":"chat"}
@@ -299,7 +299,7 @@ function notifState(){return ld("xmm.cl.notif","")}
 function notifCard(){
  var m=$("#msgs");if(!m||notifState()||!("Notification" in window)||Notification.permission!=="default")return;
  if(m.querySelector(".cl-notif"))return;var b=m.querySelector(".m-bot");if(!b)return;
- var c=el("div","cl-notif",'<div class="nh"><div class="ni">'+IC.bell+'</div><div><b>Turn On Response Notifications</b><span>Feel free to step away, we will notify you as soon as XMM AI responds.</span></div></div><div class="nb"><button type="button" class="n">Not now</button><button type="button" class="y">Turn On</button></div>');
+ var c=el("div","cl-notif",'<div class="nh"><div class="ni">'+IC.bell+'</div><div><b>Turn On Response Notifications</b><span>Feel free to step away, we will notify you as soon as xllm responds.</span></div></div><div class="nb"><button type="button" class="n">Not now</button><button type="button" class="y">Turn On</button></div>');
  c.querySelector(".n").onclick=function(){sv("xmm.cl.notif","no");c.remove()};
  c.querySelector(".y").onclick=function(){c.remove();askNotif()};
  m.insertBefore(c,b);
@@ -310,7 +310,7 @@ function askNotif(cb){
 var wasBusy=false;
 setInterval(function(){var S=API().S;if(!S)return;var b=!!S.busy;
  if(wasBusy&&!b&&document.hidden&&ld("xmm.cl.notif","")==="yes"&&"Notification" in window&&Notification.permission==="granted"){
-  try{var c=API().cur&&API().cur();var last=c&&c.msgs&&c.msgs[c.msgs.length-1];var t=last&&last.text?String(last.text).replace(/\s+/g," ").slice(0,110):"Your response is ready.";new Notification("XMM AI",{body:t,icon:"icon-192.png?v=473"})}catch(e){}}
+  try{var c=API().cur&&API().cur();var last=c&&c.msgs&&c.msgs[c.msgs.length-1];var t=last&&last.text?String(last.text).replace(/\s+/g," ").slice(0,110):"Your response is ready.";new Notification("xllm",{body:t,icon:"icon-192.png?v=659"})}catch(e){}}
  wasBusy=b},700);
 
 /* ---------- add: the device's own file selector (picker.js) ---------- */
@@ -411,7 +411,7 @@ function langName(){var f=LANGS.filter(function(l){return l[0]===curLang()})[0];
 function row(icon,label,opts){opts=opts||{};return'<button class="cl-row'+(opts.cls?" "+opts.cls:"")+'" type="button" data-go="'+(opts.go||"")+'" '+(opts.act?'data-do="'+opts.act+'"':"")+'>'+(icon||"")+'<span class="rt">'+label+(opts.sub?'<small>'+opts.sub+'</small>':"")+'</span>'+(opts.val!=null?'<span class="rv">'+opts.val+'</span>':"")+(opts.chev===false?"":(opts.val!=null?"":IC.chev.replace('<svg','<svg class="ch"')))+(opts.extra||"")+'</button>'}
 function pageRoot(){
  var n=uname()||"XMM User",l=(uname()||"X").charAt(0).toUpperCase(),th=themePref();
- return'<div class="cl-prof"><div class="a">'+esc(l)+'</div><div><b>'+esc(n)+'</b><span>XMM AI</span></div></div>'+
+ return'<div class="cl-prof"><div class="a">'+esc(l)+'</div><div><b>'+esc(n)+'</b><span>xllm</span></div></div>'+
  '<div class="cl-lbl" style="padding-top:6px">Account</div><div class="cl-grp">'+
   row(IC.person,"Profile",{go:"profile"})+row(IC.bell,"Notifications",{go:"notif"})+row(IC.shield,"Privacy",{go:"privacy"})+'</div>'+
  '<div class="cl-lbl">App</div><div class="cl-grp">'+
@@ -419,18 +419,18 @@ function pageRoot(){
   '<div class="cl-row" style="cursor:default">'+IC.globe+'<span class="rt">Open links in</span><span class="rv">'+(ld("xmm.cl.links","tab")==="same"?"This tab":"New tab")+IC.updn+'</span><select data-links><option value="tab"'+(ld("xmm.cl.links","tab")==="tab"?" selected":"")+'>New tab</option><option value="same"'+(ld("xmm.cl.links","tab")==="same"?" selected":"")+'>This tab</option></select></div>'+
   '<div class="cl-row" style="cursor:default" data-do="hap">'+IC.haptic+'<span class="rt">Haptic feedback</span><button class="cl-sw'+(hapOn()?" on":"")+'" data-sw="hap" type="button" aria-label="Haptic feedback"></button></div>'+
   (window.XMM_APP?(window.xmmDesktop?row(IC.dl,"Download local model",{act:"localmodel"}):""):row(IC.dl,"Install app",{act:"install"}))+'</div>'+
- '<div class="cl-note">Links that open without asking, such as sources in XMM AI’s responses, follow this setting.</div>'+
+ '<div class="cl-note">Links that open without asking, such as sources in xllm’s responses, follow this setting.</div>'+
  '<div class="cl-lbl" style="padding-top:6px">Appearance</div><div class="cl-themes">'+
   [["light","Light","l"],["dark","Dark","d"],["system","System","s"]].map(function(t){return'<button class="cl-th'+(th===t[0]?" on":"")+'" data-th="'+t[0]+'" type="button"><div class="p '+t[2]+'"></div>'+t[1]+'</button>'}).join("")+'</div>'+
  '<div class="cl-grp">'+row(IC.logout,"Log out",{act:"logout",cls:"dg xbo",chev:false})+'</div>';
 }
 function pageProfile(){return'<div class="cl-lbl" style="padding-top:6px">Name</div><input class="cl-in" id="clName" maxlength="40" placeholder="Your name" value="'+esc(uname())+'" autocapitalize="words" dir="auto"><div class="cl-lbl">Language</div><div class="cl-grp"><div class="cl-row nl" style="cursor:default">'+IC.globe+'<span class="rt">Language</span><span class="rv">'+esc(langName())+IC.updn+'</span>'+langSel()+'</div></div>'}
 function pageNotif(){var p="Notification" in window?Notification.permission:"denied",on=ld("xmm.cl.notif","")==="yes"&&p==="granted";
- return'<div class="cl-grp" style="margin-top:6px"><div class="cl-row nl" style="cursor:default" data-do="notif">'+IC.bell+'<span class="rt">Response notifications<small>Get notified when XMM AI finishes a reply while you are away.</small></span><button class="cl-sw'+(on?" on":"")+'" data-sw="notif" type="button" aria-label="Response notifications"></button></div></div>'+(p==="denied"?'<div class="cl-note">Notifications are blocked for this site. Allow them in your browser settings to turn this on.</div>':"")}
+ return'<div class="cl-grp" style="margin-top:6px"><div class="cl-row nl" style="cursor:default" data-do="notif">'+IC.bell+'<span class="rt">Response notifications<small>Get notified when xllm finishes a reply while you are away.</small></span><button class="cl-sw'+(on?" on":"")+'" data-sw="notif" type="button" aria-label="Response notifications"></button></div></div>'+(p==="denied"?'<div class="cl-note">Notifications are blocked for this site. Allow them in your browser settings to turn this on.</div>':"")}
 function pagePrivacy(){return'<div class="cl-grp" style="margin-top:6px">'+row(IC.term,"Privacy policy",{act:"privacy"})+row(IC.term,"Terms of Service",{act:"terms"})+row(IC.help,"Support",{act:"support"})+'</div><div class="cl-grp">'+row(IC.trash,"Delete all chats",{act:"clear",cls:"dg",chev:false})+'</div>'}
-function pageCaps(){return'<div class="cl-lbl" style="padding-top:6px">Memory</div><textarea class="cl-in" id="clMem" maxlength="2000" placeholder="Things XMM AI should always remember about you…" dir="auto">'+esc(ld("xmm.mem",""))+'</textarea><div class="cl-note">XMM AI uses this in every chat. You can change it any time.</div>'}
+function pageCaps(){return'<div class="cl-lbl" style="padding-top:6px">Memory</div><textarea class="cl-in" id="clMem" maxlength="2000" placeholder="Things xllm should always remember about you…" dir="auto">'+esc(ld("xmm.mem",""))+'</textarea><div class="cl-note">xllm uses this in every chat. You can change it any time.</div>'}
 function pageVoice(){return'<div class="cl-grp" style="margin-top:6px"><div class="cl-row nl" style="cursor:default">'+IC.globe+'<span class="rt">Voice language<small>Voice mode and dictation listen and speak in this language.</small></span><span class="rv">'+esc(langName())+IC.updn+'</span>'+langSel()+'</div></div>'}
-function pageInfo(){return'<div class="cl-prof" style="margin-top:6px"><div class="a" style="background:none"><img src="icon.svg?v=473" alt="" width="40" height="40" style="border-radius:11px"></div><div><b>XMM AI</b><span>by XMM Bayat · v422</span></div></div><div class="cl-grp">'+row(IC.term,"Terms of Service",{act:"terms"})+row(IC.term,"Privacy policy",{act:"privacy"})+row(IC.help,"Support",{act:"support"})+'</div><div class="cl-note" style="text-align:center">© XMMAI. All rights reserved.</div>'}
+function pageInfo(){return'<div class="cl-prof" style="margin-top:6px"><div class="a" style="background:none"><img src="icon.svg?v=659" alt="" width="40" height="40" style="border-radius:11px"></div><div><b>xllm</b><span>by XMM Bayat · v422</span></div></div><div class="cl-grp">'+row(IC.term,"Terms of Service",{act:"terms"})+row(IC.term,"Privacy policy",{act:"privacy"})+row(IC.help,"Support",{act:"support"})+'</div><div class="cl-note" style="text-align:center">© XMMAI. All rights reserved.</div>'}
 function mountPl(){var e=setS&&setS.body&&setS.body.querySelector("#xpEmbed");if(e&&window.XMM_PLUGINS)XMM_PLUGINS.mount(e)}
 var PAGES={plugins:{t:"Plugins",h:function(){return'<div id="xpEmbed" style="padding:6px 2px"></div>'}},root:{t:"Settings",h:pageRoot},profile:{t:"Profile",h:pageProfile},notif:{t:"Notifications",h:pageNotif},privacy:{t:"Privacy",h:pagePrivacy},caps:{t:"Memory",h:pageCaps},voice:{t:"Voice and dictation",h:pageVoice},info:{t:"About",h:pageInfo}};
 function show(pg,anim){
@@ -493,7 +493,7 @@ function themesHtml(){var th=themePref();return'<div class="cl-themes">'+[["ligh
 function deskPage(k){
  var n=uname()||"";
  if(k==="acc")return'<h4>Profile</h4>'+dkRow("Profile photo",'<span class="dk-av">'+esc((n||"X").charAt(0).toUpperCase())+'</span>')+dkRow("Full name",'<input class="dk-in" id="clName" maxlength="40" value="'+esc(n)+'" dir="auto">')+dkRow("Language",langSel().replace("<select","<select class=\"dk-in\""))+dkRow("Open links in",'<select class="dk-in" data-links><option value="tab"'+(ld("xmm.cl.links","tab")==="tab"?" selected":"")+'>New tab</option><option value="same"'+(ld("xmm.cl.links","tab")==="same"?" selected":"")+'>This tab</option></select>')+'<div class="dk-btns"><button class="dk-b" data-do="install" type="button">Install app</button><button class="dk-b dg" data-do="logout" type="button">Log out</button></div>';
- if(k==="app")return'<h4>Appearance</h4>'+themesHtml()+'<div class="cl-grp"><div class="cl-row nl" style="cursor:default" data-do="hap">'+IC.haptic+'<span class="rt">Haptic feedback</span><button class="cl-sw'+(hapOn()?" on":"")+'" data-sw="hap" type="button" aria-label="Haptic feedback"></button></div></div>'+(window.xmmDesktop?'<h4 style="margin-top:22px">Local model</h4><div class="cl-grp">'+row(IC.dl,"Download local model",{act:"localmodel",sub:"Run an AI on this computer instead of the online one"})+'</div>':"");
+ if(k==="xllm-pwa")return'<h4>Appearance</h4>'+themesHtml()+'<div class="cl-grp"><div class="cl-row nl" style="cursor:default" data-do="hap">'+IC.haptic+'<span class="rt">Haptic feedback</span><button class="cl-sw'+(hapOn()?" on":"")+'" data-sw="hap" type="button" aria-label="Haptic feedback"></button></div></div>'+(window.xmmDesktop?'<h4 style="margin-top:22px">Local model</h4><div class="cl-grp">'+row(IC.dl,"Download local model",{act:"localmodel",sub:"Run an AI on this computer instead of the online one"})+'</div>':"");
  if(k==="mem")return'<h4>Memory</h4>'+pageCaps();
  if(k==="plugins")return'<h4>Plugins</h4><div id="xpEmbed" style="margin-top:8px"></div>';
  if(k==="notif")return'<h4>Notifications</h4>'+pageNotif();

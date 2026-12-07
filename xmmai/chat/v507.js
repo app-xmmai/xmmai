@@ -1,4 +1,4 @@
-/* XMM AI v507: glass/blur everywhere, close-sidebar button, split composer (plus | input | send+voice) */
+/* xllm v507: glass/blur everywhere, close-sidebar button, split composer (plus | input | send+voice) */
 (function(){
 var GL="background:var(--c-gl7)!important;border:1px solid var(--c-gb7)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7)!important;backdrop-filter:blur(26px) saturate(1.7)!important;box-shadow:none!important;color:var(--ktx)!important;";
 var CSS=`

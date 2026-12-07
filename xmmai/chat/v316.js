@@ -1,11 +1,11 @@
-/* XMM AI v316 — Claude-style shell: sidebar, top bar, composer, settings, live Preview panel.
+/* xllm v316 — Claude-style shell: sidebar, top bar, composer, settings, live Preview panel.
    Reuses the existing chat engine (messages, models, uploads, voice, Build) through its own DOM/API. */
 (function(){"use strict";
 var D=document,H=D.documentElement,B=D.body;
 var hostA,hostB,srA,srB,CSS=`button{font-family:var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none;color:inherit;padding:0;margin:0;font:inherit;appearance:none;-webkit-appearance:none}
 svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 input,textarea,select{font-family:var(--sans)}
-/* XMM AI v316 — full Claude-style UI (sidebar, top bar, composer, settings, preview panel). Loaded last. */
+/* xllm v316 — full Claude-style UI (sidebar, top bar, composer, settings, preview panel). Loaded last. */
 *{box-sizing:border-box}
 :host{--b0:#191919;--b1:#1f1f1f;--b2:#303030;--b3:#404040;--b4:#2a2a2a;--ln:#353535;--ln2:#2a2a2a;--tx:#efefef;--tx2:#c8c8c8;--mu:#9a9a9a;--ph:#808080;--ac:#d97757;--bl:#5aa0e8;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:"Tiempos Text","Source Serif 4",Georgia,"Times New Roman",serif}
 :host([data-th="light"]){--b0:#faf9f5;--b1:#f3f2ec;--b2:#ffffff;--b3:#e8e6dc;--b4:#eceae1;--ln:#e3e1d7;--ln2:#e3e1d7;--tx:#141413;--tx2:#3d3d3a;--mu:#73726c;--ph:#8a8880;--bl:#2a6fc4}
@@ -361,7 +361,7 @@ function build(){
  if($("#v3"))return;
  var ha=mkHost("v3host");hostA=ha[0];srA=ha[1];var hb=mkHost("v3ov");hostB=hb[0];srB=hb[1];hostA.setAttribute("data-empty","1");root=el("div");root.id="v3";root.setAttribute("data-empty","1");
  root.innerHTML=
- '<aside id="v3Side"><div class="v3-sh"><button class="v3-ib" id="v3Col" type="button" aria-label="Close sidebar">'+I.panel+'</button><span class="v3-wm">XMM AI</span></div>'+
+ '<aside id="v3Side"><div class="v3-sh"><button class="v3-ib" id="v3Col" type="button" aria-label="Close sidebar">'+I.panel+'</button><span class="v3-wm">xllm</span></div>'+
  '<nav class="v3-nav" id="v3Nav">'+
  '<button data-n="new" class="on" type="button">'+I.plus+'<span>New</span></button>'+
  '<button data-n="search" type="button">'+I.search+'<span>Search</span></button>'+
@@ -375,7 +375,7 @@ function build(){
  '<button class="v3-pv" id="v3Prev" type="button" aria-label="New chat">'+I.plus+'<span>New chat</span></button>'+
  '<button class="v3-ib" id="v3PanelBtn" type="button" aria-label="Toggle panel">'+I.panelR+'</button></header>'+
  '<div id="v3Main"><slot></slot></div>'+
- '<section id="v3Home"><h1><img src="icon.svg?v=473" alt=""><span id="v3Hi"></span></h1></section>'+
+ '<section id="v3Home"><h1><img src="icon.svg?v=659" alt=""><span id="v3Hi"></span></h1></section>'+
  '<div id="v3Dock"><div class="v3-comp" id="v3Comp"><slot name="atts"></slot><textarea id="v3In" rows="1" dir="auto" placeholder="How can I help you today?" aria-label="Message"></textarea>'+
  '<div class="v3-row"><button class="v3-ib" id="v3Add" type="button" aria-label="Add">'+I.plus+'</button>'+
  '<div class="v3-seg"><button class="on" data-m="chat" type="button">Chat</button><button data-m="code" type="button">Build</button></div><span class="v3-sp"></span>'+
@@ -383,7 +383,7 @@ function build(){
  '<button class="v3-ib v3-mic" id="v3Mic" type="button" aria-label="Dictate">'+I.mic+'</button>'+
  '<button class="v3-go" id="v3Go" type="button" aria-label="Voice mode">'+I.wave+'</button>'+
  '<button id="v3Send" type="button" aria-label="Send">'+I.enter+'</button></div></div>'+
- '<div class="v3-foot"><span>XMM AI is AI and can make mistakes. Please double-check responses.</span><button id="v3Model2" type="button"></button></div></div></div>';
+ '<div class="v3-foot"><span>xllm is AI and can make mistakes. Please double-check responses.</span><button id="v3Model2" type="button"></button></div></div></div>';
  srA.appendChild(root);B.appendChild(hostA);B.appendChild(hostB);
  side=$("#v3Side");top=$("#v3Top");ctr=$("#v3Ctr");main=$("#v3Main");home=$("#v3Home");dock=$("#v3Dock");ta=$("#v3In");sendB=$("#v3Go");micB=$("#v3Mic");list=$("#v3List");
  ["#convo","#viewSearch","#viewNotebooks"].forEach(function(q){var n=D.querySelector(q);if(n)hostA.appendChild(n)});
@@ -588,7 +588,7 @@ function paintPanel(force){
    '<button type="button" data-mk="doc"><span class="ic">'+I.doc+'</span>Docs</button>'+
    '<button type="button" data-mk="sld"><span class="ic">'+I.sld+'</span>Slides</button>'+
    '<button type="button" data-mk="dsg"><span class="ic">'+I.dsg+'</span>Design</button>'+
-   '<p>Open a file, artifact, or page to see it here. While XMM AI works, this panel shows exactly what it is doing.</p></div>';
+   '<p>Open a file, artifact, or page to see it here. While xllm works, this panel shows exactly what it is doing.</p></div>';
   body.__tabs=0;return;
  }
  if(!body.__tabs||!body.querySelector("#v3PTabs")){body.innerHTML='<div class="v3p-tabs" id="v3PTabs"></div><div class="v3p-view" id="v3PView"></div>';body.__tabs=1;docSig=""}
@@ -690,18 +690,18 @@ function page(k){
    row('User ID','<span class="cp"><code>'+esc(uid())+'</code><button class="v3-ib sm" id="v3Cp" type="button" aria-label="Copy">'+I.copy+'</button></span>')+
    '<div class="sec"><b>Where you’re logged in</b><button class="bt" id="v3Lo" type="button">Log out of all devices</button></div>'+
    '<table><thead><tr><th>Device</th><th>Location</th><th>Signed in</th><th>Last active</th></tr></thead><tbody><tr><td data-l="Device"><span>'+esc(devName())+'<span class="cur">Current</span></span></td><td data-l="Location">'+esc(loc()||"—")+'</td><td data-l="Signed in">'+esc(fmt(si))+'</td><td data-l="Last active">'+esc(fmt(Date.now()))+'</td></tr></tbody></table>'+
-   (window.XMM_APP?"":'<div class="sec"><b>Installed app</b><button class="bt" id="v3Ins" type="button">Install XMM AI</button></div><p class="note">Add XMM AI to your home screen or desktop for full-screen use.</p>');}
- if(k==="bill")return'<h4>Billing</h4>'+row('Plan','Free','XMM AI is free to use. No payment details are needed.')+row('Usage','Fair use','Some features such as video have cooldowns to keep servers fast for everyone.');
- if(k==="app"){var p=themePref();return'<h4>Appearance</h4><div class="th">'+[["light","Light","l"],["dark","Dark","d"],["system","System","s"]].map(function(t){return'<button type="button" data-th="'+t[0]+'" class="'+(p===t[0]?"on":"")+'"><i class="'+t[2]+'"></i>'+t[1]+'</button>'}).join("")+'</div>'+
+   (window.XMM_APP?"":'<div class="sec"><b>Installed app</b><button class="bt" id="v3Ins" type="button">Install xllm</button></div><p class="note">Add xllm to your home screen or desktop for full-screen use.</p>');}
+ if(k==="bill")return'<h4>Billing</h4>'+row('Plan','Free','xllm is free to use. No payment details are needed.')+row('Usage','Fair use','Some features such as video have cooldowns to keep servers fast for everyone.');
+ if(k==="xllm-pwa"){var p=themePref();return'<h4>Appearance</h4><div class="th">'+[["light","Light","l"],["dark","Dark","d"],["system","System","s"]].map(function(t){return'<button type="button" data-th="'+t[0]+'" class="'+(p===t[0]?"on":"")+'"><i class="'+t[2]+'"></i>'+t[1]+'</button>'}).join("")+'</div>'+
   row('Haptic feedback',tog("hap",ld("xmm.cl.hap",true)!==false),'Tiny vibration on taps (phones).')}
  if(k==="mem")return'<h4>Your XMM</h4><p class="note" style="margin:0 0 12px">Anything you write here is remembered and used to make answers fit you better.</p><textarea class="in" id="v3Mem" placeholder="For example: I build websites, I prefer short answers…">'+esc(ld("xmm.mem",""))+'</textarea>';
- if(k==="cap")return'<h4>Capabilities</h4>'+row('Open links in the same tab',tog("links",ld("xmm.cl.links","tab")==="same"),'Off opens links in a new tab.')+row('Voice mode','<button class="bt" id="v3Vo" type="button">Open</button>','Talk with XMM AI hands-free.');
+ if(k==="cap")return'<h4>Capabilities</h4>'+row('Open links in the same tab',tog("links",ld("xmm.cl.links","tab")==="same"),'Off opens links in a new tab.')+row('Voice mode','<button class="bt" id="v3Vo" type="button">Open</button>','Talk with xllm hands-free.');
  if(k==="notif"){var pm="";try{pm=Notification.permission}catch(e){pm="unsupported"}
   return'<h4>Notifications</h4>'+row('Browser notifications',pm==="granted"?'On':pm==="denied"?'Blocked in browser':pm==="unsupported"?'Not supported':'<button class="bt" id="v3Nf" type="button">Allow</button>','Get told when a long task such as a build is done.')}
- if(k==="priv")return'<h4>Privacy</h4>'+row('Terms of Use','<a href="https://xmm-ai.com/terms" target="_blank" rel="noopener">View</a>')+row('Privacy Policy','<a href="https://xmm-ai.com/privacy" target="_blank" rel="noopener">View</a>')+
+ if(k==="priv")return'<h4>Privacy</h4>'+row('Terms of Use','<a href="https://www.xmm-ai.com/terms" target="_blank" rel="noopener">View</a>')+row('Privacy Policy','<a href="https://www.xmm-ai.com/privacy" target="_blank" rel="noopener">View</a>')+
   row('Delete all chats','<button class="bt dg" id="v3Del" type="button">Delete</button>','Removes every chat saved on this device.')+'<div style="margin-top:18px"><button class="bt xbo" id="v3Out" type="button">Log out</button></div>';
- if(k==="plugins")return'<h4>Plugins</h4>'+row('Add plugin','<button class="bt" type="button" data-pl="html">HTML</button> <button class="bt" type="button" data-pl="py">Python</button> <button class="bt" type="button" data-pl="js">JS</button>','Upload a file that adds a feature the AI can use.')+row('Make plugin','<button class="bt" id="v3PlMk" type="button">Make plugin</button>','Explain it and the AI makes it for you.')+row('MCP server','<button class="bt" id="v3Mcp" type="button">Open</button>','Connect external tools to XMM AI.')+(window.XMM_PLUGINS?window.XMM_PLUGINS.listHtml():'');
- if(k==="code")return'<h4>Code</h4>'+row('Build mode','<button class="bt" id="v3Bd" type="button">Open Build</button>','XMM AI Engine 5.2 writes complete files and shows them live in Preview.');
+ if(k==="plugins")return'<h4>Plugins</h4>'+row('Add plugin','<button class="bt" type="button" data-pl="html">HTML</button> <button class="bt" type="button" data-pl="py">Python</button> <button class="bt" type="button" data-pl="js">JS</button>','Upload a file that adds a feature the AI can use.')+row('Make plugin','<button class="bt" id="v3PlMk" type="button">Make plugin</button>','Explain it and the AI makes it for you.')+row('MCP server','<button class="bt" id="v3Mcp" type="button">Open</button>','Connect external tools to xllm.')+(window.XMM_PLUGINS?window.XMM_PLUGINS.listHtml():'');
+ if(k==="code")return'<h4>Code</h4>'+row('Build mode','<button class="bt" id="v3Bd" type="button">Open Build</button>','xllm Engine 5.2 writes complete files and shows them live in Preview.');
  return"";
 }
 function openSettings(k){

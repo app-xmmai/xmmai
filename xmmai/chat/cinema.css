@@ -1,4 +1,4 @@
-/* XMM AI cinematic layer. Loaded last. Compositor-only animations (transform/opacity), no blur filters, no blend modes. */
+/* xllm cinematic layer. Loaded last. Compositor-only animations (transform/opacity), no blur filters, no blend modes. */
 :root{--cin-ease:cubic-bezier(.16,1,.3,1)}
 
 /* ---- base: deep near-black "film" canvas, app surfaces see-through to the graded backdrop ---- */

@@ -1,4 +1,4 @@
-/* XMM AI PC layout (v489): Kimi-style desktop screen. Only runs on wide screens with a mouse. Phone UI untouched. */
+/* xllm PC layout (v489): Kimi-style desktop screen. Only runs on wide screens with a mouse. Phone UI untouched. */
 (function(){
 "use strict";
 var mq=matchMedia("(min-width:1100px) and (hover:hover) and (pointer:fine)");
@@ -50,8 +50,8 @@ function build(){
   if(!installed()){var b=el("button","pc-x pc-dl",IC.dl);b.type="button";b.id="pcDl";b.setAttribute("aria-label","Install app");b.onclick=doInst;db.insertBefore(b,$("#clNc",db))}}
  if(pc&&!$("#pcInst")&&!installed()){var i=el("button","pc-x pc-inst",IC.dl+"<span>Download for Desktop</span>");i.id="pcInst";i.type="button";i.onclick=doInst;var pill=$("#clPill",top);top.insertBefore(i,pill||null)}
  if(pc&&!$("#pcLog")){var lg=el("button","pc-x pc-log","Log in");lg.id="pcLog";lg.type="button";lg.onclick=function(){var a=$("#clAv");if(a)a.click()};var pi=$("#pcInst");top.insertBefore(lg,pi||$("#clPill",top)||null)}
- if(pc&&!$("#pcMd")){var cm=$(".composer");if(cm){var md=el("span","pc-x pc-md","XMM AI <b>High</b>");md.id="pcMd";cm.appendChild(md)}}
- if(!$(".pc-word",conv)){conv.insertBefore(el("div","pc-x pc-word","XMM AI"),conv.firstChild)}
+ if(pc&&!$("#pcMd")){var cm=$(".composer");if(cm){var md=el("span","pc-x pc-md","xllm <b>High</b>");md.id="pcMd";cm.appendChild(md)}}
+ if(!$(".pc-word",conv)){conv.insertBefore(el("div","pc-x pc-word","xllm"),conv.firstChild)}
  if(!$(".pc-chips")){
   var ch=el("div","pc-x pc-chips",'<div class="pc-cs"></div><button type="button" class="pc-nx" aria-label="More">'+IC.chev+'</button>');
   var cs=$(".pc-cs",ch);CH.forEach(function(x){var b=el("button","pc-chip",x[1]+"<span>"+x[0]+"</span>");b.type="button";b.onclick=function(){fill(x[2])};cs.appendChild(b)});

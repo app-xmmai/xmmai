@@ -1,0 +1,11 @@
+/* voice mode: full-screen, opaque, above sidebar + top bar */
+html body #vo{
+  position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100vw!important;height:100dvh!important;
+  z-index:2147483000!important;
+  background:radial-gradient(120% 80% at 50% 28%,#16204a 0%,#0a0d1f 45%,#000 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1;
+}
+html body #vo:not([style*="display: none"]){isolation:isolate}
+/* keep everything else underneath while voice is open */
+html body #side,html body #sideChat,html body #top,html body header.topbar{z-index:auto}

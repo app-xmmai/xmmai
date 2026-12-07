@@ -1,4 +1,4 @@
-/* XMM AI v520: PC = Kimi-style layout, phones = new Siri app look. Light-DOM part (the rest lives in v520.js, inside the app's shadow root). */
+/* xllm v520: PC = Kimi-style layout, phones = new Siri app look. Light-DOM part (the rest lives in v520.js, inside the app's shadow root). */
 @property --k5a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes k5spin{to{--k5a:360deg}}
 

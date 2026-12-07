@@ -1,4 +1,4 @@
-/* XMM AI · MCP servers. A tiny MCP client that runs fully in the browser (Streamable HTTP, JSON-RPC).
+/* xllm · MCP servers. A tiny MCP client that runs fully in the browser (Streamable HTTP, JSON-RPC).
    - Sidebar button "MCP server" opens a manager: add Claude / OpenAI / any MCP server by URL.
    - Built-in "Browser tools" server (time, calculator, fetch page, open link, copy, download file, notify).
    - The AI calls tools by writing a ```mcp-call block; app.js runs it and feeds the result back. */
@@ -43,7 +43,7 @@ async function rpc(s,method,params,note,sig){
  return msg.result}
 async function connect(s,sig){
  s.sid=null;s.ver=null;
- var init=await rpc(s,"initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"XMM AI",version:"1.0"}},false,sig);
+ var init=await rpc(s,"initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"xllm",version:"1.0"}},false,sig);
  s.ver=(init&&init.protocolVersion)||"2025-03-26";
  try{await rpc(s,"notifications/initialized",null,true,sig)}catch(e){}
  var tools=[],cur=null,n=0;

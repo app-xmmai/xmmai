@@ -1,4 +1,4 @@
-/* XMM AI PC layout (v485). Loaded only on real desktops: wide screen + mouse. Phones and tablets never load this. */
+/* xllm PC layout (v485). Loaded only on real desktops: wide screen + mouse. Phones and tablets never load this. */
 :root{--dw:248px!important}
 /* ---------- left sidebar, always open ---------- */
 html body #clDrawer{width:var(--dw)!important;border-right:1px solid var(--cl-line);display:flex!important;flex-direction:column!important;z-index:2!important}

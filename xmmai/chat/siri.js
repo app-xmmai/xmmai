@@ -1,4 +1,4 @@
-/* XMM AI v489 phone UI: builds the Siri-style start page. Phones/tablets only (PC keeps the Kimi-style screen). */
+/* xllm v489 phone UI: builds the Siri-style start page. Phones/tablets only (PC keeps the Kimi-style screen). */
 (function(){"use strict";
 var pc=matchMedia("(min-width:1100px) and (hover:hover) and (pointer:fine)");if(pc.matches)return;
 var $=function(s,r){return(r||document).querySelector(s)};
