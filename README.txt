@@ -1,4 +1,5 @@
-xmmai-v699
+xmmai-v710
+NEW v710: rules.txt (top level) = one file with all AI rules and facts. chat/rules.js makes the AI read it FIRST before every answer (added to the start of the system prompt). Edit rules.txt to change what the AI knows. Includes: xllm free no paid plans, SpikeDash (web Geometry Dash), SimpleLauncher (cracked, Ely.by, simplelauncher.xmm-ai.com), how long it took (Mohammad Yasin Bayat, 3-5 months, solo), donation heart button.
 E. COMPANY NAME = "XMM AI Cloud" (not Corporation). New cloud icon ONLY on the main landing page (nav logo + favicon + apple icon: media/cloud-*.png/ico). The xllm icon (chat/ + PWA icons) is unchanged. The AI prompts (chat/app.js, chat/term.js) know the company is XMM AI Cloud.
 A. RENAMED HOSTS: app.xmm-ai.com -> xllm-pwa.xmm-ai.com (install page), web.xmm-ai.com -> xllm.xmm-ai.com (web chat). Old app./web. 308-redirect to the new ones (middleware.js). All links, vercel.json rules, guards, support pages updated.
    VERCEL > Domains: ADD xllm-pwa.xmm-ai.com and xllm.xmm-ai.com (CNAME to cname.vercel-dns.com). Keep app. and web. so they can redirect.
