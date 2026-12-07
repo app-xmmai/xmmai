@@ -278,7 +278,8 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
 const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
-const sysText=()=>persona()+SYSB+memText()+FILEHINT+(window.XMM_X&&XMM_X.sys?XMM_X.sys():"")+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(wantsCode()||tab=="code"?CODEPOWER:"")+(tab=="code"?CODEMODE:"")+(sysV?" The user is talking by voice, so answer in one short spoken sentence.":"")+SHORT;
+const rulesTxt=()=>window.XMM_RULES_TXT?"READ THIS RULES FILE FIRST. It decides what to answer and how.\n\n"+window.XMM_RULES_TXT+"\n\n=== END OF RULES FILE ===\n\n":"";
+const sysText=()=>rulesTxt()+persona()+SYSB+memText()+FILEHINT+(window.XMM_X&&XMM_X.sys?XMM_X.sys():"")+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(wantsCode()||tab=="code"?CODEPOWER:"")+(tab=="code"?CODEMODE:"")+(sysV?" VOICE MODE: the user is talking to you out loud. Every rule, fact and piece of news above still applies exactly as in text chat. Only the style changes: answer in 1 to 3 short, natural spoken sentences, no markdown, no lists, no emoji. If the answer is code or a long list, say it is on screen and summarise in one sentence.":"")+SHORT;
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -539,7 +540,7 @@ function vfinish(){holding=false;vtalk.classList.remove("on");const t=vtext.trim
 vtalk.addEventListener("pointerdown",e=>{e.preventDefault();vtalk.setPointerCapture&&vtalk.setPointerCapture(e.pointerId);vstart()});
 ["pointerup","pointercancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));
 if(!window.PointerEvent){vtalk.addEventListener("touchstart",e=>{e.preventDefault();vstart()});["touchend","touchcancel"].forEach(t=>vtalk.addEventListener(t,()=>vstop()));vtalk.addEventListener("mousedown",vstart);addEventListener("mouseup",()=>vstop())}
-vtalk.addEventListener("contextmenu",e=>e.preventDefault());
+vtalk.addEventListener("contextmenu",e=>e.preventDefault());window.XMM_VHOLD={start:()=>{if(voiceOpen&&!holding)vstart()},stop:()=>vstop(),get holding(){return holding}};
 document.addEventListener("keydown",e=>{if(!voiceOpen)return;if(e.key=="Escape"){e.preventDefault();voiceOff()}else if(e.code=="Space"&&!e.repeat){e.preventDefault();vstart()}});
 document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDefault();vstop()}});
 
@@ -553,7 +554,9 @@ let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300
 
 /* ---------- sidebar + top bar ---------- */
 const sl=document.getElementById("sl"),wide=()=>matchMedia("(min-width:900px)").matches,inTab=c=>(c.tb=="code"?"code":"chat")==tab;
-function renderSide(){if(!sl)return;const L=chats.filter(inTab).sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">'+(tab=="code"?"No code projects yet. Describe what to build!":"No chats yet. Say hi!")+'</div>'}
+let sq="";function renderSide(){if(!sl)return;const L=chats.filter(inTab).filter(c=>!sq||String(c.name).toLowerCase().includes(sq)||(c.m||[]).some(m=>String(m.content||"").toLowerCase().includes(sq))).sort((a,b)=>b.t-a.t);sl.innerHTML=L.length?L.map(c=>'<div class="si'+(cur&&c.id==cur.id?" on":"")+'" data-id="'+c.id+'"><span class="sn">'+esc(c.name)+'</span><small>'+ago(c.t)+'</small><button class="sd" data-del="'+c.id+'" aria-label="Delete chat" title="Delete chat">✕</button></div>').join(""):'<div class="dim" style="padding:12px">'+(tab=="code"?"No code projects yet. Describe what to build!":"No chats yet. Say hi!")+'</div>'}
+(function(){const sh=document.querySelector("#side .sh");if(!sh||!sl||document.getElementById("sq"))return;const i=document.createElement("input");i.id="sq";i.type="search";i.placeholder="Search chats";i.setAttribute("aria-label","Search chats");i.autocomplete="off";i.oninput=()=>{sq=i.value.trim().toLowerCase();renderSide()};sl.parentNode.insertBefore(i,sl)})();
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k=="k"){e.preventDefault();freshChat()}else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&k=="f"){e.preventDefault();try{openSide()}catch(_){}const q=document.getElementById("sq");if(q)setTimeout(()=>q.focus(),60)}});
 function applySC(){document.body.classList.toggle("sc",wide()&&!!ls.get(SCK,false))}
 function applyTab(){document.body.dataset.tab=tab;document.querySelectorAll("#stabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==tab));const n=document.getElementById("snew");if(n)n.textContent=tab=="code"?"+ New project":"+ New chat";ta.placeholder=tab=="code"?"Describe what to build, or paste code":"Ask";renderSide()}
 function setTab(t){if(t==tab)return;tab=t;ls.set(TABK,tab);applyTab();newChat();log.innerHTML="";welcome();renderSide();closeSide();ta.focus()}

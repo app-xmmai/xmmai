@@ -1,3 +1,8 @@
+v716: orb changes form much more when you speak (stronger mic gain + deformation).
+v715: voice orb = blue dotted sphere (chat/voice714.js) that warps with the voice.
+v714: hands-free voice (chat/voice713.js: auto listen, sends after 1.2 s of silence, talk over the AI to interrupt, Auto button toggles), 3D planet orb, bottom glow, keyboard button removed.
+v713: voice screen Claude-style: no cloud icon, no status text, soft glow orb, plain transcript, mic becomes stop button while xllm talks.
+v712: VOICE FIX: rules.txt + news now apply in voice mode (chat/rules.js matches any xllm prompt; chat/term.js puts the rules in the system prompt itself; the voice instruction now keeps all rules/news and only shortens the style). VOICE UI: chat/voice712.css (calm dark orb), new Thinking state, tap the orb to stop the AI talking (chat/voice660.js). APP: chat/ui712.css (cleaner messages, composer, sidebar, sans greeting), sidebar chat search, Ctrl/Cmd+K new chat, Ctrl/Cmd+Shift+F search. LANDING: index.html now near-black, no green.
 v711: version bump of v710 (chat pictures+code saved in IndexedDB, minimal landing page). No other changes.
 v710 FIX: chats now keep pictures and code. chat/term.js: full chats (uploaded pictures, generated images, files) are saved in IndexedDB (database xllm-chats); localStorage keeps a light text copy and no longer fails silently when full. Image requests now save the user line + the picture. Reopen a chat = pictures come back. chat/index.html: term.js?v=710.
 v710 LANDING: index.html rebuilt minimal and professional (one accent, no orbit/globe/floating cards). Same links, install dialog, FAQ, donate and snow hooks.

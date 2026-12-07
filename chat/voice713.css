@@ -1,0 +1,37 @@
+/* v714 voice: 3D planet orb, bottom glow, hands-free button */
+html body #vo .v7c{background:radial-gradient(circle at 33% 27%,#fff 0,#dfe5ff 7%,#8e9ae0 26%,#414a8e 55%,#0d1024 100%)!important;filter:none!important;opacity:1!important;overflow:hidden;border-radius:50%;
+ transform:translate(var(--sx,0px),var(--sy,0px)) scale(calc(.82 + var(--l)*.34))!important;
+ box-shadow:inset -26px -30px 60px rgba(0,0,10,.8),inset 10px 12px 34px rgba(255,255,255,.22),0 0 calc(40px + var(--l)*90px) rgba(150,170,255,.38)!important;transition:transform .07s linear}
+html body #vo .v7c::before{display:block!important;content:"";position:absolute;inset:0;border-radius:50%;width:auto;height:auto;
+ background:
+  radial-gradient(ellipse 38% 12% at 30% 34%,rgba(255,255,255,.34),transparent 70%),
+  radial-gradient(ellipse 46% 10% at 70% 52%,rgba(20,25,70,.5),transparent 70%),
+  radial-gradient(ellipse 40% 9% at 40% 70%,rgba(255,255,255,.2),transparent 70%),
+  repeating-linear-gradient(176deg,transparent 0 9%,rgba(255,255,255,.1) 9% 13%,transparent 13% 22%,rgba(10,14,50,.22) 22% 28%);
+ background-size:200% 100%,200% 100%,200% 100%,100% 100%;background-repeat:repeat-x;
+ mix-blend-mode:soft-light;animation:v9p 16s linear infinite;filter:blur(1.5px)!important;transform:none!important}
+html body #vo[data-st=speaking] .v7c::before,html body #vo[data-st=listening] .v7c::before{animation-duration:7s}
+html body #vo .v7c::after{display:block!important;content:"";position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.55),rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,transparent 58%,rgba(5,6,20,.55) 100%)}
+@keyframes v9p{to{background-position:200% 0,-200% 0,200% 0,0 0}}
+html body #vo[data-st=idle] .v7o .v7c,html body #vo[data-st=thinking] .v7o .v7c{animation:none!important}
+html body #vo[data-st=thinking] .v7c{transform:translate(var(--sx,0px),var(--sy,0px)) scale(.9)!important;transition:transform .5s}
+html body #vo .v7g{filter:blur(24px)}
+/* glow at the bottom where the controls are */
+html body #vo::before{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:34%;pointer-events:none;z-index:0;
+ background:radial-gradient(60% 100% at 50% 100%,rgba(160,175,255,calc(.16 + var(--vg,.35)*.2)),rgba(160,175,255,.05) 55%,transparent 75%)}
+html body #vo>*{z-index:1}
+/* no keyboard button; hands-free toggle */
+html body #vo #v7hf{width:auto!important;padding:0 12px!important}
+.v7hl{font:600 12.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.2px;padding:6px 9px;border-radius:999px;background:#f2f2f2;color:#0a0a0b}
+html body #vo #v7hf.off .v7hl{background:transparent;color:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+@media(prefers-reduced-motion:reduce){html body #vo .v7c::before{animation:none}}
+html body #vo .v6pill{width:auto!important;padding:6px!important}
+html body #vo::before{height:42%;background:radial-gradient(70% 100% at 50% 100%,rgba(165,180,255,calc(.24 + var(--vg,.35)*.26)),rgba(165,180,255,.07) 55%,transparent 78%)}
+
+/* v715: dotted blue sphere replaces the planet */
+html body #vo .v7c,html body #vo .v7g,html body #vo .v7r,html body #vo .v7k{display:none!important}
+html body #vo .v7o{width:min(78vw,340px)!important;top:40%!important;pointer-events:auto}
+.v7d{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(60,120,255,.55)) drop-shadow(0 0 40px rgba(40,90,255,.3))}
+html body #vo{background:radial-gradient(90% 60% at 50% 38%,#0a1230 0%,#050918 60%,#02040c 100%)!important}
+html body #vo::before{background:radial-gradient(70% 100% at 50% 100%,rgba(60,120,255,calc(.22 + var(--vg,.35)*.28)),rgba(60,120,255,.06) 55%,transparent 78%)!important}

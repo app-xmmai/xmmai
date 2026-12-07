@@ -1,0 +1,55 @@
+/* v712 voice mode: calm dark stage, soft orb that reacts to listening / thinking / speaking */
+html body #vo{background:radial-gradient(90% 60% at 50% 34%,#14161c 0%,#09090b 62%,#000 100%)!important}
+html body #vo .v6t{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;font-weight:500!important;font-size:14px!important;color:rgba(255,255,255,.8)}
+html body #vo .v6t::before{background:#e5e7eb!important;box-shadow:none!important;opacity:.7}
+html body #vo[data-st=listening] .v6t::before{background:#ff5c70!important;box-shadow:0 0 8px #ff5c70!important;opacity:1}
+html body #vo .v6p{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important}
+/* orb: monochrome pearl with a faint cool rim, no rainbow */
+.v7o{top:36%!important;width:min(52vw,236px)!important;animation:v7br 5s ease-in-out infinite}
+.v7o .v7g{background:radial-gradient(circle,rgba(190,205,255,.28),rgba(190,205,255,.08) 48%,transparent 70%)!important}
+.v7o .v7c{box-shadow:0 0 calc(24px + var(--l)*60px) rgba(190,205,255,.35)!important;background:#0c0d12}
+.v7o .v7c::before{background:conic-gradient(from 0deg,#2a2f3d,#6b7390,#c9d2f2,#6b7390,#2a2f3d)!important;animation:v7sp 14s linear infinite!important;filter:blur(6px)}
+.v7o .v7c::after{background:radial-gradient(circle at 34% 24%,rgba(255,255,255,.85),rgba(255,255,255,.06) 38%,rgba(4,5,10,.6) 100%)!important}
+.v7o .v7r{border-color:rgba(200,212,255,.28)!important}
+.v7o .v7r2{border-color:rgba(200,212,255,.16)!important}
+.v7o .v7k{opacity:.85}
+html body #vo[data-st=thinking] .v7c::before{animation-duration:2.4s!important}
+html body #vo[data-st=thinking] .v7o{animation:v7th 1.3s ease-in-out infinite}
+html body #vo[data-st=listening] .v7c{box-shadow:0 0 calc(30px + var(--l)*80px) rgba(120,220,255,.5)!important}
+html body #vo[data-st=speaking] .v7c{box-shadow:0 0 calc(30px + var(--l)*80px) rgba(220,200,255,.5)!important}
+@keyframes v7th{0%,100%{scale:.97}50%{scale:1.04}}
+.v7s{top:calc(36% + min(26vw,118px) + 30px)!important;color:rgba(255,255,255,.6)!important;font-weight:500!important;font-size:14.5px!important}
+html body #vo[data-st=listening] .v7s,html body #vo[data-st=speaking] .v7s,html body #vo[data-st=thinking] .v7s{color:rgba(255,255,255,.88)!important}
+/* captions */
+html body #vo #vu{color:rgba(255,255,255,.5)!important;font-size:14px!important;font-style:normal}
+html body #vo #va{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:20px!important;font-size:17px!important;line-height:1.5!important;max-height:30vh;overflow:auto}
+/* controls */
+html body #vo .v6c,html body #vo .v6pill{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important}
+html body #vo #vtalk{background:#f4f4f5!important;color:#0a0a0b!important;box-shadow:0 8px 28px rgba(0,0,0,.5)!important}
+html body #vo #vtalk svg{stroke:#0a0a0b}
+html body #vo #vtalk.on{background:#fff!important;transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,255,255,.12),0 0 40px rgba(160,220,255,.5)!important}
+html body #vo #vback{background:rgba(255,70,90,.92)!important;box-shadow:0 6px 22px rgba(255,70,95,.3)!important}
+html body #vo .v6m{background:#121214;border:1px solid rgba(255,255,255,.12);border-radius:14px}
+@media(prefers-reduced-motion:reduce){.v7o,.v7c::before{animation:none!important}}
+
+/* v713: Claude-style voice screen. No icon, no status text. Just a soft glow that breathes with the voice, plain transcript, round buttons. */
+html body #vo .v7k,html body #vo .v7s,html body #vo .v7r{display:none!important}
+.v7o{top:40%!important;width:min(62vw,280px)!important;animation:none!important}
+.v7o .v7g{inset:-30%!important;background:radial-gradient(circle,rgba(255,255,255,.2) 0%,rgba(190,200,255,.1) 40%,transparent 70%)!important;filter:blur(18px);opacity:calc(.5 + var(--l)*.5)!important;transform:scale(calc(1 + var(--l)*.35))!important;transition:transform .08s linear}
+.v7o .v7c{background:radial-gradient(circle at 50% 42%,#fff 0%,#e9ecff 22%,#aab4e6 52%,rgba(120,130,190,.0) 74%)!important;filter:blur(10px);box-shadow:none!important;transform:scale(calc(.78 + var(--l)*.2))!important;opacity:.92;transition:transform .08s linear}
+.v7o .v7c::before,.v7o .v7c::after{display:none!important}
+html body #vo[data-st=idle] .v7o .v7c{animation:v8b 4.2s ease-in-out infinite}
+html body #vo[data-st=thinking] .v7o .v7c{animation:v8t 1.2s ease-in-out infinite}
+@keyframes v8b{0%,100%{scale:.96}50%{scale:1.03}}
+@keyframes v8t{0%,100%{scale:.9;opacity:.7}50%{scale:1.05;opacity:1}}
+/* transcript: plain text, no bubbles */
+html body #vo #vcap{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)!important;align-items:center!important;text-align:center}
+html body #vo #vu{font-size:15px!important;color:rgba(255,255,255,.45)!important;margin-bottom:6px;max-width:min(560px,90%)}
+html body #vo #va{background:none!important;border:0!important;padding:0 6px!important;font-size:19px!important;line-height:1.5!important;text-align:center!important;max-width:min(560px,92%)!important;color:rgba(255,255,255,.94)}
+/* round buttons */
+html body #vo .v6c,html body #vo .v6pill,html body #vo #vback{border-radius:999px!important}
+/* while xllm talks, the mic button becomes a stop button */
+html body #vo[data-st=speaking] #vtalk svg{opacity:0}
+html body #vo[data-st=speaking] #vtalk{position:relative}
+html body #vo[data-st=speaking] #vtalk::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:6px;background:#0a0a0b}
+html body #vo[data-st=listening] #vtalk{background:#fff!important}

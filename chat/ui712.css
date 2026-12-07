@@ -1,0 +1,46 @@
+/* v712 main app polish: quieter, tighter, more professional. Neutral black, one soft white accent. */
+html body{--r1:14px;--r2:20px;--bd:rgba(255,255,255,.09);--bd2:rgba(255,255,255,.16)}
+html,html body{background:#09090a!important}
+html body{font-feature-settings:"cv11","ss01";letter-spacing:-.003em}
+/* sidebar */
+html body #side{background:#0c0c0d!important;border-right:1px solid var(--bd)!important}
+html body #side .si{border-radius:10px!important;padding:9px 12px!important;transition:background .15s}
+html body #side .si:hover{background:rgba(255,255,255,.06)!important}
+html body #side .si.on{background:rgba(255,255,255,.1)!important}
+html body #side .si small{opacity:.45}
+html body #sq{display:block;width:calc(100% - 20px);margin:6px 10px 8px;height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--bd);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:14px;outline:0}
+html body #sq:focus{border-color:var(--bd2);background:rgba(255,255,255,.07)}
+/* greeting */
+html body .home h1,html body .home .hi,html body #welcome h1{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-weight:600!important;letter-spacing:-.03em!important}
+/* composer */
+html body #in{border:1px solid var(--bd2)!important;border-radius:22px!important;background:rgba(255,255,255,.045)!important;box-shadow:0 18px 50px -24px rgba(0,0,0,.9)!important;transition:border-color .15s,background .15s}
+html body #in:focus-within{border-color:rgba(255,255,255,.3)!important;background:rgba(255,255,255,.065)!important}
+html body #go{transition:transform .12s}
+html body #go:active{transform:scale(.94)}
+/* suggestions */
+html body .home .cards>*,html body .sug>*{border-radius:12px!important;transition:background .15s,color .15s}
+html body .home .cards>*:hover,html body .sug>*:hover{background:rgba(255,255,255,.07)!important}
+/* messages */
+html body #log{scroll-behavior:smooth}
+html body #log>.a,html body #log .a{margin-bottom:22px!important}
+html body #log .a .body{line-height:1.7;font-size:15.5px;color:rgba(255,255,255,.92)}
+html body #log .a .body p{margin:0 0 .85em}
+html body #log .a .body h1,html body #log .a .body h2,html body #log .a .body h3{letter-spacing:-.02em;margin:1.2em 0 .5em;line-height:1.25}
+html body #log .a .body ul,html body #log .a .body ol{padding-left:1.3em;margin:0 0 .85em}
+html body #log .a .body li{margin:.25em 0}
+html body #log .a .body table{border-collapse:collapse;font-size:14px;margin:.8em 0;display:block;overflow-x:auto}
+html body #log .a .body th,html body #log .a .body td{border:1px solid var(--bd2);padding:8px 12px}
+html body #log .a .body th{background:rgba(255,255,255,.05);text-align:left}
+html body #log .a .body blockquote{border-left:2px solid var(--bd2);margin:.8em 0;padding:.1em 0 .1em 14px;color:rgba(255,255,255,.7)}
+html body #log .a .body pre{border:1px solid var(--bd)!important;border-radius:12px!important;background:#050506!important}
+html body #log .u{border-radius:20px 20px 6px 20px!important;background:rgba(255,255,255,.09)!important;border-color:var(--bd)!important}
+/* top buttons */
+html body #top button{border-radius:11px!important;transition:background .15s}
+/* scrollbars */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+::selection{background:rgba(255,255,255,.28)}
+@media(max-width:700px){html body #log .a .body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* greeting + brand: sans, not serif */
+html body .cl-gt,html body .greeting,html body .lq-hi,html body #side .sh b,html body .xg,html body .serif{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-weight:600!important;letter-spacing:-.03em!important}

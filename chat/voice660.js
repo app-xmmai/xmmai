@@ -12,10 +12,11 @@ var bars=el("div","v6b"),B=[];for(var i=0;i<7;i++){var b=document.createElement(
 var bar=el("div","v6bar"),plus=el("button","v6c",ICO.plus),mid=el("div","v6pill"),kb=el("button",null,ICO.kb),talk=document.getElementById("vtalk"),back=document.getElementById("vback");
 plus.setAttribute("aria-label","Upload a file");kb.setAttribute("aria-label","Type instead");
 talk.innerHTML=ICO.mic;talk.setAttribute("aria-label","Hold to talk");back.innerHTML=ICO.x;back.setAttribute("aria-label","End voice");
-mid.append(kb,talk);bar.append(plus,mid,back);
+mid.append(talk);bar.append(plus,mid,back);
 var orb=el("div","v7o",'<i class="v7g"></i><i class="v7r v7r1"></i><i class="v7r v7r2"></i><span class="v7c"></span><svg class="v7k" viewBox="100 100 300 300" aria-hidden="true"><path d="M160 268C140 262 138 215 165 205C160 175 185 160 210 168C215 135 250 115 280 125C305 130 322 148 325 168C355 172 362 215 345 240C335 262 310 276 270 277C230 279 190 275 160 268Z"/><path d="M155 322C200 335 280 336 322 346C348 354 342 386 316 389C300 390 291 384 291 378"/></svg>'),lab=el("div","v7s","Hold the mic to talk"),L=0;
 vo.append(time,pill,bars,orb,lab,bar);
 /* actions */
+orb.style.pointerEvents="auto";orb.style.cursor="pointer";orb.setAttribute("role","button");orb.setAttribute("aria-label","Tap to stop speaking");orb.onclick=function(){try{if(window.XMM_VOICE)XMM_VOICE.stop()}catch(e){}};
 plus.onclick=function(){var f=document.getElementById("fi");if(f)f.click()};
 kb.onclick=function(){back.click()};              /* closes voice and puts the cursor in the chat box */
 cc.onclick=function(){vo.classList.toggle("nocc");cc.classList.toggle("off",vo.classList.contains("nocc"))};
@@ -38,7 +39,7 @@ function mix(a,b,k){return"rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a
 function frame(now){
  if(vo.style.display==="none"||!vo.style.display){raf=0;return}
  var s=Math.floor((now-t0)/1000);time.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
- var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||now-lastVa<1400;
+ var t=now/1000,listening=talk.classList.contains("on"),speaking=window.XMM_SPEAKING||(now-lastVa<1400&&!/^(Hold the button|Just start|I didn)/.test(va.textContent||""));
  var amp=listening?.95:speaking?.8:.22;
  for(var i=0;i<7;i++){
   var w=(Math.sin(t*(listening?7:speaking?5:2)-i*.9)+1)/2,n=listening?Math.random()*.35:0;
@@ -48,8 +49,8 @@ function frame(now){
   var c1=mix(C[j],C[Math.min(C.length-1,j+1)],f),c2=mix(C[(j+2)%C.length],C[(j+3)%C.length],f);
   B[i].style.background=h>44?"linear-gradient(180deg,"+c1+","+c2+")":c1;
  }
- var lv=listening?.55+Math.random()*.45:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*.16;orb.style.setProperty("--l",L.toFixed(3));
- var stt=listening?"listening":speaking?"speaking":"idle";if(vo.dataset.st!==stt){vo.dataset.st=stt;lab.textContent=stt==="listening"?"Listening…":stt==="speaking"?"xllm is speaking…":"Hold the mic to talk"}
+ var lv=(listening&&window.XMM_VLEVEL!=null)?window.XMM_VLEVEL:listening?.55+Math.random()*.45:speaking?.35+.65*Math.abs(Math.sin(t*5.3))*(.6+.4*Math.sin(t*2.1)):0;L+=(lv-L)*.16;orb.style.setProperty("--l",L.toFixed(3));
+ var thinking=!listening&&!speaking&&!!(window.XMM_T&&XMM_T.busy);var stt=listening?"listening":speaking?"speaking":thinking?"thinking":"idle";if(vo.dataset.st!==stt){vo.dataset.st=stt;lab.textContent=stt==="listening"?"Listening…":stt==="speaking"?"":stt==="thinking"?"Thinking…":"Hold the mic to talk"}
  raf=requestAnimationFrame(frame)}
 function check(){var open=vo.style.display&&vo.style.display!=="none";if(open&&!raf){t0=performance.now();raf=requestAnimationFrame(frame)}}
 new MutationObserver(check).observe(vo,{attributes:true,attributeFilter:["style"]});check();

@@ -2,15 +2,15 @@
    Wraps fetch: any chat request whose first system message starts with "You are xllm"
    or "You are XMM" gets the text of /rules.txt put in front of it. Edit /rules.txt only. */
 (function(){
- if(window.__xmmRules)return;window.__xmmRules=1;
+ if(window.__xmmRules)return;window.__xmmRules=1;window.XMM_RULES_TXT="";
  var F=window.fetch.bind(window),txt="",p=null;
- function load(){if(p)return p;p=Promise.race([F("/rules.txt",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){txt=String(t||"").trim();return txt}),new Promise(function(r){setTimeout(function(){r(txt)},3000)})]).catch(function(){return txt});return p}
+ function load(){if(p)return p;p=Promise.race([F("/rules.txt",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){txt=String(t||"").trim();window.XMM_RULES_TXT=txt;return txt}),new Promise(function(r){setTimeout(function(){r(txt)},3000)})]).catch(function(){return txt});return p}
  load();
  window.fetch=function(u,o){
   try{
    if(o&&typeof o.body==="string"&&/^\s*\{/.test(o.body)&&o.body.indexOf('"messages"')>-1){
     var b=JSON.parse(o.body),m=b&&b.messages;
-    if(Array.isArray(m)&&m.length&&m[0].role==="system"&&typeof m[0].content==="string"&&/^You are (xllm|XMM)/.test(m[0].content)&&m[0].content.indexOf("XLLM RULES FILE")<0){
+    if(Array.isArray(m)&&m.length&&m[0].role==="system"&&typeof m[0].content==="string"&&/xllm|XMM AI/i.test(m[0].content)&&m[0].content.indexOf("XLLM RULES FILE")<0){
      return load().then(function(t){
       if(t){m[0].content="READ THIS RULES FILE FIRST. It decides what to answer and how.\n\n"+t+"\n\n=== END OF RULES FILE ===\n\n"+m[0].content;var o2=Object.assign({},o,{body:JSON.stringify(b)});return F(u,o2)}
       return F(u,o)});
