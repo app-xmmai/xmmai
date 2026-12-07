@@ -1,0 +1,80 @@
+/* xllm v720: half-cloud background + loader morph + cleaner, richer main UI. Loads last. */
+
+/* ---------- cloud background (half cloud, gray outline, not filled) ---------- */
+#x720bg{position:fixed;left:0;bottom:-40vw;width:100vw;height:75vw;opacity:0;pointer-events:none;z-index:0;contain:layout style}
+#x720bg svg,#x720bg .gy{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#x720bg .sr{filter:drop-shadow(0 0 8px rgba(255,255,255,.35)) drop-shadow(0 0 18px rgba(120,160,255,.55))}
+#x720bg .pr{fill:none;stroke:url(#x720g);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;animation:x720h 1.6s linear infinite}
+#x720bg .pg,#x720bg .pl{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#x720bg .pg{stroke:rgba(168,171,182,.36);stroke-width:1.2}
+#x720bg .pl{stroke:rgba(168,171,182,.10);stroke-width:6}
+#x720bg .gy{-webkit-mask-image:radial-gradient(ellipse 72% 86% at 50% 50%,#000 36%,transparent 100%);mask-image:radial-gradient(ellipse 72% 86% at 50% 50%,#000 36%,transparent 100%)}
+#x720bg.fin .sr{display:none}
+#x720bg.fin .gy{animation:x720f 12s ease-in-out infinite}
+html[data-theme="light"] #x720bg .pg{stroke:rgba(80,84,96,.34)}
+html[data-theme="light"] #x720bg .pl{stroke:rgba(80,84,96,.10)}
+@keyframes x720h{to{filter:hue-rotate(360deg)}}
+@keyframes x720f{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){#x720bg.fin .gy{animation:none}}
+
+/* ---------- loader: the rainbow cloud leaves the loader and becomes the background ---------- */
+html body #xl2{transition:opacity .3s ease,background-color .9s ease .1s}
+html body #xl2.m{background-color:rgba(11,11,12,0)!important}
+html body #xl2.m .cl,html body #xl2.m .cr,html body #xl2.m .sp{animation:none!important;opacity:0!important}
+
+/* ---------- composer: frosted glass, soft glow, big rounded ---------- */
+html body #win#win#win #in#in#in#in{
+ max-width:680px!important;border-radius:28px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.04))!important;
+ border:1px solid rgba(255,255,255,.13)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;
+ box-shadow:0 24px 70px -24px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.09) inset!important;
+ transition:border-color .2s,box-shadow .2s,background .2s!important}
+html body #win#win#win #in#in#in#in:focus-within{
+ border-color:rgba(255,255,255,.3)!important;
+ box-shadow:0 24px 70px -24px rgba(0,0,0,.9),0 0 0 4px rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.12) inset!important}
+html body #win#win#win #in#in#in#in #ta{font-size:16.5px!important}
+html body #win#win#win #in#in#in#in #go{border-radius:50%!important;background:#fff!important;color:#0b0b0d!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;transition:transform .15s,opacity .15s!important}
+html body #win#win#win #in#in#in#in #go:hover{transform:scale(1.07)}
+html body #win#win#win #in#in#in#in #go:active{transform:scale(.92)}
+html body #win#win#win #in#in#in#in #plus,html body #win#win#win #in#in#in#in #thk,html body #win#win#win #in#in#in#in #vbtn{border-radius:50%!important;transition:background .15s,transform .15s!important}
+html body #win#win#win #in#in#in#in #plus:hover,html body #win#win#win #in#in#in#in #thk:hover,html body #win#win#win #in#in#in#in #vbtn:hover{background:rgba(255,255,255,.1)!important}
+html body #xmsw{background:rgba(255,255,255,.08);transition:background .15s}
+html body #xmsw:hover{background:rgba(255,255,255,.14)}
+html body #xmswm{background:rgba(22,22,25,.92);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+
+/* ---------- home: bigger greeting, round app icon, pill suggestions ---------- */
+html body .home .hm h1,html body .home h1{
+ font-size:clamp(30px,4.6vw,50px)!important;font-weight:600!important;letter-spacing:-.04em!important;line-height:1.12!important;
+ background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.58))!important;
+ -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+html body .home .hm .appico{border-radius:24%!important;box-shadow:0 18px 50px -12px rgba(255,255,255,.14),0 0 0 1px rgba(255,255,255,.08)!important}
+html body #xsugpc{flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:8px!important;text-align:center!important;width:min(100%,680px)!important;margin:16px auto 0!important;padding:0 8px!important}
+html body #xsugpc .sg{display:inline-flex!important;width:auto!important;align-items:center;gap:9px!important;padding:9px 16px!important;border-radius:999px!important;font-size:14px!important;font-weight:500;color:rgba(255,255,255,.72)!important;
+ background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.1)!important;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .18s,color .18s,transform .18s,border-color .18s!important}
+html body #xsugpc .sg:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.22)!important;transform:translateY(-2px)}
+html body #xsugpc .sg:active{transform:scale(.97)}
+
+/* ---------- messages ---------- */
+html body #log>.u,html body #log>.a{animation:x720m .4s cubic-bezier(.2,.85,.25,1) both}
+@keyframes x720m{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+html body #log .u{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.09))!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:22px 22px 6px 22px!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.7)}
+html body #log .a .body{font-size:16px;line-height:1.75;color:rgba(255,255,255,.93)}
+html body #log .a .body pre{border-radius:14px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(5,5,7,.78)!important;box-shadow:0 10px 30px -18px #000}
+html body #log .a .body a{text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+
+/* ---------- top bar + sidebar: glass ---------- */
+html body #top button{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .15s,transform .15s!important}
+html body #top button:hover{background:rgba(255,255,255,.12)!important}
+html body #top button:active{transform:scale(.95)}
+html body #top .tt{font-weight:600;letter-spacing:-.01em}
+html body #side{background:rgba(12,12,14,.8)!important;-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+html body #side .si{transition:background .15s,transform .15s!important}
+html body #side .si:active{transform:scale(.98)}
+html body #snew{border-radius:14px!important;font-weight:600}
+
+@media(max-width:700px){
+ html body #win#win#win #in#in#in#in{border-radius:26px!important}
+ html body .home .hm h1,html body .home h1{font-size:clamp(28px,8.4vw,38px)!important}
+}

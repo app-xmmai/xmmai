@@ -48,3 +48,6 @@ html body #vo .v7o{width:78vw!important;height:78vw!important;max-width:340px;ma
 html body #vo .v7d{position:absolute;top:0;left:0;width:100%;height:100%;filter:none}
 html body #vo *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #vo .v6t::before{animation:none!important}
+
+/* v720: no separate code tab */
+#stabs,#scode{display:none!important}

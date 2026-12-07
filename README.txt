@@ -1,3 +1,4 @@
+v720: HALF-CLOUD BACKGROUND + NEW LOOK. Main chat background is now the XMM AI Cloud outline (gray, not filled, only the top half shows, soft faded edges) - chat/v720.css + chat/v720.js. The rainbow cloud from the loading screen now flies into that background (morph). After that everything rises in from the bottom to the top (fast, staggered). Loader is 8 s (was 12 s): to change it edit the 8s values + setTimeout 8000 in chat/index.html AND var D in chat/v720.js. Main UI restyled in v720.css: frosted composer, big gradient greeting, pill suggestions, glass top bar/sidebar, message rise animation.
 v716: orb changes form much more when you speak (stronger mic gain + deformation).
 v715: voice orb = blue dotted sphere (chat/voice714.js) that warps with the voice.
 v714: hands-free voice (chat/voice713.js: auto listen, sends after 1.2 s of silence, talk over the AI to interrupt, Auto button toggles), 3D planet orb, bottom glow, keyboard button removed.

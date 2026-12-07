@@ -44,7 +44,6 @@ var side=$("#side"),sh=$(".sh",side);
 var nav=d.createElement("div");nav.id="x678nav";
 nav.innerHTML='<button type="button" data-n="new" class="nw">'+I.plus+'<span>New chat</span></button>'+
  '<button type="button" data-n="search">'+I.search+'<span>Search</span></button>'+
- '<button type="button" data-n="tab"><span class="ic"></span><span class="tl"></span></button>'+
  '<button type="button" data-n="files">'+I.file+'<span>Files</span></button>'+
  '<button type="button" data-n="plugins">'+I.plug+'<span>Plugins</span></button>';
 sh.insertAdjacentElement("afterend",nav);
@@ -58,16 +57,12 @@ side.appendChild(ft);
 function closeSideMobile(){if(!wide())body.classList.remove("so")}
 function keepOpen(){if(wide()&&body.classList.contains("sc")){var s=$("#sbtn");if(s)s.click()}}
 function refreshSide(){
- var t=TAB(),b=$('[data-n="tab"]',nav);
- b.querySelector(".ic").innerHTML=t==="code"?I.chat:I.code;
- b.querySelector(".tl").textContent=t==="code"?"Back to chat":"Code";
  var n=name();ft.innerHTML='<span class="x678-av">'+esc(n.charAt(0))+'</span><span class="x678-nm">'+esc(n)+'</span>'+I.chev;
- rh.firstChild.textContent=t==="code"?"Code projects":"Recents"}
+ rh.firstChild.textContent="Recents"}
 nav.addEventListener("click",function(e){
  var b=e.target.closest("[data-n]");if(!b)return;var k=b.dataset.n;closeSideMobile();
  if(k==="new")T.fresh();
  else if(k==="search")openSearch();
- else if(k==="tab"){T.setTab(TAB()==="code"?"chat":"code");keepOpen();refreshSide()}
  else if(k==="files")T.command("/files");
  else if(k==="plugins")T.command("/mcp")});
 new MutationObserver(refreshSide).observe(sl,{childList:true});
@@ -81,12 +76,6 @@ op.addEventListener("click",function(){var s=$("#sbtn");if(s)s.click()});body.ap
 var log=$("#log"),inp=$("#in");
 function checkEmpty(){var k=log.children,e=k.length>0&&k.length===1&&k[0].classList.contains("home");body.classList.toggle("e678",e)}
 new MutationObserver(checkEmpty).observe(log,{childList:true});checkEmpty();
-var un=d.createElement("div");un.id="x678under";
-un.innerHTML='<button type="button" data-m="chat">Chat</button><button type="button" data-m="code">Code</button>';
-inp.insertAdjacentElement("afterend",un);
-function markMode(){[].forEach.call(un.querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.m===TAB())})}
-un.addEventListener("click",function(e){var b=e.target.closest("[data-m]");if(!b)return;T.setTab(b.dataset.m);keepOpen();markMode();refreshSide();var ta=$("#ta");if(ta)ta.focus()});
-new MutationObserver(markMode).observe(body,{attributes:true,attributeFilter:["data-tab"]});markMode();
 
 /* ---------- user menu ---------- */
 var menu=d.createElement("div");menu.id="x678menu";menu.setAttribute("role","menu");

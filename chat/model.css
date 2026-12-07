@@ -1,0 +1,24 @@
+/* v721 chat input: text on top; model on the left, plus / think / send on the right. Same size on phone and PC. */
+html body #win#win #in#in#in{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;box-sizing:border-box!important;padding:8px 8px 7px!important;min-height:0!important;height:auto!important;border-radius:22px!important;max-width:620px!important}
+html body #win#win #in#in#in #ta{order:0!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;min-height:28px!important;margin:0!important;padding:3px 8px!important;font-size:16px!important;line-height:22px!important}
+html body #win#win #in#in#in .p{display:none!important}
+html body #win#win #in#in#in #xmsw{order:1!important;margin:0 auto 0 0!important}
+html body #win#win #in#in#in #plus{order:2!important}
+html body #win#win #in#in#in #thk{order:3!important}
+html body #win#win #in#in#in #vbtn{order:4!important}
+html body #win#win #in#in#in #go{order:5!important}
+html body #win#win #in#in#in #plus,html body #win#win #in#in#in #thk,html body #win#win #in#in#in #vbtn,html body #win#win #in#in#in #go{position:static!important;flex:0 0 auto!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;padding:0!important;margin:0!important}
+#xmsw{display:inline-flex;align-items:center;gap:7px;height:34px;max-width:50%;padding:0 12px;border:0;border-radius:999px;background:rgba(128,128,128,.14);color:inherit;font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}
+#xmsw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xmsw i{width:6px;height:6px;margin-top:-3px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+#xmswm{position:absolute;left:0;bottom:calc(100% + 8px);z-index:60;width:270px;max-width:100%;padding:6px;border-radius:16px;background:#151517;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#xmswm[hidden]{display:none}
+html body #xmswm button{display:block;width:100%;height:auto;text-align:left;padding:9px 11px;border:0;border-radius:11px;background:transparent;color:#f2f2f2;cursor:pointer;font:600 14px system-ui,-apple-system,sans-serif}
+#xmswm small{display:block;margin-top:2px;font-weight:400;font-size:12px;opacity:.6}
+html body #xmswm button[aria-checked=true]{background:rgba(255,255,255,.1)}
+/* keep the box at the bottom on a new chat too */
+html body.x678.x678.x678.x678.e678 #win#win #log{flex:1 1 auto!important}
+html body.x678.x678.x678.x678 #win#win #in#in#in{margin-top:0!important;margin-bottom:8px!important}
+html body #win#win #in#in#in{order:2}
+html body #win#win #xsugpc{order:1;flex:0 0 auto!important;margin-bottom:8px!important}
+html body #win#win #hint{order:3}
