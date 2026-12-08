@@ -8,7 +8,6 @@ const admin = createClient(URL_, SERVICE, opts);
 const pub = () => createClient(URL_, ANON, opts);
 
 const ORIGIN = /^https:\/\/([a-z0-9-]+\.)?xmm-ai\.com$|^http:\/\/localhost(:\d+)?$/;
-const THROWAWAY = /@(.*\.)?(mailinator\.com|guerrillamail\.[a-z]+|10minutemail\.[a-z]+|temp-mail\.[a-z]+|tempmail\.[a-z]+|yopmail\.com|trashmail\.[a-z]+|sharklasers\.com|getnada\.com|dispostable\.com|maildrop\.cc|throwawaymail\.com|fakeinbox\.com|mohmal\.com|emailondeck\.com)$/;
 const HOUR = 3600, MAX_ACCOUNTS_PER_IP_PER_DAY = 3;
 
 class Fail extends Error { constructor(msg: string, public status = 400) { super(msg); } }
@@ -35,20 +34,23 @@ async function limit(key: string, max: number, what: string) {
   if (data > 0) throw new Fail(`${what} Try again in ${Math.ceil(data / 60)} min.`, 429);
 }
 const clear = (key: string) => admin.rpc("xmm_clear", { p_key: key });
-const session = (s: any) => ({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, user: { id: s.user.id, email: s.user.email, name: s.user.user_metadata?.name ?? "" } });
+// Supabase Auth needs an email, so each username gets an internal address. Nothing is ever sent to it.
+const mail = (username: string) => username + "@u.xmm-ai.com";
+const session = (s: any) => ({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, user: { id: s.user.id, name: s.user.user_metadata?.name ?? s.user.email.split("@")[0] } });
 
 async function checkPassword(email: string, password: string, ip: string) {
   await limit("ip:" + ip, 30, "Too many attempts from your network.");
   await limit("pw:" + email, 5, "Too many wrong passwords.");
   const { data, error } = await pub().auth.signInWithPassword({ email, password: await seal(email, password) });
-  if (error || !data.session) throw new Fail("Wrong email or password.", 401);
+  if (error || !data.session) throw new Fail("Wrong username or password.", 401);
   await clear("pw:" + email);
   return data.session;
 }
 
 async function handle(req: Request, b: any) {
   const ip = await sha(req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "?");
-  const email = String(b.email ?? "").trim().toLowerCase();
+  const username = String(b.username ?? "").trim().toLowerCase();
+  const email = mail(username);
   const password = String(b.password ?? "");
 
   if (b.action === "delete") {
@@ -61,58 +63,39 @@ async function handle(req: Request, b: any) {
     return { ok: true };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) throw new Fail("Enter a valid email.");
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Fail("Username: 3-20 letters, numbers or _.");
 
   if (b.action === "login") return session(await checkPassword(email, password, ip));
 
-  if (b.action === "send_code") {
-    if (b.website) return { ok: true }; // honeypot: only bots fill the hidden field
-    if (THROWAWAY.test(email)) throw new Fail("Temporary email addresses are not allowed.");
-    await limit("sendip:" + ip, 10, "Too many codes requested.");
-    await limit("send:" + email, 4, "Too many codes requested.");
-    const { error } = await pub().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-    if (error) {
-      console.error("send_code", error.code, error.message);
-      throw new Fail(error.status === 429 ? "Too many emails right now. Try again later." : "Could not send the code email.", error.status === 429 ? 429 : 502);
-    }
-    return { ok: true };
-  }
-
-  // finish sign-up, or set a new password (forgot password): both need the emailed code
   if (b.action === "register") {
-    const code = String(b.code ?? "").replace(/\s/g, "");
+    if (b.website) throw new Fail("Sign-up blocked."); // honeypot: only bots fill the hidden field
     if (password.length < 8 || password.length > 200) throw new Fail("Password must be at least 8 characters.");
-    if (!/^\d{6,10}$/.test(code)) throw new Fail("Enter the code from the email.");
-    await limit("code:" + email, 5, "Too many wrong codes.");
-    const client = pub();
-    const { data, error } = await client.auth.verifyOtp({ email, token: code, type: "email" });
-    if (error || !data.user) throw new Fail("Wrong or expired code.", 401);
-    const id = data.user.id;
+    await limit("regip:" + ip, 10, "Too many sign-up attempts.");
+    const since = new Date(Date.now() - 24 * HOUR * 1000).toISOString();
+    const recent = () => admin.from("xmm_accounts").select("user_id", { count: "exact", head: true }).eq("ip_hash", ip).gt("created_at", since);
+    const tooMany = "Too many new accounts from your network. Try again tomorrow.";
+    const before = await recent();
+    if (before.error) throw new Fail("Server error", 500);
+    if ((before.count ?? 0) >= MAX_ACCOUNTS_PER_IP_PER_DAY) throw new Fail(tooMany, 429);
 
-    const known = await admin.from("xmm_accounts").select("user_id").eq("user_id", id).maybeSingle();
-    if (known.error) throw new Fail("Server error", 500);
-    if (!known.data) {
-      const since = new Date(Date.now() - 24 * HOUR * 1000).toISOString();
-      const { count, error: ce } = await admin.from("xmm_accounts").select("user_id", { count: "exact", head: true }).eq("ip_hash", ip).gt("created_at", since);
-      if (ce) throw new Fail("Server error", 500);
-      if ((count ?? 0) >= MAX_ACCOUNTS_PER_IP_PER_DAY) {
-        await admin.auth.admin.deleteUser(id);
-        throw new Fail("Too many new accounts from your network. Try again tomorrow.", 429);
-      }
-    }
-    const name = String(b.name ?? "").trim().slice(0, 40);
     const sealed = await seal(email, password);
-    const up = await admin.auth.admin.updateUserById(id, { password: sealed, ...(name ? { user_metadata: { name } } : {}) });
-    if (up.error) throw new Fail("Could not save the password.", 500);
-    if (!known.data) {
-      const ins = await admin.from("xmm_accounts").insert({ user_id: id, ip_hash: ip });
-      if (ins.error) throw new Fail("Server error", 500);
+    const made = await admin.auth.admin.createUser({ email, password: sealed, email_confirm: true, user_metadata: { name: username } });
+    if (made.error || !made.data.user) {
+      if (made.error?.code === "email_exists") throw new Fail("That username is taken.", 409);
+      console.error("createUser", made.error?.code, made.error?.message);
+      throw new Fail("Could not create the account.", 500);
     }
-    await clear("code:" + email);
+    const id = made.data.user.id;
+    const ins = await admin.from("xmm_accounts").insert({ user_id: id, ip_hash: ip });
+    const after = await recent(); // checked again so parallel requests cannot slip past the limit
+    if (ins.error || after.error || (after.count ?? 0) > MAX_ACCOUNTS_PER_IP_PER_DAY) {
+      await admin.auth.admin.deleteUser(id);
+      throw new Fail(ins.error || after.error ? "Server error" : tooMany, ins.error || after.error ? 500 : 429);
+    }
     await clear("pw:" + email);
-    const s = await pub().auth.signInWithPassword({ email, password: sealed });
-    if (s.error || !s.data.session) throw new Fail("Account saved. Please log in.", 500);
-    return session(s.data.session);
+    const r = await pub().auth.signInWithPassword({ email, password: sealed });
+    if (r.error || !r.data.session) throw new Fail("Account created. Please log in.", 500);
+    return session(r.data.session);
   }
 
   throw new Fail("Unknown action.");

@@ -1,4 +1,4 @@
-/* XMM AI accounts (Supabase): email + code sign-up, password login, chat sync, log out, delete account.
+/* XMM AI accounts (Supabase): username + password, chat sync, log out, delete account.
    Chats older than 30 days are deleted by the server (and here). There is no off switch. */
 (function(){
 "use strict";
@@ -106,40 +106,32 @@ function modal(html){
  /* keep app keyboard shortcuts away from these screens */
  o.addEventListener("keydown",function(e){e.stopPropagation()});
  d.body.appendChild(o);return o}
-var TERMS='<small>Chats are deleted automatically after 30 days. By continuing you agree to the <a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</small>';
-var gateEl=null,email="",typedName="";
+var TERMS='<small>Chats are deleted automatically after 30 days. A forgotten password cannot be recovered. By continuing you agree to the <a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</small>';
+var gateEl=null,username="";
 function screen(kind){
  if(gateEl)gateEl.remove();
- var login=kind==="login",code=kind==="code",forgot=kind==="forgot";
- var h=login?'<h2>Log in</h2><p>Welcome to xllm</p>':code?'<h2>Check your email</h2><p></p>':forgot?'<h2>Reset password</h2><p>We will email you a code.</p>':'<h2>Create account</h2><p>We will email you a code.</p>';
- var f='<form novalidate>';
- if(!code)f+='<input type="email" name="email" placeholder="Email" autocomplete="email" autocapitalize="off">';
- if(kind==="signup")f+='<input name="nm" placeholder="What should I call you?" maxlength="40" autocomplete="nickname"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
- if(code)f+='<input name="code" placeholder="Code from the email" inputmode="numeric" autocomplete="one-time-code" maxlength="10">';
- if(login)f+='<input type="password" name="pw" placeholder="Password" autocomplete="current-password">';
- else if(code)f+='<input type="password" name="pw" placeholder="Set a password (8+ characters)" autocomplete="new-password">';
- f+='<div class="er" role="alert"></div><button class="go">'+(login?"Log in":code?"Finish":"Send code")+'</button></form>';
- f+=login?'<button type="button" class="ln" data-s="signup">Create account</button><button type="button" class="ln" data-s="forgot">Forgot password?</button>':'<button type="button" class="ln" data-s="login">Back to log in</button>';
+ var login=kind==="login";
+ var h=login?'<h2>Log in</h2><p>Welcome to xllm</p>':'<h2>Create account</h2><p>Pick a username and password.</p>';
+ var f='<form novalidate><input name="user" placeholder="Username" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false">';
+ f+='<input type="password" name="pw" placeholder="'+(login?"Password":"Password (8+ characters)")+'" autocomplete="'+(login?"current-password":"new-password")+'">';
+ if(!login)f+='<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
+ f+='<div class="er" role="alert"></div><button class="go">'+(login?"Log in":"Create account")+'</button></form>';
+ f+='<button type="button" class="ln">'+(login?"Create account":"Back to log in")+'</button>';
  gateEl=modal(h+f+TERMS);
- var o=gateEl,form=o.querySelector("form"),er=o.querySelector(".er"),btn=o.querySelector(".go");
- if(code)o.querySelector("p").textContent="Enter the code we sent to "+email;
- if(form.email)form.email.value=email;
- [].forEach.call(o.querySelectorAll("[data-s]"),function(b){b.onclick=function(){if(form.email)email=form.email.value.trim();screen(b.dataset.s)}});
- var nm=typedName;
- form.onsubmit=function(e){e.preventDefault();er.textContent="";
-  if(form.email)email=form.email.value.trim().toLowerCase();
-  if(code&&form.pw.value.length<8){er.textContent="Password must be at least 8 characters.";return}
+ var form=gateEl.querySelector("form"),er=gateEl.querySelector(".er"),btn=gateEl.querySelector(".go");
+ form.user.value=username;
+ gateEl.querySelector(".ln").onclick=function(){username=form.user.value.trim();screen(login?"signup":"login")};
+ form.onsubmit=function(e){e.preventDefault();er.textContent="";username=form.user.value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){er.textContent="Username: 3-20 letters, numbers or _.";return}
+  if(!login&&form.pw.value.length<8){er.textContent="Password must be at least 8 characters.";return}
   btn.disabled=true;
-  var job;
-  if(login)job=authCall({action:"login",email:email,password:form.pw.value}).then(signedIn);
-  else if(code)job=authCall({action:"register",email:email,code:form.code.value,password:form.pw.value,name:nm}).then(signedIn);
-  else{typedName=form.nm?form.nm.value.trim():"";job=authCall({action:"send_code",email:email,website:form.website?form.website.value:""}).then(function(){screen("code")})}
-  job.catch(function(err){er.textContent=err.message;btn.disabled=false})}}
+  authCall({action:login?"login":"register",username:username,password:form.pw.value,website:form.website?form.website.value:""}).then(signedIn)
+  .catch(function(err){er.textContent=err.message;btn.disabled=false})}}
 async function signedIn(s){
  var owner=get(OK,null);if(owner&&owner!==s.user.id)await wipeLocal();
  put(OK,s.user.id);put(SK,s);
  var a=get("xmm5.auth",null)||{type:"free"};a.type="free";delete a.key;delete a.base;delete a.model;
- a.name=s.user.name||a.name||s.user.email.split("@")[0];put("xmm5.auth",a);put("xmm.name",a.name);
+ a.name=s.user.name;put("xmm5.auth",a);put("xmm.name",a.name);
  location.reload()}
 
 function start(){
@@ -148,6 +140,6 @@ function start(){
  setInterval(function(){if(!d.hidden)sync(true).catch(quiet)},60000);
  d.addEventListener("visibilitychange",function(){sync(!d.hidden).catch(quiet)})}
 window.addEventListener("storage",function(e){if(e.key!==SK)return;var n=get(SK,null);if(!n!==!S||(n&&S&&n.user.id!==S.user.id))location.reload();else S=n});
-window.XMMACC={dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get email(){return S?S.user.email:""},get signedIn(){return !!S}};
+window.XMMACC={dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",start);else start();
 })();

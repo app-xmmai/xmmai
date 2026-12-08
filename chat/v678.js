@@ -140,7 +140,7 @@ function dl(fn,text,type){var a=d.createElement("a"),u=URL.createObjectURL(new B
 function memArr(){return T.mem.get()}
 var P={
  account:function(){return'<h3>Account</h3><p class="sub">Your name is used in the greeting and by the assistant.</p>'+
-  row("Profile",esc(window.XMMACC&&XMMACC.email||""),'<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
+  row("Profile",esc(window.XMMACC&&XMMACC.user||""),'<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
   row("Name","Shown in your greeting",'<input class="x678-in" id="x678nm" type="text" maxlength="40" value="'+esc(name())+'" aria-label="Your name">')+
   (installed()||window.xmmDesktop?"":row("Install app","Use xllm like a normal app",'<button class="x678-b" type="button" data-do="install">Install</button>'))+
   row("Log out","Your chats stay saved in your account",'<button class="x678-b" type="button" data-do="logout">Log out</button>')+
