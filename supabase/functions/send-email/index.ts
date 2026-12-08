@@ -27,19 +27,28 @@ Deno.serve(async (req) => {
   const code = String(data?.email_data?.token ?? "");
   if (!to || !/^\d{6,10}$/.test(code) || !TYPES.includes(data.email_data.email_action_type)) return fail(400, "Unsupported email");
 
-  const res = await fetch("https://api.deomail.com/v1/send", {
+  // Supabase waits only 5 s for a hook. DeoMail can be slower, so after 3.5 s the send keeps running in the background.
+  const started = Date.now();
+  const send: Promise<string> = fetch("https://api.deomail.com/v1/send", {
     method: "POST",
     headers: { "X-API-Key": key, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(60000),
     body: JSON.stringify({
       from: FROM,
       to: [to],
       subject: `${code} is your XMM AI code`,
       html: `<h2>Your XMM AI code</h2><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p><p>It expires soon. If you did not ask for it, ignore this email.</p>`,
     }),
-  }).catch((e) => e as Error);
+  }).then(async (res) => {
+    const text = (await res.text()).slice(0, 200);
+    console.log(`DeoMail answered ${res.status} after ${Date.now() - started} ms`);
+    return res.ok ? "" : `DeoMail refused the email (${res.status}): ${text}`;
+  }).catch((e) => `DeoMail failed after ${Date.now() - started} ms: ${e}`)
+    .then((problem) => { if (problem) console.error(problem); return problem; });
 
-  if (res instanceof Error) return fail(502, "DeoMail did not answer");
-  if (!res.ok) return fail(502, `DeoMail refused the email (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  // @ts-ignore: provided by the Supabase Edge Runtime
+  EdgeRuntime.waitUntil(send);
+  const problem = await Promise.race([send, new Promise<string>((r) => setTimeout(() => r(""), 3500))]);
+  if (problem) return fail(502, problem);
   return new Response("{}", { headers: { "Content-Type": "application/json" } });
 });
