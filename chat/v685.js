@@ -49,7 +49,7 @@
  var KEY="xmm.newmodels.689",seen=false;try{seen=!!localStorage.getItem(KEY)}catch(e){}
  if(!seen){var w=0,pv=setInterval(function(){
   if(++w>120){clearInterval(pv);return}
-  if(d.getElementById("xl")||d.getElementById("lg")||d.getElementById("xgate")||d.getElementById("xsplash")||!d.getElementById("in")||!T()||!T().models)return;
+  if((window.XMMACC&&!XMMACC.signedIn)||d.getElementById("xl")||d.getElementById("lg")||d.getElementById("xgate")||d.getElementById("xsplash")||!d.getElementById("in")||!T()||!T().models)return;
   clearInterval(pv);
   var o=mk("div","xnm",'<div class="bx" role="dialog" aria-modal="true" aria-label="New models"><h2>New models!</h2><p>Every model is now called xllm. Bigger models give better answers, smaller ones are faster but simpler.</p>'+
    T().models.map(function(m){return '<div class="m"><b>'+m[0]+(m[0]==="xllm fast 7.0"?'<i>Default</i>':'')+'</b><small>'+m[1]+'</small></div>'}).join("")+'<button type="button" class="ok">Got it</button></div>');

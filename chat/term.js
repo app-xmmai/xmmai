@@ -17,7 +17,7 @@ const idbPut=v=>idbOpen().then(d=>new Promise(res=>{try{const tx=d.transaction("
 const idbGet=()=>idbOpen().then(d=>new Promise(res=>{try{const r=d.transaction("s","readonly").objectStore("s").get("chats");r.onsuccess=()=>{d.close();res(r.result||null)};r.onerror=()=>{d.close();res(null)}}catch(e){res(null)}})).catch(()=>null);
 const idbFlush=()=>{clearTimeout(idbT);idbT=0;const all=chats.slice(0,200);return idbPut(all)};
 const idbSoon=()=>{if(idbT)return;idbT=setTimeout(idbFlush,250)};
-const save=()=>{const all=chats.slice(0,200),l=all.map(lite);if(!lsTry(K.chats,l)){if(!lsTry(K.chats,l.slice(0,60)))lsTry(K.chats,l.slice(0,20))}idbSoon();try{renderSide()}catch(e){}};
+const save=()=>{const all=chats.slice(0,200),l=all.map(lite);if(!lsTry(K.chats,l)){if(!lsTry(K.chats,l.slice(0,60)))lsTry(K.chats,l.slice(0,20))}idbSoon();try{renderSide()}catch(e){}try{window.XMMACC&&XMMACC.dirty()}catch(e){}};
 addEventListener("pagehide",()=>{try{idbFlush()}catch(e){}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"){try{idbFlush()}catch(e){}}});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const blobToData=u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res(u);f.readAsDataURL(b)})).catch(()=>u);
@@ -149,33 +149,6 @@ function showInstall(){
  else{say("  1. In Chrome or Edge, click the install icon at the right end of the address bar,");say("     or open the ⋮ menu and choose “Install xllm”.");say("  2. Click Install. xllm opens in its own window.");say("  (Safari on Mac: File → Add to Dock.)")}
  if(window.__xmmInstall){try{window.__xmmInstall.prompt();window.__xmmInstall=null}catch{}}
  say("Installing is optional. Let’s keep going.")}
-function login(first){return new Promise(res=>{
- const o=document.createElement("div");o.id="xl";
- o.innerHTML='<div class="xl-l"><div class="xl-brand"><img src="/chat/pwa-512.png?v=659" alt="" width="34" height="34"><span>xllm</span></div>'+(first?"":'<button class="xl-x" type="button" aria-label="Close">✕</button>')+'<div class="xl-box"><h1>Welcome to xllm</h1><div class="xl-sw"><label class="xl-f"><span>What should I call you?</span><input id="xl-n" maxlength="30" placeholder="friend" autocomplete="off"></label><button type="button" class="xl-b xl-p" id="xl-go">Continue with xllm servers</button><div class="xl-or"><i></i><span>OR</span><i></i></div><button type="button" class="xl-b" id="xl-own">Use your own API key</button><div class="xl-k" hidden><label class="xl-f"><span>Provider</span><select id="xl-p"><option>Groq</option><option>OpenAI</option><option>OpenRouter</option><option>Other (custom URL)</option></select></label><label class="xl-f" id="xl-bw" hidden><span>API base URL (ends with /v1)</span><input id="xl-b" value="https://" autocomplete="off"></label><label class="xl-f"><span>API key (stays in this browser)</span><input id="xl-k" type="password" autocomplete="off"></label><label class="xl-f"><span>Model</span><input id="xl-m" autocomplete="off"></label><button type="button" class="xl-b xl-p" id="xl-gk">Continue with my key</button></div></div><div class="xl-er"></div><p class="xl-sub">Free. No account, no key needed. Everything stays on your device.</p><button type="button" class="xl-i">Install xllm (optional)</button></div><p class="xl-t"><a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p></div><div class="xl-r" aria-hidden="true"><div class="xl-a1"></div><div class="xl-a2"><b>72%</b><small>Chats answered instantly</small><div class="xl-dots"></div></div><div class="xl-a3"></div><div class="xl-a4"></div><h2>Your smart assistant. Instantly<em>.</em></h2></div>';
- document.body.appendChild(o);
- const $=q=>o.querySelector(q),P=[["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["https://api.openai.com/v1","gpt-4o-mini"],["https://openrouter.ai/api/v1","meta-llama/llama-3.3-70b-instruct:free"],["",""]];
- const dots=$(".xl-dots");for(let n=0;n<28;n++){const d=document.createElement("i");if([3,10,16,23].includes(n))d.className="b";else if([6,13,20,27].includes(n))d.className="r";else if(n%3==1)d.className="g";dots.appendChild(d)}
- $("#xl-n").value=auth&&auth.name||"";
- const setP=()=>{const i=$("#xl-p").selectedIndex;$("#xl-bw").hidden=i!=3;$("#xl-m").value=P[i][1]};setP();
- $("#xl-p").onchange=setP;
- const own=()=>{const k=$(".xl-k"),on=k.hidden;k.hidden=!on;$("#xl-go").hidden=on;$("#xl-own").textContent=on?"Use xllm servers instead":"Use your own API key";if(on)$("#xl-k").focus()};
- if(auth&&auth.type=="own"){$("#xl-k").value=auth.key||"";$("#xl-m").value=auth.model||"";own()}
- $("#xl-own").onclick=own;
- const close=r=>{o.classList.add("out");setTimeout(()=>o.remove(),450);res(r)};
- const done=a=>{auth=a;modelCache=null;ls.set(K.auth,a);try{M1.hop(true)}catch(e){}close(a)};
- const nm=()=>($("#xl-n").value||"").trim()||"friend",er=$(".xl-er");
- $("#xl-go").onclick=()=>{er.textContent="";done({type:"free",name:nm()})};
- $("#xl-gk").onclick=()=>{er.textContent="";const i=$("#xl-p").selectedIndex;const base=i==3?$("#xl-b").value.trim():P[i][0],key=$("#xl-k").value.trim(),model=$("#xl-m").value.trim();
-  try{new URL(base)}catch{er.textContent="Please enter a full API address, like https://api.example.com/v1";return}
-  if(!key){er.textContent="Please paste your API key.";return}
-  if(!model){er.textContent="Please type a model name.";return}
-  done({type:"own",base:base.replace(/\/+$/,"").replace(/\/chat\/completions$/,""),key,model,name:nm()})};
- $(".xl-i").onclick=()=>showInstall();
- o.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.tagName!="BUTTON"&&e.target.tagName!="SELECT"){e.preventDefault();($(".xl-k").hidden?$("#xl-go"):$("#xl-gk")).click()}});
- const x=$(".xl-x");if(x)x.onclick=()=>close(auth);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add("in");$("#xl-n").focus({preventScroll:true})}));
-})}
-
 /* ---------- chats ---------- */
 idbGet().then(full=>{try{if(!full||!full.length)return;let touched=false;full.forEach(fc=>{const lc=chats.find(x=>x.id==fc.id);if(!lc){chats.push(fc);touched=true;return}
  if((fc.m||[]).length>(lc.m||[]).length&&(fc.t||0)>=(lc.t||0)&&lc!==cur){lc.m=fc.m;touched=true;return}
@@ -222,12 +195,11 @@ async function command(line){
   case"/zip":dlZip();break;
   case"/memory":memCmd(arg);break;
   case"/rename":if(!arg)return say("Usage: /rename new name","er");cur.name=arg.slice(0,60);persist();say("✓ Renamed to “"+cur.name+"”","ok");break;
-  case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
+  case"/delete":{let t=cur;if(arg){t=chats.find(x=>x.name.toLowerCase().includes(arg.toLowerCase()))}if(!t)return say("No such chat.","er");chats=chats.filter(x=>x!=t);window.XMMACC&&XMMACC.removed(t.id);save();say("✓ Deleted “"+t.name+"”","ok");if(t==cur){newChat();log.innerHTML="";welcome()}break}
   case"/clear":log.innerHTML="";break;
   case"/continue":if(cur&&cur.m.length)return send("Continue exactly where you stopped. Do not repeat anything.",true);say("Nothing to continue.");break;
   case"/retry":{if(!cur||!cur.m.length)return say("Nothing to retry.");while(cur.m.length&&cur.m[cur.m.length-1].role=="assistant")cur.m.pop();const l=cur.m.pop();if(!l)return;return send(l.content)}
-  case"/login":await login();break;
-  case"/logout":{auth=null;modelCache=null;chats=[];memory=[];cur=null;try{localStorage.clear();sessionStorage.clear()}catch{}try{window.caches&&caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch{}try{indexedDB.databases&&indexedDB.databases().then(d=>d.forEach(x=>x.name&&indexedDB.deleteDatabase(x.name)))}catch{}try{document.cookie.split(";").forEach(c=>{const n=c.split("=")[0].trim();if(n)document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"})}catch{}setTimeout(()=>location.replace("/chat/"),150);break}
+  case"/logout":if(window.XMMACC)await XMMACC.logout();break;
   case"/model":{
    if(auth&&auth.type=="own"&&auth.base){
     let ids=[];try{const r=await fetch(auth.base.replace(/\/$/,"")+"/models",{headers:{Authorization:"Bearer "+auth.key}});const j=await r.json();ids=(j.data||j.models||[]).map(x=>typeof x=="string"?x:(x.id||x.name)).filter(Boolean).sort()}catch(e){}
@@ -382,7 +354,7 @@ async function send(text,quiet,V){
   if(V&&vsound&&voiceOpen&&window.XMM_VOICE)XMM_VOICE.speak(out)}
  catch(e){
   if(ac.signal.aborted){fin=1;if(out&&row&&!V){window.__xmmFin=1;try{row.lastChild.innerHTML=mdx(out)}finally{window.__xmmFin=0}}if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
-  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected. Type /login to change it.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";const weak=auth.type!="own"&&!/picture|analy[sz]e/i.test(m);if(weak)m="Weak connection to XMM AI servers. Please try again.";
+  else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";const weak=auth.type!="own"&&!/picture|analy[sz]e/i.test(m);if(weak)m="Weak connection to XMM AI servers. Please try again.";
    const mkRetry=()=>{const b=document.createElement("button");b.type="button";b.className="xretry";b.textContent="↻ Try again";return b};
    if(V){const va=$("#va");va.textContent=(weak?"":"Oops: ")+m;if(weak){const b=mkRetry();b.onclick=()=>{va.textContent="";send(text,true,V)};va.appendChild(document.createElement("br"));va.appendChild(b)}}else{const r2=say("✗ "+m,"er");if(weak){const b=mkRetry();b.onclick=()=>{r2.remove();send(text,true,V)};r2.appendChild(document.createTextNode(" "));r2.appendChild(b)}}feel("angry",false);cur.m.pop();persist()}}
  finally{fin=1;clearInterval(iv);sp.remove();busy=null;go.textContent="↑";go.title="Send";liveImgs=null;sysV=false;M1.aim();syncX();try{window.XMM_X&&XMM_X.endMsg&&XMM_X.endMsg()}catch(e){}}
@@ -546,7 +518,7 @@ document.addEventListener("keyup",e=>{if(voiceOpen&&e.code=="Space"){e.preventDe
 
 /* ---------- start ---------- */
 async function boot(){
- if(!auth)await login(true);
+ if(!auth){auth={type:"free",name:"friend"};ls.set(K.auth,auth)}
  newChat();log.innerHTML="";welcome();try{renderSide()}catch(e){}ta.focus()}
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -571,7 +543,7 @@ document.getElementById("nbtn").addEventListener("click",freshChat);
 document.getElementById("snew").addEventListener("click",freshChat);
 document.getElementById("stabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
 document.getElementById("scode").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;if(!wide())hideSide();const c=b.dataset.c;if(c=="/convert"){ta.value="/convert ";ta.focus();ta.dispatchEvent(new Event("input"))}else command(c)});
-sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);hideSide();renderSide()}});
+sl.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const id=d.dataset.del,was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);window.XMMACC&&XMMACC.removed(id);save();if(was)freshChat();else renderSide();return}const i=e.target.closest(".si");if(i){openChat(i.dataset.id);hideSide();renderSide()}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape")hideSide()});
 addEventListener("resize",applySC);
 /* ---------- code tab: commands, files, zip ---------- */
@@ -591,7 +563,17 @@ function zipBlob(files){const enc=new TextEncoder(),T=new Uint32Array(256);for(l
 function dlZip(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const a=document.createElement("a"),u=URL.createObjectURL(zipBlob(F));a.href=u;a.download=((cur&&cur.name||"project").replace(/[^\w.-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"project")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("✓ Downloaded "+F.length+" file"+(F.length>1?"s":"")+" as a .zip","ok")}
 function showFiles(){const F=chatFiles();if(!F.length)return say("No code files in this chat yet. Ask me to build something first.","er");const d=el("row");d.innerHTML='<span class="or">Files in this chat ('+F.length+')</span>\n'+F.map(f=>esc(f.name)+' <span class="dim">'+(f.text.length<1024?f.text.length+" B":(f.text.length/1024).toFixed(1)+" KB")+"</span>").join("\n")+'\n<button type="button" class="zipb">Download .zip</button>';d.querySelector(".zipb").addEventListener("click",dlZip)}
 applySC();applyTab();
-window.XMM_T2={get chats(){return chats},get auth(){return auth},setName(n){n=String(n||"").trim().slice(0,40);if(!n)return false;auth=Object.assign({},auth||{type:"free"},{name:n});ls.set(K.auth,auth);return true},open:openChat,fresh:freshChat,get model(){return curModel()},get models(){return MODELS.map(x=>[x[0],x[1]])},setModel(n){if(!MODELS.some(x=>x[0]==n))return false;auth=Object.assign({},auth||{type:"free"},{m:n});ls.set(K.auth,auth);return true},setTab,command,renderSide,get tab(){return tab},get short(){return !!short},setShort(v){short=!!v;ls.set("xmm5.short",short)},mem:{get:()=>memory.slice(),set(a){memory=a.map(x=>String(x).slice(0,300)).slice(-100);ls.set(MK,memory)}},delAll(){chats=[];ls.set(K.chats,chats);freshChat()},del(id){const was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);save();if(was)freshChat();else renderSide()}};
+window.XMM_T2={get chats(){return chats},get auth(){return auth},setName(n){n=String(n||"").trim().slice(0,40);if(!n)return false;auth=Object.assign({},auth||{type:"free"},{name:n});ls.set(K.auth,auth);return true},open:openChat,fresh:freshChat,get model(){return curModel()},get models(){return MODELS.map(x=>[x[0],x[1]])},setModel(n){if(!MODELS.some(x=>x[0]==n))return false;auth=Object.assign({},auth||{type:"free"},{m:n});ls.set(K.auth,auth);return true},setTab,command,renderSide,get tab(){return tab},get short(){return !!short},setShort(v){short=!!v;ls.set("xmm5.short",short)},mem:{get:()=>memory.slice(),set(a){memory=a.map(x=>String(x).slice(0,300)).slice(-100);ls.set(MK,memory)}},delAll(){chats.forEach(c=>window.XMMACC&&XMMACC.removed(c.id));chats=[];save();freshChat()},del(id){const was=cur&&cur.id==id;chats=chats.filter(x=>x.id!=id);window.XMMACC&&XMMACC.removed(id);save();if(was)freshChat();else renderSide()}};
+/* account sync (chat/account.js) */
+window.XMM_SYNC={get:()=>chats,
+ merge(got,keep){let changed=false,curChanged=false;
+  got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0){chats.push(c);changed=true}else if(!(busy&&cur&&cur.id==c.id)){chats[i]=c;changed=true;if(cur&&cur.id==c.id){cur=c;curChanged=true}}});
+  const n=chats.length;chats=chats.filter(keep);if(chats.length!==n)changed=true;
+  if(!changed)return;chats.sort((a,b)=>(b.t||0)-(a.t||0));
+  const l=chats.slice(0,200).map(lite);lsTry(K.chats,l);idbSoon();
+  if(!busy&&cur&&cur.m.length&&!chats.includes(cur)){if(!keep(cur))freshChat()}else if(!busy&&curChanged){log.innerHTML="";drawMsgs()}
+  renderSide()},
+ async wipe(){chats=[];memory=[];cur=null;auth=null;clearTimeout(idbT);idbT=0;[K.chats,K.cur,K.auth,MK,"xmm.name"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});await idbPut([])}};
 window.XMM_T={edit:editMsg,ta,log,go,mas,M1,M2,el,say,esc,md,send:(t,q)=>send(t,q),command,persist,bottom,feel,voiceOn,get cur(){return cur},get busy(){return !!busy},get pending(){return pending.length},get tab(){return tab},ls};
 renderSide();
 boot();

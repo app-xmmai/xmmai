@@ -86,7 +86,8 @@ function buildMenu(){
   '<button type="button" role="menuitem" data-a="settings">'+I.gear+'<span>Settings</span><kbd>Ctrl+Shift+,</kbd></button>'+
   '<a role="menuitem" href="https://support.xmm-ai.com" target="_blank" rel="noopener">'+I.help+'<span>Help</span></a>'+
   (installed()||window.xmmDesktop?'':'<button type="button" role="menuitem" data-a="install">'+I.apps+'<span>Get app</span></button>')+
-  '<hr><button type="button" role="menuitem" data-a="logout">'+I.out+'<span>Log out</span></button>'}
+  '<hr><button type="button" role="menuitem" data-a="logout">'+I.out+'<span>Log out</span></button>'+
+  '<button type="button" role="menuitem" data-a="delacc" style="color:#ff6b64">'+I.lock+'<span>Delete account</span></button>'}
 body.appendChild(menu);
 function menuPos(){var r=ft.getBoundingClientRect();menu.style.left=Math.max(8,r.left+2)+"px";menu.style.bottom=Math.max(8,innerHeight-r.top+6)+"px"}
 function menuOpen(){buildMenu();menuPos();menu.classList.add("on");ft.setAttribute("aria-expanded","true")}
@@ -98,7 +99,8 @@ menu.addEventListener("click",function(e){
  var a=b.dataset.a;menuClose();closeSideMobile();
  if(a==="settings")openSettings();
  else if(a==="install"){if(deferred){deferred.prompt();deferred=null}else window.open("/chat/?install=1","_blank","noopener")}
- else if(a==="logout"){T.command("/logout")}});
+ else if(a==="logout"){T.command("/logout")}
+ else if(a==="delacc"){if(window.XMMACC)XMMACC.deleteAccount()}});
 
 /* ---------- search ---------- */
 var so=d.createElement("div");so.className="x678-ov";so.id="x678so";so.setAttribute("role","dialog");so.setAttribute("aria-modal","true");so.setAttribute("aria-label","Search chats");
@@ -137,11 +139,12 @@ function row(l,sub,ctrl){return'<div class="x678-r"><div class="l"><b>'+l+'</b>'
 function dl(fn,text,type){var a=d.createElement("a"),u=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.href=u;a.download=fn;body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000)}
 function memArr(){return T.mem.get()}
 var P={
- account:function(){return'<h3>Account</h3><p class="sub">Your name is used in the greeting and by the assistant. It is stored only in this browser.</p>'+
-  row("Profile",'Signed in on this device','<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
+ account:function(){return'<h3>Account</h3><p class="sub">Your name is used in the greeting and by the assistant.</p>'+
+  row("Profile",esc(window.XMMACC&&XMMACC.email||""),'<span class="x678-av2">'+esc(name().charAt(0))+'</span>')+
   row("Name","Shown in your greeting",'<input class="x678-in" id="x678nm" type="text" maxlength="40" value="'+esc(name())+'" aria-label="Your name">')+
   (installed()||window.xmmDesktop?"":row("Install app","Use xllm like a normal app",'<button class="x678-b" type="button" data-do="install">Install</button>'))+
-  row("Log out","Logs you out and wipes everything saved on this device",'<button class="x678-b dg" type="button" data-do="logout">Log out</button>')},
+  row("Log out","Your chats stay saved in your account",'<button class="x678-b" type="button" data-do="logout">Log out</button>')+
+  row("Delete account","Deletes your account and all chats forever",'<button class="x678-b dg" type="button" data-do="delacc">Delete account</button>')},
  appearance:function(){var th=window.XMM_THEME?XMM_THEME.get():"dark";return'<h3>Appearance</h3><p class="sub">Choose how xllm looks on this device.</p>'+
   row("Theme","Dark or light",'<div class="x678-sg" role="group" aria-label="Theme"><button type="button" data-th="dark" class="'+(th==="dark"?"on":"")+'">Dark</button><button type="button" data-th="light" class="'+(th==="light"?"on":"")+'">Light</button></div>')+
   row("Text size","Size of chat messages",'<div class="x678-sg" role="group" aria-label="Text size">'+[["14.5","Small"],["","Default"],["17","Large"]].map(function(x){return'<button type="button" data-fs="'+x[0]+'" class="'+(fs===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>')+
@@ -155,7 +158,7 @@ var P={
   (m.length?m.map(function(x,i){return'<div class="x678-mem"><span>'+esc(x)+'</span><button type="button" data-md="'+i+'" aria-label="Delete this memory" title="Delete">✕</button></div>'}).join("")+'<div style="margin-top:12px"><button class="x678-b dg" type="button" data-do="memclear">'+(armed==="memclear"?"Click again to confirm":"Delete all memory")+'</button></div>':'<p class="sub">Nothing saved yet.</p>')},
  plugins:function(){return'<h3>Plugins</h3><p class="sub">Connect MCP tools so the assistant can use them in chat.</p>'+
   row("MCP tools","Connect, list or delete servers",'<button class="x678-b pr" type="button" data-do="mcp">Manage tools</button>')},
- privacy:function(){return'<h3>Privacy</h3><p class="sub">Your chats, memory and settings are stored on this device only.</p>'+
+ privacy:function(){return'<h3>Privacy</h3><p class="sub">Chats are saved to your account and deleted automatically after 30 days. Memory and settings stay on this device.</p>'+
   row("Export all chats","Download "+T.chats.length+" chat"+(T.chats.length===1?"":"s")+" as a JSON file",'<button class="x678-b" type="button" data-do="exportall">Export</button>')+
   row("Delete all chats","This cannot be undone",'<button class="x678-b dg" type="button" data-do="delall">'+(armed==="delall"?"Click again to confirm":"Delete all")+'</button>')+
   '<div class="x678-lk" style="margin-top:14px"><a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy<span>↗</span></a><a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms of Use<span>↗</span></a></div>'},
@@ -189,6 +192,7 @@ pn.addEventListener("click",function(e){
  if(a==="mcp"){closeSettings();T.command("/mcp");return}
  if(a==="install"){if(deferred){deferred.prompt();deferred=null}else window.open("/chat/?install=1","_blank","noopener");return}
  if(a==="logout"){closeSettings();T.command("/logout");return}
+ if(a==="delacc"){closeSettings();if(window.XMMACC)XMMACC.deleteAccount();return}
  if(a==="exportall"){if(!T.chats.length){toast("No chats to export");return}dl("xmm-ai-chats-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(T.chats,null,2));toast("Chats exported");return}
  if(a==="memclear"||a==="delall"){
   if(armed!==a){armed=a;show(curP);armed=a;pn.innerHTML=P[curP]();setTimeout(function(){if(armed===a){armed=0;if(st.classList.contains("on")&&curP===(a==="delall"?"privacy":"memory"))pn.innerHTML=P[curP]()}},4000);return}
