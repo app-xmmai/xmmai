@@ -11,6 +11,7 @@ var root,inp,go,bk,shown=false;
 
 var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 var BARS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+var PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 var WAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>';
 
 function build(){
@@ -20,25 +21,21 @@ function build(){
  root.innerHTML=
   '<svg class="bk" aria-hidden="true" focusable="false"></svg>'+
   '<button type="button" class="cn l" id="x815m" aria-label="Open sidebar" title="Open sidebar">'+BARS+'</button>'+
-  '<button type="button" class="cn r" id="x815v" aria-label="Voice mode" title="Voice mode">'+WAVE+'</button>'+
   '<div class="st">'+
    '<div class="ic" aria-hidden="true"><i></i></div>'+
    '<h1>Built for the future. Available today.</h1>'+
-   '<div class="pl">'+
-    '<a class="p" id="x815a" href="'+LINKS.app+'" download>App</a>'+
-    '<button type="button" class="p" id="x815w">Web</button>'+
-    '<a class="p" id="x815d" href="'+LINKS.desktop+'" download>Desktop</a>'+
-    '<button type="button" class="p" data-donate>Donate</button>'+
-   '</div>'+
-   '<div class="fm"><input id="x815in" type="text" placeholder="Try xllm" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Message xllm">'+
+   '<div class="fm"><button type="button" class="ib" id="x815u" aria-label="Upload a file" title="Upload a file">'+PLUS+'</button>'+
+   '<input id="x815in" type="text" placeholder="Try xllm" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Message xllm">'+
+   '<button type="button" class="ib" id="x815v" aria-label="Voice mode" title="Voice mode">'+WAVE+'</button>'+
    '<button type="button" class="sd" id="x815s" aria-label="Send" title="Send">'+ARROW+'</button></div>'+
+   '<div class="sg" id="x815g" role="list" aria-label="Suggestions"></div>'+
   '</div>';
  d.body.appendChild(root);
  bk=root.querySelector(".bk");inp=d.getElementById("x815in");
 
  /* send: hand the text to the real input and press the real send button */
- function send(){
-  var v=(inp.value||"").trim();if(!v)return;
+ function send(txt){
+  var v=(typeof txt==="string"?txt:(inp.value||"")).trim();if(!v)return;
   var ta=d.getElementById("ta"),g=d.getElementById("go");if(!ta||!g)return;
   var set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value");
   if(set&&set.set)set.set.call(ta,v);else ta.value=v;
@@ -47,11 +44,16 @@ function build(){
   g.click();
   setTimeout(sync,60);
  }
- d.getElementById("x815s").addEventListener("click",send);
+ d.getElementById("x815s").addEventListener("click",function(){send()});
  inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 
- /* pills */
- d.getElementById("x815w").addEventListener("click",function(){inp.focus()});
+ /* suggestions: tap one to send it */
+ var SUG=["Build me a website","Explain something simply","Plan my day","Write a Python script","Help me study"];
+ var gx=d.getElementById("x815g");
+ SUG.forEach(function(t){var b=d.createElement("button");b.type="button";b.className="sc";b.setAttribute("role","listitem");b.textContent=t;b.addEventListener("click",function(){send(t)});gx.appendChild(b)});
+
+ /* upload: use the real + button of the old input (same file picker, same attachments) */
+ d.getElementById("x815u").addEventListener("click",function(){var b=d.getElementById("plus");if(b)b.click()});
 
  /* corner buttons: use the old UI's own controls */
  d.getElementById("x815m").addEventListener("click",function(){var b=d.getElementById("sbtn");if(b)b.click()});
