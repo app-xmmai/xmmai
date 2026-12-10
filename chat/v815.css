@@ -1,0 +1,79 @@
+/* xllm v815: new-chat screen as a separate layer ON TOP of the old main UI.
+   - Covers #win only (z-index 25). Sidebar (#side 30+, #sbk 29+) and voice mode (#vo 80) stay above it, untouched.
+   - Every rule is scoped to #x815, so nothing in the old UI is restyled.
+   - Shown only while the chat is empty; hides itself as soon as the first message is sent. */
+
+#x815[hidden]{display:none!important}
+#x815{
+  position:fixed;left:0;right:0;top:0;height:var(--app-h,100dvh);z-index:25;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 38px);
+  background:#000;color:#f5f5f5;color-scheme:dark;overflow:hidden;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-align:center
+}
+#x815 *,#x815 *::before,#x815 *::after{box-sizing:border-box}
+
+/* ---------- backdrop: faint perspective grid + rays, top and bottom ---------- */
+#x815 .bk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+
+/* ---------- stack ---------- */
+#x815 .st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:560px}
+
+/* app icon: rounded square with the rainbow ring */
+#x815 .ic{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:0 0 23px;border-radius:21px;background:#0d0d0d;border:1px solid #1f1f1f}
+#x815 .ic i{display:block;width:46px;height:46px;border-radius:52% 48% 50% 50%/48% 52% 50% 50%;
+  background:conic-gradient(from 205deg,#38ff63,#12e6d0,#1d8bff,#6b4dff,#c23dff,#ff2f9a,#ff3b3b,#ff8a1c,#ffd21f,#b4ff2e,#38ff63);
+  -webkit-mask:radial-gradient(closest-side,transparent 56%,#000 60%);mask:radial-gradient(closest-side,transparent 56%,#000 60%);
+  filter:saturate(1.15) drop-shadow(0 0 7px rgba(120,90,255,.28))}
+
+/* headline */
+#x815 h1{margin:0 0 26px;padding:0;font-size:clamp(25px,2.7vw,33px);line-height:1.25;font-weight:400;letter-spacing:-.022em;color:#f5f5f5;max-width:92vw;text-wrap:balance}
+
+/* pills */
+#x815 .pl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 50px;padding:0}
+#x815 .pl .p{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:99px;border:1px solid #262626;background:transparent;color:#d6d6d6;
+  font:400 13px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,color .15s,transform .12s}
+#x815 .pl .p:hover{background:#121212;border-color:#3a3a3a;color:#fff}
+#x815 .pl .p:active{transform:scale(.95)}
+
+/* input pill */
+#x815 .fm{display:flex;align-items:center;gap:8px;width:min(380px,100%);height:48px;margin:0;padding:0 9px 0 20px;border-radius:24px;background:#161616;border:1px solid #1f1f1f;transition:border-color .15s}
+#x815 .fm:focus-within{border-color:#383838}
+html body #x815 .fm input#x815in{all:unset;box-sizing:border-box;flex:1 1 auto;min-width:0;height:100%;color:#eee;caret-color:#fff;
+  font:400 14.5px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;
+  background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+html body #x815 .fm input#x815in::placeholder{color:#6d6d6d;opacity:1}
+#x815 .sd{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f4f4f4;color:#000;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .15s}
+#x815 .sd svg{display:block;width:14px;height:14px}
+#x815 .sd:hover{background:#fff}
+#x815 .sd:active{transform:scale(.92)}
+
+/* two quiet corner buttons so the old sidebar and voice mode stay reachable (they live under this layer) */
+#x815 .cn{all:unset;box-sizing:border-box;position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#6f6f6f;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s}
+#x815 .cn:hover{color:#e8e8e8;background:#121212}
+#x815 .cn svg{display:block;width:18px;height:18px}
+#x815 .cn.l{left:14px}
+#x815 .cn.r{right:14px}
+
+/* keyboard focus */
+html body #x815 .p:focus-visible,html body #x815 .sd:focus-visible,html body #x815 .cn:focus-visible{outline:2px solid rgba(255,255,255,.7)!important;outline-offset:2px}
+
+/* while this layer is up, the old top bar underneath is hidden so nothing pokes through */
+body.x815on #top{visibility:hidden}
+
+@media (max-width:520px){
+  #x815{padding-left:16px;padding-right:16px}
+  #x815 .ic{margin-bottom:20px}
+  #x815 .pl{margin-bottom:40px;max-width:340px}
+  #x815 .fm{width:100%;max-width:440px}
+  #x815 .fm input#x815in{font-size:16px}
+}
+@media (max-height:520px){
+  #x815 .ic{margin-bottom:14px;width:64px;height:64px}
+  #x815 .ic i{width:38px;height:38px}
+  #x815 h1{margin-bottom:16px}
+  #x815 .pl{margin-bottom:26px}
+}
+@media (prefers-reduced-motion:reduce){#x815 *{transition:none!important}}
