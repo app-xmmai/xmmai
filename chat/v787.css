@@ -1,0 +1,12 @@
+/* xllm v787: sidebar circle icon fix + no timer in voice mode. Loaded after v785. */
+
+/* 1. sidebar buttons: v783 swapped the icon for an svg without width/height, and inside a centred grid it collapsed to 0x0 (empty circle). Give it a real size. */
+html body #side#side #sx#sx{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;flex:none!important;color:var(--k9-ink,#ececec)!important;opacity:1!important;visibility:visible!important}
+html body #side#side #sx#sx svg,html body #win#win#win #top#top#top #sbtn#sbtn svg{display:block!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;flex:none!important;stroke:currentColor!important;fill:none!important;opacity:1!important;visibility:visible!important}
+/* collapsed icon rail on PC: the close button stays hidden there (top bar button reopens it); v787 must not undo v757 */
+@media(min-width:900px){html body.sc #side#side #sx#sx{display:none!important}}
+/* any other icon svg added by v783 that has no size of its own */
+html body button svg[data-v783]:not([width]):not([height]){min-width:18px;min-height:18px}
+
+/* 2. voice mode: remove the timer */
+html body #vo .v6t,html body #vo .v6t::before{display:none!important}

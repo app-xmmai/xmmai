@@ -1,0 +1,25 @@
+/* xllm v520: PC = Kimi-style layout, phones = new Siri app look. Light-DOM part (the rest lives in v520.js, inside the app's shadow root). */
+@property --k5a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes k5spin{to{--k5a:360deg}}
+
+/* ---------- PC: flat dark canvas, no wallpaper ---------- */
+@media (min-width:900px){
+ html.v520::before,html.v520 #xmmLive,html.v520 #xmmBg{display:none!important}
+ html.v520,html.v520 body{background:#121212!important}
+ html.v520[data-cl-theme="light"],html.v520[data-cl-theme="light"] body{background:#fff!important}
+ html body #convo{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+ html body #convo .m-user{background:#262626!important;color:#ececec!important;border-radius:18px!important;padding:10px 16px!important;font-size:15px;line-height:1.55}
+ html[data-cl-theme="light"] body #convo .m-user{background:#f0f0ef!important;color:#161616!important}
+ html body #convo .m-bot{background:transparent!important;border:0!important;box-shadow:none!important}
+}
+
+/* ---------- Phones: Siri-style bubbles ---------- */
+@media (max-width:899px){
+ html body #convo{font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+ html body #convo .m-uw{display:flex;flex-direction:column;align-items:flex-end}
+ html body #convo .m-user{background:linear-gradient(180deg,#3a92ff,#0a74ff)!important;color:#fff!important;border-radius:22px 22px 6px 22px!important;padding:10px 16px!important;max-width:82%;font-size:17px;line-height:1.35;box-shadow:0 4px 16px rgba(10,116,255,.25)}
+ html body #convo .m-bot{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 4px!important}
+ html body #convo .m-bot .body{font-size:17px;line-height:1.5}
+}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}

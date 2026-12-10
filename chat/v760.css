@@ -1,0 +1,23 @@
+/* v760: no cloud, calmer new-chat page, clean icon rail, glass model switcher */
+#x720bg,#x720bg *,[id*="cloud" i],.cloud,.x720cloud{display:none!important;opacity:0!important}
+.home .hm .xsub,#xfoot,.x760hide{display:none!important}
+/* single + icon */
+html body #win #in #plus{font-size:0!important;line-height:0!important;color:transparent!important}
+html body #win #in #plus::after{display:none!important}
+/* icon rail (collapsed sidebar): icons only, nothing clipped */
+html body.sc #side{overflow:hidden!important}
+html body.sc #side #sfoot a,html body.sc #side .x760t,html body.sc #side .x760in,html body.sc #side #sl,html body.sc #side #x678rh{display:none!important}
+html body.sc #side #sfoot{border:0!important;padding:10px 0!important;justify-content:center!important;gap:0!important}
+html body.sc #side #sdon,html body.sc #side [data-donate]{display:flex!important;justify-content:center!important;width:100%;padding:8px 0!important;overflow:hidden}
+html body.sc #side .x678-ft,html body.sc #side .x760ft{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0!important;width:100%!important;justify-content:center!important;overflow:hidden}
+html body.sc #side .x678-ft>*:not(:first-child),html body.sc #side .x760ft>*:not(:first-child){display:none!important}
+html body.sc #side .x678-ft>:first-child,html body.sc #side .x760ft>:first-child{margin:0 auto!important;flex:0 0 auto}
+/* glass model switcher, opens beside the button so the button stays visible */
+#x760m{position:fixed;z-index:2147483000;min-width:230px;max-width:calc(100vw - 20px);padding:8px;border-radius:18px;background:rgba(32,33,36,.52);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.98);transition:opacity .16s ease,transform .16s ease;pointer-events:none}
+#x760m.on{opacity:1;transform:none;pointer-events:auto}
+#x760m button{display:block;width:100%;text-align:left;padding:10px 12px 10px 36px;border:0;border-radius:12px;background:transparent;color:#f2f2f2;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;position:relative}
+#x760m button:hover{background:rgba(255,255,255,.1)}
+#x760m button small{display:block;margin-top:2px;font-weight:400;font-size:12px;opacity:.65}
+#x760m button[aria-checked=true]::before{content:"\2713";position:absolute;left:13px;top:10px;font-size:14px}
+@media(prefers-color-scheme:light){#x760m{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.1)}#x760m button{color:#111}}
+#xmswm{display:none!important}

@@ -1,0 +1,16 @@
+/* xllm v781: brand is XLLM, PC gets the same top bar as the phone (model pill + new chat + ...), "New models" popup removed. Loaded last. */
+#xnm{display:none!important}
+#side .sh b{text-transform:uppercase;letter-spacing:.05em}
+@media(min-width:900px){
+ /* same Kimi-style top bar as on the phone: model pill on the left, new chat and "..." on the right */
+ html body #win#win #top#top{display:flex!important;position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;transform:none!important;width:auto!important;max-width:none!important;height:auto!important;z-index:30;margin:14px 20px 0!important;padding:0!important;pointer-events:none}
+ html body #win#win #top#top>*{pointer-events:auto}
+ /* the sidebar is pinned on PC, so the round menu button is not needed; when the sidebar is closed the old open button shows instead */
+ html body #win#win #top#top #sbtn{display:none!important}
+ html body.sc #win#win #top#top{margin-left:64px!important}
+ /* one new-chat button, not two */
+ html body #xtop#xtop,html body #xtop#xtop #xnewc,html body #xtop#xtop #xdon{display:none!important}
+ /* one row of chips, same as the phone */
+ html body #xsugpc,html body.x678 #xsugpc{display:none!important}
+ html body #top #k79m{font-size:16px!important}
+}

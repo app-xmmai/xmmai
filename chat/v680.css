@@ -1,0 +1,7 @@
+/* v680: login screen is always dark */
+html body #lg#lg{--bg7:#0e0e10;--tx7:#f4f4f5;--line:rgba(255,255,255,.14);--dim:#a1a1aa;--glass:rgba(24,24,27,.32);color-scheme:dark;color:#f4f4f5;background:radial-gradient(900px 420px at 50% -8%,rgba(255,255,255,.08),transparent 70%),#0e0e10!important}
+html body #lg#lg .lgc{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.14)!important;color:#f4f4f5}
+html body #lg#lg .lgc :is(input,select){background:rgba(255,255,255,.07)!important;color:#f4f4f5;border-color:rgba(255,255,255,.14)!important}
+html body #lg#lg .lgc select option{background:#1c1c20;color:#f4f4f5}
+html body #lg#lg .lgc button.lgg{background:#f4f4f5!important;color:#0e0e10!important}
+html body #lg#lg .lgc #lgth{display:none!important}

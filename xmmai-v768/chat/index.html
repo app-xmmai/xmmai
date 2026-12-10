@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<title>xllm</title>
+<script src="/chat/rules.js?v=712"></script><script src="/chat/pwa622.js?v=697"></script><script src="/chat/forceinstall.js?v=756"></script>
+<meta name="description" content="xllm by XMM AI: free AI chat with web search.">
+<meta name="theme-color" content="#0b0c10">
+<meta name="application-name" content="xllm"><meta name="apple-mobile-web-app-title" content="xllm"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/chat/manifest.webmanifest?v=697">
+<link rel="icon" href="/chat/favicon.ico?v=667">
+<link rel="apple-touch-icon" href="/chat/pwa-180.png?v=658">
+<script>(function(){try{var ua=navigator.userAgent||"",mm=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};if(navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)")||(/iPhone|iPad|iPod/.test(ua)&&!/Safari|CriOS|FxiOS|EdgiOS/.test(ua)))document.documentElement.classList.add("pwa")}catch(e){}})();</script>
+<link rel="stylesheet" href="/chat/term.css?v=703"><link rel="stylesheet" href="/chat/mix.css?v=600"><link rel="stylesheet" href="/chat/codex.css?v=600"><link rel="stylesheet" href="/chat/ext618.css?v=624">
+<link rel="stylesheet" href="/chat/voice660.css?v=667"><link rel="stylesheet" href="/chat/voice704.css?v=704"><link rel="stylesheet" href="/chat/voice712.css?v=713"><link rel="stylesheet" href="/chat/voice713.css?v=720">
+<link rel="stylesheet" href="/chat/v768-set.css?v=768"><link rel="stylesheet" href="/chat/v768.css?v=768">
+</head>
+<body class="k768">
+<div id="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="win">
+  <div id="top">
+    <button id="sbtn" class="gl rnd" type="button" aria-label="Open sidebar" title="Sidebar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button id="mpill" class="gl" type="button" aria-haspopup="menu" aria-expanded="false" title="Choose model"><b>xllm</b><span id="mname"></span></button>
+    <div id="tr" class="gl grp"><button id="nbtn" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 9v6M9 12h6"/></svg></button><button id="pvbtn" type="button" aria-label="Preview files" title="Preview files"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><i id="pvn" hidden></i></button></div>
+  </div>
+  <div id="mmenu" class="gl" role="menu" hidden></div>
+  <div id="log" aria-live="polite"></div>
+  <div class="sep"></div>
+  <div id="in" class="gl"><div id="menu"></div><button id="plus" type="button" aria-label="Attach a file" title="Attach a file"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><div id="mas" class="mas" aria-hidden="true" hidden></div><span class="p">&gt;</span><textarea id="ta" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ask me. Task me..."></textarea><button id="wsb" type="button" aria-pressed="false" aria-label="Web search" title="Web search: off"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Search</span></button><button id="go" type="button" aria-label="Send" title="Send">↑</button><input id="fi" type="file" multiple hidden accept=".txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.py,.html,.css,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.log,.ini,.toml,image/*"></div>
+  <div id="hint"></div>
+</div>
+<div id="sbk"></div>
+<aside id="side" aria-label="Your chats">
+  <div class="sh"><img class="lg" src="/chat/pwa-180.png?v=658" alt="" width="40" height="40"><b>XMM AI</b><button id="sx" class="gl rnd" type="button" aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="stabs" role="tablist" hidden><button type="button" role="tab" data-tab="chat" class="on">Chat</button><button type="button" role="tab" data-tab="code">Code</button></div>
+  <nav id="snav" aria-label="Menu"></nav>
+  <div class="sct">Chat history</div>
+  <button id="snew" type="button" hidden>New chat</button><div id="scode" hidden></div>
+  <div id="sl"></div>
+  <div id="sbot"></div>
+</aside>
+<div id="pvw" role="dialog" aria-modal="true" aria-label="Files" hidden></div>
+<div id="vo"><button id="vback">← Back to chat</button><button id="vsnd">Sound: off</button><div id="vm" class="mas"></div><div id="vcap"><div id="vu"></div><div id="va"></div></div><button id="vtalk">Hold to talk</button><div id="vst">Or hold the Space key</div></div>
+<canvas id="cf"></canvas>
+<script>(function(){function f(){try{var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||document.documentElement.clientHeight;if(navigator.standalone===true){var sw=screen.width,sh=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(sw,sh):Math.max(sw,sh);if(full>h&&full-h<120)h=full}document.documentElement.style.setProperty("--app-h",Math.round(h)+"px")}catch(e){}}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,150)});addEventListener("pageshow",f);if(window.visualViewport)visualViewport.addEventListener("resize",f);setTimeout(f,300)})()</script>
+<script src="/chat/install.js?v=608"></script><script src="/chat/config.js"></script>
+<script src="/chat/persona.js?v=600"></script><script src="/chat/news2026.js?v=600"></script><script src="/chat/mascot.js?v=626"></script>
+<script src="/chat/codex.js?v=690"></script><script src="/chat/term.js?v=768"></script><script src="/chat/account.js?v=766"></script><script src="/chat/ext618.js?v=675"></script><script src="/chat/voice660.js?v=719"></script><script src="/chat/voice714.js?v=719"></script>
+<script src="/chat/imgrace.js?v=600"></script><script src="/chat/donate.js?v=698"></script>
+<script src="/chat/native.js?v=600"></script><script src="/chat/theme.js?v=682"></script><script src="/chat/speech.js?v=717"></script><script src="/chat/msg.js?v=675"></script><script src="/chat/v678.js?v=764"></script>
+<script src="/chat/v768.js?v=768"></script></body>
+</html>

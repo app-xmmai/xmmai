@@ -1,0 +1,36 @@
+/* v771: Kimi-style mobile+desktop chat UI (black, pill header, rounded composer, drawer sidebar) */
+:root{--k-bg:#101010;--k-pill:#262626;--k-pill2:#2c2c2c;--k-ink:#e8e8e8;--k-mut:#7a7a7a}
+html,body,#win{background:var(--k-bg)!important;color:var(--k-ink)}
+/* top bar: round menu button, centered model pill, round new-chat */
+#top{display:flex!important;align-items:center!important;gap:10px!important;margin:10px 14px 0!important;padding:calc(env(safe-area-inset-top,0px) + 0px) 0 0!important}
+#top button,#top .tt{pointer-events:auto;height:44px!important;min-width:44px;border-radius:22px!important;background:var(--k-pill)!important;border:0!important;color:var(--k-ink)!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center}
+#top #sbtn{width:44px;padding:0!important}
+#top .tt{flex:0 1 auto;padding:0 20px!important;font-size:17px!important;font-weight:500;letter-spacing:0;pointer-events:auto}
+#top #nbtn{margin-left:auto;width:44px;padding:0!important}
+#top #nbtn .nt{display:none}#top #nbtn .pl{font-size:24px;line-height:1;font-weight:300}
+/* composer: big pill, plus circle left, send circle right */
+#in{background:var(--k-pill)!important;border:0!important;border-radius:32px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:64px!important;padding:8px!important;width:min(calc(100% - 28px),760px)!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
+#in .p{display:none!important}
+#in #plus{width:48px!important;height:48px!important;flex:0 0 48px;border-radius:50%!important;background:var(--k-pill2)!important;color:var(--k-ink)!important;border:0!important;font-size:26px;font-weight:300;display:grid;place-items:center;padding:0!important}
+#in #ta{flex:1;min-width:0;background:none!important;border:0!important;color:var(--k-ink)!important;font-size:18px!important;max-height:160px}
+#in #ta::placeholder{color:var(--k-mut)}
+#in #go{width:48px!important;height:48px!important;flex:0 0 48px;border-radius:50%!important;background:var(--k-pill2)!important;color:var(--k-ink)!important;border:0!important;font-size:20px;display:grid;place-items:center;padding:0!important}
+#hint{display:none!important}
+/* messages: user = dark rounded bubble right, assistant = plain text */
+#log{background:transparent!important}
+#log .u,#log .me,#log [data-role=user]{background:var(--k-pill)!important;border:0!important;border-radius:20px!important;color:var(--k-ink)!important}
+#log .a,#log .ai,#log [data-role=assistant]{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--k-ink)}
+/* sidebar drawer */
+#side{background:var(--k-bg)!important;border:0!important;width:min(84vw,330px)!important;box-shadow:none!important}
+#side .sh{padding:16px 18px!important;align-items:center}
+#side .sh b{font-size:19px;font-weight:600}
+#side #sx{width:44px;height:44px;border-radius:50%;background:#1a1a1a;display:grid;place-items:center;color:var(--k-ink)}
+#side #stabs{background:none!important;border:0!important;padding:0 12px!important;gap:4px}
+#side #stabs button{border-radius:14px!important;font-size:16px;font-weight:600;color:var(--k-mut);background:none!important}
+#side #stabs button.on{color:var(--k-ink)!important;background:#1d1d1d!important}
+#side #snew{margin:8px 12px!important;height:48px;border-radius:14px!important;background:none!important;border:0!important;color:var(--k-ink)!important;text-align:left;font-size:17px;font-weight:600;padding:0 14px}
+#side #sl>*{border-radius:14px!important;font-size:17px;color:var(--k-ink);padding:12px 14px!important;background:none!important;border:0!important}
+#side #sl>*:hover,#side #sl>.on,#side #sl>.act{background:#222!important}
+#sbk{background:rgba(0,0,0,.45)!important}
+/* desktop: keep the same black look, centered column */
+@media(min-width:900px){#top{margin:14px 20px 0!important}#top .tt{font-size:16px!important}}

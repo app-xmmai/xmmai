@@ -1,0 +1,109 @@
+From 0e6ae3527b39e0fc4068aa291323d41f4feee8cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 11:37:42 +0000
+Subject: [PATCH] v753: chats auto delete after 7 days (client, server policy,
+ cron, docs)
+
+---
+ README.txt                             |  2 +-
+ chat/account.js                        |  6 +++---
+ chat/v678.js                           |  2 +-
+ privacy/index.html                     |  2 +-
+ supabase/migrations/002_seven_days.sql | 10 ++++++++++
+ terms/index.html                       |  2 +-
+ 6 files changed, 17 insertions(+), 7 deletions(-)
+ create mode 100644 supabase/migrations/002_seven_days.sql
+
+diff --git a/README.txt b/README.txt
+index e94b228..6d71755 100644
+--- a/README.txt
++++ b/README.txt
+@@ -1,4 +1,4 @@
+-v751: REAL ACCOUNTS (Supabase). Username + password (no email), 5 wrong passwords = 1 hour lock, chats synced and auto deleted after 30 days, delete account, bot cleanup. Server code: supabase/ (migration + xmm-auth function). Client: chat/account.js. Old local login removed. Messenger removed. No email is used; send-email only refuses mail.
++v753: REAL ACCOUNTS (Supabase). Username + password (no email), 5 wrong passwords = 1 hour lock, chats synced and auto deleted after 7 days, delete account, bot cleanup. Server code: supabase/ (migration + xmm-auth function). Client: chat/account.js. Old local login removed. Messenger removed. No email is used; send-email only refuses mail.
+ 
+ v721: LOADER FIX + SMALLER CLOUD. (1) When the loader cloud flies into the background, the white wind swirl and the "XMM AI Cloud" text used to stay frozen on screen; now they fade out with the morph (chat/v720.css). (2) The background cloud is smaller and always fits the screen width: mobile 86% of the width (max 460px), PC 40% of the width (max 620px), and 65% of the cloud is visible (was 50%, and 130% wide on mobile so the sides were cut off). Softer edge fade so the outline stays visible (chat/v720.js fin(), chat/v720.css). Cache-bust: v720.css?v=721, v720.js?v=721 in chat/index.html.
+ v720: HALF-CLOUD BACKGROUND + NEW LOOK. Main chat background is now the XMM AI Cloud outline (gray, not filled, only the top half shows, soft faded edges) - chat/v720.css + chat/v720.js. The rainbow cloud from the loading screen now flies into that background (morph). After that everything rises in from the bottom to the top (fast, staggered). Loader is 8 s (was 12 s): to change it edit the 8s values + setTimeout 8000 in chat/index.html AND var D in chat/v720.js. Main UI restyled in v720.css: frosted composer, big gradient greeting, pill suggestions, glass top bar/sidebar, message rise animation.
+diff --git a/chat/account.js b/chat/account.js
+index b75b4f1..8a7692c 100644
+--- a/chat/account.js
++++ b/chat/account.js
+@@ -1,9 +1,9 @@
+ /* XMM AI accounts (Supabase): username + password, chat sync, log out, delete account.
+-   Chats older than 30 days are deleted by the server (and here). There is no off switch. */
++   Chats older than 7 days are deleted by the server (and here). There is no off switch. */
+ (function(){
+ "use strict";
+ var URL_="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
+-var SK="xmm.session",OK="xmm.owner",PK="xmm.pushed",DK="xmm.deleted",MONTH=30*864e5;
++var SK="xmm.session",OK="xmm.owner",PK="xmm.pushed",DK="xmm.deleted",MONTH=7*864e5;
+ var d=document;
+ function get(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.parse(v)}catch(e){return df}}
+ function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+@@ -106,7 +106,7 @@ function modal(html){
+  /* keep app keyboard shortcuts away from these screens */
+  o.addEventListener("keydown",function(e){e.stopPropagation()});
+  d.body.appendChild(o);return o}
+-var TERMS='<small>Chats are deleted automatically after 30 days. A forgotten password cannot be recovered. By continuing you agree to the <a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</small>';
++var TERMS='<small>Chats are deleted automatically after 7 days. A forgotten password cannot be recovered. By continuing you agree to the <a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</small>';
+ var gateEl=null,username="";
+ function screen(kind){
+  if(gateEl)gateEl.remove();
+diff --git a/chat/v678.js b/chat/v678.js
+index 0d67bb4..b9c0797 100644
+--- a/chat/v678.js
++++ b/chat/v678.js
+@@ -158,7 +158,7 @@ var P={
+   (m.length?m.map(function(x,i){return'<div class="x678-mem"><span>'+esc(x)+'</span><button type="button" data-md="'+i+'" aria-label="Delete this memory" title="Delete">✕</button></div>'}).join("")+'<div style="margin-top:12px"><button class="x678-b dg" type="button" data-do="memclear">'+(armed==="memclear"?"Click again to confirm":"Delete all memory")+'</button></div>':'<p class="sub">Nothing saved yet.</p>')},
+  plugins:function(){return'<h3>Plugins</h3><p class="sub">Connect MCP tools so the assistant can use them in chat.</p>'+
+   row("MCP tools","Connect, list or delete servers",'<button class="x678-b pr" type="button" data-do="mcp">Manage tools</button>')},
+- privacy:function(){return'<h3>Privacy</h3><p class="sub">Chats are saved to your account and deleted automatically after 30 days. Memory and settings stay on this device.</p>'+
++ privacy:function(){return'<h3>Privacy</h3><p class="sub">Chats are saved to your account and deleted automatically after 7 days. Memory and settings stay on this device.</p>'+
+   row("Export all chats","Download "+T.chats.length+" chat"+(T.chats.length===1?"":"s")+" as a JSON file",'<button class="x678-b" type="button" data-do="exportall">Export</button>')+
+   row("Delete all chats","This cannot be undone",'<button class="x678-b dg" type="button" data-do="delall">'+(armed==="delall"?"Click again to confirm":"Delete all")+'</button>')+
+   '<div class="x678-lk" style="margin-top:14px"><a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy<span>↗</span></a><a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms of Use<span>↗</span></a></div>'},
+diff --git a/privacy/index.html b/privacy/index.html
+index 826d076..3d0649a 100644
+--- a/privacy/index.html
++++ b/privacy/index.html
+@@ -72,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
+ <header><div class="w"><a href="/"><img src="/icon.svg?v=659" alt="" width="26" height="26">XMM AI</a></div></header><main class="w"><div class="en"><h1>Privacy Policy</h1><p class="up">Last updated: 14 November 2026</p>
+ <p>XMM AI is built to be private and fast. This page explains in plain words what is stored, where it goes, and what you can control.</p>
+ <h2>1. What stays on your device</h2>
+-<ul><li>You need an account (username and password; no email address). Accounts and chat history are stored with our database provider, Supabase (servers in the USA); a copy is cached in your browser while you are logged in.</li><li>Chats are deleted automatically 30 days after they are started. This cannot be turned off.</li><li>Logging out keeps your chats in your account. “Delete account” removes the account and its chats.</li><li>To stop abuse we keep a hashed form of your IP address with your account and sign-in attempts.</li></ul>
++<ul><li>You need an account (username and password; no email address). Accounts and chat history are stored with our database provider, Supabase (servers in the USA); a copy is cached in your browser while you are logged in.</li><li>Chats are deleted automatically 7 days after they are started. This cannot be turned off.</li><li>Logging out keeps your chats in your account. “Delete account” removes the account and its chats.</li><li>To stop abuse we keep a hashed form of your IP address with your account and sign-in attempts.</li></ul>
+ <h2>2. What is sent over the internet</h2>
+ <p>XMM AI needs online services to answer. When you send a message, the text you type (and any image you attach) is sent to our proxy and on to the AI model provider so a reply can be generated. We do not use your messages for advertising.</p>
+ <table><tr><th>Feature</th><th>Service involved</th></tr><tr><td>Chat replies</td><td>Our Cloudflare Worker proxy, forwarding to the AI model provider (Groq)</td></tr><tr><td>Image creation</td><td>Our Cloudflare image Worker; fallback providers such as Pollinations or Hugging Face</td></tr><tr><td>Web search / reading a link</td><td>Search and page-reading services (e.g. You.com, r.jina.ai), only when you use those features</td></tr><tr><td>Hosting</td><td>Cloudflare Pages / Vercel, which may keep standard technical server logs (IP address, time, requested page)</td></tr></table>
+diff --git a/supabase/migrations/002_seven_days.sql b/supabase/migrations/002_seven_days.sql
+new file mode 100644
+index 0000000..f4540d9
+--- /dev/null
++++ b/supabase/migrations/002_seven_days.sql
+@@ -0,0 +1,10 @@
++-- Chats live 7 days. Always on: no user setting can change this.
++drop policy if exists "xmm own chats" on public.xmm_chats;
++create policy "xmm own chats" on public.xmm_chats for all to authenticated
++  using (user_id = (select auth.uid()) and created_at > now() - interval '7 days')
++  with check (user_id = (select auth.uid()) and created_at > now() - interval '7 days' and public.xmm_is_account());
++select cron.unschedule('xmm-chats-30d') where exists (select 1 from cron.job where jobname = 'xmm-chats-30d');
++select cron.schedule('xmm-chats-7d', '*/10 * * * *',
++  $$delete from public.xmm_chats where created_at < now() - interval '7 days'$$);
++-- remove anything already older than 7 days right now
++delete from public.xmm_chats where created_at < now() - interval '7 days';
+diff --git a/terms/index.html b/terms/index.html
+index 463d677..4d3d7fd 100644
+--- a/terms/index.html
++++ b/terms/index.html
+@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
+ <h2>1. The service</h2><p>XMM AI is an AI assistant for chat, image analysis, image creation, writing and coding. It is provided “as is” and may change, be limited or be unavailable at times (for example when free usage limits are reached).</p>
+ <h2>2. AI can be wrong</h2><p>Answers are generated automatically and can be inaccurate, incomplete or out of date. Check important information yourself. Do not rely on XMM AI for medical, legal, financial or safety-critical decisions.</p>
+ <h2>3. Acceptable use</h2><ul><li>No illegal use, and no content that harms, harasses or exploits others, especially minors.</li><li>No malware, attacks or attempts to break, overload or bypass the service or its limits.</li><li>No infringing other people’s rights or privacy.</li></ul>
+-<h2>4. Your content</h2><p>You keep the rights to what you write and create. You are responsible for it and for having the right to use it. Your chats are stored in your account and deleted after 30 days (see the <a href="/privacy">Privacy Policy</a>).</p>
++<h2>4. Your content</h2><p>You keep the rights to what you write and create. You are responsible for it and for having the right to use it. Your chats are stored in your account and deleted after 7 days (see the <a href="/privacy">Privacy Policy</a>).</p>
+ <h2>5. Liability</h2><p>To the extent permitted by law, we are not liable for damage resulting from use of, or inability to use, XMM AI, or from AI-generated content. Mandatory consumer rights remain unaffected.</p>
+ <h2>6. Changes and contact</h2><p>We may update these terms; continued use after a change means you accept it. Contact: <a href="/support">Support</a> · <a href="mailto:support@xmm-ai.com">support@xmm-ai.com</a>.</p></div><div class="de"><h1>Nutzungsbedingungen</h1><p class="up">Stand: 14. November 2026</p>
+ <p>Mit der Nutzung von XMM AI stimmst du diesen Bedingungen zu. Wenn nicht, nutze den Dienst bitte nicht.</p>
+-- 
+2.43.0
+
