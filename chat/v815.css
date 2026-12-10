@@ -65,7 +65,8 @@ html body #x815 .fm input#x815in::placeholder{color:#6d6d6d;opacity:1}
 html body #x815 .sc:focus-visible,html body #x815 .ib:focus-visible,html body #x815 .sd:focus-visible,html body #x815 .cn:focus-visible{outline:2px solid rgba(255,255,255,.7)!important;outline-offset:2px}
 
 /* while this layer is up, the old top bar underneath is hidden so nothing pokes through */
-body.x815on #top{visibility:hidden}
+body.x815on #top,body.x815on #in,body.x815on #hint,body.x815on .sep{visibility:hidden!important}
+body.x815on{overflow:hidden}
 
 @media (max-width:520px){
   #x815{justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}

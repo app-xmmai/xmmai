@@ -99,11 +99,21 @@ function sync(){
  if(on===shown)return;
  shown=on;root.hidden=!on;
  d.body.classList.toggle("x815on",on);
- if(on){draw();try{if(w.matchMedia&&w.matchMedia("(hover:hover) and (pointer:fine)").matches&&!d.body.classList.contains("so"))inp.focus({preventScroll:true})}catch(_){}}
+ if(on){fit();draw();try{if(w.matchMedia&&w.matchMedia("(hover:hover) and (pointer:fine)").matches&&!d.body.classList.contains("so"))inp.focus({preventScroll:true})}catch(_){}}
 }
 
+/* keep the layer exactly on the visible screen (keyboard open = shorter), so the input is never cut */
+function fit(){
+ if(!root)return;var v=w.visualViewport;
+ if(v){root.style.top=Math.max(0,v.offsetTop)+"px";root.style.height=Math.round(v.height)+"px"}
+ else{root.style.top="0px";root.style.height=w.innerHeight+"px"}
+}
 function init(){
- build();sync();
+ build();fit();sync();
+ if(w.visualViewport){w.visualViewport.addEventListener("resize",fit);w.visualViewport.addEventListener("scroll",fit)}
+ w.addEventListener("resize",fit);
+ d.addEventListener("focusin",function(){setTimeout(fit,50);setTimeout(fit,300)});
+ d.addEventListener("focusout",function(){setTimeout(fit,50);setTimeout(fit,300)});
  var log=d.getElementById("log");
  if(log)new MutationObserver(sync).observe(log,{childList:true});
  setInterval(sync,800);
