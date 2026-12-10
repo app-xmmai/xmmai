@@ -68,6 +68,12 @@ html body #x815 .sc:focus-visible,html body #x815 .ib:focus-visible,html body #x
 body.x815on #top{visibility:hidden}
 
 @media (max-width:520px){
+  #x815{justify-content:flex-start;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+  #x815 .st{flex:1 1 auto;min-height:0;width:100%;max-width:none}
+  #x815 .ic{margin-top:auto}
+  #x815 h1{margin-bottom:auto}
+  #x815 .sg{order:2;margin:0 0 12px;max-width:440px}
+  #x815 .fm{order:3;margin:0}
   #x815{padding-left:16px;padding-right:16px}
   #x815 .ic{margin-bottom:20px}
   #x815 .fm{width:100%;max-width:440px}
