@@ -487,7 +487,7 @@ const vo=$("#vo"),vtalk=$("#vtalk"),SR=window.SpeechRecognition||window.webkitSp
 let vsound=ls.get("xmm5.vsound",true),holding=false,rec=null,mr=null,vtext="",vused=false;
 const vs=$("#vsnd");const vsDraw=()=>vs.textContent="Sound: "+(vsound?"on":"off");vsDraw();
 vs.onclick=()=>{vsound=!vsound;ls.set("xmm5.vsound",vsound);vsDraw();if(!vsound&&window.XMM_VOICE)XMM_VOICE.stop()};
-function voiceOn(){if(!auth)return;voiceOpen=true;vused=false;vo.style.display="flex";mas.style.display="none";window.XMM_VOICE&&XMM_VOICE.unlock();ta.blur();M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="Hold the button and talk.";vstat("")}
+function voiceOn(){if(!auth)return;voiceOpen=true;vused=false;vo.style.display="flex";mas.style.display="none";window.XMM_VOICE&&XMM_VOICE.unlock();try{window.XMM_VOICE&&XMM_VOICE.askMic&&XMM_VOICE.askMic().catch(function(e){var n=e&&e.name||"";$("#va").textContent=/NotAllowed|Permission|Security/i.test(n)?"Allow the microphone in your browser settings, then hold to talk.":"No microphone found."})}catch(e){}ta.blur();M2.set("neutral",false);$("#vu").textContent="";$("#va").textContent="Hold the button and talk.";vstat("")}
 function voiceOff(){voiceOpen=false;vstop(true);window.XMM_VOICE&&XMM_VOICE.stop();vo.style.display="none";mas.style.display="";M1.set("neutral",false);if(busy)busy.abort();if(vused&&cur&&chats.includes(cur))openChat(cur.id);ta.focus()}
 $("#vback").onclick=voiceOff;
 const vstat=t=>$("#vst").textContent=t;

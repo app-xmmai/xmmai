@@ -45,10 +45,15 @@ function stop(){job++;window.XMM_SPEAKING=false;try{syn&&syn.cancel()}catch(e){}
 if(syn){try{syn.getVoices();syn.onvoiceschanged=function(){syn.getVoices()}}catch(e){}}
 
 /* ---------- listening ---------- */
-function getMic(){var c={audio:{echoCancellation:true,noiseSuppression:true}};
- if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)return navigator.mediaDevices.getUserMedia(c);
+function getMic(){var md=navigator.mediaDevices,c={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false};
+ if(md&&md.getUserMedia)return md.getUserMedia(c).catch(function(e){if(e&&/Overconstrained|Constraint|TypeError/i.test(e.name||""))return md.getUserMedia({audio:true});throw e});
  var g=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
  if(!g)return null;return new Promise(function(a,b){g.call(navigator,{audio:true},a,b)})}
+/* ask for the microphone right when voice mode opens (inside the tap), so the permission box always shows */
+var micOK=false;
+function askMic(){if(micOK)return Promise.resolve(true);var p=getMic();if(!p)return Promise.reject(new Error("no mic"));
+ try{if(!ctx||ctx.state==="closed")ctx=new AC();if(ctx.resume)ctx.resume()}catch(e){}
+ return p.then(function(s){try{s.getTracks().forEach(function(t){t.stop()})}catch(e){}micOK=true;return true})}
 var ctx=null;
 var canRecord=!!(AC&&((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia));
 /* start(): call from the tap itself. Returns {ready:Promise, stop():Promise<text>, cancel()} */
@@ -70,7 +75,7 @@ function listen(){
    return en.then(function(et){return auto.then(function(at){var f=!!(at&&window.XMM_V675&&XMM_V675.foreign(at,et));window.__xmmForeign=f;return f?at:et})})}
  /* record a short tail after release so the last word is not cut off */
  return{ready:ready,cancel:end,stop:function(){return new Promise(function(r){setTimeout(r,stream?220:0)}).then(finish)}}}
-window.XMM_VOICE={gender:gender,speak:speak,stop:stop,unlock:unlock,listen:listen,canRecord:canRecord};
+window.XMM_VOICE={askMic:askMic,gender:gender,speak:speak,stop:stop,unlock:unlock,listen:listen,canRecord:canRecord};
 ["touchend","mousedown"].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest("#vbtn,#vo"))unlock()},true)});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#vbtn"))unlock()},true);
 })();
