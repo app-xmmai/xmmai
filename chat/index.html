@@ -46,7 +46,7 @@ html body #log>.u>span:first-child,html body .u>span:first-child{display:none!im
 }
 </style><link rel="stylesheet" href="/chat/v667.css?v=674"><link rel="stylesheet" href="/chat/v675.css?v=676"><link rel="stylesheet" href="/chat/v678.css?v=678"><link rel="stylesheet" href="/chat/v682.css?v=682"><link rel="stylesheet" href="/chat/v685.css?v=691"><link rel="stylesheet" href="/chat/v693.css?v=693"><link rel="stylesheet" href="/chat/v695.css?v=695"><link rel="stylesheet" href="/chat/v696.css?v=696"><link rel="stylesheet" href="/chat/voice704.css?v=704"><link rel="stylesheet" href="/chat/polish708.css?v=708"><link rel="stylesheet" href="/chat/ui712.css?v=712"><link rel="stylesheet" href="/chat/voice712.css?v=713"><link rel="stylesheet" href="/chat/voice713.css?v=720"><link rel="stylesheet" href="/chat/model.css?v=721"><link rel="stylesheet" href="/chat/v720.css?v=753"><link rel="stylesheet" href="/chat/v757.css?v=759"><link rel="stylesheet" href="/chat/v760.css?v=760"><link rel="stylesheet" href="/chat/v761.css?v=761"><link rel="stylesheet" href="/chat/v763.css?v=764"><link rel="stylesheet" href="/chat/v765.css?v=766"><link rel="stylesheet" href="/chat/kimi771.css?v=771"><link rel="stylesheet" href="/chat/ui779.css?v=782"><link rel="stylesheet" href="/chat/v781.css?v=782">
 <link rel="stylesheet" href="/chat/v783.css?v=783"><script defer src="/chat/v783.js?v=783"></script><link rel="stylesheet" href="/chat/v785.css?v=800"><script defer src="/chat/v785.js?v=800"></script><link rel="stylesheet" href="/chat/v787.css?v=787"><script defer src="/chat/v787.js?v=787"></script><link rel="stylesheet" href="/chat/v790.css?v=793"><script defer src="/chat/v790.js?v=793"></script><link rel="stylesheet" href="/chat/v795.css?v=795"><script defer src="/chat/v795.js?v=795"></script><link rel="stylesheet" href="/chat/v796.css?v=796"><script defer src="/chat/v796.js?v=830"></script><link rel="stylesheet" href="/chat/v815.css?v=818">
-<link rel="stylesheet" href="/chat/v825.css?v=825"><link rel="stylesheet" href="/chat/v829.css?v=829"><link rel="stylesheet" href="/chat/v830.css?v=830"><link rel="stylesheet" href="/chat/v831.css?v=831"><link rel="stylesheet" href="/chat/v835.css?v=836"><link rel="stylesheet" href="/chat/v840.css?v=843"><link rel="stylesheet" href="/chat/fit.css?v=17"><script>(function(){try{var ua=navigator.userAgent||"",mm=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};if(navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)")||(/iPhone|iPad|iPod/.test(ua)&&!/Safari|CriOS|FxiOS|EdgiOS/.test(ua)))document.documentElement.classList.add("pwa")}catch(e){}})();</script>
+<link rel="stylesheet" href="/chat/v825.css?v=825"><link rel="stylesheet" href="/chat/v829.css?v=829"><link rel="stylesheet" href="/chat/v830.css?v=830"><link rel="stylesheet" href="/chat/v831.css?v=831"><link rel="stylesheet" href="/chat/v835.css?v=836"><link rel="stylesheet" href="/chat/v840.css?v=843"><link rel="stylesheet" href="/chat/fit.css?v=18"><script>(function(){try{var ua=navigator.userAgent||"",mm=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};if(navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)")||(/iPhone|iPad|iPod/.test(ua)&&!/Safari|CriOS|FxiOS|EdgiOS/.test(ua)))document.documentElement.classList.add("pwa")}catch(e){}})();</script>
 <script>(function(){function st(){try{var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)";document.documentElement.appendChild(d);var v=parseFloat(getComputedStyle(d).paddingTop)||0;document.documentElement.removeChild(d);
  var land=window.innerWidth>window.innerHeight;if(land)v=0;
  else if(!v&&navigator.standalone===true){var H=Math.max(screen.width,screen.height);v=H>=956?62:H>=852?(H===932||H===852?54:47):H>=812?(H===896?44:H===926?47:H===844?47:44):20}
@@ -72,5 +72,46 @@ function f(){st();try{var h=(window.visualViewport&&window.visualViewport.height
 <script src="/chat/imgrace.js?v=600"></script><script src="/chat/donate.js?v=698"></script>
 <script src="/chat/native.js?v=600"></script><script src="/chat/v667.js?v=674"></script><script src="/chat/theme.js?v=682"></script><script src="/chat/speech.js?v=835"></script><script src="/chat/msg.js?v=675"></script><script src="/chat/v675.js?v=676"></script><script src="/chat/v678.js?v=771"></script><script src="/chat/v685.js?v=782"></script><script src="/chat/v695.js?v=695"></script>
 <script src="/chat/model.js?v=782"></script><script src="/chat/v720.js?v=753"></script><script src="/chat/v757.js?v=759"></script><script src="/chat/v760.js?v=782"></script><script src="/chat/v761.js?v=763"></script><script src="/chat/ui779.js?v=782"></script><script src="/chat/v781.js?v=782"></script><script src="/chat/v815.js?v=818"></script>
-<script defer src="/chat/v825.js?v=825"></script><script defer src="/chat/v829.js?v=843"></script></body>
+<script defer src="/chat/v825.js?v=825"></script><script defer src="/chat/v829.js?v=843"></script><script>
+/* voice exit: swipe/pull up on #clVoice or #vo closes voice mode; keep X button working */
+(function(){
+  function exitVoice(){
+    try{ if(window.XMM_CLONE && typeof XMM_CLONE.closeVoice==="function"){ XMM_CLONE.closeVoice(); return; } }catch(e){}
+    try{ var x=document.getElementById("cvX"); if(x){ x.click(); return; } }catch(e){}
+    try{
+      var v=document.getElementById("clVoice");
+      if(v){ v.classList.remove("on"); v.style.opacity="0"; v.style.visibility="hidden"; v.style.pointerEvents="none"; }
+    }catch(e){}
+    try{
+      var vo=document.getElementById("vo");
+      if(vo){ vo.classList.remove("on"); vo.style.display="none"; }
+      var vb=document.getElementById("vback"); if(vb) vb.click();
+    }catch(e){}
+  }
+  var sy=0,sx=0,track=false;
+  function onStart(e){
+    var t=e.touches?e.touches[0]:e;
+    var el=e.target;
+    var root=el.closest && (el.closest("#clVoice")||el.closest("#vo"));
+    if(!root) return;
+    // don't steal from buttons except we still allow swipe on empty area
+    sy=t.clientY; sx=t.clientX; track=true;
+  }
+  function onEnd(e){
+    if(!track) return; track=false;
+    var t=e.changedTouches?e.changedTouches[0]:e;
+    var dy=sy - t.clientY; // positive = finger moved up
+    var dx=Math.abs(t.clientX - sx);
+    if(dy>70 && dy>dx*1.2) exitVoice();
+  }
+  document.addEventListener("touchstart", onStart, {passive:true});
+  document.addEventListener("touchend", onEnd, {passive:true});
+  // also wire X if present later
+  document.addEventListener("click", function(e){
+    var b=e.target.closest && e.target.closest("#cvX, #vback, .cl-vx");
+    if(b) exitVoice();
+  }, true);
+})();
+</script>
+</body>
 </html>
