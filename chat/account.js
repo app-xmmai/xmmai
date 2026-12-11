@@ -191,7 +191,13 @@ function screen(kind,note){
  setTimeout(function(){(form.user.value?form.pw:form.user).focus()},80);
  function busy(on,b){[btn,gh,gg].forEach(function(x){if(x){x.disabled=on;x.classList.remove("xk-ld")}});if(on&&b)b.classList.add("xk-ld")}
  function agreed(){if(ag.checked)return true;agl.classList.add("bad");er.textContent="Please agree to the Terms of Service and Privacy Policy.";return false}
- function oa(b,prov){if(!b)return;b.onclick=function(){if(!agreed())return;busy(true,b);location.href=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/chat/")}}
+ function oa(b,prov){if(!b)return;b.onclick=function(){if(!agreed())return;busy(true,b);oGot=false;
+  var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/chat/");
+  var w=oauthPopup(u);if(!w){location.href=u;return}
+  oauthListen();er.textContent="";
+  /* popup closed or abandoned: let the buttons work again */
+  var back=function(){setTimeout(function(){if(!oGot){window.removeEventListener("focus",back);busy(false)}},1500)};
+  window.addEventListener("focus",back)}}
  oa(gh,"github");oa(gg,"google");
  if(sw)sw.onclick=function(){username=form.user.value.trim().toLowerCase();screen(su?"login":"signup")};
  if(bk)bk.onclick=function(){pend=null;screen("login")};
@@ -211,6 +217,26 @@ function screen(kind,note){
 function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 /* "Continue with GitHub" comes back to /chat/ with the session in the URL hash */
+/* v837: Google / GitHub open in a popup window. The popup comes back to /chat/ with the session in its hash,
+   hands it to this window over a same-origin channel and closes itself. No popup allowed -> normal redirect. */
+var oGot=false,oc=null;
+function oauthPopup(u){
+ var W=480,H=660,sc=window.screen||{},x=Math.max(0,Math.round(((sc.width||W)-W)/2)),y=Math.max(0,Math.round(((sc.height||H)-H)/2)),w=null;
+ try{w=window.open(u,"xmm-oauth","popup=yes,width="+W+",height="+H+",left="+x+",top="+y)}catch(e){}
+ if(!w)return null;try{w.focus()}catch(e){}return w}
+function oauthListen(){
+ if(oc||!window.BroadcastChannel)return;
+ oc=new BroadcastChannel("xmm-oauth");
+ oc.onmessage=function(e){var m=e.data;if(!m||!m.xo||S||oGot)return;
+  oGot=true;try{oc.postMessage({xoAck:1})}catch(x){}
+  if(m.t)finishOauth(m);else screen("login",m.error||"Sign-in failed. Please try again.")}}
+function oauthHandoff(ret){
+ var c=new BroadcastChannel("xmm-oauth"),ok=false;
+ wait("Signing you in…");
+ c.onmessage=function(e){if(e.data&&e.data.xoAck){ok=true;try{window.close()}catch(x){}wait("Signed in. You can close this window.")}};
+ c.postMessage({xo:1,t:ret.t,r:ret.r,e:ret.e,error:ret.error});
+ /* nobody answered (popup became its own window, e.g. an installed app): finish here instead */
+ setTimeout(function(){if(ok)return;c.close();window.name="";if(ret.t)finishOauth(ret);else screen("login",ret.error)},800)}
 function oauthReturn(){
  var h=location.hash;if(h.indexOf("access_token=")<0&&h.indexOf("error_description=")<0)return null;
  var q=new URLSearchParams(h.slice(1));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -231,6 +257,7 @@ async function signedIn(s){
 
 function start(){
  var ret=oauthReturn();
+ if(ret&&!S&&window.name==="xmm-oauth"&&window.BroadcastChannel){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
  if(!S){screen("login");return}
  sync(true).catch(quiet);
