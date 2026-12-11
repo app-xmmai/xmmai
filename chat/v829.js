@@ -25,8 +25,7 @@ var I={
 function welcome(){
  var f=d.querySelector("#xl.xc .xk-form");if(!f||f.querySelector(".x827w"))return;
  var b=el("div","x827w",'<img src="/chat/icon-512.png?v=832" alt=""><h1>Welcome to<br>XMM AI</h1>'+
-  '<b>Official Free App</b><p>Experience the latest XMM AI models with cross-device history sync.</p>'+
-  '<b>XMM AI can make mistakes</b><p>Content is AI-generated. For professional fields like medicine, law, and finance, it does not represent expert advice. Please use discretion.</p>');
+  '');
  f.insertBefore(b,f.firstChild)}
 function social(){
  var hb=d.querySelector("#xl.xc .xk-hb"),gg=d.querySelector("#xl.xc .xk-gg");if(!hb||!gg)return;
