@@ -80,3 +80,26 @@ html.pwa body #vo{top:var(--xtop)!important;bottom:0!important;height:auto!impor
     box-sizing:border-box!important;
   }
 }
+
+/* #clTop pill row: restore safe-area top so sidebar+newchat aligns with the other top button (never under status bar) */
+html body #clTop#clTop,
+html body #shell-chat #clTop{
+  top:0!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important;
+  padding-left:max(12px, env(safe-area-inset-left,0px))!important;
+  padding-right:max(12px, env(safe-area-inset-right,0px))!important;
+  padding-bottom:0!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+}
+/* PWA: shell already shifted by --xtop, so only a small equal gap; both left pill and right button share it */
+html.pwa body #clTop#clTop,
+html.pwa body #shell-chat #clTop{
+  padding-top:12px!important;
+}
+@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){
+  html body #clTop#clTop,
+  html body #shell-chat #clTop{
+    padding-top:12px!important;
+  }
+}
