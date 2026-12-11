@@ -48,26 +48,65 @@ html body.x827on #x825p{
   padding-top:0!important;
   left:max(14px, env(safe-area-inset-left,0px))!important;
 }
-/* keep the two buttons inside the pill equal height – no redesign */
+/* pill: nothing pops out – clip + equal buttons fully inside */
+html body #x825p,
+html body.x825on #x825p,
+html body.x827on #x825p{
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  padding:0 3px!important;
+  border-radius:999px!important;
+  align-items:center!important;
+}
 html body #x825p .gp,
 html body.x827on #x825p .gp{
   display:flex!important;
   align-items:center!important;
-  height:46px!important;
+  justify-content:center!important;
+  height:40px!important;
+  max-height:40px!important;
+  overflow:hidden!important;
   box-sizing:border-box!important;
+  padding:0!important;
+  margin:0!important;
+  gap:0!important;
+  border-radius:999px!important;
 }
 html body #x825p .gp > *,
+html body #x825p .gp > button,
 html body #x825p #x839n,
 html body.x827on #x825p > .gp > *{
   height:40px!important;
   min-height:40px!important;
-  width:42px!important;
-  min-width:42px!important;
+  max-height:40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
   display:inline-flex!important;
   align-items:center!important;
   justify-content:center!important;
   box-sizing:border-box!important;
   margin:0!important;
+  padding:0!important;
   top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
   transform:none!important;
+  overflow:hidden!important;
+  border-radius:999px!important;
+  flex:none!important;
+}
+html body #x825p .gp > * svg,
+html body #x825p .gp > button svg,
+html body #x825p svg{
+  width:20px!important;
+  height:20px!important;
+  max-width:20px!important;
+  max-height:20px!important;
+  display:block!important;
+  flex:none!important;
 }
