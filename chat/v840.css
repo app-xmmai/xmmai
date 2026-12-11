@@ -10,3 +10,15 @@ html:root:root:root:root body #clTop #clPill #clMore{width:40px!important;height
 html[data-theme=light] body #clTop #clPair,html[data-theme=light] body #clTop #clPill{background:#e6e6ea!important;border-color:#c9c9d0!important}
 html[data-theme=light] body #clTop button{color:#111!important}
 html[data-theme=light] body #clTop #clPair #clMenu:active,html[data-theme=light] body #clTop #clPair #clNew:active{background:rgba(0,0,0,.08)!important}
+
+/* v843: login = popup card with a solid background, phone and PC */
+html body #xl.xc{background:rgba(0,0,0,.62)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;padding:14px!important;align-items:center!important;overflow:auto}
+html body #xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;margin:auto!important;background:#18181b!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:24px!important;box-shadow:0 24px 80px rgba(0,0,0,.65)!important}
+html body #xl.xc .xk-form{padding:30px 24px 22px!important}
+html body #xl.xc .x827w img{margin-bottom:18px}
+html body #xl.xc .x827w h1{font-size:28px;margin-bottom:20px}
+/* v843: sidebar + new chat = one pill (the top bar that is really on screen) */
+html body.x827on #x825p{height:46px;box-sizing:border-box;gap:0!important;padding:0 3px!important;border-radius:999px;background:#2a2a2d;border:1px solid rgba(255,255,255,.22)}
+html body.x827on #x825p>.gp{width:42px!important;min-width:42px;height:40px!important;padding:0!important;background:none!important}
+html body.x827on #x825p#x825p .gp>*:first-child,html body.x827on #x825p#x825p>#x839n{display:inline-flex!important;align-items:center;justify-content:center;width:42px!important;min-width:42px;height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:#f1f1f3!important}
+html body.x827on #x839n svg{width:22px;height:22px}
