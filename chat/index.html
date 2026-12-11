@@ -1,269 +1,76 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#050505">
-<title>XMM AI</title><link rel="icon" href="/icon-flat.svg">
-<style>
-:root{
-  --bg:#050505;--card:#141414;--line:#2a2a2a;--in:#1f1f1f;--tx:#fff;--mu:#8d8d8d;--ac:#5b6cff;
-  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
-  --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
-  --hdr-pad:10px;--btn-h:42px;--bar-pad:8px;
-  color-scheme:dark;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--tx);
-  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  position:fixed;inset:0;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-/* Force full bleed – kill black bars on iPhone 8 / SE / older */
-#app{
-  position:fixed;inset:0;width:100%;height:100%;
-  height:100dvh;height:-webkit-fill-available;
-  display:flex;flex-direction:column;max-width:820px;margin:0 auto;
-  background:var(--bg);overflow:hidden;
-}
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  flex-shrink:0;
-  padding:calc(var(--hdr-pad) + var(--sat)) 14px var(--hdr-pad);
-  min-height:calc(var(--btn-h) + var(--hdr-pad)*2 + var(--sat));
-}
-.pill{display:flex;border:1px solid var(--line);background:var(--card);border-radius:999px;overflow:hidden;height:var(--btn-h)}
-.pill button{width:46px;height:var(--btn-h);display:grid;place-items:center;flex-shrink:0}
-.pill button+button{border-left:1px solid var(--line)}
-.pill button:active,.round:active{background:#222}
-.round{width:var(--btn-h);height:var(--btn-h);border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.login-btn{padding:0 18px;height:var(--btn-h);border-radius:999px;background:#fff;color:#000;font-weight:600;display:grid;place-items:center}
-#msgs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 16px;min-height:0}
-.hero{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mu)}
-.hero img{width:56px;height:56px;border-radius:14px;margin-bottom:14px}.hero h2{color:var(--tx);margin:0;font-size:26px}
-.m{margin:14px 0;white-space:pre-wrap;word-wrap:break-word}
-.m.u{background:var(--in);padding:10px 14px;border-radius:18px;margin-left:auto;width:fit-content;max-width:85%}
-.m pre{background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;white-space:pre}
-.m code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
-form.bar{
-  display:flex;gap:8px;align-items:flex-end;flex-shrink:0;
-  padding:var(--bar-pad) 14px calc(var(--bar-pad) + 4px + var(--sab));
-  background:var(--bg);
-}
-form.bar textarea{flex:1;resize:none;max-height:140px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 16px;color:var(--tx);font:inherit;outline:0;min-height:46px}
-form.bar .send{width:46px;height:46px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;flex-shrink:0}
-#side{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);background:var(--card);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .2s;z-index:20;display:flex;flex-direction:column;padding:calc(14px + var(--sat)) 12px calc(14px + var(--sab))}
-#side.on{transform:none}
-#veil{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
-#veil.on{opacity:1;pointer-events:auto}
-#list{flex:1;overflow:auto;margin:10px 0}
-.it{display:flex;align-items:center;border-radius:12px}.it:hover,.it.cur{background:#222}
-.it button.t{flex:1;text-align:left;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.it button.x{padding:8px 10px;color:var(--mu)}
-.who{color:var(--mu);font-size:14px;padding:6px 8px}
-#dlg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#000a;padding:16px}
-#dlg.on{display:flex;animation:fade .12s ease-out}
-.card{width:min(400px,100%);max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;animation:pop .16s cubic-bezier(.2,1.2,.4,1)}
-@keyframes pop{from{transform:scale(.92);opacity:0}}@keyframes fade{from{opacity:0}}
-.card h1{font-size:28px;line-height:1.1;margin:0 0 4px}.card p{color:var(--mu);margin:0 0 16px}
-.card input{width:100%;height:50px;margin-bottom:10px;background:var(--in);border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--tx);font:inherit;outline:0}
-.card input:focus{border-color:#555}
-.main{width:100%;height:50px;border-radius:14px;background:var(--ac);color:#fff;font-weight:600}
-.main:disabled,.oa:disabled{opacity:.5}
-.or{text-align:center;color:var(--mu);margin:12px 0;font-size:14px}
-.row{display:flex;gap:10px}.oa{flex:1;height:48px;border-radius:14px;background:var(--in);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
-.oa svg{width:18px;height:18px;fill:currentColor;stroke:none}
-.er{color:#ff6b6b;min-height:20px;font-size:14px;margin:8px 0 0}
-.sm{color:var(--mu);font-size:13px;text-align:center;margin:14px 0 0}.sm a,.sw{color:#fff;text-decoration:none;font-weight:600}
-.x2{float:right;color:var(--mu);font-size:22px;line-height:1;padding:0 4px}
+<script src="/chat/load778.js?v=778"></script><title>xllm</title>
+<script src="/chat/rules.js?v=712"></script><script src="/chat/pwa622.js?v=697"></script><script src="/chat/forceinstall.js?v=756"></script>
+<meta name="description" content="xllm by XMM AI — free AI in your terminal.">
+<meta name="theme-color" content="#101010">
+<meta name="application-name" content="xllm"><meta name="apple-mobile-web-app-title" content="xllm"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/chat/manifest.webmanifest?v=771">
+<link rel="icon" href="/chat/favicon.ico?v=832">
+<link rel="apple-touch-icon" href="/chat/pwa-180.png?v=832">
+<link rel="stylesheet" href="/chat/term.css?v=703">
+<link rel="stylesheet" href="/chat/mix.css?v=600"><link rel="stylesheet" href="/chat/codex.css?v=600">
 
-/* ===== OPTIMIZING OVERLAY (forced 12s, no skip) ===== */
-#opt{
-  position:fixed;inset:0;z-index:9999;background:#050505;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  color:#fff;text-align:center;padding:24px;
-  transition:opacity .4s ease;
+<link rel="stylesheet" href="/chat/ui617.css?v=622"><link rel="stylesheet" href="/chat/ext618.css?v=624"><link rel="stylesheet" href="/chat/season.css?v=622"><link rel="stylesheet" href="/chat/dots660.css?v=667"><link rel="stylesheet" href="/chat/device660.css?v=667"><link rel="stylesheet" href="/chat/voice660.css?v=667"><link rel="stylesheet" href="/chat/fix663.css?v=667"><link rel="stylesheet" href="/chat/glass664.css?v=667"><link rel="stylesheet" href="/chat/clean666.css?v=667"><script src="/chat/device660.js?v=667"></script>
+<style id="x666">/* v666: neutral black/white glass (no purple/orange/blue tints) + hard fixes for composer, bubbles, top bar */
+:root{--ac:#fff;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.15);--glb:rgba(255,255,255,.18)}
+#dots660{background:#0b0b0d!important;opacity:1!important}
+html{background:#0b0b0d!important}
+/* send / new chat: neutral glass, no orange gradient */
+html body #go,html body #snew{background:rgba(255,255,255,.92)!important;color:#0b0b0d!important;border:1px solid rgba(255,255,255,.5)!important;box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(0,0,0,.35)!important}
+html body #thk.on{background:rgba(255,255,255,.2)!important;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
+html body #in:focus-within{border-color:rgba(255,255,255,.38)!important;background:rgba(255,255,255,.1)!important;box-shadow:var(--gl-hi),var(--gl-sh)!important}
+html body :is(input,select,textarea):not(#ta):focus{border-color:rgba(255,255,255,.45)!important;box-shadow:0 0 0 4px rgba(255,255,255,.1)!important}
+html body :is(button,[role=button],a,.si,input,textarea,select):focus-visible{outline:2px solid rgba(255,255,255,.6)!important}
+html body .a>.dot{color:rgba(255,255,255,.7)!important}
+html body .body code,html body .home .cards code{color:#f5f5f7!important;background:rgba(255,255,255,.1)!important}
+html body .body a{color:#cfd3da}
+/* chat input: one pill, no inner box in ANY state */
+html body #in textarea,html body #in #ta,html body #in #ta:hover,html body #in #ta:focus,html body #in #ta:active,html body #in #ta:focus-visible{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:0 6px!important;min-height:0!important;-webkit-appearance:none;appearance:none}
+/* your message: neutral glass bubble, never wraps letter by letter */
+html body #log>.u,html body #log .u{display:block!important;width:max-content!important;min-width:44px;max-width:min(86%,640px)!important;margin:0 0 16px auto!important;padding:10px 16px!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:22px 22px 8px 22px!important;box-sizing:border-box}
+html body #log>.u>div,html body #log .u>div{max-width:none!important;width:auto!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;white-space:pre-wrap!important;word-break:normal!important;overflow-wrap:anywhere;color:#fff}
+html body #log>.u>span:first-child,html body .u>span:first-child{display:none!important}
+/* desktop, sidebar collapsed: no wide empty bar, just two floating buttons */
+@media(min-width:900px){html body.sc #top{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:absolute!important;left:0;right:0;top:0;margin:14px 16px 0!important;pointer-events:none}html body.sc #top *{pointer-events:auto}}
+@media(prefers-color-scheme:light){
+ #dots660{background:#f2f2f4!important;filter:invert(1);opacity:.4!important}html{background:#f2f2f4!important}
+ html body #go,html body #snew{background:#111!important;color:#fff!important}
+ html body #log>.u,html body #log .u{background:rgba(0,0,0,.07)!important;border-color:rgba(0,0,0,.1)!important}
+ html body #log .u>div{color:#111}
+ html body .a>.dot{color:rgba(0,0,0,.55)!important}
+ html body .body code{color:#111!important;background:rgba(0,0,0,.07)!important}
 }
-#opt.hide{opacity:0;pointer-events:none}
-#opt .logo{width:72px;height:72px;border-radius:18px;margin-bottom:28px;background:#111;display:grid;place-items:center}
-#opt .logo img{width:48px;height:48px}
-#opt h2{font-size:20px;font-weight:600;margin:0 0 8px;letter-spacing:-.02em}
-#opt p{color:#8d8d8d;font-size:14px;margin:0 0 28px;max-width:280px;line-height:1.45}
-#opt .bar{width:min(260px,80vw);height:4px;background:#1a1a1a;border-radius:99px;overflow:hidden}
-#opt .fill{height:100%;width:0%;background:linear-gradient(90deg,#5b6cff,#8b9aff);border-radius:99px;transition:width .15s linear}
-#opt .pct{margin-top:14px;font-size:13px;color:#666;font-variant-numeric:tabular-nums}
-#opt .steps{margin-top:22px;font-size:12px;color:#555;min-height:18px}
-</style></head><body>
-<!-- forced optimizing screen – runs once per device fingerprint -->
-<div id="opt">
-  <div class="logo"><img src="/icon-flat.svg" alt=""></div>
-  <h2>Optimizing the app for your device</h2>
-  <p>Measuring exact screen size and repositioning controls so everything fits perfectly.</p>
-  <div class="bar"><div class="fill" id="optFill"></div></div>
-  <div class="pct" id="optPct">0%</div>
-  <div class="steps" id="optStep">Detecting screen…</div>
+</style><link rel="stylesheet" href="/chat/v667.css?v=674"><link rel="stylesheet" href="/chat/v675.css?v=676"><link rel="stylesheet" href="/chat/v678.css?v=678"><link rel="stylesheet" href="/chat/v682.css?v=682"><link rel="stylesheet" href="/chat/v685.css?v=691"><link rel="stylesheet" href="/chat/v693.css?v=693"><link rel="stylesheet" href="/chat/v695.css?v=695"><link rel="stylesheet" href="/chat/v696.css?v=696"><link rel="stylesheet" href="/chat/voice704.css?v=704"><link rel="stylesheet" href="/chat/polish708.css?v=708"><link rel="stylesheet" href="/chat/ui712.css?v=712"><link rel="stylesheet" href="/chat/voice712.css?v=713"><link rel="stylesheet" href="/chat/voice713.css?v=720"><link rel="stylesheet" href="/chat/model.css?v=721"><link rel="stylesheet" href="/chat/v720.css?v=753"><link rel="stylesheet" href="/chat/v757.css?v=759"><link rel="stylesheet" href="/chat/v760.css?v=760"><link rel="stylesheet" href="/chat/v761.css?v=761"><link rel="stylesheet" href="/chat/v763.css?v=764"><link rel="stylesheet" href="/chat/v765.css?v=766"><link rel="stylesheet" href="/chat/kimi771.css?v=771"><link rel="stylesheet" href="/chat/ui779.css?v=782"><link rel="stylesheet" href="/chat/v781.css?v=782">
+<link rel="stylesheet" href="/chat/v783.css?v=783"><script defer src="/chat/v783.js?v=783"></script><link rel="stylesheet" href="/chat/v785.css?v=800"><script defer src="/chat/v785.js?v=800"></script><link rel="stylesheet" href="/chat/v787.css?v=787"><script defer src="/chat/v787.js?v=787"></script><link rel="stylesheet" href="/chat/v790.css?v=793"><script defer src="/chat/v790.js?v=793"></script><link rel="stylesheet" href="/chat/v795.css?v=795"><script defer src="/chat/v795.js?v=795"></script><link rel="stylesheet" href="/chat/v796.css?v=796"><script defer src="/chat/v796.js?v=830"></script><link rel="stylesheet" href="/chat/v815.css?v=818">
+<link rel="stylesheet" href="/chat/v825.css?v=825"><link rel="stylesheet" href="/chat/v829.css?v=829"><link rel="stylesheet" href="/chat/v830.css?v=830"><link rel="stylesheet" href="/chat/v831.css?v=831"><link rel="stylesheet" href="/chat/v835.css?v=836"><link rel="stylesheet" href="/chat/v840.css?v=843"><link rel="stylesheet" href="/chat/fit.css?v=10"><script>(function(){try{var ua=navigator.userAgent||"",mm=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};if(navigator.standalone===true||mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)")||(/iPhone|iPad|iPod/.test(ua)&&!/Safari|CriOS|FxiOS|EdgiOS/.test(ua)))document.documentElement.classList.add("pwa")}catch(e){}})();</script>
+<script>(function(){function st(){try{var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)";document.documentElement.appendChild(d);var v=parseFloat(getComputedStyle(d).paddingTop)||0;document.documentElement.removeChild(d);
+ var land=window.innerWidth>window.innerHeight;if(land)v=0;
+ else if(!v&&navigator.standalone===true){var H=Math.max(screen.width,screen.height);v=H>=956?62:H>=852?(H===932||H===852?54:47):H>=812?(H===896?44:H===926?47:H===844?47:44):20}
+ document.documentElement.style.setProperty("--sat",v+"px")}catch(e){}}
+function f(){st();try{var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight||document.documentElement.clientHeight;if(navigator.standalone===true){var sw=screen.width,sh=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(sw,sh):Math.max(sw,sh);if(full>h&&full-h<120)h=full}document.documentElement.style.setProperty("--app-h",Math.round(h)+"px")}catch(e){}}f();window.addEventListener("resize",f);window.addEventListener("orientationchange",function(){setTimeout(f,150)});window.addEventListener("pageshow",f);if(window.visualViewport){window.visualViewport.addEventListener("resize",f)}setTimeout(f,300)})()</script>
+</head>
+<body class="gm757">
+
+<div id="win">
+  <div id="top"><button id="sbtn" type="button" aria-label="Open sidebar" title="Open sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="tt">xllm</span><button id="nbtn" type="button" aria-label="New chat" title="New chat"><span class="pl">+</span><span class="nt"> New chat</span></button></div>
+  <div id="log" aria-live="polite"></div>
+ <div class="sep"></div>
+ <div id="in"><div id="menu"></div><button id="plus" aria-label="Upload a file" title="Upload a file">+</button><div id="mas" class="mas" aria-hidden="true" hidden></div><span class="p">&gt;</span><textarea id="ta" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ask"></textarea><button id="go" aria-label="Send" title="Send">↑</button><input id="fi" type="file" multiple hidden accept=".txt,.md,.json,.csv,.js,.ts,.jsx,.tsx,.py,.html,.css,.java,.c,.cpp,.h,.go,.rs,.php,.rb,.sh,.sql,.xml,.yml,.yaml,.log,.ini,.toml,image/*"></div>
+ <div id="hint"><span>/ for commands · Esc to stop</span><span class="h2">/voice · /image</span></div>
 </div>
+<div id="sbk"></div><aside id="side" aria-label="Your chats"><div class="sh"><b>xllm</b><button id="sx" type="button" aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div><div id="stabs" role="tablist"><button type="button" role="tab" data-tab="chat" class="on">Chat</button><button type="button" role="tab" data-tab="code">&lt;/&gt; Code</button></div><button id="snew" type="button">+ New chat</button><div id="scode"><button type="button" data-c="/fix">Fix bugs</button><button type="button" data-c="/explain">Explain</button><button type="button" data-c="/review">Review</button><button type="button" data-c="/tests">Write tests</button><button type="button" data-c="/refactor">Refactor</button><button type="button" data-c="/optimize">Optimize</button><button type="button" data-c="/docs">Add docs</button><button type="button" data-c="/convert">Convert</button><button type="button" data-c="/files">Files</button><button type="button" data-c="/zip">Get .zip</button></div><div id="sl"></div></aside>
+<div id="vo"><button id="vback">← Back to chat</button><button id="vsnd">Sound: off</button><div id="vm" class="mas"></div><div id="vcap"><div id="vu"></div><div id="va"></div></div><button id="vtalk">Hold to talk</button><div id="vst">Or hold the Space key</div></div>
+<canvas id="cf"></canvas>
 
-<div id="app" style="visibility:hidden">
- <header>
-  <div class="pill">
-   <button id="bSide" aria-label="Open sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
-   <button id="bNew" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  </div>
-  <div id="right"></div>
- </header>
- <div id="msgs"></div>
- <form class="bar" id="f"><textarea id="ta" rows="1" placeholder="Message XMM AI"></textarea><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
-</div>
-<div id="veil"></div>
-<aside id="side"><div class="who" id="who"></div><div id="list"></div><button class="main" id="bOut" style="background:#222">Log out</button></aside>
-<div id="dlg"><div class="card" id="card"></div></div>
-<script>
-(function(){"use strict";
-var SB="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",
-PROXY="https://xmmai.xbm-bayat.workers.dev",MODEL="openai/gpt-oss-120b",$=function(i){return document.getElementById(i)};
-function get(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
-function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var S=get("xmm.session",null),chats=get("xmm839.chats",[]),cur=null,busy=false;
-
-/* ========== OPTIMIZER (always 12s on first run / after clear, or when screen changed) ========== */
-(function optimize(){
-  var opt=$("opt"),fill=$("optFill"),pct=$("optPct"),step=$("optStep");
-  var w=window.innerWidth,h=window.innerHeight;
-  var dpr=window.devicePixelRatio||1;
-  var sat=0,sab=0;
-  try{
-    var t=getComputedStyle(document.documentElement);
-    sat=parseFloat(t.getPropertyValue("--sat"))||0;
-    sab=parseFloat(t.getPropertyValue("--sab"))||0;
-  }catch(e){}
-  // also read real env values via temporary probe
-  var probe=document.createElement("div");
-  probe.style.cssText="position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none";
-  document.body.appendChild(probe);
-  var realSat=probe.offsetTop?0:parseFloat(getComputedStyle(probe).paddingTop)||0;
-  var realSab=parseFloat(getComputedStyle(probe).paddingBottom)||0;
-  document.body.removeChild(probe);
-  if(realSat>sat)sat=realSat;if(realSab>sab)sab=realSab;
-
-  var key="xmm.opt.v844."+Math.round(w)+"x"+Math.round(h)+"@"+dpr.toFixed(2);
-  var already=get(key,false);
-  // force full 12s every time for this version request (user asked no skip, 12 seconds)
-  var FORCE=true;
-  var duration=12000;
-  var start=performance.now();
-  var phases=[
-    {t:0,   msg:"Detecting screen…"},
-    {t:1500,msg:"Reading safe-area insets…"},
-    {t:3200,msg:"Measuring exact viewport "+w+"×"+h+"…"},
-    {t:4800,msg:"Calculating button positions…"},
-    {t:6500,msg:"Aligning header & input bar…"},
-    {t:8200,msg:"Removing black bars / forcing full bleed…"},
-    {t:9800,msg:"Final layout pass…"},
-    {t:11500,msg:"Ready"}
-  ];
-  var phaseIdx=0;
-
-  function applyLayout(){
-    // force CSS vars so every button shares the same vertical rhythm
-    var root=document.documentElement;
-    root.style.setProperty("--sat",sat+"px");
-    root.style.setProperty("--sab",sab+"px");
-    // iPhone 8 / SE class devices (small height, no notch) get tighter but still even padding
-    var isSmall=h<700;
-    var hdrPad=isSmall?8:10;
-    var btnH=isSmall?40:42;
-    root.style.setProperty("--hdr-pad",hdrPad+"px");
-    root.style.setProperty("--btn-h",btnH+"px");
-    root.style.setProperty("--bar-pad",isSmall?6:8+"px");
-    // lock #app to real measured size so no black bar appears above/below
-    var app=$("app");
-    app.style.width=w+"px";
-    app.style.height=h+"px";
-    app.style.maxHeight=h+"px";
-    // ensure both header buttons and login share identical height
-    var pills=document.querySelectorAll(".pill button,.round,.login-btn");
-    for(var i=0;i<pills.length;i++){pills[i].style.height=btnH+"px";pills[i].style.minHeight=btnH+"px"}
-  }
-
-  function tick(now){
-    var elapsed=now-start;
-    var p=Math.min(1,elapsed/duration);
-    fill.style.width=(p*100).toFixed(1)+"%";
-    pct.textContent=Math.round(p*100)+"%";
-    while(phaseIdx<phases.length-1 && elapsed>=phases[phaseIdx+1].t)phaseIdx++;
-    step.textContent=phases[phaseIdx].msg;
-    if(elapsed<duration){
-      requestAnimationFrame(tick);
-    }else{
-      applyLayout();
-      put(key,true);
-      opt.classList.add("hide");
-      $("app").style.visibility="visible";
-      setTimeout(function(){opt.style.display="none"},450);
-      // continue normal app boot
-      head();render();
-      if(!S)setTimeout(function(){openDlg("login")},300);
-    }
-  }
-  // start immediately
-  applyLayout(); // pre-apply so when it appears it is already correct
-  requestAnimationFrame(tick);
-})();
-
-/* ---------- auth / UI (unchanged logic, minor height safety) ---------- */
-function head(){var r=$("right");
- if(S){r.innerHTML='<button class="round" id="bMore" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>';
-  $("bMore").onclick=function(){side(true)};$("who").textContent=S.email||S.user_metadata&&S.user_metadata.full_name||"Signed in"}
- else{r.innerHTML='<button class="login-btn" id="bLogin">Log in</button>';$("bLogin").onclick=function(){openDlg("login")}}
-}
-function side(on){$("side").classList.toggle("on",!!on);$("veil").classList.toggle("on",!!on);if(on)list()}
-$("veil").onclick=function(){side(false)};$("bSide").onclick=function(){side(true)};
-$("bOut").onclick=function(){S=null;put("xmm.session",null);side(false);head()};
-function list(){var el=$("list");el.innerHTML=chats.map(function(c){return'<div class="it'+(cur&&cur.id===c.id?" cur":"")+'"><button class="t" data-o="'+c.id+'">'+esc(c.title||"Chat")+'</button><button class="x" data-d="'+c.id+'">×</button></div>'}).join("")||'<div class="who">No chats yet</div>';
- el.onclick=function(e){var o=e.target.getAttribute("data-o"),d=e.target.getAttribute("data-d");
-  if(o){cur=chats.filter(function(c){return c.id===o})[0];render();side(false)}
-  if(d){chats=chats.filter(function(c){return c.id!==d});if(cur&&cur.id===d)cur=null;save();render();list()}};
-}
-function save(){put("xmm839.chats",chats.slice(0,100))}
-
-function openDlg(mode){
- var c=$("card");$("dlg").classList.add("on");
- if(mode==="login"){c.innerHTML='<button class="x2" id="xDlg">×</button><h1>Log in</h1><p>Continue with Google or GitHub. Your chats stay on this device.</p><div class="row"><button class="oa" id="gGo"><svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg> Google</button><button class="oa" id="gGh"><svg viewBox="0 0 24 24"><path d="M12 1C5.92 1 1 5.92 1 12c0 4.86 3.15 8.98 7.52 10.43.55.1.75-.24.75-.53v-1.86c-3.06.67-3.71-1.47-3.71-1.47-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.71.38-1.2.7-1.48-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.92 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.42 3.02-1.13 3.02-1.13.6 1.52.22 2.64.11 2.92.7.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.04 5.43.4.34.75 1.02.75 2.06v3.05c0 .29.2.63.75.53A11 11 0 0 0 23 12c0-6.08-4.92-11-11-11z"/></svg> GitHub</button></div><div class="er" id="er"></div><p class="sm">By continuing you agree to the <a href="/terms/" target="_blank">Terms</a>.</p>';
-  $("xDlg").onclick=function(){$("dlg").classList.remove("on")};
-  $("gGo").onclick=function(){oauth("google")};$("gGh").onclick=function(){oauth("github")}}
-}
-function oauth(p){
- var url=SB+"/auth/v1/authorize?provider="+p+"&redirect_to="+encodeURIComponent(location.origin+location.pathname);
- var w=window.open(url,"xmm_oauth","width=480,height=640");
- if(!w){location.href=url;return}
- var t=setInterval(function(){try{if(w.closed){clearInterval(t);checkSession()}}catch(e){}},600);
-}
-function checkSession(){
- fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+(get("xmm.session",{})||{}).access_token}}).then(function(r){return r.ok?r.json():null}).then(function(u){
-  if(u){S=u;put("xmm.session",u);$("dlg").classList.remove("on");head()}
- }).catch(function(){})
-}
-
-/* ---------- chat ---------- */
-function fmt(t){return esc(t).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,function(_,l,c){return"<pre><code>"+c+"</code></pre>"})}
-function render(){var el=$("msgs");if(!cur||!cur.m.length){el.innerHTML='<div class="hero"><img src="/icon-flat.svg" alt=""><h2>Where would you like to start?</h2></div>';return}
- el.innerHTML=cur.m.map(function(m){return'<div class="m '+(m.role==="user"?"u":"a")+'">'+fmt(m.content)+"</div>"}).join("");el.scrollTop=el.scrollHeight}
-$("bNew").onclick=function(){cur=null;render();$("ta").focus()};
-$("ta").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,140)+"px"};
-$("ta").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("f").requestSubmit()}};
-$("f").onsubmit=function(e){e.preventDefault();var t=$("ta").value.trim();if(!t||busy)return;$("ta").value="";$("ta").style.height="auto";
- if(!cur){cur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:t.slice(0,40),m:[]};chats.unshift(cur)}
- cur.m.push({role:"user",content:t});var a={role:"assistant",content:""};cur.m.push(a);render();busy=true;
- var hist=cur.m.slice(0,-1).slice(-20),box=$("msgs").lastChild;
- fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,messages:hist,stream:true,temperature:.6,max_tokens:1500})}).then(function(r){
-  if(!r.ok)throw new Error("Server error "+r.status);var rd=r.body.getReader(),dc=new TextDecoder(),buf="";
-  return(function pump(){return rd.read().then(function(x){if(x.done)return;buf+=dc.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
-   ls.forEach(function(l){l=l.trim();if(l.indexOf("data:")!==0)return;l=l.slice(5).trim();if(l==="[DONE]")return;try{var d=JSON.parse(l).choices[0].delta.content;if(d)a.content+=d}catch(e){}});
-   box.innerHTML=fmt(a.content);$("msgs").scrollTop=$("msgs").scrollHeight;return pump()})})()})
- .catch(function(x){a.content=a.content||"Sorry, that failed ("+x.message+"). Try again."}).then(function(){box.innerHTML=fmt(a.content);busy=false;save()})};
-
-// note: head/render are called only after the 12s optimizer finishes
-})();
-</script></body></html>
+<script src="/chat/install.js?v=608"></script><script src="/chat/config.js"></script>
+<script src="/chat/persona.js?v=600"></script><script src="/chat/news2026.js?v=600"></script><script src="/chat/mascot.js?v=626"></script>
+<script src="/chat/codex.js?v=690"></script><script src="/chat/term.js?v=835"></script><script src="/chat/account.js?v=843"></script><script src="/chat/v840.js?v=840"></script><script src="/chat/ext618.js?v=675"></script><script src="/chat/season.js?v=624"></script><script src="/chat/voice660.js?v=719"></script><script src="/chat/voice714.js?v=719"></script>
+<script src="/chat/imgrace.js?v=600"></script><script src="/chat/donate.js?v=698"></script>
+<script src="/chat/native.js?v=600"></script><script src="/chat/v667.js?v=674"></script><script src="/chat/theme.js?v=682"></script><script src="/chat/speech.js?v=835"></script><script src="/chat/msg.js?v=675"></script><script src="/chat/v675.js?v=676"></script><script src="/chat/v678.js?v=771"></script><script src="/chat/v685.js?v=782"></script><script src="/chat/v695.js?v=695"></script>
+<script src="/chat/model.js?v=782"></script><script src="/chat/v720.js?v=753"></script><script src="/chat/v757.js?v=759"></script><script src="/chat/v760.js?v=782"></script><script src="/chat/v761.js?v=763"></script><script src="/chat/ui779.js?v=782"></script><script src="/chat/v781.js?v=782"></script><script src="/chat/v815.js?v=818"></script>
+<script defer src="/chat/v825.js?v=825"></script><script defer src="/chat/v829.js?v=843"></script></body>
+</html>
