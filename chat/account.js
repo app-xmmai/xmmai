@@ -147,7 +147,15 @@ function xcCss(){
  "#xl.xc .xk-er{all:unset;display:block;min-height:20px;margin:10px 0 0;text-align:center;color:#ff8a82;font-size:13.5px}"+
  "#xl.xc .xk-card{background:#161616}"+
  ".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
- "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}";
+ "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}"+
+ /* v839: the login card is a popup dialog, centered over a dimmed page */
+ "#xl.xc{background:rgba(0,0,0,.6)!important;align-items:center!important;justify-content:center!important}"+
+ "#xl.xc .xk-art{display:none!important}"+
+ "#xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.65)!important;transform:translateY(14px) scale(.96);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1.15),opacity .18s}"+
+ "#xl.xc.in .xk-card{transform:none;opacity:1}"+
+ "#xl.xc .xk-form{padding:30px 26px 22px!important}"+
+ "@media(max-width:760px){#xl.xc{padding:14px!important;align-items:center!important}}"+
+ "@media(prefers-reduced-motion:reduce){#xl.xc .xk-card{transition:none}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
 function xkArt(cv){
@@ -191,12 +199,15 @@ function screen(kind,note){
  setTimeout(function(){(form.user.value?form.pw:form.user).focus()},80);
  function busy(on,b){[btn,gh,gg].forEach(function(x){if(x){x.disabled=on;x.classList.remove("xk-ld")}});if(on&&b)b.classList.add("xk-ld")}
  function agreed(){if(ag.checked)return true;agl.classList.add("bad");er.textContent="Please agree to the Terms of Service and Privacy Policy.";return false}
- function oa(b,prov){if(!b)return;b.onclick=function(){if(!agreed())return;busy(true,b);oGot=false;
+ function oa(b,prov){if(!b)return;b.onclick=function(){if(!agreed())return;
   var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/chat/");
-  var w=oauthPopup(u);if(!w){location.href=u;return}
-  oauthListen();er.textContent="";
+  /* open the popup first, in the same tap, so the browser allows it */
+  var w=oauthPopup(u);busy(true,b);oGot=false;
+  if(!w){location.href=u;return}
+  pw=w;try{localStorage.setItem(PM,String(Date.now()))}catch(e){}
+  oauthListen();er.textContent="Finish signing in in the popup window.";
   /* popup closed or abandoned: let the buttons work again */
-  var back=function(){setTimeout(function(){if(!oGot){window.removeEventListener("focus",back);busy(false)}},1500)};
+  var back=function(){setTimeout(function(){if(oGot)return;window.removeEventListener("focus",back);try{localStorage.removeItem(PM)}catch(e){}er.textContent="";busy(false)},1200)};
   window.addEventListener("focus",back)}}
  oa(gh,"github");oa(gg,"google");
  if(sw)sw.onclick=function(){username=form.user.value.trim().toLowerCase();screen(su?"login":"signup")};
@@ -219,24 +230,25 @@ function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp
 /* "Continue with GitHub" comes back to /chat/ with the session in the URL hash */
 /* v837: Google / GitHub open in a popup window. The popup comes back to /chat/ with the session in its hash,
    hands it to this window over a same-origin channel and closes itself. No popup allowed -> normal redirect. */
-var oGot=false,oc=null;
+var oGot=false,oc=null,pw=null,PM="xmm.oauthpop";
 function oauthPopup(u){
  var W=480,H=660,sc=window.screen||{},x=Math.max(0,Math.round(((sc.width||W)-W)/2)),y=Math.max(0,Math.round(((sc.height||H)-H)/2)),w=null;
  try{w=window.open(u,"xmm-oauth","popup=yes,width="+W+",height="+H+",left="+x+",top="+y)}catch(e){}
  if(!w)return null;try{w.focus()}catch(e){}return w}
+function popMark(){try{var t=+localStorage.getItem(PM);return t&&Date.now()-t<3e5}catch(e){return false}}
 function oauthListen(){
  if(oc||!window.BroadcastChannel)return;
  oc=new BroadcastChannel("xmm-oauth");
  oc.onmessage=function(e){var m=e.data;if(!m||!m.xo||S||oGot)return;
-  oGot=true;try{oc.postMessage({xoAck:1})}catch(x){}
+  oGot=true;try{oc.postMessage({xoAck:1})}catch(x){}try{if(pw&&!pw.closed)pw.close()}catch(x){}
   if(m.t)finishOauth(m);else screen("login",m.error||"Sign-in failed. Please try again.")}}
 function oauthHandoff(ret){
  var c=new BroadcastChannel("xmm-oauth"),ok=false;
  wait("Signing you in…");
- c.onmessage=function(e){if(e.data&&e.data.xoAck){ok=true;try{window.close()}catch(x){}wait("Signed in. You can close this window.")}};
+ c.onmessage=function(e){if(e.data&&e.data.xoAck){ok=true;try{localStorage.removeItem(PM)}catch(x){}try{window.close()}catch(x){}wait("Signed in. You can close this window.")}};
  c.postMessage({xo:1,t:ret.t,r:ret.r,e:ret.e,error:ret.error});
  /* nobody answered (popup became its own window, e.g. an installed app): finish here instead */
- setTimeout(function(){if(ok)return;c.close();window.name="";if(ret.t)finishOauth(ret);else screen("login",ret.error)},800)}
+ setTimeout(function(){if(ok)return;c.close();window.name="";try{localStorage.removeItem(PM)}catch(x){}if(ret.t)finishOauth(ret);else screen("login",ret.error)},700)}
 function oauthReturn(){
  var h=location.hash;if(h.indexOf("access_token=")<0&&h.indexOf("error_description=")<0)return null;
  var q=new URLSearchParams(h.slice(1));try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -257,7 +269,7 @@ async function signedIn(s){
 
 function start(){
  var ret=oauthReturn();
- if(ret&&!S&&window.name==="xmm-oauth"&&window.BroadcastChannel){oauthHandoff(ret);return}
+ if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
  if(!S){screen("login");return}
  sync(true).catch(quiet);
