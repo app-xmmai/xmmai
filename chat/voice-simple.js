@@ -31,9 +31,34 @@
       "border:1px solid rgba(255,255,255,.14)}",
       "#"+ROOT_ID+" .vs-cancel svg{width:26px;height:26px;pointer-events:none}",
       "#"+ROOT_ID+" .vs-cancel:active{background:rgba(255,70,90,.9);transform:scale(.96)}",
-      /* hide ALL old voice UIs while simple screen is open */
-      "html.xmm-vs-on #clVoice, html.xmm-vs-on #vo, html.xmm-vs-on #clVoice *{",
-      "opacity:0!important;visibility:hidden!important;pointer-events:none!important}"
+      /* kill every old voice layer while simple screen is open */
+      "html.xmm-vs-on #clVoice,",
+      "html.xmm-vs-on #clVoice *,",
+      "html.xmm-vs-on #vo,",
+      "html.xmm-vs-on #vo *,",
+      "html.xmm-vs-on #vcap,",
+      "html.xmm-vs-on #vst,",
+      "html.xmm-vs-on .v6bar,",
+      "html.xmm-vs-on .v6pill,",
+      "html.xmm-vs-on .v6p,",
+      "html.xmm-vs-on .v6t,",
+      "html.xmm-vs-on .v6b,",
+      "html.xmm-vs-on .v6c,",
+      "html.xmm-vs-on #vtalk,",
+      "html.xmm-vs-on #vback,",
+      "html.xmm-vs-on .cl-vglow,",
+      "html.xmm-vs-on .cl-vmid,",
+      "html.xmm-vs-on .cl-vhint,",
+      "html.xmm-vs-on .cl-vdock,",
+      "html.xmm-vs-on .cl-vptt,",
+      "html.xmm-vs-on .cl-vx,",
+      "html.xmm-vs-on #cvX,",
+      "html.xmm-vs-on #cvPtt{",
+      "opacity:0!important;visibility:hidden!important;pointer-events:none!important;",
+      "display:none!important;z-index:-1!important}",
+      "html.xmm-vs-on #clVoice, html.xmm-vs-on #vo{",
+      "position:fixed!important;inset:auto!important;width:0!important;height:0!important;",
+      "overflow:hidden!important;clip:rect(0,0,0,0)!important}"
     ].join("");
     document.head.appendChild(s);
   }
@@ -130,6 +155,17 @@
     var root=build();
     root.hidden=false;
     document.documentElement.classList.add("xmm-vs-on");
+    // actively neutralize old layers so nothing peeks through
+    ["clVoice","vo"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el) return;
+      el.setAttribute("aria-hidden","true");
+      el.style.setProperty("display","none","important");
+      el.style.setProperty("opacity","0","important");
+      el.style.setProperty("visibility","hidden","important");
+      el.style.setProperty("pointer-events","none","important");
+      el.style.setProperty("z-index","-1","important");
+    });
   }
 
   // When old voice UI opens, swap to simple screen
