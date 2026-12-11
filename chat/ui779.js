@@ -103,7 +103,7 @@ setInterval(function(){paint();sync();actions()},500);
 var lg=d.getElementById("log");if(lg)new MutationObserver(function(){sync();actions()}).observe(lg,{childList:true});
 ta=$("#ta");if(ta){ta.addEventListener("input",sync);
  /* other scripts keep writing placeholder="Ask": keep ours, but let the "files ready" / code-tab hints through */
- var DEF="Ask XLLM anything…",cur=DEF;
+ var DEF="Type a message or hold to speak",cur=DEF;
  try{Object.defineProperty(ta,"placeholder",{configurable:true,get:function(){return cur},set:function(v){v=String(v);cur=(/file\(s\) ready|^Describe what to build/.test(v))?v:DEF;if(ta.getAttribute("placeholder")!==cur)ta.setAttribute("placeholder",cur)}});ta.placeholder=DEF}catch(_){}}
 boot();
 })();
