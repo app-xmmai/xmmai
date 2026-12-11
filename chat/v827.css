@@ -1,0 +1,72 @@
+/* xllm v827: layer over v825. Login + welcome restyle, round top buttons, attachment tiles, hold-to-speak, reply action row.
+   Everything is scoped to body.x827on or #xl.xc; delete v827.css/js and the 2 lines in chat/index.html to go back to v825. */
+body.x827on{--x7bg:#121214;--x7card:#232326;--x7ln:#34343a;--x7ac:#4d6bfe;--x7dim:#8d8d93}
+body.x827on,html:has(body.x827on){background:var(--x7bg)!important}
+
+/* ---------- login + welcome ---------- */
+#xl.xc{background:#121214!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;align-items:stretch!important;justify-content:center!important}
+#xl.xc .xk-card{width:min(440px,100%)!important;min-height:100%!important;margin:0 auto!important;padding:0!important;gap:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#xl.xc .xk-art{display:none!important}
+#xl.xc .xk-form{padding:56px 26px calc(26px + env(safe-area-inset-bottom))!important;justify-content:flex-start!important}
+#xl.xc .x827w{margin:0 0 26px}
+#xl.xc .x827w img{width:46px;height:46px;border-radius:12px;display:block;margin:0 0 34px}
+#xl.xc .x827w h1{margin:0 0 30px;font:800 34px/1.15 -apple-system,'Segoe UI',system-ui,sans-serif;color:#fff;letter-spacing:-.01em}
+#xl.xc .x827w b{display:block;margin:0 0 6px;font:700 15.5px/1.3 system-ui,sans-serif;color:#fff}
+#xl.xc .x827w p{margin:0 0 20px;font:15px/1.5 system-ui,sans-serif;color:#c9c9ce}
+#xl.xc .xk-logo{display:none!important}
+#xl.xc .xk-sub{text-align:left!important;margin:0 0 14px!important;color:#fff!important;font-weight:700;font-size:16px!important}
+#xl.xc .xk-f{height:50px!important;border-radius:14px!important;background:#232326!important}
+#xl.xc .xk-go{height:52px!important;border-radius:26px!important;font-weight:600!important;background:#2f3a6e!important;color:#8c97c9!important}
+#xl.xc .xk-go.rdy{background:#4d6bfe!important;color:#fff!important}
+#xl.xc .xk-gg,#xl.xc .xk-hb{height:52px!important;border-radius:26px!important;background:#232326!important}
+#xl.xc .xk-hb{order:-3}
+#xl.xc .xk-form{display:flex!important}
+#xl.xc .xk-or{color:#6f6f76!important}
+#xl.xc .xk-ag{margin-top:auto!important}
+@media(min-width:900px){#xl.xc .xk-card{min-height:0!important;margin:auto!important;border-radius:24px!important;background:#18181b!important;box-shadow:0 30px 90px rgba(0,0,0,.6)!important}#xl.xc .xk-form{padding:44px 38px 30px!important}#xl.xc .x827w h1{font-size:30px}}
+
+/* ---------- top buttons: round glass ---------- */
+body.x827on #x825p>*,body.x827on #x827r button{width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;border:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07)!important;color:#f1f1f3!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#x827r{position:fixed;right:14px;top:14px;z-index:60;display:none;gap:10px;padding-top:env(safe-area-inset-top)}
+#x827r button svg{width:22px;height:22px}
+@media(max-width:899px){body.x827on:not(.x825o) #x827r{display:flex}}
+#x827t{position:fixed;left:70px;right:128px;top:14px;height:44px;z-index:59;display:none;align-items:center;font:600 16px system-ui,sans-serif;color:#f1f1f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:env(safe-area-inset-top);pointer-events:none}
+@media(max-width:899px){body.x827on.x827chat #x827t{display:flex}}
+
+/* ---------- new-chat hero ---------- */
+body.x827on #x815 h1{font-weight:700!important;font-size:24px!important;letter-spacing:-.005em}
+body.x827on #x815 h1 span{font-weight:700}
+
+/* ---------- composer card ---------- */
+html body.x827on #x815 .fm,html body.x827on #in{background:#1d1d20!important;border:1px solid #2a2a2e!important;border-radius:22px!important}
+body.x827on .x825pl button{border-radius:999px!important;border:1px solid #3a3a40!important;background:transparent!important;color:#f1f1f3!important;height:34px;padding:0 13px!important;font-weight:500}
+body.x827on .x825pl button.on{background:rgba(77,107,254,.16)!important;border-color:rgba(77,107,254,.55)!important;color:#7f95ff!important}
+
+/* ---------- attachment tiles (Camera / Photo / Document) ---------- */
+#x827a{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147480000;display:none;gap:10px}
+#x827a.on{display:flex}
+#x827a button{flex:1;height:84px;border:0;border-radius:16px;background:#232326;color:#f1f1f3;font:500 15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#x827a svg{width:24px;height:24px}
+#x827ab{position:fixed;inset:0;z-index:2147479999;display:none;background:rgba(0,0,0,.35)}
+#x827ab.on{display:block}
+
+/* ---------- hold to speak ---------- */
+#x827h{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:2147480000;height:54px;border-radius:20px;background:#1d1d20;border:1px solid #2a2a2e;color:#f1f1f3;font:600 16px system-ui,sans-serif;display:none;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#x827h.on{display:flex}
+#x827v{position:fixed;inset:0;z-index:2147481000;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(60px + env(safe-area-inset-bottom));background:radial-gradient(120% 50% at 50% 100%,rgba(37,70,220,.9),rgba(18,18,20,0) 70%);color:#fff;font:14px system-ui,sans-serif;pointer-events:none}
+#x827v.on{display:flex}
+#x827v.cx{background:radial-gradient(120% 50% at 50% 100%,rgba(190,60,60,.85),rgba(18,18,20,0) 70%)}
+#x827v.cx span{color:#ff7a74}
+#x827v i{display:block;width:min(80%,320px);height:22px;margin-top:22px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 2px,transparent 2px 7px);-webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);animation:x7w 1s ease-in-out infinite alternate}
+@keyframes x7w{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+
+/* ---------- reply action row ---------- */
+.x827ac{display:flex;align-items:center;gap:6px;margin:8px 0 2px -6px;color:#8d8d93}
+.x827ac button{width:34px;height:34px;border:0;border-radius:10px;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.x827ac button:hover{background:rgba(255,255,255,.07);color:#f1f1f3}
+.x827ac button.on{color:#7f95ff}
+.x827ac button svg{width:18px;height:18px}
+.x827ac .sp{flex:1}
+
+/* ---------- settings: grouped rows ---------- */
+body.x827on #x825g .x825set,body.x827on #x825g .gr{border-radius:16px}
