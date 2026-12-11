@@ -148,14 +148,13 @@ function xcCss(){
  "#xl.xc .xk-card{background:#161616}"+
  ".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
  "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}"+
- /* v839: the login card is a popup dialog, centered over a dimmed page */
+ /* v840: the login card is a popup dialog, centered over a dimmed page */
  "#xl.xc{background:rgba(0,0,0,.6)!important;align-items:center!important;justify-content:center!important}"+
  "#xl.xc .xk-art{display:none!important}"+
- "#xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.65)!important;transform:translateY(14px) scale(.96);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1.15),opacity .18s}"+
- "#xl.xc.in .xk-card{transform:none;opacity:1}"+
+ "#xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.65)!important;animation:xkpop .22s cubic-bezier(.2,.9,.3,1.15) both}@keyframes xkpop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}"+
  "#xl.xc .xk-form{padding:30px 26px 22px!important}"+
  "@media(max-width:760px){#xl.xc{padding:14px!important;align-items:center!important}}"+
- "@media(prefers-reduced-motion:reduce){#xl.xc .xk-card{transition:none}}";
+ "@media(prefers-reduced-motion:reduce){#xl.xc .xk-card{animation:none}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
 function xkArt(cv){
