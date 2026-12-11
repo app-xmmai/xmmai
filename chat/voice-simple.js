@@ -104,7 +104,7 @@
   }
 
   function stripOldLayers(){
-    ["clVoice","vo"].forEach(function(id){
+    ["clVoice","vo","x827h","x827v"].forEach(function(id){
       var el=document.getElementById(id);
       if(!el) return;
       try{
@@ -134,7 +134,7 @@
       if(vo){ vo.classList.remove("on"); }
       var vb=document.getElementById("vback"); if(vb) vb.click();
     }catch(e){}
-    stripOldLayers();
+    stripOldLayers(); killHoldToSpeak();
   }
 
   function holdStart(){
@@ -207,7 +207,7 @@
   }
 
   function openSimple(){
-    stripOldLayers();
+    stripOldLayers(); killHoldToSpeak();
     var root=build();
     root.hidden=false;
     document.documentElement.classList.add("xmm-vs-on");
@@ -217,6 +217,17 @@
     setTimeout(stripOldLayers, 50);
     setTimeout(stripOldLayers, 300);
   }
+
+  
+  function killHoldToSpeak(){
+    ["x827h","x827v"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    try{ document.body.classList.remove("x827hm"); }catch(e){}
+  }
+  // keep removing if v829 recreates it
+  setInterval(killHoldToSpeak, 400);
 
   function watch(){
     // intercept voice-open controls before old UI paints

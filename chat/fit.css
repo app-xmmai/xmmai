@@ -190,3 +190,17 @@ html body #vo .v6bar{
   gap:16px!important;
   pointer-events:auto!important;
 }
+
+/* remove "Hold to speak" bar (#x827h) and its overlay (#x827v) – old hold-to-speak layer */
+html body #x827h,
+html body #x827v,
+#x827h,
+#x827v{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  width:0!important;height:0!important;
+  overflow:hidden!important;
+  z-index:-1!important;
+}
