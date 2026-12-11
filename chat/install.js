@@ -46,7 +46,7 @@ function page(){
   '#xi .btn.s{background:#1c1c1d;color:#fff;font-weight:500;font-size:16px}';
   document.head.appendChild(st);
   var d=document.createElement("div");d.id="xi";
-  d.innerHTML='<div class="w" role="dialog" aria-modal="true" aria-label="Install XMM-AI?"><img class="ic" src="/chat/icon.svg?v=659" alt="">'+
+  d.innerHTML='<div class="w" role="dialog" aria-modal="true" aria-label="Install XMM-AI?"><img class="ic" src="/chat/icon.svg?v=832" alt="">'+
     '<h1>Install XMM-AI?</h1><p class="lead">Choose your device to see how. It takes about 20 seconds and needs no store.</p>'+
     '<div class="tb" role="tablist"><button type="button" role="tab" data-t="android">Android</button><button type="button" role="tab" data-t="pc">PC</button><button type="button" role="tab" data-t="ios">iOS</button></div>'+
     '<div class="pn"></div><button class="btn get" type="button" hidden>Install now</button><button class="btn s web" type="button">Continue in browser</button></div>';

@@ -169,7 +169,7 @@ function screen(kind,note){
  xcCss();var claim=kind==="claim",su=kind==="signup";
  var sub=claim?"Signed in. Pick a username and password to finish.":su?"Create your account":"Log in to continue";
  var inner='<div class="xk-card"><div class="xk-art" aria-hidden="true"><canvas></canvas><p>XLLM by XMM AI</p></div><div class="xk-form">'+
-  '<div class="xk-logo"><img src="/chat/icon-512.png?v=659" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
+  '<div class="xk-logo"><img src="/chat/icon-512.png?v=832" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
   '<form novalidate><div class="xk-f"><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Username"></div>'+
   '<div class="xk-f"><input type="password" name="pw" autocomplete="'+(claim||su?"new-password":"current-password")+'" placeholder="'+(claim||su?"Password (8+ characters)":"Password")+'"><button type="button" class="eye">Show</button></div>'+
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+

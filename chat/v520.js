@@ -253,7 +253,7 @@ function feed(force){
  if(!force&&s===sig&&f.firstChild)return;sig=s;
  var keep=f.querySelector(".q input"),hadFocus=keep&&r.activeElement===keep,top=f.scrollTop;
  f.textContent="";
- var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=659";im.alt="xllm";g.appendChild(im);
+ var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=832";im.alt="xllm";g.appendChild(im);
  g.appendChild(mk("p",null,"")).textContent=n?"Hi "+n+",":"Hi there,";
  g.appendChild(mk("h2",null,"")).textContent="How can I help?";f.appendChild(g);
  var sg=mk("div",null,null,"sg");SUG.forEach(function(x){var b=mk("button",null,S(x[0])+"<b></b><small></small>");b.children[1].textContent=x[1];b.children[2].textContent=x[2];b.onclick=x[3];sg.appendChild(b)});f.appendChild(sg);

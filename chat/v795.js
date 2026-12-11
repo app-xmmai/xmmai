@@ -27,7 +27,7 @@ function noSideSearch(){var l=d.querySelectorAll("#side #sq,#side #v5Search,#sid
 function voice(){
  var vo=d.getElementById("vo");if(!vo)return;
  var o=vo.querySelector(".v7o");
- if(o&&!o.querySelector(".x794ring")){var im=d.createElement("img");im.className="x794ring";im.src="/media/xmmai-ring.png";im.alt="";im.decoding="async";o.appendChild(im)}
+ if(o&&!o.querySelector(".x794ring")){var im=d.createElement("img");im.className="x794ring";im.src="/media/xmmai-ring.png?v=832";im.alt="";im.decoding="async";o.appendChild(im)}
  if(!vo.querySelector(".x794band")){
   var w="",i;for(i=0;i<6;i++)w+="<span>XLLM<small>by</small>XMM AI</span>";
   var b=d.createElement("div");b.className="x794band";b.setAttribute("aria-hidden","true");

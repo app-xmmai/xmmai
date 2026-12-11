@@ -78,7 +78,7 @@ function build(){
   var st=document.createElement("style");st.id=ID+"-css";st.textContent=css;
   var steps=STEPS[os].map(function(x,i){return'<li><span class="n">'+(i+1)+'</span><span class="t">'+x[1]+'<small>'+x[2]+'</small></span><span class="ci">'+ICON[x[0]]+'</span></li>'}).join("");
   var d=document.createElement("div");d.id=ID;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Install xllm");
-  d.innerHTML='<div class="g"></div><div class="w"><div class="c"><img class="ic" src="/chat/pwa-192.png?v=658" width="88" height="88" alt="">'+
+  d.innerHTML='<div class="g"></div><div class="w"><div class="c"><img class="ic" src="/chat/pwa-192.png?v=832" width="88" height="88" alt="">'+
    '<div class="st"><h2>Install xllm</h2><p class="s">Add it to your '+(os==="pc"?"computer":"home screen")+' to use xllm like a real app. It only takes a few seconds.</p><ol>'+steps+'</ol>'+
    '<button type="button" class="b" id="'+ID+'b">'+ICON.down.replace("<svg","<svg width=\"20\" height=\"20\" style=\"stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"")+'Install xllm</button>'+
    '<button type="button" class="sk" id="'+ID+'sk">Skip, continue in browser</button>'+

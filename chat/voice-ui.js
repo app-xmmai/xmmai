@@ -31,7 +31,7 @@ function build(){
  if(el)return;el=document.createElement("div");el.id="vo";
  
  el.innerHTML='<div class="bg"><i></i><i></i><i></i></div><button class="x" aria-label="Close">'+X+'</button><div class="log"></div><div class="face"><i class="fb"><b class="e l"><u></u></b><b class="e r"><u></u></b></i></div><div class="hint">Listening…</div>'+
- '<div class="bar"><button class="endb" aria-label="End">'+X+'</button><button class="ptt" aria-label="Hold to talk"><img src="icon-192.png" alt="" draggable="false"></button>'+
+ '<div class="bar"><button class="endb" aria-label="End">'+X+'</button><button class="ptt" aria-label="Hold to talk"><img src="icon-192.png?v=832" alt="" draggable="false"></button>'+
  '<div class="pill"><div class="glow"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div><div class="fill"></div><div class="txt"><span></span></div><div class="tm"></div></div>'+
  '</div>';
  document.body.appendChild(el);

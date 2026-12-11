@@ -19,7 +19,7 @@ var nav=function(k){var n=d.querySelector('#x678nav [data-n="'+k+'"]');if(n){n.c
 function side(){
  var sh=d.querySelector("#side .sh");if(!sh)return false;
  if(d.getElementById("gm-logo"))return true;
- var lg=mk("button","gm-logo",'<img src="/chat/pwa-180.png" alt="" width="24" height="24">');lg.type="button";lg.title="xllm";lg.setAttribute("aria-label","xllm");
+ var lg=mk("button","gm-logo",'<img src="/chat/pwa-180.png?v=832" alt="" width="24" height="24">');lg.type="button";lg.title="xllm";lg.setAttribute("aria-label","xllm");
  lg.addEventListener("click",function(){
   if(wide()&&b.classList.contains("sc")){var s=d.getElementById("sbtn");if(s)s.click();return}
   if(!nav("new")&&T()&&T().fresh)T().fresh()});
