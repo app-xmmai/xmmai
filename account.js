@@ -121,7 +121,7 @@ var ART='<div class="xl-r" aria-hidden="true"><div class="xl-a1"></div><div clas
 function screen(kind,note){
  var login=kind==="login",claim=kind==="claim";
  var title=claim?"Choose a username":login?"Log in to xLLM":"Create your account";
- var o=shell('<div class="xl-l"><div class="xl-brand"><img src="/chat/icon-512.png?v=847" alt="" width="34" height="34"><span>xLLM<small>by XMM AI</small></span></div><div class="xl-hero"><h2>Meet xLLM</h2><p>The AI assistant by XMM AI</p></div><div class="xl-box"><h1>'+title+'</h1>'+
+ var o=shell('<div class="xl-l"><div class="xl-brand"><img src="/chat/icon-512.png?v=863" alt="" width="34" height="34"><span>xLLM<small>by XMM AI</small></span></div><div class="xl-hero"><h2>Meet xLLM</h2><p>The AI assistant by XMM AI</p></div><div class="xl-box"><h1>'+title+'</h1>'+
  (claim?'<p class="xl-sub" style="margin:-12px 0 18px">Signed in. Pick a username and a password to finish.</p>':'')+
  '<form class="xl-sw" novalidate><label class="xl-f"><span>Username</span><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="username"></label>'+
  '<label class="xl-f"><span>Password</span><input type="password" name="pw" autocomplete="'+(login?"current-password":"new-password")+'" placeholder="'+(login?"password":"8+ characters")+'"></label>'+

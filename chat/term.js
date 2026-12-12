@@ -57,7 +57,7 @@ log.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b){c
 /* ---------- mascot ---------- */
 const XM=window.XMM_MAS;
 const SVG0='<svg viewBox="-2 -18 50 74" shape-rendering="crispEdges"><rect x="0" y="4" width="46" height="42" fill="#d97757"/><rect x="12" y="14" width="7" height="12" fill="#1b1a19"/><rect x="28" y="14" width="7" height="12" fill="#1b1a19"/><rect x="8" y="46" width="5" height="8" fill="#d97757"/><rect x="33" y="46" width="5" height="8" fill="#d97757"/>'+XM.SVGHAT+'</svg>';
-const ICO='<img class="appico" src="/chat/pwa-512.png?v=847" alt="xllm" width="96" height="96" draggable="false" style="display:block;margin:0 auto 10px;width:96px;height:96px">';const SVGF=()=>{try{if(window.XMM_X&&XMM_X.svg)return XMM_X.svg()}catch(e){}return SVG0};
+const ICO='<img class="appico" src="/chat/pwa-512.png?v=863" alt="xllm" width="96" height="96" draggable="false" style="display:block;margin:0 auto 10px;width:96px;height:96px">';const SVGF=()=>{try{if(window.XMM_X&&XMM_X.svg)return XMM_X.svg()}catch(e){}return SVG0};
 const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let ptr=null,ptrT=0,voiceOpen=false;
 const HARD=/\d\s*[+\-*\/×÷^=]\s*\d|equation|solve|calculat|derivative|integral|algebra|physics|\bmath|theorem|prove|algorithm|\bcode\b|function|compile|chemistr|formula|sqrt|probability|percent|matrix|geometry|statistic|python|javascript|html|css/i;
@@ -458,7 +458,7 @@ async function image(p){
 function fillPic(body,im,p){
 const IX=window.XMM_IMG_KIND||"png";body.innerHTML='<div class="pic"></div><div class="fc"><div class="fm"><i class="fi">'+esc(IX)+'</i><span class="ft"><b>xmmai-image.'+esc(IX)+'</b><small>Image · “'+esc(p.slice(0,60))+'”</small></span></div><div class="fb"><button class="dl" data-dl type="button">↓ Download</button></div></div>';
  im.className="rev";const pic=body.querySelector(".pic");
- if(window.XMM_TAG_OVERLAY){/* only if the tag could not be built into the pixels */const pw=document.createElement("span");pw.className="pw";pw.appendChild(im);const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png?v=847" alt="">xmm-ai.com';pw.appendChild(tg);pic.appendChild(pw)}else pic.appendChild(im);
+ if(window.XMM_TAG_OVERLAY){/* only if the tag could not be built into the pixels */const pw=document.createElement("span");pw.className="pw";pw.appendChild(im);const tg=document.createElement("span");tg.className="xtag";tg.innerHTML='<img src="/chat/icon-192.png?v=863" alt="">xmm-ai.com';pw.appendChild(tg);pic.appendChild(pw)}else pic.appendChild(im);
  body.querySelector("[data-dl]").onclick=()=>{const a=document.createElement("a");a.href=im.src;a.download="xmmai-image."+(window.XMM_IMG_KIND||"png");a.target="_blank";a.rel="noopener";a.click()};
 }
 /* ---------- /upload ---------- */

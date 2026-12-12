@@ -59,7 +59,7 @@ function welcome(){
  if($("xl")&&$("xl").offsetParent!==null)return;
  if(!$("x815")&&!$("log"))return;
  var o=el("div","","");o.id="x847w";
- o.innerHTML='<div class="c"><img src="/chat/pwa-180.png?v=847" alt="" width="46" height="46"><h1>Welcome to<br>XMM AI</h1>'+
+ o.innerHTML='<div class="c"><img src="/chat/pwa-180.png?v=863" alt="" width="46" height="46"><h1>Welcome to<br>XMM AI</h1>'+
   '<b>Official Free App</b><p>Experience the latest XMM AI models with cross-device history sync.</p>'+
   '<b>XMM AI can make mistakes</b><p>Content is AI-generated. For professional fields like medicine, law, and finance, it does not represent expert advice. Please use discretion.</p></div>'+
   '<button type="button" class="go">Start Chat</button>';

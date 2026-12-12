@@ -3,5 +3,5 @@
 .brand .logo,.install img{object-fit:contain;background:transparent}
 #xl img{width:min(150px,40vw)!important;height:auto!important;aspect-ratio:1;object-fit:contain}
 /* v468: AI icon has no frame, circle or background anywhere */
-html body img[src*="icon.svg?v=659"],html body #kHome img{background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}
+html body img[src*="icon.svg?v=863"],html body #kHome img{background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}
 html body .gtag i,html body #vo .fb,html body #msgs .m-bot::before,html body #convo .m-bot::before,html body .v3-wm{background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;border-radius:0!important;box-shadow:none!important}
