@@ -94,7 +94,7 @@ html[data-theme=light] #g873p button{color:#1f1f1f}
  html body.x825on.g870,html body.g870{--x825w:0px!important;--g870w:0px!important}
  html body #g873p#g873p{display:flex!important}
  html body.g870o #g873p#g873p,html body.g873pg #g873p#g873p{display:none!important}
- html body #win#win#win,html body #x815#x815{left:0!important;padding-left:12px!important}
+ html body #win#win#win,html body #x815#x815{left:0!important}
 }
 /* image prompt box: no ugly inner outline */
 #g873i .bar textarea#g873t{all:unset!important;display:block!important;width:100%!important;min-height:28px!important;padding:2px 8px 12px!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;font:16px/1.45 system-ui,sans-serif!important;resize:none!important}
@@ -111,3 +111,10 @@ html[data-theme=light] #g873p button{color:#1f1f1f}
 #g872 .sk{color:#ffb3a8;font-weight:500}
 #g872 .bt{flex-direction:column}
 #g872 button.go{height:50px;border-radius:25px;font-size:16px;background:linear-gradient(135deg,#4d8dff,#7a5cff)}
+
+/* v874b: no black strip at the left edge on phones */
+@media(max-width:899px){
+ html body.g870:not(.g870o) #g870#g870{visibility:hidden!important;border:0!important;box-shadow:none!important;left:-110vw!important;transform:none!important;width:0!important;padding:0!important;min-width:0!important}
+ html body.g870.g870o #g870#g870{visibility:visible;left:0!important;transform:none!important;width:min(300px,86vw)!important}
+ html body.g870 #g870f#g870f{left:0!important}
+}
