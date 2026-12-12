@@ -47,8 +47,8 @@ function brand(){
 
 /* ---------- top bar: [sidebar]   ...   [sound | new chat] ---------- */
 function topbar(){
- var r=$("x827r"),n=$("x839n");
- if(r&&n&&n.parentNode!==r){r.appendChild(n)}
+ var n=$("x839n"),gp=d.querySelector("#x825p .gp");
+ if(n&&gp&&n.parentNode!==gp){gp.insertBefore(n,gp.children[1]||null)}
  var p=$("x825p");
  if(p){var im=p.querySelector("img");if(im)im.style.display="none"}
  d.querySelectorAll("#x815u,#plus").forEach(function(b){if(!b.dataset.x847){b.dataset.x847="1";b.innerHTML=I.add}})}
@@ -105,7 +105,8 @@ function openSheet(){
    else if(k==="voice"){cyc(VOICES,"x825.voice","Mira");paint()}
    else if(k==="theme"){nextTheme();paint()}
    else if(k==="font"){s("x847.fs",String(((+g("x847.fs",1))+1)%FS.length));applyFont();paint()}
-   else if(k==="acct"||k==="pers"){close();oldSettings("profile")}
+   else if(k==="acct"){close();oldSettings("profile")}
+   else if(k==="pers"){close();if(w.XMM_PERS)XMM_PERS.open();else oldSettings("profile")}
    else if(k==="data"){close();oldSettings("data")}
    else if(k==="out"){close();oldSettings("profile","out")}
    else if(k==="upd"){b.querySelector(".v").textContent="Checking…";hardRefresh()}

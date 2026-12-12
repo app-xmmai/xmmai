@@ -39,11 +39,9 @@ function topbar(){
  var p=$("x825p"),nb=$("x839n");if(p&&nb&&nb.parentNode!==p&&!d.body.classList.contains("x847on"))p.appendChild(nb);
  if(!$("x827r")){
   var r=el("div","","");r.id="x827r";
-  var m=el("button","",I.sound);m.type="button";m.setAttribute("aria-label","Read aloud");
-  m.onclick=function(){muted=!muted;m.innerHTML=muted?I.mute:I.sound;try{if(muted)speechSynthesis.cancel()}catch(e){}w.XMM827={muted:muted}};
   var n=el("button","",I.add);n.type="button";n.setAttribute("aria-label","New chat");
   n.onclick=function(){var s=$("snew");if(s)s.click()};
-  n.id="x839n";r.appendChild(m);r.appendChild(n);d.body.appendChild(r);
+  n.id="x839n";r.appendChild(n);d.body.appendChild(r);
   var t=el("div","","");t.id="x827t";d.body.appendChild(t)}
  var u=d.querySelector("#log .u"),t2=$("x827t");
  d.body.classList.toggle("x827chat",!!u);

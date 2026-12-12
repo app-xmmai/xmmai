@@ -1,0 +1,35 @@
+/* v862: one pill for sidebar + new chat on phones, memory notice, Personalization sheet */
+@media(max-width:899px){
+ html:root:root body.x825on.x827on.x847on div#x825p#x825p{top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding:0 3px!important;margin:0!important;height:46px!important;width:auto!important;border-radius:999px!important;background:#1d1d20!important;border:1px solid rgba(255,255,255,.14)!important;gap:0!important;box-sizing:border-box!important}
+ html:root:root body.x825on.x827on.x847on div#x825p#x825p>.gp{display:flex!important;width:auto!important;min-width:0!important;height:44px!important;gap:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important}
+ html:root:root body.x825on.x827on.x847on div#x825p#x825p>.gp>[data-act=open],html:root:root body.x825on.x827on.x847on div#x825p#x825p>.gp>#x839n{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:44px!important;min-width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:#f1f1f3!important}
+ html:root:root body.x825on.x827on.x847on div#x825p#x825p>.gp>:not([data-act=open]):not(#x839n){display:none!important}
+ html:root:root body.x847on div#x827r#x827r{display:none!important}
+ html:root:root body.x847on div#x827t#x827t{top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-top:0!important;left:120px!important;right:16px!important;justify-content:flex-start}
+ html[data-theme=light] body.x825on.x827on.x847on div#x825p#x825p{background:#e9e9ed!important;border-color:#cfcfd6!important}
+ html[data-theme=light] body.x825on.x827on.x847on div#x825p#x825p .gp>*{color:#111!important}
+}
+#xmm-memnote{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483300;display:flex;flex-direction:column;align-items:center;max-width:min(86vw,420px);padding:9px 18px;border-radius:18px;background:#26262a;border:1px solid rgba(255,255,255,.14);color:#fff;font:13px/1.35 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translate(-50%,-10px);transition:opacity .25s,transform .25s}
+#xmm-memnote.on{opacity:1;transform:translate(-50%,0)}
+#xmm-memnote span{opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#xmm-pers{position:fixed;inset:0;z-index:2147483250;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;font:15px/1.45 system-ui,sans-serif}
+#xmm-pers.on{display:flex}
+#xmm-pers .bx{width:min(100%,520px);max-height:86%;overflow:auto;background:#161618;color:#f2f2f4;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box}
+@media(min-width:700px){#xmm-pers{align-items:center}#xmm-pers .bx{border-radius:24px}}
+#xmm-pers header,#xmm-pers .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#xmm-pers h3{margin:0;font-size:19px}
+#xmm-pers button{font:inherit;border:0;border-radius:12px;background:#2a2a2e;color:inherit;min-height:40px;padding:0 14px;cursor:pointer}
+#xmm-pers .row{background:#202023;border-radius:14px;padding:12px 14px;margin:14px 0}
+#xmm-pers small{display:block;color:#9a9aa2;font-size:13px}
+#xmm-pers .sw{width:52px;min-width:52px;height:31px;min-height:31px;padding:2px;border-radius:99px;display:flex}
+#xmm-pers .sw i{width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}
+#xmm-pers .sw[aria-checked=true]{background:#34c759}#xmm-pers .sw[aria-checked=true] i{transform:translateX(21px)}
+#xmm-pers form{display:flex;gap:8px}
+#xmm-pers input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:#202023;border:1px solid #333338;border-radius:12px;padding:0 12px;height:42px}
+#xmm-pers form button{background:#f2f2f4;color:#111;font-weight:600}
+#xmm-pers .it{display:flex;gap:8px;margin-top:8px}
+#xmm-pers .empty{color:#9a9aa2;text-align:center;padding:18px 0}
+#xmm-pers .all{width:100%;margin-top:14px;color:#ff6961}
+html[data-theme=light] #xmm-pers .bx{background:#fff;color:#111}
+html[data-theme=light] #xmm-pers :is(button,input,.row){background:#f0f0f3}
+html[data-theme=light] #xmm-pers .sw[aria-checked=true]{background:#34c759}

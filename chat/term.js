@@ -122,7 +122,14 @@ function dropHome(){const h=log.querySelector(".home");if(h)h.remove();const x=d
 /* ---------- memory ---------- */
 const MK="xmm615.memory",SECRET=/\b(sk-|gsk_|ghp_|hf_)[\w-]{8,}|password|passcode|api[ _-]?key\s*(is|:|=)|\b\d{12,19}\b/i;
 let memory=ls.get(MK,[]);
-function remember(x){x=String(x||"").replace(/\s+/g," ").trim().slice(0,300);if(!x||SECRET.test(x)||memory.some(m=>m.toLowerCase()==x.toLowerCase()))return false;memory.push(x);memory=memory.slice(-100);ls.set(MK,memory);say("✓ Saved to memory: "+x,"ok");return true}
+function remember(x){x=String(x||"").replace(/\s+/g," ").trim().slice(0,300);if(!x||SECRET.test(x)||memory.some(m=>m.toLowerCase()==x.toLowerCase()))return false;memory.push(x);memory=memory.slice(-100);ls.set(MK,memory);memNote("Memory saved",x);return true}
+function updateMemory(o,x){o=String(o||"").trim().toLowerCase();x=String(x||"").replace(/\s+/g," ").trim().slice(0,300);if(!x||SECRET.test(x))return false;
+ let i=memory.findIndex(m=>m.toLowerCase()==o);if(i<0&&o)i=memory.findIndex(m=>m.toLowerCase().includes(o)||o.includes(m.toLowerCase()));
+ if(i<0)return remember(x);if(memory[i]==x)return false;memory[i]=x;ls.set(MK,memory);memNote("Memory updated",x);return true}
+function memNote(t,x){try{let n=document.getElementById("xmm-memnote");if(!n){n=document.createElement("div");n.id="xmm-memnote";n.setAttribute("role","status");document.body.appendChild(n)}
+ n.innerHTML="<b></b><span></span>";n.firstChild.textContent=t;n.lastChild.textContent=x;n.classList.add("on");clearTimeout(n.__t);n.__t=setTimeout(()=>n.classList.remove("on"),3200)}catch(e){}}
+const autoMem=()=>ls.get("xmm615.automem",true)!==false;
+window.XMM_MEM={list:()=>memory.slice(),add:remember,set(i,x){x=String(x||"").trim().slice(0,300);if(!(i>=0&&i<memory.length)||SECRET.test(x))return false;if(x)memory[i]=x;else memory.splice(i,1);ls.set(MK,memory);return true},del(i){memory.splice(i,1);ls.set(MK,memory)},clear(){memory=[];ls.set(MK,memory)},get auto(){return autoMem()},set auto(v){ls.set("xmm615.automem",!!v)}};
 function memCmd(arg){
  const m=arg.match(/^(delete|dlete|delet|del|remove|forget)\b\s*(.*)$/i);
  if(m){const q=m[2].trim().toLowerCase();if(!memory.length)return say("Memory is empty.");
@@ -132,8 +139,8 @@ function memCmd(arg){
  if(arg){if(!remember(arg.replace(/^add\s+/i,"")))say("Not saved (already there, or it looks like a secret).","er");return}
  memList()}
 function memList(){say(memory.length?"Memory:\n"+memory.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n/memory <text> adds · /memory delete <number|all> removes":"Memory is empty. Type /memory <text> to add.")}
-const memText=()=>(memory.length?" SAVED MEMORY about this user and their project (follow these rules):\n- "+memory.join("\n- ")+"\n":"")+" MEMORY TOOL: only when the user's latest message states something important and lasting (their name, a key rule, a fact or decision about their project), end your reply with [[remember: short fact]]. Never save passwords, API keys or other secrets. Do not repeat saved facts.";
-const takeMem=t=>{const f=[];t=t.replace(/\[\[remember:\s*([^\]]+)\]\]/gi,(m,x)=>{f.push(x);return""}).trim();return[t,f]};
+const memText=()=>(memory.length?" SAVED MEMORY about this user and their project (follow these rules):\n- "+memory.join("\n- ")+"\n":"")+(autoMem()?" MEMORY TOOL: when the user's latest message states something important and lasting (their name, a preference, a key rule, a fact or decision about their project), save it yourself without being asked by ending your reply with [[remember: short fact]]. If it changes or corrects a saved fact, use [[update: exact saved fact => new fact]] instead. Never save passwords, API keys, card numbers or other secrets. Do not repeat saved facts. Do not mention these tags.":"");
+const takeMem=t=>{const f=[],u=[];t=t.replace(/\[\[remember:\s*([^\]]+)\]\]/gi,(m,x)=>{f.push(x);return""}).replace(/\[\[update:\s*([^\]]*?)\s*=>\s*([^\]]+)\]\]/gi,(m,o,x)=>{u.push([o,x]);return""}).trim();return[t,f,u]};
 const modelLabel=()=>auth&&auth.type==="own"?curModel()+" · your key":curModel();
 function choose(q,opts){return new Promise(res=>{
  const d=el("choose");let i=0;const draw=()=>{d.innerHTML='<div class="q">'+q+"</div>"+opts.map((o,k)=>'<div class="o'+(k==i?" on":"")+'" data-k="'+k+'"><span class="ar">'+(k==i?"❯":" ")+"</span>"+(k+1)+". "+esc(o[0])+(o[1]?"<small>"+esc(o[1])+"</small>":"")+"</div>").join("")};draw();
@@ -274,7 +281,7 @@ async function sse(r,onD,sig){const rd=r.body.getReader(),dec=new TextDecoder();
  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split("\n");buf=ls.pop();
   for(const l of ls){if(!l.startsWith("data:"))continue;const d=l.slice(5).trim();if(d=="[DONE]")continue;try{const j=JSON.parse(d),c=j.choices&&j.choices[0]||{};if(c.finish_reason)fin=c.finish_reason;const dl=c.delta||{},rs=dl.reasoning||dl.reasoning_content;if(rs){tr.r+=rs;PG("reason",tr)}const et=dl.executed_tools||(c.message&&c.message.executed_tools);if(et&&et.length){et.forEach((x,i)=>{const k=x.index!=null?x.index:i;tr.t[k]=Object.assign(tr.t[k]||{},x)});PG("tools",tr.t.filter(Boolean))}const t=dl.content;if(t){full+=t;onD(full)}}catch{}}}
  return{text:full,fin}}
-const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[\[remember:[^\]]*(\]?$)/i,"").replace(/^\s+/,"");
+const strip=t=>t.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/\[\[(remember|update):[^\]]*\]?$/i,"").replace(/^\s+/,"");
 async function streamTo(url,headers,body,onD,sig){
  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body),signal:sig});
  if(!r.ok){let t="";try{t=(await r.json()).error.message}catch{}const e=new Error("HTTP "+r.status+(t?": "+t:""));e.status=r.status;throw e}
@@ -341,13 +348,13 @@ async function send(text,quiet,V){
  const um=XM.detect(text);if(um!=="neutral"&&um!=="curious"){feel(um,hard);setTimeout(()=>{if(busy)feel("think",hard,true)},1300)}else feel("think",hard,true);
  const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";syncX();let row=null,out="",followUp=null,fin=0;
  const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
- const onD=fl=>{try{window.XMM_X&&XMM_X.raw&&XMM_X.raw(fl)}catch(e){}out=strip(fl);if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;if(fin)return;row.lastChild.innerHTML=(V?md:mdx)(out);bottom()})}};
+ const onD=fl=>{try{window.XMM_X&&XMM_X.raw&&XMM_X.raw(fl)}catch(e){}out=takeMem(strip(fl))[0];if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;if(fin)return;row.lastChild.innerHTML=(V?md:mdx)(out);bottom()})}};
  try{
   window.XMM_TR=null;const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);const TR=window.XMM_TRC?XMM_TRC(window.XMM_TR):null;
-  const[clean,facts]=takeMem(out);out=clean||(facts.length?"Got it.":"");
+  const[clean,facts,upds]=takeMem(out);out=clean||(facts.length||upds.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
   fin=1;if(!row){sp.style.display="none";row=mkRow()}window.__xmmFin=1;try{row.lastChild.innerHTML=(V?md:mdx)(out)}finally{window.__xmmFin=0}bottom();
-  cur.m.push(Object.assign({role:"assistant",content:out},TR?{tr:TR}:{}));if(!V&&row){row._m=cur.m[cur.m.length-1];try{TR&&window.XMM_TRBOX&&XMM_TRBOX(row,TR)}catch(e){}}persist();facts.forEach(remember);
+  cur.m.push(Object.assign({role:"assistant",content:out},TR?{tr:TR}:{}));if(!V&&row){row._m=cur.m[cur.m.length-1];try{TR&&window.XMM_TRBOX&&XMM_TRBOX(row,TR)}catch(e){}}persist();if(autoMem()){upds.forEach(u=>updateMemory(u[0],u[1]));facts.forEach(remember)}
   if(!V&&window.XMM_X&&XMM_X.after)followUp=await XMM_X.after(out);
   if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
   let[mx,hg]=mood(out);if((mx=="neutral"||mx=="curious")&&um!=="neutral")mx=um;feel(mx,hg||hard);(V?M2:M1).jump(mx=="wow"||mx=="happy");
