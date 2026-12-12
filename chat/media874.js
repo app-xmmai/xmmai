@@ -95,7 +95,7 @@ async function speak(text,voice,prog){var l=langOf(text);
 
 /* ================= UI ================= */
 var G=function(){return w.XMM_G873||{}};
-var S={tab:"all",urls:[],ac:null,sound:null,frames:null,fW:0,fH:0,busy:false,dur:3,ratio:"16:9",vmode:"write",vlen:30,voice:"nova"};
+var S={tab:"all",urls:[],ac:null,sound:null,frames:null,fW:0,fH:0,busy:false,dur:3,ratio:"16:9",vmode:"write",vlen:30,voice:"nova",engine:"slides"};
 var RS={"16:9":[960,544],"9:16":[544,960],"1:1":[768,768]};
 function root(){return $("g874")}
 function render(html){var e=G().page("g874",html);G().show(e);return e}
@@ -152,13 +152,13 @@ function videoPage(){
  '<div class="m874r" id="m874out"><div class="ph">'+IC.vid+'<span>Your video shows here</span></div></div>'+
  '<textarea id="m874p" rows="3" placeholder="Describe the scene, e.g. a lighthouse on a cliff at sunset"></textarea>'+
  '<div class="m874o"><div class="g"><label>Length</label>'+chips("dur",[[3,"3 sec"],[5,"5 sec"]],S.dur)+'</div><div class="g"><label>Shape</label>'+chips("ratio",[["16:9","16:9"],["9:16","9:16"],["1:1","1:1"]],S.ratio)+'</div></div>'+
- '<div class="m874o"><div class="g"><button type="button" class="snd" data-m="snd" id="m874snd">'+(S.sound?esc(S.sound.name.slice(0,22))+" ✕":"Sound")+'</button></div><div class="g"><button type="button" class="go" data-m="go" id="m874go">Make video</button></div></div></div>');
+ (CFG.VIDEO_WORKER?'<div class="m874o"><div class="g"><label>Type</label>'+chips("engine",[["slides","Slideshow (free)"],["ai","AI video (paid)"]],S.engine)+'</div></div>':'')+'<div class="m874o"><div class="g"><button type="button" class="snd" data-m="snd" id="m874snd">'+(S.sound?esc(S.sound.name.slice(0,22))+" ✕":"Sound")+'</button></div><div class="g"><button type="button" class="go" data-m="go" id="m874go">Make video</button></div></div></div>');
  e.onclick=function(ev){var b=ev.target.closest("[data-m],[data-c]");if(!b)return;
   if(b.dataset.c){S[b.dataset.c]=b.dataset.c==="dur"?+b.dataset.v:b.dataset.v;e.querySelectorAll('[data-c="'+b.dataset.c+'"]').forEach(function(x){x.classList.toggle("on",x===b)});return}
   var a=b.dataset.m;if(a==="back")hubPage();else if(a==="snd")soundMenu(b);else if(a==="go")makeVideo($("m874p").value)}}
 function say(t){var s=$("m874st");if(s)s.textContent=t}
 async function makeVideo(prompt){
- prompt=String(prompt||"").trim();if(!prompt){toast("Describe your video first");return}if(S.busy)return;S.busy=true;
+ prompt=String(prompt||"").trim();if(!prompt){toast("Describe your video first");return}if(S.busy)return;if(S.engine==="ai"&&CFG.VIDEO_WORKER)return makeAiVideo(prompt);S.busy=true;
  var go=$("m874go");go.disabled=true;await ctx();
  var N=S.dur,W=RS[S.ratio][0],H=RS[S.ratio][1],out=$("m874out"),frames=[],seed=Math.floor(Math.random()*1e6);
  out.innerHTML='<div class="m874f" style="aspect-ratio:'+W+'/'+H+'">'+Array(N).fill(0).map(function(_,i){return'<div class="fs" id="m874f'+i+'"><span>'+(i+1)+'</span></div>'}).join("")+'</div><div class="st" id="m874st">Starting…</div><div class="pb"><i id="m874pb"></i></div>';
@@ -174,6 +174,22 @@ async function makeVideo(prompt){
   await finish(prompt)
  }catch(er){say(er.message||"Something went wrong");toast(er.message||"Video failed")}
  S.busy=false;go.disabled=false}
+async function makeAiVideo(p){
+ S.busy=true;var go=$("m874go");go.disabled=true;var out=$("m874out"),t0=Date.now();
+ out.innerHTML='<div class="ph"><div class="spin"></div><span id="m874st">Sending to the AI video server…</span></div>';
+ var iv=setInterval(function(){say("Making your video… "+Math.round((Date.now()-t0)/1000)+"s (can take a few minutes)")},1000);
+ try{
+  var code="";try{code=localStorage.getItem("xmm.vcode")||""}catch(e){}
+  var go2=function(c){return fetch(String(CFG.VIDEO_WORKER).replace(/\/+$/,"")+"/video",{method:"POST",headers:{"Content-Type":"application/json","X-Code":c},body:JSON.stringify({prompt:p,duration:Math.max(4,S.dur),ratio:S.ratio})})};
+  var r=await go2(code);
+  if(r.status===401){var c=w.prompt("Enter the video access code");if(!c)throw new Error("Access code needed");try{localStorage.setItem("xmm.vcode",c)}catch(e){}r=await go2(c)}
+  if(!r.ok){var j={};try{j=await r.json()}catch(e){}throw new Error(j.error||"Video server error "+r.status)}
+  var blob=new Blob([await r.blob()],{type:"video/mp4"}),v=url(blob),title=p.slice(0,40);
+  LIB.add({kind:"video",title:title,blob:blob,mime:"video/mp4",ext:"mp4"});
+  out.innerHTML='<video class="rv" src="'+v+'" controls autoplay loop playsinline></video><div class="acts"><button type="button" data-r="dl">'+IC.dl+'Download</button><button type="button" data-r="redo">Redo</button></div><div class="st">Saved to your library ✓</div>';
+  out.onclick=function(e){var b=e.target.closest("[data-r]");if(!b)return;if(b.dataset.r==="dl")dl(blob,slug(title)+".mp4");else makeAiVideo(p)}
+ }catch(er){out.innerHTML='<div class="ph"><span>'+esc(er.message||"Video failed")+'</span></div>'}
+ clearInterval(iv);S.busy=false;go.disabled=false}
 async function finish(prompt){
  say("Joining the images into a video…");var pb=$("m874pb");
  var r=await encode(S.frames,S.fW,S.fH,S.frames.length,S.sound,S.ac,function(p){if(pb)pb.style.width=Math.round(100*(S.frames.length/(S.frames.length+1)+p/(S.frames.length+1)))+"%"});
