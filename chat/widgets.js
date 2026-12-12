@@ -30,7 +30,7 @@ function code(lang,body,partial){body=body.replace(/\n$/,"");var l=(lang||"").re
  return'<div class="xw xw-code"><div class="xw-ch"><span>'+E(l||"code")+'</span><button class="xw-copy" data-xw="copy">'+CP+'<i>Copy code</i></button></div><pre><code>'+hl(body,l)+'</code></pre></div>'}
 
 /* ---------- builders ---------- */
-var B={};
+var B={};window.XMM_B=B;
 var ADONE={};
 var PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 var I_BULB='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
