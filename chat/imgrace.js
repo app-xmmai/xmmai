@@ -50,7 +50,7 @@ async function bake(src,type){
  let im;try{im=await loadImg(u)}finally{}
  const W=im.naturalWidth||1024,H=im.naturalHeight||1024,c=document.createElement("canvas");c.width=W;c.height=H;
  const x=c.getContext("2d");x.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
- let ic=null;try{ic=await loadImg("/chat/icon-192.png?v=832")}catch(e){}
+ let ic=null;try{ic=await loadImg("/chat/icon-192.png?v=847")}catch(e){}
  const k=Math.max(W,H)/1024,bh=Math.round(66*k),fs=Math.round(28*k),r=Math.round(18*k);
  x.font="600 "+fs+"px system-ui,sans-serif";
  const tw=x.measureText("xmm-ai.com").width,bw=Math.max(Math.round(340*k),Math.round(tw+bh+34*k)),bx=W-bw,by=H-bh;

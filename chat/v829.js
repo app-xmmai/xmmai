@@ -24,7 +24,7 @@ var I={
 /* ---------- welcome block on the login screen ---------- */
 function welcome(){
  var f=d.querySelector("#xl.xc .xk-form");if(!f||f.querySelector(".x827w"))return;
- var b=el("div","x827w",'<img src="/chat/icon-512.png?v=832" alt=""><h1>Welcome to<br>XMM AI</h1>'+
+ var b=el("div","x827w",'<img src="/chat/icon-512.png?v=847" alt=""><h1>Welcome to<br>XMM AI</h1>'+
   '');
  f.insertBefore(b,f.firstChild)}
 function social(){
@@ -36,7 +36,7 @@ function social(){
 /* ---------- top right buttons + centered title ---------- */
 var muted=false;
 function topbar(){
- var p=$("x825p"),nb=$("x839n");if(p&&nb&&nb.parentNode!==p)p.appendChild(nb);
+ var p=$("x825p"),nb=$("x839n");if(p&&nb&&nb.parentNode!==p&&!d.body.classList.contains("x847on"))p.appendChild(nb);
  if(!$("x827r")){
   var r=el("div","","");r.id="x827r";
   var m=el("button","",I.sound);m.type="button";m.setAttribute("aria-label","Read aloud");

@@ -51,7 +51,7 @@ function groups(L){
 function build(){
  if($("x825s")||!d.body)return;
  sb=el("aside","","");sb.id="x825s";sb.setAttribute("aria-label","Your chats");
- sb.innerHTML='<div class="hd"><div class="lg"><img src="/chat/pwa-180.png?v=832" alt="" width="26" height="26"><span>xllm</span></div>'+
+ sb.innerHTML='<div class="hd"><div class="lg"><img src="/chat/pwa-180.png?v=847" alt="" width="26" height="26"><span>xllm</span></div>'+
   '<button class="x825i" data-act="search" data-tip="Search  Ctrl K" aria-label="Search chats" type="button">'+I.search+'</button>'+
   '<button class="x825i" data-act="close" data-tip="Close sidebar" aria-label="Close sidebar" type="button">'+I.side+'</button></div>'+
   '<button class="nc" data-act="new" type="button">'+I.plus+'<span>New chat</span></button>'+
@@ -60,7 +60,7 @@ function build(){
  d.body.appendChild(sb);
  bk=el("div");bk.id="x825b";d.body.appendChild(bk);
  pill=el("div","","");pill.id="x825p";
- pill.innerHTML='<img src="/chat/pwa-180.png?v=832" alt="" width="26" height="26"><div class="gp">'+
+ pill.innerHTML='<img src="/chat/pwa-180.png?v=847" alt="" width="26" height="26"><div class="gp">'+
   '<button class="x825i" data-act="open" data-tip="Open sidebar" aria-label="Open sidebar" type="button">'+I.side+'</button>'+
   '<button class="x825i" data-act="search" data-tip="Search  Ctrl K" aria-label="Search chats" type="button">'+I.search+'</button>'+
   '<button class="x825i" data-act="new" data-tip="New chat" aria-label="New chat" type="button">'+I.plus+'</button></div>';
@@ -223,7 +223,7 @@ function pills(){
  var fm=d.querySelector("#x815 .fm"),inn=$("in");
  if(fm&&!fm.querySelector(".x825pl"))fm.appendChild(pillBox());
  if(inn&&!inn.querySelector(".x825pl"))inn.appendChild(pillBox());
- var h=d.querySelector("#x815 h1");if(h&&!h.dataset.x){h.dataset.x="1";h.innerHTML='<img src="/chat/pwa-180.png?v=832" alt="" width="30" height="30"><span>Where would you like to begin?</span>'}
+ var h=d.querySelector("#x815 h1");if(h&&!h.dataset.x){h.dataset.x="1";h.innerHTML='<img src="/chat/pwa-180.png?v=847" alt="" width="30" height="30"><span>Where would you like to begin?</span>'}
  var xi=$("x815in");if(xi&&xi.placeholder!=="Message xllm")xi.placeholder="Message xllm";
  var ta=$("ta");if(ta&&ta.placeholder!=="Message xllm")ta.placeholder="Message xllm"}
 
@@ -236,6 +236,7 @@ function init(){
  build();d.body.classList.add("x825on");applyOpen();render();pills();purge();
  setInterval(function(){render();pills();purge();if(isOpen()!==d.body.classList.contains("x825o"))applyOpen()},700);
  w.addEventListener("storage",render)}
+w.X825={openSettings:function(t){openSettings(t)},paneOf:function(t){if(sM)paneOf(t)}};
 function boot(){try{init()}catch(e){console.error("v825",e)}}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot();
 })();

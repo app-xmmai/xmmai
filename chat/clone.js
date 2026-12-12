@@ -310,7 +310,7 @@ function askNotif(cb){
 var wasBusy=false;
 setInterval(function(){var S=API().S;if(!S)return;var b=!!S.busy;
  if(wasBusy&&!b&&document.hidden&&ld("xmm.cl.notif","")==="yes"&&"Notification" in window&&Notification.permission==="granted"){
-  try{var c=API().cur&&API().cur();var last=c&&c.msgs&&c.msgs[c.msgs.length-1];var t=last&&last.text?String(last.text).replace(/\s+/g," ").slice(0,110):"Your response is ready.";new Notification("xllm",{body:t,icon:"icon-192.png?v=832"})}catch(e){}}
+  try{var c=API().cur&&API().cur();var last=c&&c.msgs&&c.msgs[c.msgs.length-1];var t=last&&last.text?String(last.text).replace(/\s+/g," ").slice(0,110):"Your response is ready.";new Notification("xllm",{body:t,icon:"icon-192.png?v=847"})}catch(e){}}
  wasBusy=b},700);
 
 /* ---------- add: the device's own file selector (picker.js) ---------- */
@@ -528,7 +528,7 @@ function vSub(t,ai){var x=$(".cl-vs",vEl);if(!x)return;
 function buildVoice(){
  if($("#clVoice"))return;
  vEl=el("div");vEl.id="clVoice";
-vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vmid"><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div><div class="cl-vhint">Hold to talk</div><div class="cl-vdock"><button class="cl-vptt" id="cvPtt" type="button" aria-label="Hold to talk"><img src="icon-192.png?v=832" alt="" draggable="false"></button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
+vEl.innerHTML='<div class="cl-vglow"></div><div class="cl-vmid"><div class="cl-vt">Hold tight, connecting…</div><div class="cl-vs"></div></div><div class="cl-vhint">Hold to talk</div><div class="cl-vdock"><button class="cl-vptt" id="cvPtt" type="button" aria-label="Hold to talk"><img src="icon-192.png?v=847" alt="" draggable="false"></button><button class="cl-vx" id="cvX" type="button" aria-label="End">'+IC.x+'</button></div>';
  document.body.appendChild(vEl);
  $("#cvX").onclick=closeVoice;
  var pp=$("#cvPtt"),dn=function(e){e.preventDefault();try{pp.setPointerCapture(e.pointerId)}catch(_){}vEl.classList.add("hold");if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}try{XMM_VOICE.holdStart()}catch(_){}},up=function(){vEl.classList.remove("hold");try{XMM_VOICE.holdEnd()}catch(_){}};

@@ -3,7 +3,7 @@
 var L0="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet";
 var el,map,me,dest,line,casing,wid=null,total=0,dur=0,coords=[],steps=[],q="",destLL=null,info=null,lastRoute=0,follow=true,started=false,driving=false,lastP=null,failed=0,routing=false,offCount=0,wxDone=false,ro=null,ro2=null,chev=null,vm=0,viewDeg=0,lastHead=null,roadB=null,remM=0,remT=0,lastSpd=0,lastTurn="",alts=[],roads=[],straight=false,rec=null,recOn=false,aiAbort=null,aiHist=[],lastChev=0,lastDeg=0,onRz=null,rl=[],cur=0,tick=null,lastFix=0,aiShow=false,aiTimer=null;
 var GC={},GI={};
-var tl=null,th="dark",m3=null,m3on=false,m3mk=null,m3dm=null,m3t=null,m3last=null,m3sig="",m3ready=false,RES=[];try{th=localStorage.getItem("xmm.nvth")||"dark"}catch(e){}
+var tl=null,th="dark",m3=null,m3on=false,m3mk=null,m3dm=null,m3t=null,m3last=null,m3sig="",m3ready=false,RES=[];try{th=localStorage.getItem("xmm.nvth2")||"dark"}catch(e){}
 var IC={
  car:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M5 11l1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V17a1 1 0 0 1-1 1h-1.2a1.8 1.8 0 0 1-3.6 0H8.8a1.8 1.8 0 0 1-3.6 0H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11H5zm2.1 0h9.8l-1-2.8a.5.5 0 0 0-.5-.3H8.6a.5.5 0 0 0-.5.3L7.1 11z"/></svg>',
  call:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
@@ -214,7 +214,7 @@ function mkTile(t){var o={maxZoom:19,keepBuffer:3,updateWhenIdle:false,updateWhe
  if(t==="sat"){o.attribution="Tiles \u00A9 Esri";return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",o)}
  o.attribution="\u00A9 OpenStreetMap contributors";ly=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",o);
  ly.on("tileerror",function(){if(++er===4){ly.options.subdomains="abc";ly.setUrl("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png")}});return ly}
-function setTheme(t){th=t;try{localStorage.setItem("xmm.nvth",t)}catch(e){}if(!el)return;el.classList.toggle("dk",t==="dark");el.classList.toggle("lt",t!=="dark");el.classList.toggle("sat",t==="sat");if(map){if(tl)map.removeLayer(tl);tl=mkTile(t).addTo(map)}if(m3){m3ready=false;m3.setStyle(m3Style())}}
+function setTheme(t){th=t;try{localStorage.setItem("xmm.nvth2",t)}catch(e){}if(!el)return;el.classList.toggle("dk",t==="dark");el.classList.toggle("lt",t!=="dark");el.classList.toggle("sat",t==="sat");if(map){if(tl)map.removeLayer(tl);tl=mkTile(t).addTo(map)}if(m3){m3ready=false;m3.setStyle(m3Style())}}
 function cycleTheme(){var n={dark:"light",light:"sat",sat:"dark"}[th]||"dark";setTheme(n);status(true,{dark:"Dark map",light:"Light map",sat:"Satellite"}[n]);setTimeout(function(){status(false)},1100)}
 function m3Style(){return "https://tiles.openfreemap.org/styles/liberty"}
 var GLQ=[],GLS=0;function loadGL(cb){if(window.maplibregl)return cb(true);GLQ.push(cb);if(GLS)return;GLS=1;var l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css";document.head.appendChild(l);var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js";sc.onload=function(){GLS=2;GLQ.splice(0).forEach(function(f){f(true)})};sc.onerror=function(){GLS=0;GLQ.splice(0).forEach(function(f){f(false)})};document.head.appendChild(sc)}
