@@ -192,7 +192,7 @@ function paneOf(t){
   '<div class="rw"><span>Export data</span><button class="bt" type="button" data-p="exp">Export</button></div>'+
   '<div class="rw"><span>Delete all chats</span><button class="bt rd" type="button" data-p="all">Delete all</button></div>'}
  else{
-  h='<div class="ab"><p><b>xllm</b> by xmmai.</p><p>Chats are kept on your device and deleted after 7 days.</p><p><a href="/terms/" target="_blank" style="color:#7f9cff">Terms</a> · <a href="/privacy/" target="_blank" style="color:#7f9cff">Privacy</a> · <a href="/child-safety/" target="_blank" style="color:#7f9cff">Child safety</a></p></div>'}
+  h='<div class="ab"><p><b>xllm</b> by xmmai.</p><p><a href="/terms/" target="_blank" style="color:#7f9cff">Terms</a> · <a href="/privacy/" target="_blank" style="color:#7f9cff">Privacy</a> · <a href="/child-safety/" target="_blank" style="color:#7f9cff">Child safety</a></p></div>'}
  pn.innerHTML=h;
  pn.querySelectorAll(".sel").forEach(function(se){var o=se.dataset.o.split("|").map(function(x){return x.split(":")});
   function show(){var v=g(se.dataset.k,o[0][0]);var m=o.filter(function(x){return x[0]===v})[0]||o[0];se.textContent=m[1]+"  \u25BE"}

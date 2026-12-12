@@ -11,8 +11,11 @@ var I={menu:svg('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M
  nw:svg('<path d="M12 4H7a3 3 0 00-3 3v10a3 3 0 003 3h10a3 3 0 003-3v-5"/><path d="M17.5 3.8a1.9 1.9 0 012.7 2.7L13 13.7l-3.5.8.8-3.5z"/>'),
  search:svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>'),
  clock:svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
- gear:svg('<circle cx="12" cy="12" r="3"/><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>')};
-var side,shade,sig="",av="",avBusy=false;
+ gear:svg('<circle cx="12" cy="12" r="3"/><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/>'),
+ chat:svg('<path d="M12 4.5c4.7 0 8 2.9 8 6.5s-3.3 6.500-8 6.500c-1 0-1.900-.1-2.800-.4L5 19l1-3.400C4.700 14.500 4 12.800 4 11c0-3.600 3.300-6.500 8-6.500z"/>'),
+ chev:svg('<path d="M7 10l5 5 5-5"/>'),
+ x:svg('<path d="M6 6l12 12M18 6L6 18"/>')};
+var side,shade,sig="",av="",avBusy=false,more=false;
 function wide(){return w.matchMedia("(min-width:900px)").matches}
 function isOpen(){return d.body.classList.contains("g870o")}
 /* older layers fight over the left edge, so set it inline */
@@ -26,10 +29,10 @@ function press(sel){var b=d.querySelector(sel);if(b)b.click()}
 function btn(a,icon,label,cls){return '<button type="button" data-a="'+a+'" class="'+(cls||"")+'" title="'+label+'">'+icon+'<span class="l">'+label+'</span></button>'}
 function build(){
  side=d.createElement("nav");side.id="g870";side.setAttribute("aria-label","Sidebar");
- side.innerHTML='<div class="top"><div class="brand"><img src="/chat/pwa-180.png?v=870" alt=""><span>XMM AI</span></div><button type="button" class="tg" data-a="toggle">'+I.menu+'</button></div>'+
-  btn("new",I.nw,"New chat","nw")+btn("search",I.search,"Search chats")+btn("recent",I.clock,"Recent")+
-  '<div class="rec"></div>'+btn("set",I.gear,"Settings")+
-  '<button type="button" class="me" data-a="me" aria-label="Account menu"><span class="av"></span><span class="l"></span></button>';
+ side.innerHTML='<div class="top"><button type="button" class="tg" data-a="toggle" aria-label="Toggle sidebar">'+I.menu+'</button><span class="brand">XMM AI</span></div><div class="dv"></div>'+
+  btn("new",I.nw,"New chat","nw")+btn("recent",I.clock,"Recent","rc")+
+  '<div class="rec"></div><div class="sp"></div>'+btn("search",I.search,"Search","sr")+
+  '<button type="button" class="me" data-a="me" aria-label="Account menu"><span class="av"></span><span class="l"><span class="nm"></span><span class="pl"> · Free</span></span><span class="cv">'+I.chev+'</span></button>';
  shade=d.createElement("div");shade.id="g870b";shade.onclick=function(){set(false)};
  var t=d.createElement("div");t.id="g870t";var f=d.createElement("div");f.id="g870f";
  d.body.append(f,t,shade,side);
@@ -37,12 +40,13 @@ function build(){
   var b=e.target.closest("button");if(!b)return;e.stopPropagation();var a=b.dataset.a;
   if(a==="toggle")set(!isOpen(),true);
   else if(a==="recent")set(true,true);
+  else if(a==="more"){more=!more;sig="";tick()}
   else if(a==="new"){press('#x825s [data-act="new"]');if(!wide())set(false)}
   else if(a==="search"){if(!wide())set(false);press('#x825s [data-act="search"]')}
-  else if(a==="set"||a==="me"){menu(b)}
-  else if(a==="open"){var id=b.dataset.id;render();press('#x825l .it[data-id="'+CSS.escape(id)+'"]');if(!wide())set(false);setTimeout(tick,200)}
-  else if(a==="del"){if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="✓";setTimeout(function(){sig="";tick()},3000);return}
-   var q='#sl [data-del="'+CSS.escape(b.dataset.id)+'"]';if(!d.querySelector(q))press("#sbtn");press(q);setTimeout(tick,200)}});
+  else if(a==="me"){menu(b)}
+  else if(a==="open"){var id=b.dataset.id;if(w.XMM_OPEN)w.XMM_OPEN(id);if(!wide())set(false);setTimeout(tick,150)}
+  else if(a==="del"){if(!b.classList.contains("sure")){b.classList.add("sure");b.innerHTML=I.x;setTimeout(function(){sig="";tick()},3000);return}
+   if(w.XMM_DEL)w.XMM_DEL(b.dataset.id);sig="";setTimeout(tick,60)}});
  set(wide()&&g(KEY)!=="0")}
 /* open the existing account menu next to our button and add Donate under Settings */
 function menu(anchor){
@@ -63,13 +67,14 @@ function tick(){
  var c=chats.filter(function(x){return x.id===cur})[0];
  var title=c?String(c.name||"Chat").replace(/^>\s*/,""):"";
  var t=$("g870t");if(t.textContent!==title)t.textContent=title;
- var s=JSON.stringify([chats.map(function(x){return[x.id,x.name]}),cur,name,av]);
+ var shown=more?chats:chats.slice(0,6);
+ var s=JSON.stringify([shown.map(function(x){return[x.id,x.name]}),chats.length,more,cur,name,av]);
  if(s!==sig){sig=s;
-  side.querySelector(".rec").innerHTML=chats.length?'<div class="h">Recent</div>'+chats.map(function(x){return '<div class="row'+(x.id===cur?" on":"")+'"><button type="button" class="c" data-a="open" data-id="'+esc(x.id)+'"><span>'+esc(x.name||"New chat")+'</span></button><button type="button" class="x" data-a="del" data-id="'+esc(x.id)+'" aria-label="Delete chat">×</button></div>'}).join(""):'<div class="h">No chats yet</div>';
-  side.querySelector(".me .l").textContent=name;
+  side.querySelector(".rec").innerHTML=chats.length?'<div class="h">Recents</div>'+shown.map(function(x){return '<div class="row'+(x.id===cur?" on":"")+'"><button type="button" class="c" data-a="open" data-id="'+esc(x.id)+'">'+I.chat+'<span>'+esc(String(x.name||"New chat").replace(/^>\s*/,""))+'</span></button><button type="button" class="x" data-a="del" data-id="'+esc(x.id)+'" aria-label="Delete chat" title="Delete chat">'+I.x+'</button></div>'}).join("")+(chats.length>6?'<button type="button" class="mo" data-a="more">'+(more?"Show less":"Show more")+'</button>':""):'<div class="h">No chats yet</div>';
+  side.querySelector(".me .nm").textContent=name;
   side.querySelector(".av").innerHTML=av?'<img alt="" referrerpolicy="no-referrer" src="'+esc(av)+'">':esc((name.trim()[0]||"?").toUpperCase())}
  if(!avBusy&&w.XMMACC&&XMMACC.avatar){avBusy=true;Promise.resolve(XMMACC.avatar()).then(function(u){if(typeof u==="string"&&/^(https?:|data:|\/)/.test(u))av=u}).catch(function(){})}}
-function boot(){if(!d.body||$("g870"))return;d.body.classList.add("g870");build();tick();setInterval(tick,600);
+function boot(){if(!d.body||$("g870"))return;d.body.classList.add("g870");build();tick();setInterval(function(){if(!d.hidden)tick()},1200);w.addEventListener("storage",tick);
  w.addEventListener("resize",function(){set(wide()&&isOpen())});
  d.addEventListener("keydown",function(e){if(e.key==="Escape"&&!wide())set(false)})}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",function(){setTimeout(boot,0)});else boot();

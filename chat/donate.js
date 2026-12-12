@@ -62,7 +62,7 @@ bg.innerHTML=`<div class="dnGlow"></div>
 <div class="dnPage">
 <div class="dnHero"><div class="dnHeart">${I.heart}</div><h1>Help keep xllm <span>free</span></h1>
 <p class="dnLead">Hi, I'm XMM, a solo developer. xllm has no ads and no paywall, and every donation, big or small, helps me keep it running and make it better. Thank you 💛</p></div>
-<div class="dnWhy"><div><b>🆓</b><span><em>Free for everyone</em>No account needed</span></div><div><b>🖥️</b><span><em>Keeps it running</em>Servers cost money</span></div><div><b>🚀</b><span><em>Builds new things</em>Made by one person</span></div></div>
+<div class="dnWhy"><div><b>🆓</b><span><em>Free for everyone</em>Free for everyone</span></div><div><b>🖥️</b><span><em>Keeps it running</em>Servers cost money</span></div><div><b>🚀</b><span><em>Builds new things</em>Made by one person</span></div></div>
 <div class="dnCard"><div class="dnTabs" role="tablist"><button type="button" role="tab" data-t="usdt" class="on">USDT</button><button type="button" role="tab" data-t="btc">Bitcoin</button></div>
 ${pane("usdt","USDT",USDT,USDT_NET,"Send only USDT to this address. Please double-check the network in your wallet and try a small test amount first.")}
 ${pane("btc","Bitcoin",BTC,"Bitcoin network","Send only Bitcoin (BTC) to this address. Scan the code or copy the address.")}</div>

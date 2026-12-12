@@ -351,6 +351,36 @@
   ],
   "rewrites": [
     {
+      "source": "/terms",
+      "has": [
+        {
+          "type": "host",
+          "value": "^jojoamrok\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/jojoamrok/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "has": [
+        {
+          "type": "host",
+          "value": "^jojoamrok\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/jojoamrok/privacy.html"
+    },
+    {
+      "source": "/login",
+      "has": [
+        {
+          "type": "host",
+          "value": "^jojoamrok\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/jojoamrok/login.html"
+    },
+    {
       "source": "/privacy",
       "has": [
         {
