@@ -111,12 +111,15 @@ var CARDS=[["Neon city","neon cyberpunk city street at night, rain, vivid glow",
  ["Clay world","cute 3D clay island with tiny houses, soft studio light","linear-gradient(160deg,#bff0ff,#52b5e6)"],
  ["Anime sky","anime style girl on a hill under a huge sunset sky","linear-gradient(160deg,#ffc9e8,#ff7ec0 60%,#7a5cff)"],
  ["Retro poster","bold retro travel poster of a mountain lake","linear-gradient(160deg,#ff6a4a,#c4260f)"]];
-var busy=false;
+var busy=false,RATIO="1:1",RS={"1:1":[1024,1024],"16:9":[1280,720],"9:16":[720,1280]},HK="xmm.g873h";
+function hist(){try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}}
+function saveH(p,src){try{var i=new Image();i.onload=function(){var c=d.createElement("canvas"),k=320/Math.max(i.naturalWidth,i.naturalHeight);c.width=Math.round(i.naturalWidth*k)||320;c.height=Math.round(i.naturalHeight*k)||320;c.getContext("2d").drawImage(i,0,0,c.width,c.height);var h=hist();h.unshift({p:p,t:c.toDataURL("image/jpeg",.7)});localStorage.setItem(HK,JSON.stringify(h.slice(0,12)));var r=$("g873r");if(r)r.innerHTML=rail()};i.src=src}catch(e){}}
+function rail(){var h=hist();return h.map(function(x,i){return '<button type="button" class="cc mine" data-i="mine" data-n="'+i+'" style="background:url('+x.t+') center/cover"><span class="nm">'+esc(x.p.slice(0,34))+'</span></button>'}).join("")+CARDS.map(function(c,i){return '<button type="button" class="cc" data-i="card" data-n="'+i+'" style="background:'+c[2]+'"><span class="nm">'+esc(c[0])+'</span></button>'}).join("")}
 function openImages(){
  var e=page("g873i",'<div class="bgfx"></div><header><button type="button" class="bk" data-i="close" aria-label="Back">'+I.x+'</button><nav class="tabs">'+TABS.map(function(t,i){return '<button type="button" class="'+(i?"":"on")+'" data-i="tab">'+t+'</button>'}).join("")+'</nav></header>'+
  '<main class="stage" id="g873s"><div class="main" id="g873m"><div class="ic">'+I.img+'</div><h2>Start with an idea or photo</h2><p>Describe what you’d like to see or drop in a photo</p></div>'+
- '<div class="rail">'+CARDS.map(function(c,i){return '<button type="button" class="cc" data-i="card" data-n="'+i+'" style="background:'+c[2]+'"><span class="nm">'+esc(c[0])+'</span></button>'}).join("")+'</div></main>'+
- '<footer class="bar"><textarea id="g873t" rows="1" placeholder="Describe your image"></textarea><div class="row"><button type="button" class="pl" data-i="plus" aria-label="Add">'+I.plus+'</button><span class="chip">'+I.img+'Images</span><i></i><button type="button" class="mc" data-i="mic" aria-label="Voice">'+I.mic+'</button><button type="button" class="go" data-i="go" aria-label="Generate">'+I.spark+'</button></div></footer>');
+ '<div class="rail" id="g873r">'+rail()+'</div></main>'+
+ '<footer class="bar"><textarea id="g873t" rows="1" placeholder="Describe your image"></textarea><div class="row"><button type="button" class="pl" data-i="plus" aria-label="Add">'+I.plus+'</button><span class="chip">'+I.img+'Images</span><button type="button" class="ar" data-i="ratio" aria-label="Shape">1:1</button><i></i><button type="button" class="mc" data-i="mic" aria-label="Voice">'+I.mic+'</button><button type="button" class="go" data-i="go" aria-label="Generate">'+I.spark+'</button></div></footer>');
  var ta=e.querySelector("#g873t");
  ta.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();gen(ta.value)}});
  e.onclick=function(ev){var b=ev.target.closest("[data-i]");if(!b)return;var a=b.dataset.i;
@@ -124,6 +127,8 @@ function openImages(){
   else if(a==="tab"){e.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)})}
   else if(a==="card"){var c=CARDS[+b.dataset.n];ta.value=c[1];gen(c[1])}
   else if(a==="go")gen(ta.value);
+  else if(a==="ratio"){var k=Object.keys(RS);RATIO=k[(k.indexOf(RATIO)+1)%k.length];b.textContent=RATIO}
+  else if(a==="mine"){var x=hist()[+b.dataset.n];if(x){ta.value=x.p;showRes(x.t,x.p,"jpg",false)}}
   else if(a==="plus"){ta.focus();toast("Describe your idea in the box")}
   else if(a==="mic")mic(ta)};
  show(e)}
@@ -132,18 +137,19 @@ function mic(ta){var R=w.SpeechRecognition||w.webkitSpeechRecognition;if(!R){toa
 function gen(p){
  p=String(p||"").trim();if(!p||busy)return;busy=true;
  var m=$("g873m");
- m.className="main gen";
+ m.className="main gen";m.style.aspectRatio=RS[RATIO][0]+"/"+RS[RATIO][1];
  m.innerHTML='<div class="vid"><i class="v1"></i><i class="v2"></i><i class="v3"></i><u class="sc"></u><div class="tm"><span id="g873st">Starting…</span><b id="g873pc">0%</b></div><div class="pb"><i id="g873pb"></i></div></div>';
  var t0=Date.now(),iv=setInterval(function(){var s=(Date.now()-t0)/1000,pc=Math.min(94,Math.round(100*(1-Math.exp(-s/14))));
   var a=$("g873pb"),b=$("g873pc");if(a)a.style.width=pc+"%";if(b)b.textContent=pc+"%";
   var st=$("g873st");if(st&&/^(Starting|Warming|Painting|Adding|Polishing)/.test(st.textContent))st.textContent=s<4?"Warming up the canvas…":s<10?"Painting the picture…":s<20?"Adding the details…":"Polishing pixels…"},300);
  var src=null;
- Promise.resolve(w.XMM_RACE(p,1024,1024)).then(function(s){src=s}).catch(function(){}).then(function(){
+ Promise.resolve(w.XMM_RACE(p+", high quality, detailed, sharp, well composed",RS[RATIO][0],RS[RATIO][1])).then(function(s){src=s}).catch(function(){}).then(function(){
   clearInterval(iv);busy=false;if(!src)src=placeholder(p,1024,1024);
-  var kind=w.XMM_IMG_KIND||"png",ov=w.XMM_TAG_OVERLAY;
+  showRes(src,p,w.XMM_IMG_KIND||"png",w.XMM_TAG_OVERLAY);saveH(p,src)})}
+function showRes(src,p,kind,ov){var m=$("g873m");m.style.aspectRatio=RS[RATIO][0]+"/"+RS[RATIO][1];
   m.className="main done";
   m.innerHTML='<div class="res"><img alt="'+esc(p)+'" src="'+esc(src)+'">'+(ov?'<span class="xt"><img src="/chat/icon-192.png?v=847" alt="">xmm-ai.com</span>':"")+'</div><div class="acts"><a class="dl" href="'+esc(src)+'" download="xmmai-image.'+kind+'">'+I.dl+'Save</a><button type="button" class="rd">Redo</button></div>';
-  m.querySelector(".rd").onclick=function(){gen(p)}})}
+  m.querySelector(".rd").onclick=function(){gen(p)}}
 
 function boot(){if(!d.body||!$("g870")){setTimeout(boot,300);return}buildPill();addBtns()}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot();

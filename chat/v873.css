@@ -88,3 +88,26 @@ html[data-theme=light] #g873p button{color:#1f1f1f}
 .gen .gcv::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 30% 30%,#4f7bff,transparent 45%),radial-gradient(circle at 75% 60%,#ff4fa3,transparent 45%),radial-gradient(circle at 40% 90%,#16c79a,transparent 45%);filter:blur(24px);animation:g873d 6s ease-in-out infinite alternate;opacity:.9}
 .gen .gcv .gcells,.gen .gcv .gb{opacity:.15}
 .gen .gcv .gscan{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)!important}
+
+/* ---- v873b fixes ---- */
+@media(max-width:899px){
+ html body.x825on.g870,html body.g870{--x825w:0px!important;--g870w:0px!important}
+ html body #g873p#g873p{display:flex!important}
+ html body.g870o #g873p#g873p,html body.g873pg #g873p#g873p{display:none!important}
+ html body #win#win#win,html body #x815#x815{left:0!important;padding-left:12px!important}
+}
+/* image prompt box: no ugly inner outline */
+#g873i .bar textarea#g873t{all:unset!important;display:block!important;width:100%!important;min-height:28px!important;padding:2px 8px 12px!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;font:16px/1.45 system-ui,sans-serif!important;resize:none!important}
+#g873i .bar{border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(0,0,0,.35);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.07))}
+#g873i .bar .ar{width:auto!important;padding:0 12px;border-radius:18px!important;background:rgba(255,255,255,.12);font:500 13px system-ui;margin-left:4px}
+#g873i .main{box-shadow:0 20px 60px rgba(0,0,0,.45);transition:aspect-ratio .3s}
+#g873i .main.done,#g873i .main.gen{width:auto;height:100%;max-width:min(92vw,560px);max-height:100%}
+#g873i .cc.mine{opacity:1}
+#g873i .cc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45))}
+#g873i .cc .nm{z-index:1}
+/* update popup, nicer + required */
+#g872 .bx{border-radius:24px;padding:26px;background:linear-gradient(180deg,#2a2b30,#1e1f23)}
+#g872 h2{font-size:22px}
+#g872 .sk{color:#ffb3a8;font-weight:500}
+#g872 .bt{flex-direction:column}
+#g872 button.go{height:50px;border-radius:25px;font-size:16px;background:linear-gradient(135deg,#4d8dff,#7a5cff)}

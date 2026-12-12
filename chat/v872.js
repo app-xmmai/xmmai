@@ -1,7 +1,7 @@
 /* v872: update popup (GitHub commit based, 7-day skip), blue clickable links in answers. */
 (function(){"use strict";
 var d=document,w=window,LS;try{LS=w.localStorage}catch(e){}
-var REPO="app-xmmai/xmmai",API="https://api.github.com/repos/"+REPO+"/commits/main",DAY=864e5,GRACE=7*DAY,TTL=10*60*1e3;
+var REPO="app-xmmai/xmmai",API="https://api.github.com/repos/"+REPO+"/commits/main",DAY=864e5,GRACE=0,TTL=10*60*1e3;
 function g(k){try{return LS.getItem(k)}catch(e){return null}}
 function s(k,v){try{LS.setItem(k,v)}catch(e){}}
 function del(k){try{LS.removeItem(k)}catch(e){}}
