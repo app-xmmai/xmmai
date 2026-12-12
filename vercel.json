@@ -455,6 +455,16 @@
       "destination": "/map/index.html"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^jojoamrok\\.xmm-ai\\.com$"
+        }
+      ],
+      "destination": "/jojoamrok/index.html"
+    },
+    {
       "source": "/why",
       "has": [
         {

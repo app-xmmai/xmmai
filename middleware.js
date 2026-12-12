@@ -8,6 +8,7 @@
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
 //   simplelauncher.xmm-ai.com -> Simple Launcher (/simplelauncher/index.html) [rewrite on "/"]
 //   map.xmm-ai.com     -> Maps    (/map/index.html)    [rewrite on "/"]
+//   jojoamrok.xmm-ai.com -> Jojo Amrok farm (/jojoamrok/index.html) [rewrite on "/"]
 //   ANY OTHER host (other domains, unknown subdomains, *.vercel.app) -> 308 redirect to https://www.xmm-ai.com (same path + query)
 export const config = { matcher: ['/((?!_vercel).*)'] };
 
@@ -19,6 +20,7 @@ const PAGES = {
   status: '/status/index.html',
   simplelauncher: '/simplelauncher/index.html',
   map: '/map/index.html',
+  jojoamrok: '/jojoamrok/index.html',
 };
 // old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
 const OLD = { app: 'xllm', web: 'xllm', 'xllm-pwa': 'xllm' };
