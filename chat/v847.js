@@ -82,7 +82,7 @@ function paint(){
  '<div class="sc">App</div><div class="gp">'+row("lang",I.globe,"Language",cur(LANGS,"x825.lang","system"))+row("font",I.aa,"Font size",FS[+g("x847.fs",1)]||FS[1])+row("pers",I.star,"Personalization")+'</div>'+
  '<div class="sc">Audio</div><div class="gp">'+row("voice",I.vol,"Voice",cur(VOICES,"x825.voice","Mira"))+row("mlang",I.mic,"Main language",cur(LANGS,"x825.lang","system"),"ud")+'</div>'+
  '<div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>'+
- '<div class="sc">About</div><div class="gp">'+row("upd",I.info,"Check for updates",VER)+row("tos",I.doc,"Service agreement")+'</div>'+
+ '<div class="sc">About</div><div class="gp">'+row("upd",I.info,"Check for updates",(w.XMM_UPD?XMM_UPD.label():VER))+row("tos",I.doc,"Service agreement")+'</div>'+
  '<div class="gp sp">'+row("help",I.help,"Help &amp; Feedback")+'</div>'+
  '<div class="gp sp">'+row("out",I.out,"Log out")+'</div></div>';
  sheet.firstChild.innerHTML=h}
@@ -108,7 +108,7 @@ function openSheet(){
    else if(k==="pers"){close();if(w.XMM_PERS)XMM_PERS.open();else oldSettings("profile")}
    else if(k==="data"){close();oldSettings("data")}
    else if(k==="out"){close();oldSettings("profile","out")}
-   else if(k==="upd"){b.querySelector(".v").textContent="Checking…";hardRefresh()}
+   else if(k==="upd"){var uv=b.querySelector(".v");uv.textContent="Checking…";if(w.XMM_UPD)XMM_UPD.check(true,uv);else hardRefresh()}
    else if(k==="tos"){w.open("/terms/","_blank")}
    else if(k==="help"){w.open("/support/","_blank")}})}
  paint();requestAnimationFrame(function(){sheet.classList.add("on")})}
