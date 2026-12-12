@@ -53,59 +53,61 @@ try{var c=JSON.parse(localStorage.getItem("xmm.chats")||"[]");var ch=0;c.forEach
 <meta property="og:title" content="XMM AI">
 <meta property="og:description" content="XMM AI is a company that makes digital apps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a0a0b;--sf:#101012;--sf2:#151518;--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.15);--ink:#f4f4f5;--mut:#8b8b92;--dim:#5d5d64;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+:root{color-scheme:dark;--bg:#0a0a0b;--sf:#101012;--sf2:#16161a;--ln:rgba(255,255,255,.085);--ln2:rgba(255,255,255,.16);--ink:#f4f4f5;--mut:#909098;--dim:#62626a;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;scroll-padding-top:76px}
 body{font:15px/1.6 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;position:relative}
+body::before{content:"";position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:min(920px,120vw);height:540px;background:radial-gradient(ellipse at center,rgba(255,255,255,.055) 0%,rgba(255,255,255,.015) 45%,transparent 72%);pointer-events:none;z-index:0}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{display:block;flex:none}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
-.mark{position:absolute;left:0;right:0;top:130px;white-space:nowrap;text-align:center;font-weight:800;letter-spacing:-.04em;font-size:clamp(150px,26vw,380px);line-height:1;color:rgba(255,255,255,.035);pointer-events:none;user-select:none;overflow:hidden;z-index:0}
-.nav{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top)}
+.mark{position:absolute;left:0;right:0;top:130px;white-space:nowrap;text-align:center;font-weight:800;letter-spacing:-.04em;font-size:clamp(150px,26vw,380px);line-height:1;color:rgba(255,255,255,.032);pointer-events:none;user-select:none;overflow:hidden;z-index:0}
+.nav{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.76);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.05);padding-top:env(safe-area-inset-top)}
 .nav .bar{height:58px;display:flex;align-items:center;gap:26px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;letter-spacing:-.01em}
 .links{display:flex;gap:4px;flex:1}
-.links a{padding:6px 12px;border-radius:99px;color:var(--mut);font-size:14px;transition:color .15s}
-.links a:hover{color:var(--ink)}
+.links a{padding:6px 12px;border-radius:99px;color:var(--mut);font-size:14px;transition:color .15s,background .15s}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
 .cta{display:flex;gap:8px;margin-left:auto}
-.pill{height:36px;padding:0 16px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:500;white-space:nowrap;border:1px solid var(--ln2);color:var(--ink);transition:background .15s}
-.pill:hover{background:rgba(255,255,255,.06)}
-.pill.w{background:#fff;color:#0a0a0b;border-color:#fff}.pill.w:hover{background:#e9e9ea}
+.pill{height:36px;padding:0 16px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;font-weight:500;white-space:nowrap;border:1px solid var(--ln2);color:var(--ink);transition:background .15s,border-color .15s,transform .15s}
+.pill:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.24)}
+.pill.w{background:#fff;color:#0a0a0b;border-color:#fff;box-shadow:0 2px 14px rgba(255,255,255,.12)}.pill.w:hover{background:#ececee;transform:translateY(-1px)}
 .pill.big{height:46px;padding:0 22px;font-size:15px}
-.hero{position:relative;z-index:1;text-align:center;padding:64px 0 90px}
+.hero{position:relative;z-index:1;text-align:center;padding:64px 0 92px}
 .orb{width:180px;height:180px;margin:0 auto 6px;position:relative;display:grid;place-items:center}
+.orb::before{content:"";position:absolute;inset:24px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);filter:blur(12px)}
 .orb i{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.07)}
-.orb i:nth-child(1){inset:0}.orb i:nth-child(2){inset:20px;border-color:rgba(255,255,255,.1)}
-.orb svg{width:68px;height:68px;position:relative}
-.eyebrow{font-size:11.5px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;margin:22px 0 18px;font-weight:500}
-h1{font-size:clamp(34px,6.4vw,66px);line-height:1.04;letter-spacing:-.035em;font-weight:600;max-width:12.5em;margin:0 auto}
-.sub{color:var(--mut);max-width:34em;margin:22px auto 0;font-size:clamp(14.5px,2vw,16px)}
-.box{margin:34px auto 0;max-width:600px;background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:16px 16px 12px;text-align:left;transition:border-color .2s}
-.box:focus-within{border-color:var(--ln2)}
+.orb i:nth-child(1){inset:0}.orb i:nth-child(2){inset:20px;border-color:rgba(255,255,255,.12)}
+.orb img{box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.eyebrow{display:inline-block;font-size:11.5px;letter-spacing:.28em;color:#a1a1aa;text-transform:uppercase;margin:20px 0 18px;font-weight:500;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.03);border:1px solid var(--ln)}
+h1{font-size:clamp(34px,6.4vw,66px);line-height:1.04;letter-spacing:-.035em;font-weight:600;max-width:12.5em;margin:0 auto;background:linear-gradient(180deg,#ffffff 35%,#b4b4bc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--mut);max-width:34em;margin:20px auto 0;font-size:clamp(14.5px,2vw,16px)}
+.box{margin:34px auto 0;max-width:600px;background:var(--sf);border:1px solid var(--ln2);border-radius:22px;padding:16px 16px 12px;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.04)}
 .box textarea{display:block;width:100%;height:46px;resize:none;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;line-height:1.45}
 .box textarea::placeholder{color:var(--mut)}
 .box .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .box small{font-size:11.5px;color:var(--dim)}
-.send{width:38px;height:38px;border-radius:50%;background:#2a2a2e;color:#77777e;display:grid;place-items:center;transition:all .15s}
-.send.on{background:#fff;color:#0a0a0b}
+.send{width:38px;height:38px;border-radius:50%;background:#26262b;color:#77777e;display:grid;place-items:center;transition:all .15s}
+.send.on{background:#fff;color:#0a0a0b;box-shadow:0 2px 10px rgba(255,255,255,.2)}
 .chips{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
-.chip{height:34px;padding:0 14px;border:1px solid var(--ln);border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);transition:all .15s}
-.chip:hover{color:var(--ink);border-color:var(--ln2)}
-section{position:relative;z-index:1;padding:52px 0}
+.chip{height:34px;padding:0 14px;background:rgba(255,255,255,.02);border:1px solid var(--ln);border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);transition:all .15s}
+.chip:hover{color:var(--ink);border-color:var(--ln2);background:rgba(255,255,255,.05)}
+section{position:relative;z-index:1;padding:54px 0}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
 h2{font-size:clamp(26px,4.2vw,40px);letter-spacing:-.03em;line-height:1.1;font-weight:600}
 .shead p,.lead{color:var(--mut);margin-top:10px;max-width:40em}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;overflow:hidden;display:block;transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--ln2);transform:translateY(-2px)}
-.card.featured{border-color:rgba(255,255,255,.18);background:linear-gradient(180deg,#131317 0%,var(--sf) 100%)}
-.card.featured:hover{border-color:rgba(255,255,255,.28)}
-.card .m{height:190px;display:grid;place-items:center;color:#6c6c73;position:relative;background:radial-gradient(120% 90% at 50% 0%,#1d1d21,#0f0f11);border-bottom:1px solid var(--ln);overflow:hidden}
-.card .m b{position:absolute;left:14px;bottom:10px;font-size:11px;font-weight:500;color:#5d5d64;letter-spacing:.02em;z-index:2}
-.card .t{padding:16px 18px 20px}.card h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
-.card p{color:var(--mut);font-size:14px;margin-top:4px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;overflow:hidden;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:var(--ln2);transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06)}
+.card.featured{border-color:rgba(255,255,255,.18);background:linear-gradient(180deg,#141418 0%,var(--sf) 100%)}
+.card.featured:hover{border-color:rgba(255,255,255,.3)}
+.card .m{height:190px;display:grid;place-items:center;color:#787880;position:relative;background:radial-gradient(120% 90% at 50% 0%,#1d1d22,#0f0f11);border-bottom:1px solid var(--ln);overflow:hidden}
+.card .m b{position:absolute;left:14px;bottom:10px;font-size:11px;font-weight:500;color:var(--dim);letter-spacing:.02em;z-index:2}
+.card .t{padding:18px 20px 22px}.card h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.card p{color:var(--mut);font-size:14px;margin-top:5px}
 .badge-live{font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:#e4e4e7;border:1px solid rgba(255,255,255,.12)}
 /* Split-screen Live Preview Mockup for xllm Code */
 .code-mock{width:84%;max-width:270px;height:112px;background:#0a0a0c;border:1px solid var(--ln2);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 28px rgba(0,0,0,.55);margin-bottom:12px;transition:transform .25s ease}
@@ -124,35 +126,36 @@ h2{font-size:clamp(26px,4.2vw,40px);letter-spacing:-.03em;line-height:1.1;font-w
 .cm-ui-orb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#fff,#71717a)}
 .cm-ui-txt{width:70%;height:3.5px;border-radius:2px;background:#52525b}
 .cm-ui-btn{padding:2.5px 9px;border-radius:99px;background:#fff;color:#0a0a0b;font-size:7.5px;font-weight:700;letter-spacing:.02em}
-.app{background:var(--sf);border:1px solid var(--ln);border-radius:26px;padding:clamp(24px,5vw,52px);display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.app{background:linear-gradient(180deg,#131317 0%,var(--sf) 100%);border:1px solid var(--ln2);border-radius:26px;padding:clamp(24px,5vw,52px);display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
 .eb{font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;font-weight:500;margin-bottom:12px}
 .ticks{list-style:none;margin:22px 0 28px;display:grid;gap:12px}
-.ticks li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#cfcfd3}
-.ticks span{width:20px;height:20px;border-radius:50%;background:#1f1f23;display:grid;place-items:center;color:#d4d4d8}
-.panel{background:#0c0c0e;border:1px solid var(--ln);border-radius:20px;padding:16px}
+.ticks li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#d4d4d8}
+.ticks span{width:20px;height:20px;border-radius:50%;background:#202026;border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;color:#e4e4e7}
+.panel{background:#0b0b0d;border:1px solid var(--ln);border-radius:20px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 .panel .ph{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);padding:2px 6px 12px}
-.opt{display:flex;gap:12px;padding:13px 14px;border-radius:12px;border:1px solid transparent}
-.opt.on{background:#1a1a1d;border-color:var(--ln2)}
-.opt i{width:6px;height:6px;border-radius:50%;background:#3a3a40;margin-top:8px;flex:none}.opt.on i{background:#fff}
+.opt{display:flex;gap:12px;padding:13px 14px;border-radius:12px;border:1px solid transparent;transition:background .15s}
+.opt.on{background:#19191d;border-color:var(--ln2)}
+.opt i{width:6px;height:6px;border-radius:50%;background:#3a3a40;margin-top:8px;flex:none}.opt.on i{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
 .opt b{display:block;font-size:13.5px;font-weight:500}.opt span{font-size:12.5px;color:var(--mut)}
 .mini{grid-template-columns:repeat(3,1fr)}
-.mini .card{padding:18px;display:flex;gap:14px;flex-direction:column;border-radius:16px}
-.mini .ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:#18181b;display:grid;place-items:center;color:#c9c9ce}
+.mini .card{padding:20px;display:flex;gap:14px;flex-direction:column;border-radius:16px}
+.mini .ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln2);background:#18181c;display:grid;place-items:center;color:#d4d4d8}
 .mini .tag{font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 .mini h3{font-size:16px;margin:2px 0 4px;font-weight:600}.mini p{margin:0}
-.inst{background:var(--sf);border:1px solid var(--ln);border-radius:26px;padding:clamp(22px,4vw,40px)}
+.inst{background:var(--sf);border:1px solid var(--ln);border-radius:26px;padding:clamp(22px,4vw,40px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .inst .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.tile{background:#0c0c0e;border:1px solid var(--ln);border-radius:14px;padding:16px;min-height:104px;display:flex;flex-direction:column;gap:3px;transition:border-color .2s}
-.tile:hover{border-color:var(--ln2)}.tile svg{color:#77777e;margin-bottom:12px}
+.tile{background:#0c0c0e;border:1px solid var(--ln);border-radius:14px;padding:16px;min-height:104px;display:flex;flex-direction:column;gap:3px;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--ln2);transform:translateY(-1px)}.tile svg{color:#888890;margin-bottom:12px}
 .tile b{font-size:14px;font-weight:600}.tile span{font-size:12.5px;color:var(--mut)}
 .faq{display:grid;grid-template-columns:1fr 1.3fr;gap:50px}
 .q{border-bottom:1px solid var(--ln)}.q:first-child{border-top:1px solid var(--ln)}
-.q button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:18px 2px;font-size:15px;font-weight:500}
+.q button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:18px 2px;font-size:15px;font-weight:500;transition:color .15s}
+.q button:hover{color:#fff}
 .q button svg{color:var(--mut);transition:transform .2s}.q.open button svg{transform:rotate(45deg)}
 .q div{display:none;color:var(--mut);padding:0 2px 18px;font-size:14.5px}.q.open div{display:block}
-footer{position:relative;z-index:1;margin-top:40px;padding:60px 0 calc(34px + env(safe-area-inset-bottom));overflow:hidden}
-footer .big{position:absolute;left:0;right:0;bottom:-.12em;text-align:center;white-space:nowrap;font-weight:800;letter-spacing:-.04em;font-size:clamp(90px,17vw,240px);line-height:1;color:rgba(255,255,255,.035);pointer-events:none}
+footer{position:relative;z-index:1;margin-top:40px;padding:60px 0 calc(34px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.06);overflow:hidden}
+footer .big{position:absolute;left:0;right:0;bottom:-.12em;text-align:center;white-space:nowrap;font-weight:800;letter-spacing:-.04em;font-size:clamp(90px,17vw,240px);line-height:1;color:rgba(255,255,255,.032);pointer-events:none}
 footer .cols{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;position:relative}
 footer p{color:var(--mut);font-size:13.5px;max-width:20em;margin-top:12px}
 footer h4{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;font-weight:500;margin-bottom:12px}
@@ -172,7 +175,7 @@ footer .legal{position:relative;margin-top:90px;display:flex;justify-content:spa
 <div class="orb"><i></i><i></i><img src="/media/cloud-512.png" width="84" height="84" alt="XMM AI" style="position:relative;border-radius:22px"></div>
 <div class="eyebrow">Free · Private · No ads</div>
 <h1>One assistant for chat, images and code.</h1>
-<p class="sub">xllm is fast, private and free. English and Persian support, voice mode and saved chats, on every device you use.</p>
+<p class="sub">xllm is fast, private and free. Built with 2 languages (English and Persian), voice mode and saved chats, on every device you use.</p>
 <div class="box"><textarea id="hp" rows="1" placeholder="Ask xllm anything…" aria-label="Ask xllm anything"></textarea>
 <div class="row"><small>Enter to send</small><button class="send" id="hg" type="button" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
 <div class="chips"><a class="chip" href="https://xllm.xmm-ai.com/?skipinstall=1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat</a><a class="chip" href="https://xllm.xmm-ai.com/?skipinstall=1&q=make%20image%20of%20"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m21 16-5-5-9 10"/></svg>Images</a><a class="chip" href="https://xllm.xmm-ai.com/?skipinstall=1&q=build%20me%20a%20website"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>Code</a></div>
@@ -187,7 +190,7 @@ footer .legal{position:relative;margin-top:90px;display:flex;justify-content:spa
 <section><div class="wrap"><div class="app">
 <div><div class="eb">The app</div><h2>xllm</h2>
 <p class="lead">Chat, images, code, voice, files and maps in one free app. Private by default: chats and settings stay with you, with no ads and no tracking.</p>
-<ul class="ticks"><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>No account needed to try it</li><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Full support for English and Persian</li><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Works as an app on phone and desktop</li></ul>
+<ul class="ticks"><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>No account needed to try it</li><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Two languages: English and Persian</li><li><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Works as an app on phone and desktop</li></ul>
 <a class="pill w big" href="https://xllm.xmm-ai.com/?skipinstall=1">Explore xllm <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 <div class="panel"><div class="ph"><span>Thinking effort</span><span>Standard</span></div>
 <div class="opt"><i></i><div><b>xllm Pro</b><span>Complex tasks and professional work</span></div></div>
@@ -202,10 +205,10 @@ footer .legal{position:relative;margin-top:90px;display:flex;justify-content:spa
 </div></div></section>
 <section id="install"><div class="wrap"><div class="inst"><div class="top"><div><h2 style="font-size:clamp(24px,3.6vw,32px)">Install it on your device</h2><p class="lead" style="margin-top:6px">Add xllm like an app. It takes a few seconds.</p></div></div>
 <div class="tiles"><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><b>Android</b><span>Chrome menu, Install app</span></div><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><b>iPhone and iPad</b><span>Safari, Share, Add to Home Screen</span></div><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>Windows, Mac, Linux</b><span>Install icon in Chrome, Edge or Brave</span></div><div class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Web version</b><span>No install needed</span></div></div></div></div></section>
-<section><div class="wrap faq"><div><h2>Questions</h2><p class="lead">Everything about xllm, answered plainly.</p></div><div><div class="q"><button type="button" aria-expanded="false"><span>Is xllm really free?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Yes. xllm is free to use, with no ads. If you want to support the work, there is a Donate option in the app.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Where are my chats stored?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Chats are saved on your device so they stay private to you. Signing in keeps them with your account.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Which languages does it support?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>xllm supports English and Persian, and understands what you write in both languages.</div></div><div class="q"><button type="button" aria-expanded="false"><span>How do I install it?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Open xllm in your browser and install it like an app on iPhone, iPad, Android or desktop.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Can I use my own API key?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Yes. You can add your own API key in the app settings and xllm will use it instead.</div></div></div></div></section>
+<section><div class="wrap faq"><div><h2>Questions</h2><p class="lead">Everything about xllm, answered plainly.</p></div><div><div class="q"><button type="button" aria-expanded="false"><span>Is xllm really free?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Yes. xllm is free to use, with no ads. If you want to support the work, there is a Donate option in the app.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Where are my chats stored?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Chats are saved on your device so they stay private to you. Signing in keeps them with your account.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Which languages does it support?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>xllm supports 2 languages—English and Persian—and understands what you write in both.</div></div><div class="q"><button type="button" aria-expanded="false"><span>How do I install it?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Open xllm in your browser and install it like an app on iPhone, iPad, Android or desktop.</div></div><div class="q"><button type="button" aria-expanded="false"><span>Can I use my own API key?</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><div>Yes. You can add your own API key in the app settings and xllm will use it instead.</div></div></div></div></section>
 <footer><div class="big" aria-hidden="true">XMM AI XLLM by XMM</div><div class="wrap"><div class="cols">
 <div><a class="logo" href="/"><img src="/media/cloud-192.png?v=83" width="26" height="26" alt="" style="border-radius:7px"><span>XMM AI</span></a><p>A small team building fast, private and free AI apps for everyone.</p></div>
-<div style="display:flex;gap:64px"><div><h4>Product</h4><ul><li><a href="https://xllm.xmm-ai.com/">xllm chat</a></li><li><a href="#install">Downloads</a></li><li><a href="https://status.xmm-ai.com/">Status</a></li></ul></div>
+<div style="display:flex;gap:64px"><div><h4>Product</h4><ul><li><a href="https://xllm.xmm-ai.com/">xllm chat</a></li><li><a href="#install">Downloads</a></li><li><a href="https://status.xmm-ai.com/">Status</a></li><li><a href="https://support.xmm-ai.com/">Support</a></li></ul></div>
 <div><h4>Company</h4><ul><li><a href="#" data-donate>Donate</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div></div>
 </div><div class="legal"><span>© 2026 XMM AI. Built for the future, available today.</span><span>Made by Mohammad Yasin Bayat</span></div></div></footer>
 <script>
