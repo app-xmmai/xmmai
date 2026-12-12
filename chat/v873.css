@@ -1,0 +1,90 @@
+/* v873: phone sidebar fully closed + pill, Images/Explore pages, video-style generating. Last layer. */
+@media(max-width:899px){
+ html body.g870 #g870{width:min(300px,86vw);transform:translateX(-105%);transition:transform .25s ease,width .22s;box-shadow:none;pointer-events:none}
+ html body.g870.g870o #g870{transform:translateX(0);pointer-events:auto;box-shadow:12px 0 40px rgba(0,0,0,.5)}
+ html body.g870{--x825w:0px!important}
+ #g870f{left:0!important}
+ #g870t{left:120px!important}
+ #g873p{display:flex}
+ body.g870o #g873p,body.g873pg #g873p{display:none}
+}
+#g873p{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:901;height:42px;padding:0 4px;gap:2px;align-items:center;border-radius:21px;background:rgba(40,40,44,.92);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#g873p button{all:unset;box-sizing:border-box;width:38px;height:38px;border-radius:19px;display:grid;place-items:center;color:#eee;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#g873p button:active{background:rgba(255,255,255,.12)}
+#g873p svg{width:20px;height:20px}
+html[data-theme=light] #g873p{background:rgba(250,249,245,.94);border-color:rgba(0,0,0,.1)}
+html[data-theme=light] #g873p button{color:#1f1f1f}
+/* pages */
+.g873pgs{position:fixed;top:0;right:0;bottom:0;left:var(--g870w,56px);z-index:850;display:none;flex-direction:column;color:#eceef4;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;background:#0c1020}
+.g873pgs.on{display:flex}
+@media(max-width:899px){.g873pgs{left:0}}
+.g873pgs *{box-sizing:border-box}
+.g873pgs header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px;flex:none;position:relative;z-index:2}
+.g873pgs .bk{all:unset;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.08);flex:none}
+.g873pgs .bk svg{width:18px;height:18px}
+.g873pgs h1{margin:0;font:600 20px/1 system-ui}
+/* Explore */
+#g873x{background:#161618}
+#g873x .bd{padding:6px 16px 30px;overflow:auto;flex:1}
+#g873x .sub{color:#a8a8ad;margin:4px 0 16px}
+#g873x h2{font:600 15px system-ui;margin:22px 0 8px;color:#c9c9ce}
+#g873x .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#g873x .cd{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:#232326;border:1px solid rgba(255,255,255,.07);cursor:pointer}
+#g873x .cd:active{background:#2b2b2f}
+#g873x .cd b{font-size:16px}#g873x .cd span{color:#a8a8ad;font-size:13.5px}
+#g873x .pr{display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#232326;margin-bottom:6px}
+#g873x .pr em{color:#8d8d93;font-style:normal}#g873x .em{color:#8d8d93}
+/* Images (Gemini look) */
+#g873i{background:radial-gradient(120% 80% at 20% 10%,#2a3a66 0%,#10152b 55%,#0a0d1a 100%)}
+#g873i .bgfx{position:absolute;inset:0;background:radial-gradient(60% 40% at 80% 90%,rgba(110,70,190,.35),transparent 70%);pointer-events:none}
+#g873i .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center}
+#g873i .tabs::-webkit-scrollbar{display:none}
+#g873i .tabs button{all:unset;white-space:nowrap;padding:8px 12px;border-radius:18px;color:#8e96ad;cursor:pointer;font-size:14.5px}
+#g873i .tabs button.on{color:#fff}
+#g873i .stage{position:relative;z-index:1;flex:1;min-height:0;display:flex;gap:18px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:10px 20px;scrollbar-width:none}
+#g873i .stage::-webkit-scrollbar{display:none}
+#g873i .main{flex:none;width:min(382px,78vw);aspect-ratio:382/508;max-height:100%;border-radius:36px;background:linear-gradient(160deg,rgba(80,105,170,.55),rgba(50,55,110,.55) 60%,rgba(80,70,140,.5));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;position:relative}
+#g873i .main .ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;margin-bottom:14px}
+#g873i .main .ic svg{width:22px;height:22px}
+#g873i .main h2{margin:0 0 8px;font:600 25px/1.2 system-ui}
+#g873i .main p{margin:0;color:#b6bdd6;font-size:14.5px}
+#g873i .rail{display:flex;gap:18px;flex:none;height:min(412px,100%);align-items:center}
+#g873i .cc{all:unset;flex:none;position:relative;width:min(310px,62vw);height:100%;border-radius:30px;cursor:pointer;overflow:hidden;opacity:.85}
+#g873i .cc .nm{position:absolute;left:18px;bottom:14px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+#g873i .cc:active{opacity:1}
+#g873i .bar{position:relative;z-index:2;flex:none;width:min(660px,calc(100% - 28px));margin:8px auto calc(env(safe-area-inset-bottom,0px) + 14px);padding:14px 14px 10px;border-radius:26px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#g873i .bar textarea{all:unset;display:block;width:100%;min-height:26px;max-height:120px;padding:2px 8px 10px;color:#fff;font:16px/1.4 system-ui;white-space:pre-wrap}
+#g873i .bar textarea::placeholder{color:#a9b0c8}
+#g873i .bar .row{display:flex;align-items:center;gap:8px}
+#g873i .bar .row i{flex:1}
+#g873i .bar button{all:unset;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#dfe3f3}
+#g873i .bar button svg{width:20px;height:20px}
+#g873i .bar .go{background:#fff;color:#10152b}#g873i .bar .go svg{width:18px;height:18px}
+#g873i .bar .chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:18px;background:rgba(255,255,255,.12);font-size:14.5px}
+#g873i .bar .chip svg{width:18px;height:18px}
+/* generating looks like a video */
+#g873i .main.gen{padding:0;background:#0b0e1c}
+.vid{position:absolute;inset:0;overflow:hidden}
+.vid .v1,.vid .v2,.vid .v3{position:absolute;width:150%;height:150%;border-radius:50%;filter:blur(40px);opacity:.85;animation:g873d 7s ease-in-out infinite alternate}
+.vid .v1{left:-40%;top:-30%;background:radial-gradient(circle,#4f7bff,transparent 60%)}
+.vid .v2{right:-60%;top:10%;background:radial-gradient(circle,#ff4fa3,transparent 60%);animation-duration:9s;animation-delay:-3s}
+.vid .v3{left:-20%;bottom:-70%;background:radial-gradient(circle,#16c79a,transparent 60%);animation-duration:11s;animation-delay:-5s}
+@keyframes g873d{0%{transform:translate(0,0) scale(1) rotate(0)}100%{transform:translate(18%,12%) scale(1.25) rotate(25deg)}}
+.vid .sc{position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:g873s 2.2s linear infinite;transform:skewX(-14deg)}
+@keyframes g873s{from{left:-60%}to{left:130%}}
+.vid .tm{position:absolute;left:18px;right:18px;bottom:38px;display:flex;justify-content:space-between;font-size:14px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.vid .pb{position:absolute;left:18px;right:18px;bottom:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.vid .pb i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .3s}
+.main.done{padding:0;background:#0b0e1c;justify-content:flex-start}
+.main .res{position:relative;flex:1;min-height:0;width:100%;display:flex}
+.main .res img{width:100%;height:100%;object-fit:cover;display:block}
+.main .xt{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:6px;background:#3a3a3a;color:#fff;font:600 12px system-ui;padding:6px 10px;border-radius:10px 0 0 0}
+.main .xt img{width:16px;height:16px;border-radius:4px}
+.main .acts{display:flex;gap:10px;padding:12px;flex:none;width:100%;background:rgba(0,0,0,.35)}
+.main .acts a,.main .acts button{all:unset;flex:1;height:40px;border-radius:20px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;cursor:pointer;font-size:14.5px}
+.main .acts svg{width:18px;height:18px}
+/* chat bubble generating also looks like a video */
+.gen .gcv{background:#0b0e1c!important;position:relative;overflow:hidden}
+.gen .gcv::before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle at 30% 30%,#4f7bff,transparent 45%),radial-gradient(circle at 75% 60%,#ff4fa3,transparent 45%),radial-gradient(circle at 40% 90%,#16c79a,transparent 45%);filter:blur(24px);animation:g873d 6s ease-in-out infinite alternate;opacity:.9}
+.gen .gcv .gcells,.gen .gcv .gb{opacity:.15}
+.gen .gcv .gscan{background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent)!important}
