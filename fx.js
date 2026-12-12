@@ -2,7 +2,7 @@
 (function(){if(window.__fx)return;window.__fx=1;
 var d=document,h=d.documentElement,rm=matchMedia("(prefers-reduced-motion: reduce)").matches,fine=matchMedia("(hover:hover) and (pointer:fine)").matches,qa=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
 h.classList.add("fx");
-var land=!!d.querySelector(".hero")&&!d.getElementById("log")&&!d.getElementById("x815");
+var land=!!d.querySelector(".hero")&&!d.querySelector("header.top")&&!d.getElementById("log")&&!d.getElementById("x815");
 function boot(){
  if(land){d.body.classList.add("fx-land");
   var a=d.createElement("div");a.className="fx-aurora";a.innerHTML="<i></i><i></i><i></i>";d.body.insertBefore(a,d.body.firstChild);
