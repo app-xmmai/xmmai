@@ -12,25 +12,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="XMM Maps">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/map/maps.css?v=551">
-<style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-/* map app has no AI buttons and no close-the-map button */
-#nv .fabs .aib,#nv .fabs .txb,#nv .aip,#nv .sbar .av{display:none!important}
-#nv.idle .sheet{display:none}
-#inst{position:fixed;z-index:200000;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);border:0;border-radius:99px;padding:10px 18px;background:#0a84ff;color:#fff;font:600 14px inherit;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
-#inst[hidden]{display:none}
-</style>
-<link rel="stylesheet" href="/map/ui.css?v=551"><link rel="stylesheet" href="/map/apple.css?v=1">
-<link rel="stylesheet" href="/map/v862.css?v=862"><link rel="stylesheet" href="/fx.css?v=1"><script defer src="/fx.js?v=1"></script></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="/map/m870.css?v=870">
+</head>
 <body>
+<div id="map"></div>
+<div id="tools">
+<button type="button" id="comp" class="card" aria-label="Compass: tap to face north, drag to rotate" style="touch-action:none"><svg id="needle" viewBox="0 0 24 24"><path d="M12 2l4 10H8z" fill="#ff453a"/><path d="M12 22L8 12h8z" fill="#9d9da5"/></svg></button>
+<button type="button" id="tilt" class="card" aria-label="2D or 3D">3D</button>
+<button type="button" id="layer" class="card" aria-label="Map style"><svg viewBox="0 0 24 24"><path d="M12 4l9 4.500-9 4.500-9-4.500zM3 13l9 4.500 9-4.500"/></svg></button>
+<button type="button" id="loc" class="card" aria-label="My location"><svg viewBox="0 0 24 24"><path d="M20 4L3.500 11.200l7.400 1.900 1.900 7.400z"/></svg></button>
+</div>
+<div id="panel" class="card">
+<form id="sf" action="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a place or coordinates" autocomplete="off" enterkeyhint="search" aria-label="Search"></form>
+<div id="out"></div>
+</div>
 <button id="inst" type="button" hidden>Install app</button>
-<script src="/map/icons.js?v=551"></script>
-<script src="/map/coords.js?v=551"></script>
-<script src="/map/places.js?v=551"></script>
-<script src="/map/nav.js?v=862"></script>
-<script src="/map/app.js?v=862"></script>
-<script src="/map/v862.js?v=862"></script>
+<div id="say" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="/map/m870.js?v=870"></script>
+<script src="/map/app.js?v=870"></script>
 </body>
 </html>

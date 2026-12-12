@@ -1,0 +1,38 @@
+/* v870 landing: a pinned stage whose whole screen changes as you scroll */
+html,body{overflow-x:clip!important}
+#story{position:relative;height:600vh;--i:0}
+#story .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff;background:#0b0b10}
+#story .sc{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;max-width:1160px;margin:0 auto;padding:90px 28px 70px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#story .sc.on{opacity:1;visibility:visible}
+#story .bg{position:absolute;inset:0;transition:clip-path .8s cubic-bezier(.7,0,.2,1);clip-path:circle(0% at 75% 55%)}
+#story .bg.on{clip-path:circle(150% at 75% 55%)}
+#story .tx>*{transform:translateY(40px);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+#story .on .tx>*{transform:none;opacity:1}
+#story .on .tx>:nth-child(2){transition-delay:.08s}#story .on .tx>:nth-child(3){transition-delay:.16s}
+#story small{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.7;margin-bottom:14px}
+#story h2{font:800 clamp(34px,5.6vw,68px)/1.04 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 16px}
+#story p{font-size:clamp(15px,1.5vw,19px);opacity:.82;max-width:440px}
+#story .ui{justify-self:center;width:min(440px,100%);height:min(400px,46svh);border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 90px rgba(0,0,0,.45);padding:22px;display:flex;flex-direction:column;gap:12px;overflow:hidden;transform:translateY(80px) rotate(4deg) scale(.92);transition:transform .8s cubic-bezier(.2,.9,.2,1)}
+#story .on .ui{transform:none}
+#story .u,#story .a{padding:11px 15px;border-radius:18px;font-size:14px;max-width:85%;opacity:0;transform:translateY(16px);transition:.45s}
+#story .u{align-self:flex-end;background:#fff;color:#111}
+#story .a{align-self:flex-start;background:rgba(0,0,0,.35)}
+#story .on .ui>*{opacity:1;transform:none}
+#story .on .ui>:nth-child(2){transition-delay:.35s}#story .on .ui>:nth-child(3){transition-delay:.6s}#story .on .ui>:nth-child(4){transition-delay:.85s}
+#story .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;transition:.6s}
+#story .tiles i{border-radius:16px;background:linear-gradient(140deg,#ffd36b,#ff5a7a)}
+#story .tiles i:nth-child(2){background:linear-gradient(140deg,#6bffd3,#3a7bff)}
+#story .tiles i:nth-child(3){background:linear-gradient(140deg,#c58bff,#4d2bd9)}
+#story .tiles i:nth-child(4){background:linear-gradient(140deg,#8effa0,#0a8f7a)}
+#story pre{font:13px/1.8 "JetBrains Mono",monospace;white-space:pre-wrap;background:#07070a;border-radius:16px;padding:16px;flex:1;transition:.6s;color:#9dffb0}
+#story .orb{margin:auto;width:150px;height:150px;border-radius:50%;background:conic-gradient(#4d6bfe,#ff6fa5,#22c3d6,#4d6bfe);animation:storyorb 3s linear infinite;transition:.6s}
+@keyframes storyorb{50%{scale:1.14}to{rotate:360deg}}
+#story .mapbox{flex:1;border-radius:16px;position:relative;transition:.6s;background:repeating-linear-gradient(35deg,transparent 0 46px,rgba(255,255,255,.22) 46px 52px),repeating-linear-gradient(-55deg,transparent 0 62px,rgba(255,255,255,.16) 62px 68px),#1d4e47}
+#story .mapbox::after{content:"";position:absolute;left:50%;top:45%;width:26px;height:26px;border-radius:50% 50% 50% 0;rotate:-45deg;background:#ff5a5f;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+#story .go{display:inline-block;margin-top:24px;padding:13px 22px;border-radius:99px;background:#fff;color:#111;font-weight:700}
+#story .dots{position:absolute;left:50%;bottom:28px;translate:-50% 0;display:flex;gap:8px}
+#story .dots i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.35);transition:.3s}
+#story .dots i.on{width:34px;background:#fff}
+@media(max-width:820px){#story .sc{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:22px;padding:80px 22px 60px}#story .ui{height:min(320px,42svh)}#story .go{margin-top:14px}}
+.rv{opacity:0;transform:translateY(50px) scale(.97);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#story *{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}

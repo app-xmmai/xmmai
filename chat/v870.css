@@ -1,0 +1,62 @@
+/* v870: scrolling, rail sidebar, mobile top blur, clean title, new thinking animation. Last layer. */
+/* 1. long chats scroll inside the screen */
+html body #win#win#win #log#log#log{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:100%!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+
+/* 2. sidebar: collapses to an icon rail, never disappears */
+html body.x825on.g870{--x825w:56px!important}
+@media(min-width:900px){html body.x825on.g870.g870o{--x825w:264px!important}}
+html body.g870 #x825s,html body.g870 #x825p,html body.g870 #x825b,html body.g870 #x827t{display:none!important}
+#g870{position:fixed;left:0;top:0;bottom:0;width:56px;z-index:900;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 10px) 8px calc(env(safe-area-inset-bottom,0px) + 10px);background:#1b1b1b;border-right:1px solid rgba(255,255,255,.06);color:#e3e3e3;font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.2,1)}
+body.g870o #g870{width:264px}
+#g870 *{box-sizing:border-box}
+#g870 button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;height:40px;min-height:40px;padding:0 10px;border-radius:999px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#g870 button:hover{background:rgba(255,255,255,.07)}
+#g870 button:focus-visible{outline:2px solid #8ab4f8}
+#g870 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#g870 .l{overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}
+body.g870o #g870 .l{opacity:1}
+#g870 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#g870 .brand{display:none;align-items:center;gap:10px;padding-left:8px;font-size:18px;font-weight:600;white-space:nowrap}
+#g870 .brand img{width:24px;height:24px;border-radius:7px}
+body.g870o #g870 .brand{display:flex}
+#g870 .tg{width:40px;justify-content:center;padding:0}
+#g870 .nw{background:rgba(255,255,255,.07);font-weight:600}
+#g870 .rec{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:12px;visibility:hidden;scrollbar-width:thin}
+body.g870o #g870 .rec{visibility:visible}
+#g870 .h{padding:4px 12px 8px;color:#9a9a9a;font-size:13px}
+#g870 .row{display:flex;align-items:center}
+#g870 .row .c{flex:1;min-width:0}
+#g870 .row .c span{overflow:hidden;text-overflow:ellipsis}
+#g870 .row.on .c{background:rgba(138,180,248,.16)}
+#g870 .row .x{width:32px;height:32px;min-height:32px;padding:0;justify-content:center;opacity:.45;font-size:18px}
+#g870 .row .x.sure{opacity:1;color:#ff8078}
+#g870 .me{margin-top:6px;padding:0 5px;height:46px;min-height:46px}
+#g870 .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#4d6bfe,#22c3d6);color:#fff;font-weight:700}
+#g870 .av img{width:100%;height:100%;object-fit:cover}
+#g870b{position:fixed;inset:0;z-index:890;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+@media(max-width:899px){body.g870o #g870{width:min(284px,86vw);box-shadow:12px 0 40px rgba(0,0,0,.5)}body.g870o #g870b{opacity:1;pointer-events:auto}}
+html[data-theme=light] #g870{background:#f0f4f9;color:#1f1f1f;border-color:rgba(0,0,0,.06)}
+html[data-theme=light] #g870 button:hover,html[data-theme=light] #g870 .nw{background:rgba(0,0,0,.06)}
+.x825m [data-donate]{color:#ff7a93!important}
+
+/* 3. top: title + blur so messages fade away under it */
+#g870t{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(var(--g870w,56px) + 18px);right:64px;z-index:31;font:600 16px/28px system-ui,-apple-system,sans-serif;color:#f1f1f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#g870f{position:fixed;top:0;left:56px;right:0;height:calc(env(safe-area-inset-top,0px) + 76px);z-index:30;pointer-events:none;display:none;background:linear-gradient(rgba(19,19,21,.88),rgba(19,19,21,.35) 65%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+html[data-theme=light] #g870t{color:#111}
+html[data-theme=light] #g870f{background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.35) 65%,transparent)}
+@media(max-width:899px){body.g870.x827chat #g870f{display:block}html body.g870.x827chat #win#win#win #log#log#log{padding-top:calc(env(safe-area-inset-top,0px) + 72px)!important}}
+@media(min-width:900px){#g870t{display:none}}
+body:not(.x827chat) #g870t{display:none}
+
+/* 4. thinking animation */
+html body #log .spin{display:flex!important;align-items:center;gap:12px;padding:8px 0!important}
+html body #log .spin .tk{position:relative;width:26px!important;height:26px!important;margin:0!important;flex:none;border-radius:50%;background:conic-gradient(from 0deg,#4d6bfe,#a66bff,#ff6fa5,#22c3d6,#4d6bfe);animation:g870spin 1.1s linear infinite,g870breathe 1.6s ease-in-out infinite!important;-webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px);filter:none}
+html body #log .spin .tk i{display:none!important}
+html body #log .spin .tw{font-weight:600;font-size:15px;color:transparent!important;background:linear-gradient(90deg,#77777f 30%,#fff 50%,#77777f 70%)!important;background-size:220% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;animation:g870shine 1.5s linear infinite!important}
+html body #log .spin .td,html body #log .spin em{display:none!important}
+html[data-theme=light] body #log .spin .tw{background-image:linear-gradient(90deg,#8a8a90 30%,#111 50%,#8a8a90 70%)!important}
+@keyframes g870spin{to{rotate:360deg}}
+@keyframes g870breathe{50%{scale:.82}}
+@keyframes g870shine{from{background-position:120% 0}to{background-position:-100% 0}}
+html body #log#log#log#log{scroll-behavior:auto!important}
+@media(max-width:430px){html body #in .x825pl{gap:4px!important}html body #in .x825pl button{padding-left:8px!important;padding-right:8px!important}}
