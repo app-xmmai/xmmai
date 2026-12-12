@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SimpleLauncher for Windows and Linux</title>
+<meta name="description" content="Download SimpleLauncher, a lightweight Minecraft launcher for Windows 10/11 and Debian or Ubuntu based Linux.">
+<meta name="theme-color" content="#0c1011">
+<link rel="icon" href="favicon.png?v=832">
+<style>
+:root{--bg:#0c1011;--s:#151b1c;--line:#263032;--tx:#eef5f2;--mu:#98a8a3;--ac:#3ddc84;--ac2:#63f0a2;--on:#04210f;--dirt:#9b6a48}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,Ubuntu,"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+.wrap{width:min(1080px,100% - 32px);margin:0 auto}
+header{position:sticky;top:0;z-index:9;background:rgba(12,16,17,.94);border-bottom:1px solid var(--line)}
+header .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand img{width:32px;height:32px;border-radius:6px;image-rendering:pixelated}
+nav{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--mu)}nav a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ac);color:var(--on)!important;font:inherit;font-weight:800;padding:9px 18px;border-radius:8px;border:0;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);transition:background .15s,transform .1s}
+.btn:hover{background:var(--ac2)}.btn:active{transform:translateY(2px)}
+.btn.big{font-size:19px;padding:16px 34px}.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hero{text-align:center;padding:72px 0 0;position:relative}
+.hero::before{content:"";position:absolute;left:50%;top:-80px;width:min(900px,100%);height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(61,220,132,.17),transparent);pointer-events:none}
+.hero>*{position:relative}
+.tag{display:inline-block;border:1px solid #2f6a4b;color:var(--ac);border-radius:99px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px}
+h1{font-size:clamp(38px,7.4vw,76px);line-height:1.03;letter-spacing:-.035em;font-weight:900;margin:18px 0 14px}
+h1 em{font-style:normal;color:var(--ac)}
+.lead{color:var(--mu);font-size:clamp(17px,2.4vw,20px);max-width:620px;margin:0 auto 30px}
+.meta{font-size:13px;color:var(--mu);margin-top:14px}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--s);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.shot img{width:100%;height:auto}
+.hero .shot{max-width:900px;margin:48px auto 0}
+.cap{font-size:12.5px;color:var(--mu);margin-top:10px;text-align:center}
+section{padding:84px 0 0}
+h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--mu);margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card i{display:block;width:14px;height:14px;background:var(--ac);box-shadow:14px 0 0 #2a8f57,0 14px 0 var(--dirt),14px 14px 0 #73492f;margin:0 0 30px}
+.card h3{font-size:17px;margin-bottom:4px}.card p{color:var(--mu);font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}.duo figcaption{margin-top:12px;color:var(--mu);font-size:14px}.duo b{display:block;color:var(--tx);font-size:16px}
+ol{list-style:none;counter-reset:s;display:grid;gap:14px}
+ol li{counter-increment:s;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:20px 20px 20px 70px;position:relative;min-width:0}
+ol li::before{content:counter(s);position:absolute;left:20px;top:20px;width:32px;height:32px;border-radius:8px;background:var(--ac);color:var(--on);font-weight:900;display:grid;place-items:center}
+ol p{color:var(--mu);font-size:14.5px}
+.code{display:flex;align-items:flex-start;gap:12px;background:#070a0a;border:1px solid var(--line);border-radius:10px;padding:12px 12px 12px 16px;margin-top:10px}
+code{font:13.5px/1.7 "Ubuntu Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.code code{flex:1;min-width:0;white-space:pre-wrap;padding-top:2px}
+.copy{background:var(--s);color:var(--tx);border:1px solid var(--line);border-radius:7px;font:600 12px/1 inherit;padding:8px 12px;cursor:pointer;flex:none}.copy:hover{border-color:var(--ac)}
+.req{margin-top:14px;font-size:14px;color:var(--mu)}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:18px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--ac);font-size:20px;line-height:1.2}details[open] summary::after{content:"\2212"}
+details p{color:var(--mu);padding:0 0 18px;max-width:760px}
+.cta{margin-top:90px;background:linear-gradient(135deg,#12372a,#151b1c 70%);border:1px solid #2f5a44;border-radius:20px;text-align:center;padding:52px 20px}
+.cta p{color:var(--mu);margin-bottom:24px}
+.dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.btn.alt{background:transparent;color:var(--tx)!important;border:1px solid var(--line);box-shadow:none}.btn.alt:hover{border-color:var(--ac);background:var(--s)}
+.os{font-size:20px;margin:30px 0 12px}
+.part{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:center;font-size:15px;color:var(--tx);font-weight:600}.part a{color:var(--ac);white-space:nowrap}.part a:hover{text-decoration:underline}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mu);font-size:13px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media(max-width:820px){.grid{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr}nav a:not(.btn){display:none}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.hero{padding-top:44px}.btn.big{width:100%;padding:15px 16px;font-size:17px}ol li{padding:64px 16px 18px}ol li::before{left:16px;top:18px}section{padding-top:64px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/fx.css?v=1"><script defer src="/fx.js?v=1"></script></head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#top"><img src="img/icon.png?v=832" alt="">SimpleLauncher</a>
+  <nav><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a><a class="btn" href="#get">Download</a></nav>
+</div></header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <span class="tag">Windows &amp; Linux</span>
+    <h1>Minecraft, launched <em>simply.</em></h1>
+    <p class="lead">A lightweight launcher for your versions, mods and modpacks. Press Play and get on with it.</p>
+    <div class="dl" id="get">
+      <a class="btn big" id="dl-win" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+      <a class="btn big alt" id="dl-lin" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download for Linux</a>
+    </div>
+    <p class="meta">Version 1.6.0 · Windows 10/11 64-bit .exe · 3.5 MB · Linux .deb · 1.7 MB (Debian and Ubuntu based)</p>
+    <div class="shot"><img src="img/play.webp" width="1366" height="768" alt="SimpleLauncher Play screen with a large Play button and a game selector"></div>
+    <p class="cap">SimpleLauncher running on Linux. The Windows version shows the same interface.</p>
+  </div>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <p class="sub">The things you need, without digging for them.</p>
+    <div class="grid">
+      <div class="card"><i></i><h3>Mods and packs</h3><p>Search CurseForge for mods, modpacks, resource packs, shaders and datapacks.</p></div>
+      <div class="card"><i></i><h3>Pick your loader</h3><p>Vanilla, Fabric, Forge, NeoForge and Quilt, each game kept in its own entry.</p></div>
+      <div class="card"><i></i><h3>Bring your own game</h3><p>Copy in a version you already downloaded and add it to your library.</p></div>
+      <div class="card"><i></i><h3>Your files stay</h3><p>Existing game files aren't overwritten. Removing a game from the launcher keeps its worlds.</p></div>
+      <div class="card"><i></i><h3>Skins when you want</h3><p>Sign in with Ely.by. The launcher asks before it downloads skin support.</p></div>
+      <div class="card"><i></i><h3>Downloads you control</h3><p>Pause, resume and retry. An optional mirror helps where official servers are slow.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Take a look</h2>
+    <p class="sub">Screens from the Linux version with sample games.</p>
+    <div class="duo">
+      <figure><div class="shot"><img src="img/library.webp" width="1770" height="1050" loading="lazy" alt="Library screen showing four games with Play buttons"></div><figcaption><b>Library</b>Search, filter and start any game.</figcaption></figure>
+      <figure><div class="shot"><img src="img/skins.webp" width="1770" height="1050" loading="lazy" alt="Dialog asking whether to download Ely.by skin support"></div><figcaption><b>Your choice on skins</b>Answer yes or no. The game starts either way.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install in three steps</h2>
+    <p class="sub">Pick your system.</p>
+    <h3 class="os">Windows</h3>
+    <ol>
+      <li><h3>Download the file</h3><p>Use the Windows download button. It is a single small .exe.</p></li>
+      <li><h3>Double-click it</h3><p>On first start it downloads the Python runtime (about 10 MB) from python.org, so you need internet. Windows may show a blue SmartScreen box because the file is not code-signed yet: choose “More info”, then “Run anyway”.</p></li>
+      <li><h3>Open SimpleLauncher</h3><p>It opens in its own window. Sign in with Ely.by and choose a version.</p></li>
+    </ol>
+    <p class="req">Needs Windows 10 or 11 (64-bit) with Microsoft Edge or Google Chrome. Edge comes with Windows. Java for the game is downloaded when needed.</p>
+    <p class="req">SHA-256 of the Windows download:</p>
+    <div class="code"><code>88826dfd6e1a28c30b396bbdd3dd6e125833313acc64cba0313b9dc4e6a71a09</code><button class="copy" type="button">Copy</button></div>
+    <h3 class="os">Linux</h3>
+    <ol>
+      <li><h3>Download the file</h3><p>Use the Download button. The file usually lands in your Downloads folder.</p></li>
+      <li><h3>Run the install command</h3><p>apt also installs what the launcher needs.</p>
+        <div class="code"><code>cd ~/Downloads
+sudo apt install ./simplelauncher_1_16_6_all.deb</code><button class="copy" type="button">Copy</button></div></li>
+      <li><h3>Open SimpleLauncher</h3><p>Find it in your app menu under Games, sign in with Ely.by and choose a version.</p></li>
+    </ol>
+    <p class="req">Needs Python 3.9 or newer, GTK 3 and WebKitGTK. Java for the game is downloaded when needed.</p>
+    <p class="req">SHA-256 of the Linux download:</p>
+    <div class="code"><code>abd73d0b687ce41bd8782565feb72658fff9024d522c93b5bb0c296febcfa14b</code><button class="copy" type="button">Copy</button></div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Does it run on Windows, macOS or Android?</summary><p>It runs on Windows 10 and 11 (64-bit) and on Debian or Ubuntu based Linux. There is no macOS or Android version.</p></details>
+    <details><summary>Do I need an account?</summary><p>Yes, an Ely.by account is needed to start a game. Minecraft itself remains subject to Mojang's terms.</p></details>
+    <details><summary>How do I add a game I already have?</summary><p>Copy its version folder into the versions folder (the “Add my game” button opens it), then press “Add to library”. On Linux that is <code>~/.local/share/simplelauncher/mc/versions/</code>, on Windows <code>%LOCALAPPDATA%\SimpleLauncher\mc\versions\</code>. If you upgraded from XMM Launcher, the folder is <code>~/.local/share/xmm-launcher/mc/versions/</code>.</p></details>
+    <details><summary>Can I play without internet?</summary><p>A game whose files are all on your computer can start offline once your account has been added. Downloading, browsing mods and news need a connection.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>On Linux run <code>sudo apt remove simplelauncher</code>. On Windows delete the .exe. Your games live in <code>%LOCALAPPDATA%\SimpleLauncher</code> on Windows, so delete that folder only if you also want to remove them.</p></details>
+  </section>
+
+  <div class="cta">
+    <h2>Ready to play?</h2>
+    <p>Free download for Windows and Linux.</p>
+    <div class="dl"><a class="btn big" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener">Download for Windows</a><a class="btn big alt" href="https://github.com/app-xmmai/simpleluncher/releases" target="_blank" rel="noopener">Download for Linux</a></div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <p>© 2026 XMM-AI Corporation.</p>
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft artwork © Mojang AB.</p>
+  <p class="part">SimpleLauncher is a part of the XMM-AI Corporation · <a href="https://www.xmm-ai.com" target="_blank" rel="noopener">xmm-ai.com</a></p>
+</div></footer>
+
+<script>
+document.querySelectorAll(".copy").forEach(function(b){
+  b.addEventListener("click",function(){
+    var el=b.previousElementSibling,t=el.textContent;
+    function pick(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected"}
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)},pick);else pick();
+  });
+});
+if(!/Windows/i.test(navigator.userAgent)){var w=document.getElementById("dl-win"),l=document.getElementById("dl-lin");if(w&&l){l.classList.remove("alt");w.classList.add("alt");l.parentNode.insertBefore(l,w)}}
+</script>
+</body>
+</html>

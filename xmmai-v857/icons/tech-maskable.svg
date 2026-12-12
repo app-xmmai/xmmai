@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#14265e"/><stop offset=".55" stop-color="#0a1740"/><stop offset="1" stop-color="#040a22"/></radialGradient>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="gs" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="cl"><rect width="1024" height="1024" rx="0"/></clipPath></defs>
+<g clip-path="url(#cl)"><rect width="1024" height="1024" fill="url(#bg)"/><g fill="none" stroke="#5f86ff" stroke-opacity=".34" stroke-width="3.5" stroke-linejoin="round">
+<path d="M0 214H150L206 158H330"/><path d="M0 468H112L170 410H260"/><path d="M0 760H136L196 820H300"/>
+<path d="M1024 250H890L836 196H730"/><path d="M1024 520H920L866 574H770"/><path d="M1024 800H880L826 744H740"/>
+<path d="M300 0V90L360 150"/><path d="M700 0V110L650 160"/><path d="M360 1024V930L420 880"/><path d="M670 1024V950L610 890"/>
+<path d="M206 158L170 410M830 196L866 574M196 820L360 150M826 744L650 160" stroke-opacity=".16"/></g>
+<g fill="#8fb0ff" fill-opacity=".7"><circle cx="330" cy="158" r="9"/><circle cx="260" cy="410" r="9"/><circle cx="300" cy="820" r="9"/><circle cx="730" cy="196" r="9"/><circle cx="770" cy="574" r="9"/><circle cx="740" cy="744" r="9"/><circle cx="360" cy="150" r="7"/><circle cx="650" cy="160" r="7"/><circle cx="420" cy="880" r="7"/><circle cx="610" cy="890" r="7"/><circle cx="206" cy="158" r="6"/><circle cx="836" cy="196" r="6"/></g>
+<g transform="translate(512 512) scale(0.8) translate(-512 -512)"><g filter="url(#gl)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M296 226L728 658M728 226L296 658" stroke-width="104"/></g>
+<g filter="url(#gs)" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+<path d="M300 836V756L350 806L400 756V836"/><path d="M432 836V756L482 806L532 756V836"/><path d="M572 836L622 756L672 836M590 806H654"/><path d="M718 756V836"/></g></g></g></svg>

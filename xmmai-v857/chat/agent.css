@@ -1,0 +1,24 @@
+/* XMM AI Agent Mode (v785C): switch beside the input, active banner, install screen. Desktop only. */
+#xag{display:none}
+@media (min-width:900px){
+ #xag{display:inline-flex;align-items:center;gap:7px;flex:none;height:36px;padding:0 13px 0 11px;margin:0 6px;border:0;border-radius:999px;background:var(--k9-pill,#262626);color:#cfcfcf;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+ #xag i{width:26px;height:15px;border-radius:99px;background:#4a4a4c;position:relative;transition:background .15s}
+ #xag i::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .15s}
+ #xag[aria-checked=true]{color:#fff}
+ #xag[aria-checked=true] i{background:#1a7f37}#xag[aria-checked=true] i::after{transform:translateX(11px)}
+ #xagb{display:none;align-items:center;justify-content:center;gap:12px;margin:0 auto 8px;padding:7px 8px 7px 14px;border-radius:999px;background:rgba(26,127,55,.16);color:#7ee2a0;font:600 13px Inter,system-ui,sans-serif;width:max-content;max-width:90%}
+ #xagb.on{display:flex}#xagb b{width:8px;height:8px;border-radius:50%;background:#2ea043;box-shadow:0 0 0 3px rgba(46,160,67,.25)}
+ #xagb button{border:0;border-radius:999px;padding:5px 12px;background:#b3261e;color:#fff;font:600 12px inherit;cursor:pointer}
+}
+#xagi{position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#xagi.on{display:flex}
+#xagi .c{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;padding:26px;border-radius:22px;background:#151517;border:1px solid rgba(255,255,255,.12);color:#f2f2f2;font:15px/1.5 Inter,system-ui,sans-serif}
+#xagi h2{margin:0 0 6px;font-size:22px}#xagi p{margin:0 0 14px;color:#b5b5b5}
+#xagi .d{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#xagi a.b,#xagi button.b{flex:1;text-align:center;text-decoration:none;border:0;border-radius:999px;padding:11px 16px;background:#f2f2f2;color:#101010;font:700 14px inherit;cursor:pointer}
+#xagi button.n{background:#262626;color:#f2f2f2}
+#xagi ol{margin:6px 0 12px;padding-left:20px;color:#cfcfcf;font-size:14px}#xagi li{margin:3px 0}
+#xagi h3{margin:14px 0 2px;font-size:14px}#xagi code{background:#262626;padding:1px 6px;border-radius:6px;font-size:13px}
+#xagi .m{min-height:20px;color:#f0b429;font-size:13px}
+html[data-theme="light"] #xagi .c{background:#fff;color:#1a1a1a;border-color:rgba(0,0,0,.12)}html[data-theme="light"] #xagi p,html[data-theme="light"] #xagi ol{color:#555}
+html[data-theme="light"] #xag{background:#eceae6;color:#333}

@@ -1,0 +1,58 @@
+/* xllm v833: sidebar fully on screen + aligned, static icons (loading + landing), steady stop button */
+/* 1. sidebar: nothing leaves the drawer or the screen */
+html:root:root:root body #clDrawer{left:0!important;right:auto!important;width:min(var(--dw,272px),calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;box-sizing:border-box!important;overflow-x:hidden!important}
+html:root:root:root body.cl-drawer #clDrawer{transform:none!important;margin:0!important}
+html:root:root:root body #clDrawer *{box-sizing:border-box;max-width:100%}
+html:root:root:root body #clDrawer .cl-dh{padding-left:16px!important;padding-right:12px!important;gap:8px}
+html:root:root:root body #clDrawer #clNc#clNc{margin:4px 16px 14px!important;max-width:calc(100% - 32px)!important}
+html:root:root:root body #clDrawer .cl-nr,html:root:root:root body #clDrawer .cl-ci,html:root:root:root body #clDrawer .cl-row{width:calc(100% - 32px)!important;margin-left:16px!important;margin-right:16px!important;padding-left:14px!important;padding-right:14px!important;min-width:0}
+html:root:root:root body #clDrawer .cl-rl{padding:18px 30px 8px!important}
+html:root:root:root body #clDrawer .cl-nr>span,html:root:root:root body #clDrawer .cl-row .rt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root:root:root body #clDrawer .cl-all,html:root:root:root body #clDrawer .cl-none{margin-left:16px!important;margin-right:16px!important;padding-left:14px!important}
+html:root:root:root body #clDrawer .cl-db:not(#_a):not(#_b){padding-left:16px!important;padding-right:16px!important}
+html:root:root:root body .g-fabD,html:root:root:root body.collapsed .g-fabD{left:max(16px,env(safe-area-inset-left,0px))!important}
+/* 2. static icon: loading screen and landing page */
+#xl778 img,html body #xl778 img{animation:none!important;transform:none!important;will-change:auto}
+.orb img,html body .orb img{animation:none!important;transform:none!important}
+/* 3. stop button: square drawn as a background inside #go, so it can never jump into the input box */
+html:root:root:root:root body.x825on.x825on.x825on.x825on #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in.busy #go{background:linear-gradient(#141316,#141316) center/12px 12px no-repeat,#f1f1f3!important;border-radius:50%!important;font-size:0!important;color:transparent!important;animation:none!important;transition:none!important}
+html:root:root:root:root body.x825on.x825on.x825on.x825on #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in.busy #go::before,html:root:root:root:root body.x825on.x825on.x825on.x825on #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in.busy #go::after{content:none!important;display:none!important}
+html:root:root:root:root body.x825on.x825on.x825on.x825on #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in.busy #go *{display:none!important}
+/* 4. everything fits every phone */
+html,body{max-width:100vw;overflow-x:hidden}
+html body #shell-chat,html body #mainChat,html body #viewChat{max-width:100vw}
+html body #x825set,html body #x825set *,html body .x825ab,html body .x825ab *,html body .ab,html body .ab *{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+/* 5. header row: sidebar button, new chat button and drawer all start at one height, a little lower */
+@media(max-width:900px){
+ :root{--xh:calc(var(--xt) + var(--xgap) + 10px)}
+ html.pwa{--xh:18px}
+ html body #mainChat>header.topbar.topbar{padding-top:var(--xh)!important}
+ html body .g-fabD,html body.collapsed .g-fabD{top:var(--xh)!important}
+ html body #xwn .x{top:var(--xh)}
+ html body #viewChat .convo{padding-top:calc(var(--xh) + 86px)!important}
+ html body .view.page{padding-top:calc(var(--xh) + 88px)!important}
+ html body .cl-vtop{padding-top:calc(var(--xh) + 2px)!important}
+ html:root:root:root body #clDrawer .cl-dh{padding-top:var(--xh)!important;height:calc(var(--xh) + 48px)!important;min-height:0!important;align-items:flex-start!important}
+}
+/* 6. light mode: really light, black text */
+html[data-theme=light],html[data-theme=light] body{background:#f6f6f7!important;color:#111!important;color-scheme:light}
+html[data-theme=light] body #shell-chat,html[data-theme=light] body #mainChat,html[data-theme=light] body #viewChat,html[data-theme=light] body #clDrawer,html[data-theme=light] body .view.page{background:#f6f6f7!important}
+html[data-theme=light] body #clDrawer{background:#ececef!important}
+html[data-theme=light] body #in,html[data-theme=light] body #win #in{background:#fff!important;border-color:#d9d9de!important}
+html[data-theme=light] body #shell-chat :where(p,span,div,h1,h2,h3,h4,li,a,b,strong,em,label,textarea,input,small,code,pre,td,th){color:#111!important}
+html[data-theme=light] body #shell-chat :where(button,svg,svg *){color:#111;stroke:currentColor}
+html[data-theme=light] body #shell-chat textarea::placeholder,html[data-theme=light] body #shell-chat input::placeholder{color:#555!important}
+html[data-theme=light] body #clDrawer .cl-ci.on,html[data-theme=light] body #clDrawer .cl-nr:hover,html[data-theme=light] body #clDrawer .cl-ci:hover{background:#dcdce1!important}
+html[data-theme=light] body #clDrawer #clNc#clNc,html[data-theme=light] body #clDrawer .cl-db #clAv#clAv{background:#dcdce1!important;color:#111!important}
+html[data-theme=light] body #clDrawer .gm-menu,html[data-theme=light] body #clDrawer #ipSearch,html[data-theme=light] body .g-fabD{color:#111!important;background:none!important;border-color:#d0d0d6!important}
+html[data-theme=light] body #in.busy #go{background:linear-gradient(#f1f1f3,#f1f1f3) center/12px 12px no-repeat,#141316!important}
+/* 7. no spinning logos anywhere on splash / loading */
+#xg .sp,html body #xl img,html body #xl .lg,html body #xl778,html body #xl778 *{animation:none!important}
+/* 8. sidebar, new chat and more: one pill with a border, all buttons the same size and on one line */
+html:root:root:root body #clTop#clTop{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:max-content!important;max-width:calc(100vw - 24px)!important;height:48px!important;min-height:48px!important;margin:0 0 0 12px!important;padding:0 4px!important;gap:0!important;border-radius:26px!important;background:#2a2a2d!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+html:root:root:root body #clTop .cl-sp{display:none!important}
+html:root:root:root body #clTop #clPill,html:root:root:root body #clTop .cl-pill{display:flex!important;align-items:center!important;gap:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;height:40px!important}
+html:root:root:root body #clTop #clMenu,html:root:root:root body #clTop #clNew,html:root:root:root body #clTop #clMore{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;top:auto!important;position:relative!important;transform:none!important;border:0!important;border-radius:50%!important;background:none!important;display:grid!important;place-items:center!important;flex:none!important}
+html:root:root:root body #clTop #clMenu svg,html:root:root:root body #clTop #clNew svg,html:root:root:root body #clTop #clMore svg{width:22px!important;height:22px!important}
+html[data-theme=light] body #clTop#clTop{background:#e6e6ea!important;border-color:#c9c9d0!important}
+html[data-theme=light] body #clTop button{color:#111!important}

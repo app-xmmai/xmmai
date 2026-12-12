@@ -1,0 +1,59 @@
+/* xllm v761: Kimi-style look + sidebar footer + thinking panel + composer buttons that never squish. */
+html body.k761.x678{--b-bg:#161616;--b-side:#1a1a1a;--b-ln:#262626;--b-hov:#242424;--b-act:#2b2b2b;--b-card:#1f1f1f;--b-cardln:#2d2d2d;--b-tx:#ededed;--b-dim:#8b8b8b;--b-ac:#1783ff;--b-acx:#1a6fd6;--b-u:#222;--b-sw:260px}
+html[data-theme="light"] body.k761.x678{--b-bg:#fff;--b-side:#f6f6f6;--b-ln:#e8e8e8;--b-hov:#eee;--b-act:#e9e9e9;--b-card:#fff;--b-cardln:#e3e3e3;--b-tx:#1a1a1a;--b-dim:#777;--b-ac:#1783ff}
+html:not([data-theme="light"]) body.k761,html:not([data-theme="light"]){background:#161616!important}
+/* sidebar */
+html body.k761.x678.x678 #side{display:flex!important;flex-direction:column;background:var(--b-side)!important;border-right:1px solid var(--b-ln)!important;padding:14px 10px 10px!important;overflow:hidden}
+html body.k761.x678.x678 #side #sl{flex:1 1 auto;min-height:0}
+html body.k761 #x678nav{margin-bottom:8px}
+html body.k761 #x678nav button{border-radius:10px;padding:9px 12px;font-size:14.5px;color:var(--b-tx)}
+html body.k761 #x678nav .nw{background:transparent}
+html body.k761 #x678nav button:hover{background:var(--b-hov)}
+html body.k761 #x678rh{font-size:13px;color:var(--b-dim)}
+html body.k761 #sfoot{flex:none;margin-top:auto;padding-top:8px;border-top:1px solid var(--b-ln)}
+html body.k761 #sfoot .lk{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 10px 8px;font-size:12.5px}
+html body.k761 #sfoot .lk a{color:var(--b-dim);text-decoration:none}html body.k761 #sfoot .lk a:hover{color:var(--b-tx);text-decoration:underline}
+html body.k761 #sfoot .pr{display:flex;align-items:center;gap:6px}
+html body.k761 #sfoot .x678-ft{flex:1 1 auto;min-width:0;width:auto!important;margin:0!important;border:0!important;border-radius:10px;padding:8px!important}
+html body.k761 #sfoot .x678-ft:hover{background:var(--b-hov)}
+html body.k761 #sfoot .x678-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+html body.k761 .x678-av{width:32px;height:32px;border-radius:50%;flex:none;background-color:#2f9e44}
+html body.k761 .x678-av.pic{font-size:0}
+html body.k761 #sfoot .don{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--b-cardln);font:500 13px/1 var(--b-sans);color:var(--b-tx);cursor:pointer}
+html body.k761 #sfoot .don:hover{background:var(--b-hov)}
+html body.k761 #k761don svg,html body.k761 #sfoot .don svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html body.k761 #k761don{display:none!important}
+/* collapsed rail: everything fits, profile picture sits at the bottom */
+html body.k761.sc #side{padding:12px 8px 10px!important;align-items:center}
+html body.k761.sc #side #sfoot{width:100%;border:0!important;padding:8px 0 0!important;display:flex;flex-direction:column;align-items:center;gap:8px}
+html body.k761.sc #side #sfoot .lk,html body.k761.sc #side #sfoot .x678-nm,html body.k761.sc #side #sfoot .x678-ft svg,html body.k761.sc #side #sfoot .don span{display:none!important}
+html body.k761.sc #side #sfoot .pr{flex-direction:column-reverse;gap:8px;width:100%;align-items:center}
+html body.k761.sc #side #sfoot .x678-ft{flex:none;width:40px!important;height:40px;padding:0!important;justify-content:center!important;margin:0 auto!important}
+html body.k761.sc #side #sfoot .don{width:40px;height:40px;justify-content:center;padding:0;border:0}
+html body.k761.sc #side #k761don{display:none!important}
+/* thinking panel (opens like the Kimi screenshot) */
+.k761tr{max-width:720px;margin:6px 0 12px;color:var(--b-dim,#8b8b8b);font:14px/1.5 var(--b-sans,system-ui)}
+.k761tr .h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;cursor:pointer;color:inherit;padding:2px 0}
+.k761tr .h:hover{color:var(--b-tx,#ededed)}.k761tr .h svg{transition:transform .15s;flex:none}.k761tr.open .h svg{transform:rotate(180deg)}
+.k761tr .bd{display:none;margin:6px 0 0 3px;padding:2px 0 2px 14px;border-left:1px dashed var(--b-cardln,#333);max-height:320px;overflow:auto}
+.k761tr.open .bd{display:block}
+.k761tr .rs{white-space:pre-wrap;font-size:13.5px;margin:0 0 8px;opacity:.85}
+.k761tr .st{display:flex;gap:8px;align-items:baseline;padding:3px 0;color:var(--b-tx,#ededed)}
+.k761tr .st i{width:8px;height:8px;border-radius:50%;background:var(--b-dim,#8b8b8b);flex:none;transform:translateY(-1px)}
+.k761tr .st i.search{background:#1783ff}.k761tr .st i.site{background:#2f9e44}.k761tr .st i.page{background:#d97757}
+.k761tr .st small{display:block;color:var(--b-dim,#8b8b8b);font-size:12.5px;word-break:break-all}
+/* composer: big rounded card like Kimi; buttons keep their size always */
+html body.k761 #win#win#win#win #in#in#in#in#in{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;background:var(--b-card)!important;border:1px solid var(--b-cardln)!important;border-radius:24px!important;padding:12px 12px 10px 14px!important;width:min(calc(100% - 24px),760px)!important}
+html body.k761 #in#in#in .p{display:none!important}
+html body.k761 #win#win #in#in#in #ta{order:-1!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;min-height:30px;background:transparent!important;border:0!important;padding:2px 4px 8px!important}
+html body.k761 #win#win#win #in#in#in#in :is(#plus,#thk,#vbtn,#go,button){flex:0 0 auto!important}
+html body.k761 #win#win#win#win #in#in#in#in#in #plus{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;flex:0 0 36px!important;padding:0!important;margin:0!important;border-radius:50%!important;overflow:hidden;box-sizing:border-box!important;opacity:1!important;transform:none!important}
+html body.k761 #win#win#win#win #in#in#in#in#in #plus.off{opacity:.45!important}
+html body.k761 #win#win#win#win #in#in#in#in#in #go{order:99!important;margin-left:auto!important;width:36px!important;height:36px!important;min-width:36px!important;flex:0 0 36px!important;border-radius:50%!important;padding:0!important;background:var(--b-tx)!important;color:var(--b-bg)!important}
+html body.k761 #in button:not(#go){border-radius:50%}
+/* top bar + messages */
+html body.k761.x678 #top{background:transparent!important;border:0!important}
+html body.k761.x678 #log .a .body{font-size:15.5px;line-height:1.7}
+html body.k761.x678 #log .u{background:transparent}
+/* Donate lives only in the sidebar */
+html body #xdon,html body #xdon761{display:none!important}

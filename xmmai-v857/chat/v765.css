@@ -1,0 +1,14 @@
+/* xllm v765: dark-mode phones — sidebar + account buttons must never be white */
+@media (prefers-color-scheme:dark){
+ html{color-scheme:dark}
+ html body #sbtn,html body #sx,html body #nbtn,html body #snew,
+ html body #side .x678-ft,html body.k761 #sfoot .x678-ft,html body #sfoot .don,html body #sfoot .x678-ft{
+  background:rgba(255,255,255,.08)!important;color:#f3f3f1!important;
+  border:1px solid rgba(255,255,255,.16)!important;-webkit-appearance:none;appearance:none}
+ html body #sbtn svg,html body #sx svg,html body #side .x678-ft svg{stroke:currentColor!important;color:#f3f3f1!important}
+ html body #side .x678-ft .x678-nm,html body #side .x678-ft span{color:#f3f3f1!important}
+ html body #sbtn:active,html body #sx:active,html body #side .x678-ft:active{background:rgba(255,255,255,.16)!important}
+}
+/* also when the app theme is forced dark */
+html[data-theme=dark] body #sbtn,html[data-theme=dark] body #sx,html[data-theme=dark] body #side .x678-ft{
+ background:rgba(255,255,255,.08)!important;color:#f3f3f1!important;border:1px solid rgba(255,255,255,.16)!important}

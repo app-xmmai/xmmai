@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="ag" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#e6f1ff"/></linearGradient><clipPath id="cl"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
+<g clip-path="url(#cl)"><rect width="1024" height="1024" fill="#000"/>
+<g transform="translate(512 512) scale(1) translate(-512 -512)"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="9" stroke-linejoin="miter">
+<path d="M122 492L158 540M158 492L122 540"/>
+<path d="M176 540V492L194 516L212 492V540"/><path d="M230 540V492L248 516L266 492V540"/>
+<path d="M756 540L774 492L792 540M762 525H786"/><path d="M816 492V540"/></g><g fill="none" stroke="#fff" stroke-width="124" stroke-linecap="butt"><path d="M222 222L452 452"/><path d="M572 572L802 802"/></g>
+<rect x="838" y="838" width="0" height="0"/><g><path d="M212 812L742 282" stroke="#000" stroke-width="196" fill="none"/><path d="M212 812L742 282" stroke="url(#ag)" stroke-width="124" fill="none"/></g><g filter="url(#gl)"><path d="M884 140L664 196L828 360Z" fill="#fff"/></g></g></g></svg>

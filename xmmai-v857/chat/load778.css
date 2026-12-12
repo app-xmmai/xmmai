@@ -1,0 +1,10 @@
+#xl778{position:fixed;inset:0;z-index:2147483647;background:#0b0b0d;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .45s ease}
+#xl778.out{opacity:0;pointer-events:none}
+#xl778 img{width:min(22vw,96px);min-width:64px;aspect-ratio:1;border-radius:22%;display:block;animation:xl778spin 3s linear forwards;will-change:transform}
+/* slows down (0-1.35s), then spins again faster and faster (1.35-3s) */
+@keyframes xl778spin{
+0%{transform:rotate(0);animation-timing-function:cubic-bezier(.1,.6,.3,1)}
+45%{transform:rotate(540deg);animation-timing-function:cubic-bezier(.55,0,.9,.5)}
+100%{transform:rotate(2700deg)}}
+html body #xl .gx{display:none!important}
+@media (prefers-color-scheme:light){#xl778{background:#f2f2f4}}

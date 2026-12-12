@@ -1,0 +1,59 @@
+/* xllm v708: voice screen fix + restrained UI polish. Loads last. */
+
+/* ---------- voice mode: full-screen, opaque, above sidebar/top bar ---------- */
+html body #vo{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100dvh!important;
+  z-index:2147483000!important;
+  background:radial-gradient(120% 80% at 50% 28%,#16204a 0%,#0a0d1f 45%,#000 100%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+
+/* ---------- base ---------- */
+html body{background:#0a0a0b;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* ---------- sidebar: calmer, consistent rows ---------- */
+html body #side{background:#0f0f10!important;border-right:1px solid rgba(255,255,255,.07)!important}
+html body #side #x678nav button,
+html body #side #x678nav .nw{
+  height:38px;border-radius:9px;font-size:14px;font-weight:500;letter-spacing:0;
+  color:rgba(255,255,255,.78);transition:background .15s,color .15s}
+html body #side #x678nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+html body #side #x678nav button:first-child{background:rgba(255,255,255,.08);color:#fff}
+html body #side .x678-ft{
+  border-radius:12px!important;background:rgba(255,255,255,.035)!important;
+  border:1px solid rgba(255,255,255,.08)!important;transition:background .15s}
+html body #side .x678-ft:hover{background:rgba(255,255,255,.07)!important}
+html body #side .dim{color:rgba(255,255,255,.42);font-size:13px}
+
+/* ---------- top-right buttons: quieter ---------- */
+html body #xtop button{
+  border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.03)!important;
+  height:34px;border-radius:10px!important;font-size:13px;font-weight:600;
+  transition:background .15s,border-color .15s}
+html body #xtop button:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
+
+/* ---------- home greeting ---------- */
+html body .home h1{font-weight:400;letter-spacing:-.01em;font-size:clamp(28px,3.2vw,38px)}
+
+/* ---------- composer ---------- */
+html body #in{
+  background:#111113!important;border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:18px!important;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.35)!important;
+  transition:border-color .15s,box-shadow .15s}
+html body #in:focus-within{border-color:rgba(255,255,255,.26)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 28px rgba(0,0,0,.45)!important}
+html body #in textarea{font-size:16px;line-height:1.5;caret-color:#fff}
+html body #in textarea::placeholder{color:rgba(255,255,255,.38)}
+
+/* ---------- suggestions: tighter list, clear hover ---------- */
+html body .xsug .sg{border-radius:10px;padding:10px 14px;gap:12px;color:rgba(255,255,255,.62);
+  transition:background .15s,color .15s}
+html body .xsug .sg:hover{background:rgba(255,255,255,.06);color:#fff}
+html body .xsug .sg svg{opacity:.7}
+
+/* ---------- keyboard focus + scrollbars ---------- */
+html body :focus-visible{outline:2px solid rgba(255,255,255,.5);outline-offset:2px}
+html body #log,html body #side{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
+
+@media (prefers-reduced-motion:reduce){html body *{transition-duration:.01ms!important}}

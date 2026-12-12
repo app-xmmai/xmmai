@@ -1,0 +1,66 @@
+/* xLLM by XMM AI v753: Kimi-style dark UI, Claude-style login. Loaded last. Undo: remove this file + v753.js tags. */
+:root{--k-bg:#0f0f10;--k-side:#151516;--k-card:#1c1c1e;--k-line:#2c2c2f;--k-tx:#f4f4f5;--k-mu:#a8a8b0}
+html,body,html body{background:var(--k-bg)!important;color:var(--k-tx)}
+#dots660{display:none!important}
+/* donate leaves the top-right: it lives in the sidebar footer */
+html body #fbtn,html body.gm757 #xdon,html body #xdon{display:none!important}
+/* lockup */
+#top .tt{display:inline-flex;flex-direction:column;line-height:1.05;font-weight:700}
+#top .tt small,#side .lk small,.xl-brand small{display:block;font-size:10.5px;font-weight:500;letter-spacing:.02em;color:var(--k-mu)}
+#side .lk{display:flex;flex-direction:column;line-height:1.05;font-size:18px;font-weight:700;color:var(--k-tx)}
+/* sidebar */
+#side{background:var(--k-side)!important;border-right:1px solid var(--k-line)!important;display:flex;flex-direction:column}
+#side #sl{flex:1 1 auto;min-height:0;overflow:auto}
+#snew{background:var(--k-card)!important;color:var(--k-tx)!important;border:1px solid var(--k-line)!important;border-radius:12px!important}
+#sfoot{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--k-line);font-size:13px}
+#sfoot a,#sfoot button{color:var(--k-mu);background:none;border:0;padding:6px 0;font:inherit;text-decoration:none;cursor:pointer}
+#sfoot a:hover,#sfoot button:hover{color:#fff;text-decoration:underline}
+#sdon{width:100%;text-align:left;color:#ff8aa3!important;font-weight:600}
+/* hero */
+.home .hm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:0 20px}
+.home .hm .xk{margin:0;font-size:15px;color:var(--k-mu)}.home .hm .xk b{color:var(--k-tx)}
+.home .hm h1{margin:0;font-size:clamp(26px,5.2vw,40px);line-height:1.15;font-weight:650;color:var(--k-tx)}
+.home .hm .xsub{margin:0;max-width:520px;font-size:15px;line-height:1.5;color:var(--k-mu)}
+/* 3 CTAs only */
+.xsug{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 0;padding:0 16px}
+.xsug .sg{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;box-sizing:border-box;border-radius:999px;background:var(--k-card);border:1px solid var(--k-line);color:var(--k-tx);font-size:14.5px;cursor:pointer}
+.xsug .sg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.xsug .sg:hover,.xsug .sg:focus-visible{border-color:#6d6d75;background:#242427;outline:0}
+/* input + accessibility */
+#in{background:var(--k-card)!important;border:1px solid var(--k-line)!important;border-radius:24px!important}
+#in:focus-within{border-color:#8b8b95!important;box-shadow:0 0 0 3px rgba(255,255,255,.12)!important}
+#in textarea::placeholder{color:var(--k-mu)!important;opacity:1}
+#xmsw{color:var(--k-tx)!important}
+#xmswm{background:var(--k-card)!important;border:1px solid var(--k-line)!important;border-radius:14px!important}
+:is(button,a,input,textarea,[role=button]):focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+#xfoot{text-align:center;font-size:12px;color:var(--k-mu);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+#xfoot a{color:var(--k-mu)}#xfoot a:hover{color:#fff}
+#hint{display:none!important}
+/* real progress steps */
+.xsteps{margin:6px 0 14px;padding:10px 14px;border:1px solid var(--k-line);border-radius:14px;background:var(--k-card);font-size:13.5px;color:var(--k-mu);max-width:640px}
+.xsteps div{display:flex;gap:8px;align-items:baseline;padding:3px 0;line-height:1.4}
+.xsteps i{font-style:normal;width:16px;flex:none;text-align:center}
+.xsteps .on{color:var(--k-tx)}.xsteps .on i{animation:xp 1s ease-in-out infinite}
+.xsteps small{display:block;color:#7d7d86;word-break:break-all}
+@keyframes xp{50%{opacity:.3}}
+/* login: Claude-style (dark, big heading, card, rounded art panel) */
+#xl{background:#141413!important}
+.xl-brand span{display:flex;flex-direction:column;line-height:1.05;font-weight:700}
+.xl-hero{text-align:center;margin:clamp(14px,4vh,44px) 0 22px}
+.xl-hero h2{margin:0;font:400 clamp(38px,6vw,64px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#faf9f5}
+.xl-hero p{margin:10px 0 0;font-size:17px;color:var(--k-mu)}
+.xl-box{background:#222221!important;border:1px solid #2f2f2d!important;border-radius:28px!important;max-width:448px;margin-inline:auto}
+.xl-box h1{font:400 28px/1.2 Georgia,"Times New Roman",serif!important;text-align:center}
+.xl-box input{background:#2a2a28!important;border:1px solid #3a3a37!important;border-radius:12px!important;color:#fff!important}
+.xl-box input::placeholder{color:#a8a8b0}
+.xl-box input:focus{border-color:#cfcfd4!important;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.xl-p{background:#efefef!important;color:#141413!important;border-radius:12px!important;font-weight:600}
+.xl-er{color:#ff9a93!important}
+.xl-r{border-radius:24px!important}
+/* mobile */
+@media(max-width:899px){
+ .xl-r{display:none!important}.xl-l{padding:20px 16px!important}.xl-hero h2{font-size:38px}
+ .xsug{gap:8px}.xsug .sg{flex:1 1 auto;justify-content:center}
+ #xfoot{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){.xsteps .on i{animation:none}}

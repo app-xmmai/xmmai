@@ -1,0 +1,23 @@
+/* xllm v694: think button turns yellow (no border), chat input + top bar are transparent with a weak blur */
+
+/* think button: only turns yellow when on, never a border */
+html body.x678.x678.x678.x678 #win #in #thk.on,
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in #thk.on{
+ background:rgba(250,204,21,.20)!important;color:#facc15!important;border:0!important;border-color:transparent!important;box-shadow:none!important;outline:0!important}
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in #thk.on{background:rgba(234,179,8,.22)!important;color:#b88700!important}
+html body.x678.x678.x678.x678 #win #in #thk.on svg{stroke:currentColor}
+html body.x678.x678.x678.x678 #win #in #thk:focus,html body.x678.x678.x678.x678 #win #in #thk:focus-visible{outline:0!important;box-shadow:none!important}
+
+/* chat input: transparent, weak blur */
+html body.x678.x678.x678.x678 #win #in,
+html body.x678.x678.x678.x678 #win #in:focus-within{
+ background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important;
+ -webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important}
+html body.x678.x678.x678.x678 #win #in:focus-within{border-color:rgba(255,255,255,.2)!important}
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in,
+html[data-theme="light"] body.x678.x678.x678.x678 #win #in:focus-within{background:rgba(255,255,255,.12)!important;border-color:rgba(0,0,0,.12)!important}
+
+/* top bar: same, transparent with weak blur */
+html body.x678 #win::before{background:transparent!important;
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-theme="light"] body.x678 #win::before{background:transparent!important;border-bottom-color:rgba(0,0,0,.08)}

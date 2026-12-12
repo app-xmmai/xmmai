@@ -1,0 +1,7 @@
+NO XMMAI SUBFOLDER
+
+Rule for any AI or person packaging this site:
+- Put files at the TOP of the zip: index.html, chat/, vercel.json, ...
+- Do NOT wrap them in a folder such as xmmai/ or xmmai-v614/.
+- Do NOT create or copy xmmai/ or xmmai-v*/ folders inside the repo.
+- Before sending a zip, list its contents and check this.

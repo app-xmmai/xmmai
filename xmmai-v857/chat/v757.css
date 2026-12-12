@@ -1,0 +1,148 @@
+/* xllm v757: Gemini-style UI layer (from the screen recording). Sits ON TOP of the existing layers; delete this file + v757.js + the 2 tags in index.html to go back.
+   Only real things are restyled: sidebar (New chat, Search, Files, Plugins, Recents, account), icon rail when collapsed, centered composer with blue glow,
+   + menu (Upload / Create image / Think), model picker, mic/send, Chat|Code pills, Donate + New chat top-right. */
+html body.gm757.x678{
+ --b-bg:#0b0b0c;--b-side:#1b1b1c;--b-ln:rgba(255,255,255,.07);--b-hov:#262728;--b-act:#2b2c2d;--b-card:#1e1f20;--b-cardln:#303134;
+ --b-tx:#e3e3e3;--b-dim:#9aa0a6;--b-ac:#a8c7fa;--b-acx:#8ab4f8;--b-u:#28292a;--b-ov:rgba(0,0,0,.6);
+ --b-sans:"Google Sans","Google Sans Text",Roboto,"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;--b-serif:var(--b-sans);
+ --b-sw:288px;--gm-rail:56px;--gm-cx:calc((100vw + 288px)/2);--gm-cy:51%;--gm-pill:#1e1f20;--gm-pill2:#232425;--gm-blue:#3b5bdb}
+html body.gm757.x678.sc{--gm-cx:calc((100vw + 56px)/2)}
+html[data-theme="light"] body.gm757.x678{
+ --b-bg:#ffffff;--b-side:#f0f4f9;--b-ln:rgba(0,0,0,.08);--b-hov:#e4e9f0;--b-act:#dde3ea;--b-card:#f0f4f9;--b-cardln:#dfe3e8;
+ --b-tx:#1f1f1f;--b-dim:#5f6368;--b-u:#e9eef6;--gm-pill:#f0f4f9;--gm-pill2:#e9eef6}
+html:has(body.gm757):not([data-theme="light"]){background:#0b0b0c!important}
+html:has(body.gm757)[data-theme="light"]{background:#fff!important}
+html body.gm757.x678.x678{background:transparent!important}
+html body.gm757.x678.x678 #win{background:transparent!important}
+html body.gm757.x678.x678 #dots660,html body.gm757.x678.x678 #cf{display:none!important}
+
+/* blue glow behind the greeting + composer (new chat only) */
+body.gm757::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease;
+ background:
+  radial-gradient(ellipse 430px 210px at var(--gm-cx) var(--gm-cy),rgba(36,70,200,.95) 0%,rgba(28,54,165,.72) 32%,rgba(18,34,112,.38) 62%,rgba(10,18,60,.12) 82%,transparent 100%),
+  radial-gradient(ellipse 800px 400px at var(--gm-cx) var(--gm-cy),rgba(22,42,140,.28) 0%,transparent 72%)}
+body.gm757.e678::before{opacity:1}
+html[data-theme="light"] body.gm757::before{background:radial-gradient(ellipse 430px 210px at var(--gm-cx) var(--gm-cy),rgba(120,160,255,.55) 0%,rgba(150,185,255,.3) 45%,transparent 100%)}
+@media(max-width:899px){body.gm757{--gm-cx:50%;--gm-cy:46%}body.gm757::before{background:radial-gradient(ellipse 280px 190px at 50% var(--gm-cy),rgba(36,70,200,.9) 0%,rgba(24,46,150,.55) 40%,transparent 100%)}}
+
+/* ---------- sidebar ---------- */
+html body.gm757.x678.x678 #side{background:var(--b-side)!important;border:0!important;padding:12px 10px 10px!important;transition:transform .2s,width .2s,padding .2s!important}
+html body.gm757.x678.x678 #side .sh{flex-direction:row!important;justify-content:flex-start!important;gap:6px!important;padding:4px 4px 14px!important;align-items:center}
+html body.gm757.x678.x678 #gm-logo{all:unset;order:0;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;cursor:pointer;flex:none}
+html body.gm757.x678.x678 #gm-logo:hover{background:var(--b-hov)}
+html body.gm757.x678.x678 #gm-logo img{width:24px;height:24px;border-radius:7px;display:block}
+html body.gm757.x678.x678 #side .sh b{order:1;font:500 19px/1 var(--b-sans)!important;color:var(--b-tx)!important;flex:1}
+html body.gm757.x678.x678 #gm-hs{all:unset;order:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--b-dim);flex:none}
+html body.gm757.x678.x678 #gm-hs:hover{background:var(--b-hov);color:var(--b-tx)}
+html body.gm757.x678.x678 #side #sx{order:3;width:34px;height:34px;border-radius:50%}
+html body.gm757.x678.x678 #gm-hs svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body.gm757.x678.x678 #x678nav{gap:1px;margin-bottom:10px}
+html body.gm757.x678.x678 #x678nav button{font:500 14px/1.2 var(--b-sans)!important;padding:10px 12px!important;border-radius:12px!important;gap:14px!important;color:var(--b-tx)!important}
+html body.gm757.x678.x678 #x678nav button.nw{background:var(--b-act)!important}
+html body.gm757.x678.x678 #x678nav button:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #x678nav svg{width:19px!important;height:19px!important;color:var(--b-dim)}
+html body.gm757.x678.x678 #x678rh{font:500 13px var(--b-sans)!important;color:var(--b-dim)!important;padding:8px 12px!important;margin-top:6px}
+html body.gm757.x678.x678 #sl>*{border-radius:12px!important;font:400 14px/1.3 var(--b-sans)!important}
+html body.gm757.x678.x678 #sl>*:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #sl>.on,html body.gm757.x678.x678 #sl>[aria-current]{background:var(--b-act)!important}
+html body.gm757.x678.x678 .x678-ft{border-radius:12px!important;padding:8px 10px!important}
+html body.gm757.x678.x678 .x678-ft:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 .x678-ft>svg:last-child{display:none!important}
+html body.gm757.x678.x678 .x678-ft::after{content:"";margin-left:auto;width:19px;height:19px;flex:none;background:var(--b-dim);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat}
+html body.gm757.x678.x678 #x678menu{background:var(--b-card)!important;border:0!important;border-radius:18px!important;box-shadow:0 8px 32px rgba(0,0,0,.6)!important}
+html body.gm757.x678.x678 #x678open{display:none!important}
+
+/* ---------- desktop: icon rail when collapsed (like the video) + main offset ---------- */
+@media(min-width:900px){
+ html body.gm757.x678.x678.sc #side{transform:none!important;width:var(--gm-rail)!important;padding:12px 8px 10px!important;overflow:hidden}
+ html body.gm757.x678.x678.sc #win{margin-left:var(--gm-rail)!important;width:calc(100vw - var(--gm-rail))!important}
+ html body.gm757.x678.x678.sc #side .sh{padding:4px 0 14px!important;justify-content:center!important}
+ html body.gm757.x678.x678.sc #side .sh b,html body.gm757.x678.x678.sc #side #sx,html body.gm757.x678.x678.sc #gm-hs,
+ html body.gm757.x678.x678.sc #x678rh,html body.gm757.x678.x678.sc #sl,html body.gm757.x678.x678.sc #scode,
+ html body.gm757.x678.x678.sc .x678-ft .x678-nm,html body.gm757.x678.x678.sc .x678-ft::after,html body.gm757.x678.x678.sc #x678nav button span{display:none!important}
+ html body.gm757.x678.x678.sc #x678nav button{justify-content:center!important;padding:11px 0!important;width:40px;margin:0 auto}
+ html body.gm757.x678.x678.sc .x678-ft{justify-content:center!important;padding:6px 0!important;margin-top:auto}
+}
+
+/* ---------- top-right: Donate pill + New chat (existing real buttons) ---------- */
+@media(min-width:900px){
+ html body.gm757 #xtop{position:fixed!important;top:12px!important;right:16px!important;left:auto!important;display:flex!important;flex-direction:row-reverse!important;align-items:center!important;gap:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;z-index:40!important}
+}
+html body.gm757 #xdon{display:inline-flex!important;align-items:center;gap:8px;height:36px;padding:0 16px!important;border:0!important;border-radius:999px!important;background:#243eb0!important;color:#fff!important;font:500 14px var(--b-sans)!important;cursor:pointer;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html body.gm757 #xdon:hover{background:#2c49c4!important}
+html body.gm757 #xnewc{display:grid!important;place-items:center;width:36px;height:36px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--b-dim)!important;box-shadow:none!important;cursor:pointer}
+html body.gm757 #xnewc:hover{background:var(--b-hov)!important;color:var(--b-tx)!important}
+html body.gm757 #xnewc span{display:none!important}
+html body.gm757 #xmodel,html body.gm757 #xmenu{display:none!important}
+
+/* ---------- new chat: centered title + composer ---------- */
+html body.gm757.x678.x678 .home .hm{flex-direction:column!important;gap:16px!important;margin:0 0 22px!important}
+html body.gm757.x678.x678 .home .hm .appico{width:34px!important;height:34px!important;border-radius:10px!important;box-shadow:none!important}
+html body.gm757.x678.x678 .home .hm h1,html body.gm757.x678.x678 .home h1{font:400 clamp(28px,3.4vw,38px)/1.2 var(--b-sans)!important;letter-spacing:0!important;background:none!important;-webkit-text-fill-color:var(--b-tx)!important;color:var(--b-tx)!important}
+@media(min-width:900px){
+ html body.gm757.x678.x678.e678 #win#win#win{justify-content:center!important}
+ html body.gm757.x678.x678.e678 #win#win#win #log#log{flex:0 0 auto!important;overflow:visible!important;padding:0 18px 4px!important}
+}
+html body.gm757.x678.x678 #win#win#win #in#in{order:2}
+html body.gm757.x678.x678 #win#win#win #xsugpc#xsugpc{order:4;margin:10px auto 0!important}
+html body.gm757.x678.x678 #win#win#win #hint#hint{order:5}
+
+/* ---------- composer pill ---------- */
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:2px!important;width:min(calc(100% - 28px),680px)!important;min-height:54px;margin:0 auto!important;padding:6px 8px 6px 8px!important;border:0!important;border-radius:28px!important;background:var(--gm-pill)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:relative}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in:focus-within{background:var(--gm-pill2)!important;box-shadow:none!important;border:0!important}
+html body.gm757.x678.x678 #in#in#in#in#in .p{display:none!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #plus{order:1;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border:0!important;background:transparent!important;color:var(--b-dim)!important;font:300 28px/1 var(--b-sans)!important;border-radius:50%!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #plus:hover{background:var(--b-hov)!important;color:var(--b-tx)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #mas{order:2}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #ta{order:3;flex:1 1 auto!important;min-width:0;font:400 16px/1.45 var(--b-sans)!important;color:var(--b-tx)!important;padding:10px 6px!important}
+html body.gm757.x678.x678 #in#in#in#in#in #ta::placeholder{color:var(--b-dim)!important;opacity:1}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #xmsw{order:4;margin:0 2px 0 0!important;height:36px;max-width:42%;padding:0 12px!important;background:transparent!important;color:var(--b-tx)!important;font:500 14px var(--b-sans)!important;border-radius:999px!important}
+html body.gm757.x678.x678 #in#in#in#in#in #xmsw:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #vbtn{order:5;width:40px!important;height:40px!important;flex:0 0 40px!important;background:transparent!important;border:0!important;color:var(--b-tx)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #vbtn:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #go{order:5;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px!important;background:var(--gm-blue)!important;color:#fff!important;border:0!important;border-radius:50%!important;box-shadow:none!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #go[style*="none"]{display:none!important}
+
+/* model dropdown (opens below the pill on a new chat, above it in a chat) */
+html body.gm757.x678.x678 #in #xmswm#xmswm{left:auto!important;right:8px!important;bottom:calc(100% + 10px)!important;top:auto!important;width:268px;padding:8px!important;border:0!important;border-radius:18px!important;background:var(--b-card)!important;box-shadow:0 8px 32px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.gm757.x678.x678.e678 #in #xmswm#xmswm{bottom:auto!important;top:calc(100% + 10px)!important}
+html body.gm757.x678.x678 #xmswm#xmswm button{position:relative;padding:10px 12px 10px 40px!important;border-radius:12px!important;color:var(--b-tx)!important;font:500 14px var(--b-sans)!important}
+html body.gm757.x678.x678 #xmswm#xmswm button:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #xmswm#xmswm button[aria-checked=true]{background:transparent!important}
+html body.gm757.x678.x678 #xmswm#xmswm button[aria-checked=true]::before{content:"\2713";position:absolute;left:14px;top:10px;font-size:14px;color:var(--b-tx)}
+html body.gm757.x678.x678 #xmswm#xmswm small{color:var(--b-dim)!important;opacity:1!important;font-size:12px!important}
+
+/* suggestion chips + hint line */
+html body.gm757.x678.x678 #xsugpc#xsugpc .sg{background:var(--gm-pill)!important;border:0!important;border-radius:999px!important;color:var(--b-tx)!important;font:400 14px var(--b-sans)!important;padding:9px 16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
+html body.gm757.x678.x678 #xsugpc#xsugpc .sg:hover{background:var(--b-hov)!important}
+html body.gm757.x678.x678 #hint{justify-content:center!important;text-align:center;font:400 12px var(--b-sans)!important;color:var(--b-dim)!important;opacity:.85}
+html body.gm757.x678.x678 #hint .h2{display:none!important}
+
+/* ---------- messages ---------- */
+html body.gm757.x678.x678 #win #log>.u,html body.gm757.x678.x678 #win #log .u{background:var(--b-u)!important;border:0!important;border-radius:22px!important;box-shadow:none!important;color:var(--b-tx)!important}
+html body.gm757.x678.x678 #win #log .u>div{color:var(--b-tx)!important}
+html body.gm757.x678.x678 #win #log>.a{background:transparent!important;border:0!important;color:var(--b-tx)!important}
+
+/* ---------- phone ---------- */
+@media(max-width:899px){
+ html body.gm757.x678.x678 #top{background:transparent!important;border:0!important}
+ html body.gm757.x678.x678 #top .tt{font:500 19px var(--b-sans)!important}
+ html body.gm757 #xtop{display:none!important}
+ html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in{width:calc(100% - 20px)!important}
+ html body.gm757.x678.x678 #xmswm#xmswm{right:6px!important;width:min(268px,calc(100vw - 32px))}
+ html body.gm757.x678.x678.so #side{box-shadow:0 0 60px rgba(0,0,0,.6)}
+}
+
+/* no cloud in the background */
+#x720bg{display:none!important}
+
+/* v759 fix: single + icon (text hidden, icon drawn by v667 ::before), + on the left, text centered, model/think/mic on the right */
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #plus{order:1!important;font-size:0!important;line-height:0!important;margin:0!important;align-self:center!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #mas{order:2!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #ta{order:3!important;align-self:center!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.45!important;padding:8px 6px!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #xmsw{order:4!important;align-self:center!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #thk{order:5!important;align-self:center!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--b-dim)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #thk.on{color:#8ab4f8!important;background:rgba(138,180,248,.16)!important}
+html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #vbtn,html body.gm757.x678.x678 #win#win#win#win #in#in#in#in#in #go{order:6!important;align-self:center!important}

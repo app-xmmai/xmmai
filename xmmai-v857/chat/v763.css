@@ -1,0 +1,13 @@
+/* xllm v763 */
+/* no Donate button in the top bar (phone: #fbtn, PC: #xdon) */
+html body #top #fbtn#fbtn,html body.gm757 #xdon#xdon{display:none!important}
+/* login + password screens: the error box is not a glass pill, and takes no space when empty */
+html body [role=alert]:is(.xc-er,.er):not(#_a):not(#_b):not(#_c){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body [role=alert]:is(.xc-er,.er):empty{display:none!important}
+/* Donate: full-width row above the account button */
+html body.k761 #sfoot .don{width:100%;justify-content:center;padding:10px 12px;margin:0 0 6px}
+/* v764: password popup dialog + greyed-out buttons */
+html body .xa.dlg{background:rgba(0,0,0,.6)}
+html body .xa.dlg .bx{max-width:380px;background:#1f1f1f;border:1px solid #333;border-radius:20px;padding:24px;box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+html body .xa.dlg h2{font-size:19px;color:#f5f5f7}
+html body #x678pn .x678-b:disabled{opacity:.35!important;cursor:not-allowed!important}

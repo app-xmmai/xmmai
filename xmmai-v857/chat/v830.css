@@ -1,0 +1,5 @@
+/* xllm v830: clean sidebar button; chat column centred in the space beside the open sidebar. */
+/* the logo sat underneath the open-sidebar button */
+html body.x825on #x825p>img{display:none!important}
+/* an older rule squeezed the button group to 44px, pushing buttons over its edges */
+html body.x825on.x828on #x825p>.gp{width:auto!important;height:auto!important;min-width:0;border-radius:0!important}

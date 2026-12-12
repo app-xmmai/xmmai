@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="ag" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#e6f1ff"/></linearGradient><clipPath id="cl"><rect width="1024" height="1024" rx="0"/></clipPath></defs>
+<g clip-path="url(#cl)"><rect width="1024" height="1024" fill="#0c1422"/>
+<path d="M-20 700C200 640 330 800 520 740S860 560 1060 640V1060H-20Z" fill="#12304f"/>
+<g fill="#10281f"><rect x="70" y="90" width="210" height="150" rx="26"/><rect x="740" y="760" width="220" height="170" rx="26"/><rect x="600" y="70" width="150" height="110" rx="22"/></g>
+<g stroke="#5d7396" stroke-opacity=".5" fill="none" stroke-linecap="round"><g stroke-width="22"><path d="M-20 300H1060M-20 820H1060M180 -20V1060M850 -20V1060"/></g><g stroke-width="12"><path d="M-20 120H1060M-20 560H1060M-20 960H1060M420 -20V1060M640 -20V1060M40 -20V1060M960 -20V1060"/></g><g stroke-width="26" stroke="#8fa6cc" stroke-opacity=".6"><path d="M-20 980L1060 60"/></g></g>
+<rect width="1024" height="1024" fill="#000" fill-opacity=".28"/>
+<g transform="translate(512 512) scale(0.8) translate(-512 -512)"><g fill="none" stroke="#fff" stroke-width="124" stroke-linecap="butt"><path d="M222 222L452 452"/><path d="M572 572L802 802"/></g>
+<rect x="838" y="838" width="0" height="0"/><g><path d="M212 812L742 282" stroke="url(#ag)" stroke-width="124" fill="none"/></g><g filter="url(#gl)"><path d="M884 140L664 196L828 360Z" fill="#fff"/></g></g></g></svg>

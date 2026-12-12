@@ -1,0 +1,16 @@
+/* xllm v696: top bar is a real frosted-glass bar (was a flat black strip).
+   The chat now runs under the top bar the same way it runs under the input:
+   transparent, weak blur, and it fades out toward the bottom edge so text under the
+   buttons stays calm. NOTE FOR CLAUDE: if the owner ever says "text must not go under the
+   top bar" again, put back `margin-top:var(--xbar)` on #log and make #win::before solid
+   (that is what v693 did). */
+html body.x678.x678.x678.x678 #win #log{margin-top:0!important;padding-top:calc(var(--xbar) + 12px)!important}
+html body.x678.x678.x678.x678.e678 #win #log{padding-top:0!important}
+
+html body.x678 #win::before{
+ height:calc(var(--xbar) + 14px)!important;border-bottom:0!important;
+ background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))!important;
+ -webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important;
+ -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+html[data-theme="light"] body.x678 #win::before{background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))!important}
+html body.x678.e678 #win::before{display:none!important}
