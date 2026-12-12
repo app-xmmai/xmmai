@@ -1,0 +1,3 @@
+/* v859: always dark. No light mode, no system theme. */
+:root,html{color-scheme:dark!important}
+[data-th],.tm,#lgth{display:none!important}

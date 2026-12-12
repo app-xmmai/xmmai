@@ -149,7 +149,6 @@ var P={
   row("Add password","For Google or GitHub accounts without one",'<button class="x678-b" type="button" data-do="pwadd" disabled>Add password</button>')+
   row("Change password","Replace your current password",'<button class="x678-b" type="button" data-do="pwchange" disabled>Change password</button>')},
  appearance:function(){var th=window.XMM_THEME?XMM_THEME.get():"dark";return'<h3>Appearance</h3><p class="sub">Choose how xllm looks on this device.</p>'+
-  row("Theme","Dark or light",'<div class="x678-sg" role="group" aria-label="Theme"><button type="button" data-th="dark" class="'+(th==="dark"?"on":"")+'">Dark</button><button type="button" data-th="light" class="'+(th==="light"?"on":"")+'">Light</button></div>')+
   row("Text size","Size of chat messages",'<div class="x678-sg" role="group" aria-label="Text size">'+[["14.5","Small"],["","Default"],["17","Large"]].map(function(x){return'<button type="button" data-fs="'+x[0]+'" class="'+(fs===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>')+
   row("Sidebar","Show or hide the chat list",'<button class="x678-b" type="button" data-do="sidebar">'+(wide()&&body.classList.contains("sc")?"Show sidebar":"Hide sidebar")+'</button>')},
  chat:function(){return'<h3>Chat</h3><p class="sub">How the assistant answers.</p>'+

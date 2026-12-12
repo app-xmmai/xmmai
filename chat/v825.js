@@ -181,8 +181,7 @@ function paneOf(t){
  var h="",th=(w.XMM_THEME&&XMM_THEME.get&&XMM_THEME.get())||g("xmm.theme","system");
  if(th!=="light"&&th!=="dark")th="system";
  if(t==="general"){
-  h='<div class="lb">Theme</div><div class="tm">'+[["light","Light",I.sun],["dark","Dark",I.moon],["system","System",I.mon]].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?"on":"")+'">'+x[2]+x[1]+'</button>'}).join("")+'</div>'+
-  '<div class="rw"><span>Language</span><button class="bt sel" type="button" data-k="'+LANG+'" data-o="system:System|en:English|fa:Persian"></button></div>'+
+  h='<div class="rw"><span>Language</span><button class="bt sel" type="button" data-k="'+LANG+'" data-o="system:System|en:English|fa:Persian"></button></div>'+
   '<div class="rw"><span>Voice</span><button class="bt sel" type="button" data-k="'+VOICE+'" data-o="Mira:Mira|Nova:Nova|Atlas:Atlas"></button></div>'}
  else if(t==="profile"){
   h='<div class="rw"><span>Name</span><span>'+esc(userName())+'</span></div>'+

@@ -4,8 +4,8 @@
 "use strict";
 var K="xmm.theme",H=document.documentElement,orig=new WeakMap(),mq=window.matchMedia&&matchMedia("(prefers-color-scheme: light)");
 var pick=null;try{pick=localStorage.getItem(K)}catch(e){}
-if(pick!=="dark"&&pick!=="light")pick=null;
-function now(){return pick||(mq&&mq.matches?"light":"dark")}
+pick="dark";
+function now(){return "dark"}
 function walk(rules){
  for(var i=0;i<rules.length;i++){var r=rules[i];
   if(r.media&&r.cssRules){var o=orig.get(r);if(o===undefined){o=r.media.mediaText;orig.set(r,o)}
@@ -18,7 +18,7 @@ function apply(){
  if(pick)H.style.setProperty("color-scheme",pick,"important");
  var m=document.querySelector('meta[name="theme-color"]'),c=now()==="light"?"#f6f6f7":"#0e0e10";if(m&&m.content!==c)m.content=c;
  [].forEach.call(document.querySelectorAll("#lgth button"),function(b){var on=b.dataset.th===now();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
-function set(v){pick=v;try{localStorage.setItem(K,v)}catch(e){}apply()}
+function set(v){pick="dark";try{localStorage.setItem(K,"dark")}catch(e){}apply()}
 function addButtons(){
  return;var box=null;
  var d=document.createElement("div");d.id="lgth";d.setAttribute("role","group");d.setAttribute("aria-label","Theme");

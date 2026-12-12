@@ -79,7 +79,7 @@ function row(k,icon,label,val,type){return '<button type="button" class="r" data
 function paint(){
  var h='<div class="hd"><span>Settings</span><button type="button" class="x" aria-label="Close">'+I.x+'</button></div><div class="bd">'+
  '<div class="sc">Profile</div><div class="gp">'+row("acct",I.user,"Account settings")+row("data",I.data,"Data controls")+'</div>'+
- '<div class="sc">App</div><div class="gp">'+row("lang",I.globe,"Language",cur(LANGS,"x825.lang","system"))+row("theme",I.moon,"Appearance",cap(theme()),"ud")+row("font",I.aa,"Font size",FS[+g("x847.fs",1)]||FS[1])+row("pers",I.star,"Personalization")+'</div>'+
+ '<div class="sc">App</div><div class="gp">'+row("lang",I.globe,"Language",cur(LANGS,"x825.lang","system"))+row("font",I.aa,"Font size",FS[+g("x847.fs",1)]||FS[1])+row("pers",I.star,"Personalization")+'</div>'+
  '<div class="sc">Audio</div><div class="gp">'+row("voice",I.vol,"Voice",cur(VOICES,"x825.voice","Mira"))+row("mlang",I.mic,"Main language",cur(LANGS,"x825.lang","system"),"ud")+'</div>'+
  '<div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>'+
  '<div class="sc">About</div><div class="gp">'+row("upd",I.info,"Check for updates",VER)+row("tos",I.doc,"Service agreement")+'</div>'+
