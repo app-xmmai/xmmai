@@ -1,0 +1,16 @@
+/* XMM Maps v877 */
+#mn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;margin-left:-6px;color:var(--dim)}
+#mn:active{background:var(--ln)}
+#panel.full{max-height:78%}
+@media(min-width:800px){#panel.full{max-height:calc(100% - 24px)}}
+#out .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 12px;scrollbar-width:none}
+#out .chips::-webkit-scrollbar{display:none}
+#out .chips button{flex:none;padding:8px 14px;border-radius:99px;background:var(--ln);font-size:14px;white-space:nowrap}
+#out .chips button:active{background:var(--ac);color:#fff}
+#out .sec{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--ln)}
+#out .sec button{font-size:12.5px;color:var(--ac);text-transform:none;letter-spacing:0}
+#out .em{padding:4px 16px 12px;color:var(--dim);font-size:13.5px}
+#out .it.hm{display:flex;align-items:center;gap:12px;padding:9px 16px}
+#out .it.hm:active{background:var(--ln)}
+#out .it.hm .ic{width:34px;height:34px;border-radius:50%;background:var(--ln);display:grid;place-items:center;font-size:16px;flex:none}
+#out .it.hm .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
