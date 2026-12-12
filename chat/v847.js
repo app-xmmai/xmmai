@@ -84,8 +84,7 @@ function paint(){
  '<div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>'+
  '<div class="sc">About</div><div class="gp">'+row("upd",I.info,"Check for updates",VER)+row("tos",I.doc,"Service agreement")+'</div>'+
  '<div class="gp sp">'+row("help",I.help,"Help &amp; Feedback")+'</div>'+
- '<div class="gp sp">'+row("out",I.out,"Log out")+'</div>'+
- '<div class="ft">AI-generated, for reference only. Use legally.</div></div>';
+ '<div class="gp sp">'+row("out",I.out,"Log out")+'</div></div>';
  sheet.firstChild.innerHTML=h}
 function oldSettings(tab,act){
  /* direct open: no fake clicks, no timing races */
