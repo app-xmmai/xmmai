@@ -7,7 +7,7 @@ window.XMM_CONFIG = {
   GROQ_PROXY: "https://xmmai.xbm-bayat.workers.dev",
 
   // Optional: your VIDEO worker (WORKER-VIDEO.js). Leave empty to hide the "AI video" option. Paid partner model, see the file header.
-  VIDEO_WORKER: "",
+  VIDEO_WORKER: "https://xmmai-video-app.xbm-bayat.workers.dev",
 
   // Which Groq plan the Worker's key is on. This sets how big each request may be.
   //   "free" = ~8K tokens/minute (long sites are built in chunks, a few chunks per minute)
