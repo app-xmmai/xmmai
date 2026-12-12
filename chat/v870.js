@@ -19,9 +19,9 @@ var side,shade,sig="",av="",avBusy=false,more=false;
 function wide(){return w.matchMedia("(min-width:900px)").matches}
 function isOpen(){return d.body.classList.contains("g870o")}
 /* older layers fight over the left edge, so set it inline */
-function edge(){var x=(isOpen()&&wide()?264:56)+"px";["win","x815"].forEach(function(i){var e=$(i);if(e&&(e.style.left!==x||e.style.minWidth!=="0px")){e.style.setProperty("min-width","0","important");e.style.setProperty("left",x,"important");e.style.setProperty("right","0","important");e.style.setProperty("width","auto","important")}});
+function edge(){var x=(wide()?(isOpen()?264:56):0)+"px";["win","x815"].forEach(function(i){var e=$(i);if(e&&(e.style.left!==x||e.style.minWidth!=="0px")){e.style.setProperty("min-width","0","important");e.style.setProperty("left",x,"important");e.style.setProperty("right","0","important");e.style.setProperty("width","auto","important")}});
  d.body.style.setProperty("--x825w",x,"important")}
-function set(o,save){d.body.classList.toggle("g870o",o);d.body.style.setProperty("--g870w",(o&&wide()?264:56)+"px");
+function set(o,save){d.body.classList.toggle("g870o",o);d.body.style.setProperty("--g870w",(wide()?(o?264:56):0)+"px");
  edge();
  if(save&&wide())try{LS.setItem(KEY,o?"1":"0")}catch(e){}
  var t=side&&side.querySelector(".tg");if(t){t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"Collapse sidebar":"Expand sidebar")}}
