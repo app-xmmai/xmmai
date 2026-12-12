@@ -73,18 +73,18 @@ function addBtns(){
  var s=$("g870");if(!s||s.querySelector('[data-a="images"]'))return;
  var sr=s.querySelector('[data-a="search"]');if(!sr)return;
  function mk(a,ic,l){var b=d.createElement("button");b.type="button";b.dataset.a=a;b.title=l;b.innerHTML=ic+'<span class="l">'+l+'</span>';return b}
- sr.before(mk("explore",I.exp,"Explore"));sr.before(mk("images",I.img,"Images"));
+ sr.before(mk("explore",I.exp,"Explore"));sr.before(mk("images",I.img,"Media"));
  /* Images sits on top of Explore */
  var im=s.querySelector('[data-a="images"]'),ex=s.querySelector('[data-a="explore"]');ex.before(im);
  s.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a=b.dataset.a;
-  if(a==="images"){openImages();if(!wide())press('#g870 [data-a="toggle"]')}
+  if(a==="images"){(w.XMM_HUB?w.XMM_HUB.open():openImages());if(!wide())press('#g870 [data-a="toggle"]')}
   else if(a==="explore"){openExplore();if(!wide())press('#g870 [data-a="toggle"]')}
   else if(a==="new"||a==="open"||a==="search")closePages()})}
 
 /* ================= pages ================= */
-function closePages(){["g873i","g873x"].forEach(function(i){var e=$(i);if(e)e.classList.remove("on")});d.body.classList.remove("g873pg")}
+function closePages(){["g873i","g873x","g874"].forEach(function(i){var e=$(i);if(e)e.classList.remove("on")});d.body.classList.remove("g873pg")}
 function page(id,html){var e=$(id);if(!e){e=d.createElement("section");e.id=id;e.className="g873pgs";d.body.appendChild(e)}e.innerHTML=html;return e}
-function show(e){["g873i","g873x"].forEach(function(i){var o=$(i);if(o&&o!==e)o.classList.remove("on")});e.classList.add("on");d.body.classList.add("g873pg")}
+function show(e){["g873i","g873x","g874"].forEach(function(i){var o=$(i);if(o&&o!==e)o.classList.remove("on")});e.classList.add("on");d.body.classList.add("g873pg")}
 
 /* ---- Explore: MCP servers + plugins ---- */
 function openExplore(){
@@ -145,7 +145,7 @@ function gen(p){
  var src=null;
  Promise.resolve(w.XMM_RACE(p+", high quality, detailed, sharp, well composed",RS[RATIO][0],RS[RATIO][1])).then(function(s){src=s}).catch(function(){}).then(function(){
   clearInterval(iv);busy=false;if(!src)src=placeholder(p,1024,1024);
-  showRes(src,p,w.XMM_IMG_KIND||"png",w.XMM_TAG_OVERLAY);saveH(p,src)})}
+  showRes(src,p,w.XMM_IMG_KIND||"png",w.XMM_TAG_OVERLAY);saveH(p,src);try{w.XMM_LIB&&w.XMM_IMG_KIND!=="svg"&&XMM_LIB.addFromUrl("image",p.slice(0,40),src)}catch(e){}})}
 function showRes(src,p,kind,ov){var m=$("g873m");m.style.aspectRatio=RS[RATIO][0]+"/"+RS[RATIO][1];
   m.className="main done";
   m.innerHTML='<div class="res"><img alt="'+esc(p)+'" src="'+esc(src)+'">'+(ov?'<span class="xt"><img src="/chat/icon-192.png?v=847" alt="">xmm-ai.com</span>':"")+'</div><div class="acts"><a class="dl" href="'+esc(src)+'" download="xmmai-image.'+kind+'">'+I.dl+'Save</a><button type="button" class="rd">Redo</button></div>';
@@ -153,5 +153,5 @@ function showRes(src,p,kind,ov){var m=$("g873m");m.style.aspectRatio=RS[RATIO][0
 
 function boot(){if(!d.body||!$("g870")){setTimeout(boot,300);return}buildPill();addBtns()}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot();
-w.XMM_G873={images:openImages,explore:openExplore,close:closePages};
+w.XMM_G873={images:openImages,explore:openExplore,close:closePages,page:page,show:show};
 })();
