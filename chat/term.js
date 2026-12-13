@@ -347,13 +347,13 @@ async function send(text,quiet,V){
  const iv=setInterval(()=>{const now=Date.now(),s=Math.floor((now-t0)/1e3);if(s!==lastS){lastS=s;te.textContent="(esc to interrupt · "+s+"s)"}if(now-lastW>3200){lastW=now;let nw=w;while(nw===w)nw=WORDS[Math.floor(Math.random()*WORDS.length)];w=nw;tw.textContent=w;tw.classList.remove("sw");void tw.offsetWidth;tw.classList.add("sw")}},250);
  const um=XM.detect(text);if(um!=="neutral"&&um!=="curious"){feel(um,hard);setTimeout(()=>{if(busy)feel("think",hard,true)},1300)}else feel("think",hard,true);
  const ac=new AbortController();busy=ac;go.textContent="■";go.title="Stop";syncX();let row=null,out="",followUp=null,fin=0;
- const mkRow=()=>V?{lastChild:$("#va")}:asstRow("");
- const onD=fl=>{try{window.XMM_X&&XMM_X.raw&&XMM_X.raw(fl)}catch(e){}out=takeMem(strip(fl))[0];if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;if(fin)return;row.lastChild.innerHTML=(V?md:mdx)(out);bottom()})}};
+ const mkRow=()=>V?{}:asstRow("");const ans=()=>V?$("#va"):row.querySelector(":scope>.body"); /* never lastChild: the action row can be appended while the reply streams */
+ const onD=fl=>{try{window.XMM_X&&XMM_X.raw&&XMM_X.raw(fl)}catch(e){}out=takeMem(strip(fl))[0];if(!out)return;if(!row){sp.style.display="none";row=mkRow()}if(!onD.p){onD.p=1;requestAnimationFrame(()=>{onD.p=0;if(fin)return;ans().innerHTML=(V?md:mdx)(out);bottom()})}};
  try{
   window.XMM_TR=null;const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);const TR=window.XMM_TRC?XMM_TRC(window.XMM_TR):null;
   const[clean,facts,upds]=takeMem(out);out=clean||(facts.length||upds.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
-  fin=1;if(!row){sp.style.display="none";row=mkRow()}window.__xmmFin=1;try{row.lastChild.innerHTML=(V?md:mdx)(out)}finally{window.__xmmFin=0}bottom();
+  fin=1;if(!row){sp.style.display="none";row=mkRow()}window.__xmmFin=1;try{ans().innerHTML=(V?md:mdx)(out)}finally{window.__xmmFin=0}bottom();
   cur.m.push(Object.assign({role:"assistant",content:out},TR?{tr:TR}:{}));if(!V&&row){row._m=cur.m[cur.m.length-1];try{TR&&window.XMM_TRBOX&&XMM_TRBOX(row,TR)}catch(e){}}persist();if(autoMem()){upds.forEach(u=>updateMemory(u[0],u[1]));facts.forEach(remember)}
   if(!V&&window.XMM_X&&XMM_X.after)followUp=await XMM_X.after(out);
   if(r.fin=="length")say("↳ Reply hit the length limit. Type /continue to keep going.");
@@ -361,7 +361,7 @@ async function send(text,quiet,V){
   if(!V)setTimeout(()=>{if(!busy)feel("neutral",false)},6000);
   if(V&&vsound&&voiceOpen&&window.XMM_VOICE)XMM_VOICE.speak(out)}
  catch(e){
-  if(ac.signal.aborted){fin=1;if(out&&row&&!V){window.__xmmFin=1;try{row.lastChild.innerHTML=mdx(out)}finally{window.__xmmFin=0}}if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
+  if(ac.signal.aborted){fin=1;if(out&&row&&!V){window.__xmmFin=1;try{ans().innerHTML=mdx(out)}finally{window.__xmmFin=0}}if(out){cur.m.push({role:"assistant",content:out});persist()}if(V)$("#va").textContent=out||"Stopped.";else say("⎿ Interrupted","dim");feel("neutral",false)}
   else{let m=e.message||"failed";if(auth.type=="own"&&/401|403/.test(m))m+=" — your API key was rejected.";else if(auth.type=="own"&&/Failed to fetch|NetworkError/i.test(m))m="Could not reach "+new URL(auth.base).host+". Check the URL, or that this provider allows browser requests.";else if(/Failed to fetch|NetworkError/i.test(m))m="No connection. Check your internet and try again.";const weak=auth.type!="own"&&!/picture|analy[sz]e/i.test(m);if(weak)m="Weak connection to XMM AI servers. Please try again.";
    const mkRetry=()=>{const b=document.createElement("button");b.type="button";b.className="xretry";b.textContent="↻ Try again";return b};
    if(V){const va=$("#va");va.textContent=(weak?"":"Oops: ")+m;if(weak){const b=mkRetry();b.onclick=()=>{va.textContent="";send(text,true,V)};va.appendChild(document.createElement("br"));va.appendChild(b)}}else{const r2=say("✗ "+m,"er");if(weak){const b=mkRetry();b.onclick=()=>{r2.remove();send(text,true,V)};r2.appendChild(document.createTextNode(" "));r2.appendChild(b)}}feel("angry",false);cur.m.pop();persist()}}

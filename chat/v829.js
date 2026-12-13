@@ -110,7 +110,9 @@ w.addEventListener("resize",place);
 
 /* ---------- reply action row ---------- */
 function actions(){
+ var go=$("go"),live=go&&go.textContent==="■",all=d.querySelectorAll("#log>.a"),lastA=all[all.length-1];
  d.querySelectorAll("#log .a").forEach(function(m){
+  if(live&&m===lastA)return; /* reply still streaming */
   if(m.dataset.x827||m.querySelector(".x827ac"))return;
   var body=m.querySelector(".body");if(!body||!(body.textContent||"").trim())return;
   if(m.nextElementSibling===null&&d.querySelector("#log .a.typing,#log .a.busy"))return;
