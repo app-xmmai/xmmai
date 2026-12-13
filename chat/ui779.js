@@ -95,9 +95,7 @@ function actions(){
   sp.onclick=function(){try{var V=window.XMM_VOICE;if(V){V.unlock();V.speak(plain(r))}}catch(_){}};
   var cb=mk("button",null,IC.cp);cb.type="button";cb.title="Copy";cb.setAttribute("aria-label","Copy");
   cb.onclick=function(){copy(plain(r),cb)};
-  var db=mk("button",null,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>');db.type="button";db.title="Download voice";db.setAttribute("aria-label","Download voice");
-  db.onclick=function(){var V=window.XMM_VOICE;if(!V||db.disabled)return;db.disabled=true;db.style.opacity=".5";V.download(plain(r),"xmm-ai-voice").then(function(){},function(){}).then(function(){db.disabled=false;db.style.opacity=""})};
-  a.appendChild(sp);a.appendChild(db);a.appendChild(cb);r.appendChild(a)})}
+  a.appendChild(sp);a.appendChild(cb);r.appendChild(a)})}
 
 function boot(){topbar();composer();sync();paint()}
 var n=0,iv=setInterval(function(){boot();if(++n>60)clearInterval(iv)},250);
