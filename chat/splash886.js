@@ -13,7 +13,7 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return
 function ls(k){try{return LS.getItem(k)}catch(e){return null}}
 function lsd(k){try{LS.removeItem(k)}catch(e){}}
 
-var CSS='#x886{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#202125;color:#fff;font-family:"Karla",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--W:min(62vmin,340px);opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:none}'+
+var CSS='#x886{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#000;color:#fff;font-family:"Karla",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--W:min(62vmin,340px);opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:none}'+
 '#x886.out{opacity:0;pointer-events:none}'+
 '#x886 .ic{position:absolute;left:50%;top:50%;width:var(--W);height:var(--W);margin:calc(var(--W)/-2) 0 0 calc(var(--W)/-2);border-radius:22%;opacity:0;'+
  '--x:calc(50vw - var(--W)/2 + 12vmin);--y:calc(50vh - var(--W)/2 + 12vmin);--r:-14deg;--s:1;'+
