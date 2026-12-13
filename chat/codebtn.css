@@ -1,0 +1,11 @@
+#xcode{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ln,#2a2e32);background:none;color:var(--tx,#ddd);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;font:inherit;font-size:13px}
+#xcode .xt{display:none}
+#xcode:hover{border-color:var(--or,#ff9f5a);color:var(--or,#ff9f5a)}
+#xcode.on{border-color:var(--or,#ff9f5a);background:var(--or,#ff9f5a);color:#1b1a19}
+@media(min-width:821px){#xcode{width:auto;height:34px;padding:0 12px;border-radius:999px}#xcode .xt{display:inline;font-weight:600}}
+#xlock{display:flex;align-items:center;gap:10px;margin:0 auto 8px;max-width:min(720px,94%);padding:9px 14px;border-radius:12px;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.45);color:#ffb3b3;font-size:14px}
+#xlock i{width:9px;height:9px;border-radius:50%;background:#ff5a5a;animation:xlk 1s ease-in-out infinite}
+#xlock b{font-variant-numeric:tabular-nums;color:#fff}
+#xlock.shake{animation:xshk .35s}
+@keyframes xlk{50%{opacity:.25}}
+@keyframes xshk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}

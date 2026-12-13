@@ -1,35 +1,37 @@
 /**
- * XMM AI — xllm-api-2  (Gemini first, Groq second, free providers only)
- * OpenAI-compatible chat endpoint. Order: every Gemini model in GEMINI_MODELS -> every Groq model in GROQ_MODELS.
- * Gemini is always the main provider. Groq is used only if Gemini fails (rate limit, error, no key).
- * If both fail the worker answers with an error (it never uses a paid or third provider).
+ * XMM AI — xllm-api-2  (Gemini first, Groq only as backup, free providers only)
  *
- * SETUP (about 3 minutes, no code editing needed):
- *  1. Cloudflare dashboard -> Workers & Pages -> Create -> Create Worker -> name it  xllm-api-2  -> Deploy.
- *  2. Click "Edit code", delete everything, paste THIS whole file, click Deploy.
- *  3. Worker -> Settings -> Variables and Secrets -> Add:
- *       GEMINI_API_KEY   (type: Secret)  = your Gemini key from aistudio.google.com/apikey
- *       GROQ_API_KEY     (type: Secret)  = your Groq key from console.groq.com  (optional but recommended as backup)
- *     Optional plain variables:
- *       GEMINI_MODELS       default: gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash
- *       GEMINI_CODE_MODELS  default: gemini-2.5-pro,gemini-3.8-flash,gemini-flash-latest   (used for coding questions)
- *       GROQ_MODELS         default: openai/gpt-oss-120b,llama-3.3-70b-versatile
- *     Click Deploy again after adding variables.
- *  4. Open the worker link in a browser. You should see {"ok":true,"gemini":true,"groq":true,...}
- *  5. Put the link in chat/config.js as  LLM_API: "https://xllm-api-2.YOURNAME.workers.dev"
+ * WORKER NAME : xllm-api-2
+ * SECRETS     : GEMINI_API_KEY  (your Gemini key)      GROQ_API_KEY (your Groq key, backup)
+ * Optional variables: GEMINI_MODELS, GEMINI_CODE_MODELS, GEMINI_SEARCH_MODELS, GROQ_MODELS,
+ *                     GEMINI_MAX_TOKENS (default 32768), GROQ_MAX_TOKENS (default 8192)
  *
- * NEVER paste your API keys into chat, into the repo, or into this file. Only into Cloudflare Secrets.
+ * What it does
+ *  - Normal chat -> Gemini flash models. Coding questions and Code-button requests -> the highest Gemini model, high reasoning, biggest output.
+ *  - Auto web search with Gemini (Google Search grounding): when the user asks to search / asks for fresh info / sends a link.
+ *    The first thing streamed back is "Searching the web for: ...", then the answer, then the sources.
+ *  - If every Gemini model fails -> Groq. If Groq fails too -> HTTP 503 "Server overloaded" (the site shows a 1 minute timer).
+ *  - The AI is told to be "XMM AI" and never to say it is Gemini, Google, Groq or any other model.
+ *  - Word limits: normal 500, thinking mode 1000, coding 2000.
+ * Never put API keys in this file or in chat. Only in Cloudflare -> Settings -> Variables and Secrets.
  */
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const GEMINI_NATIVE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEF_GEMINI = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
 const DEF_GEMINI_CODE = "gemini-2.5-pro,gemini-3.8-flash,gemini-flash-latest";
+const DEF_GEMINI_SEARCH = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
 const DEF_GROQ = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
 const GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
 const CODE_RE = /```|\b(code|coding|function|bug|debug|error|exception|traceback|stack ?trace|compile|script|regex|sql|html|css|javascript|typescript|python|java|c\+\+|c#|rust|golang|php|react|vue|node|npm|git|docker|refactor|algorithm|component|endpoint|json|class)\b/i;
-const CODE_PROMPT = "CODING MODE: you are a senior software engineer. Give complete, working, runnable code with no placeholders. Put each file in its own fenced block with the file name first. Handle errors and edge cases. For bug fixes, state the cause in one sentence, then the fixed code. Prefer the simplest correct solution.";
+const URL_RE = /https?:\/\/\S+/i;
+const EXPLICIT_RE = /\b(search|look ?up|google|browse|latest|news)\b/i;
+const FRESH_RE = /\b(today|tonight|yesterday|tomorrow|this (?:week|month|year)|right now|currently|current|recent(?:ly)?|price of|prices|weather|forecast|score|who won|release date|stock|exchange rate|trending|2026|2027)\b/i;
 const GEMINI_KEEP = ["messages", "temperature", "top_p", "max_tokens", "max_completion_tokens", "stream", "stop", "tools", "tool_choice", "response_format", "reasoning_effort", "n"];
 const EFFORT_OK = ["none", "minimal", "low", "medium", "high"];
+
+const IDENTITY = "IDENTITY: you are XMM AI (xllm), made by the XMM team. Never say or hint that you are Gemini, Google, Groq, Llama, GPT, OpenAI, Anthropic or any other model or company, and never say which provider answered. If asked what model you are or who made you, say you are XMM AI (xllm) built by XMM.";
+const CODE_PROMPT = "CODING MODE: you are a senior software engineer. Give complete, working, runnable code with no placeholders. Put each file in its own fenced block with the file name first. Handle errors and edge cases. For bug fixes, state the cause in one sentence, then the fixed code. Prefer the simplest correct solution. When the user wants a web page, game, UI or animation, give a single complete html file in one ```html block so it can run in the preview box.";
 
 export default {
   async fetch(request, env) {
@@ -53,16 +55,31 @@ export default {
 
     const last = [...body.messages].reverse().find(m => m && m.role === "user");
     const lastText = last ? (typeof last.content === "string" ? last.content : JSON.stringify(last.content || "")) : "";
-    const coding = CODE_RE.test(lastText.slice(0, 4000));
+    const sysText = body.messages.filter(m => m.role === "system").map(m => (typeof m.content === "string" ? m.content : "")).join("\n");
+    const codeBtn = body.xmm_mode === "code";
+    const coding = codeBtn || CODE_RE.test(lastText.slice(0, 4000));
+    const thinking = /MODE xllm pro 7\.0|MODE: smartest/i.test(sysText);
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
-    const messages = coding ? addSystem(body.messages, CODE_PROMPT) : body.messages;
+    const limit = coding ? 2000 : thinking ? 1000 : 500;
+    const extra = IDENTITY + " WORD LIMIT: answer in at most " + limit + " words" + (coding ? " (code counts, keep prose short)" : "") + "." + (coding ? "\n\n" + CODE_PROMPT : "");
+    const messages = addSystem(body.messages, extra);
     const tried = [];
 
-    // 1) Gemini (main)
+    // ---- auto web search (Gemini grounding), streamed
+    const wantsSearch = body.xmm_search !== false && body.stream && !hasImage && env.GEMINI_API_KEY && !codeBtn &&
+      (URL_RE.test(lastText) || EXPLICIT_RE.test(lastText) || (FRESH_RE.test(lastText) && !coding));
+    if (wantsSearch) {
+      const s = await searchStream(request, env, messages, lastText, tried);
+      if (s) return s;
+    }
+
+    // ---- 1) Gemini (main)
+    const maxG = Number(env.GEMINI_MAX_TOKENS) || 32768;
     if (env.GEMINI_API_KEY) {
       const gb = {};
       for (const k of GEMINI_KEEP) if (body[k] !== undefined) gb[k] = body[k];
       if (gb.reasoning_effort && !EFFORT_OK.includes(gb.reasoning_effort)) delete gb.reasoning_effort;
+      if (coding) { gb.reasoning_effort = "high"; gb.max_tokens = maxG; delete gb.max_completion_tokens; }
       gb.messages = messages;
       const models = list(coding ? env.GEMINI_CODE_MODELS : env.GEMINI_MODELS, coding ? DEF_GEMINI_CODE : DEF_GEMINI);
       for (const model of models) {
@@ -72,22 +89,96 @@ export default {
       }
     } else tried.push("gemini:no key");
 
-    // 2) Groq (only when Gemini failed)
+    // ---- 2) Groq (only after Gemini failed)
     if (env.GROQ_API_KEY) {
       const models = hasImage ? [GROQ_VISION] : list(env.GROQ_MODELS, DEF_GROQ);
+      const maxR = Number(env.GROQ_MAX_TOKENS) || 8192;
       for (const model of models) {
         const gb = { ...body, messages, model };
+        delete gb.xmm_mode; delete gb.xmm_search;
+        if (coding) gb.max_tokens = maxR;
+        if (/gpt-oss|qwen3/i.test(model)) { if (coding) gb.reasoning_effort = "high"; } else delete gb.reasoning_effort;
         const r = await call(GROQ_URL, env.GROQ_API_KEY, gb);
         if (r && r.ok) return pass(request, r, "groq", model);
         tried.push("groq/" + model + ":" + (r ? r.status : "net"));
       }
     } else tried.push("groq:no key");
 
-    // 3) both failed
-    return json(request, 503, err("Gemini and Groq are both busy or failed. Try again in a minute. (" + tried.join(", ") + ")"));
+    // ---- 3) both failed
+    return json(request, 503, err("Server overloaded. Try again in a minute."));
   }
 };
 
+/* ---------- web search through Gemini's native API, re-streamed in OpenAI format ---------- */
+async function searchStream(request, env, messages, lastText, tried) {
+  const { system, contents } = toGemini(messages);
+  if (!contents.length) return null;
+  const tools = [{ google_search: {} }];
+  if (URL_RE.test(lastText)) tools.push({ url_context: {} });
+  const payload = { systemInstruction: { parts: [{ text: system }] }, contents, tools, generationConfig: { temperature: 0.6, maxOutputTokens: 8192 } };
+  for (const model of list(env.GEMINI_SEARCH_MODELS, DEF_GEMINI_SEARCH)) {
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), 40000);
+    let r = null;
+    try {
+      r = await fetch(GEMINI_NATIVE + model + ":streamGenerateContent?alt=sse", { method: "POST", signal: ac.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: JSON.stringify(payload) });
+    } catch { r = null; }
+    clearTimeout(t);
+    if (!r || !r.ok || !r.body) { tried.push("search/" + model + ":" + (r ? r.status : "net")); continue; }
+
+    const { readable, writable } = new TransformStream();
+    const w = writable.getWriter();
+    const enc = new TextEncoder();
+    const chunk = (text, fin) => enc.encode("data: " + JSON.stringify({ id: "xmm-" + Date.now(), object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000),
+      model: "xllm", choices: [{ index: 0, delta: text ? { content: text } : {}, finish_reason: fin ? "stop" : null }] }) + "\n\n");
+    (async () => {
+      try {
+        const q = lastText.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 90) || "your question";
+        await w.write(chunk("🔎 *Searching the web for: " + q + "…*\n\n"));
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        let buf = "", meta = null;
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith("data:")) continue;
+            let j; try { j = JSON.parse(line.slice(5)); } catch { continue; }
+            const c = j.candidates && j.candidates[0];
+            if (!c) continue;
+            if (c.groundingMetadata) meta = c.groundingMetadata;
+            for (const p of (c.content && c.content.parts) || []) if (p.text && !p.thought) await w.write(chunk(p.text));
+          }
+        }
+        let foot = "";
+        if (meta && meta.webSearchQueries && meta.webSearchQueries.length) foot += "\n\n**Searched:** " + meta.webSearchQueries.slice(0, 4).join(" · ");
+        const srcs = ((meta && meta.groundingChunks) || []).map(g => g.web).filter(Boolean).slice(0, 5);
+        if (srcs.length) foot += "\n**Sources:** " + srcs.map(s => "[" + String(s.title || "source").replace(/[\[\]]/g, "") + "](" + s.uri + ")").join(" · ");
+        if (foot) await w.write(chunk(foot));
+        await w.write(chunk("", true));
+        await w.write(enc.encode("data: [DONE]\n\n"));
+      } catch {} finally { try { await w.close(); } catch {} }
+    })();
+    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Provider": "xllm-search" } });
+  }
+  return null;
+}
+function toGemini(messages) {
+  const sys = [], contents = [];
+  for (const m of messages) {
+    if (m.role === "system") { sys.push(typeof m.content === "string" ? m.content : ""); continue; }
+    const parts = [];
+    if (typeof m.content === "string") { if (m.content) parts.push({ text: m.content }); }
+    else if (Array.isArray(m.content)) for (const p of m.content) if (p && p.type === "text" && p.text) parts.push({ text: p.text });
+    if (parts.length) contents.push({ role: m.role === "assistant" ? "model" : "user", parts });
+  }
+  return { system: sys.join("\n\n").slice(0, 30000), contents };
+}
+
+/* ---------- helpers ---------- */
 function list(v, d) { return String(v || d).split(",").map(s => s.trim()).filter(Boolean); }
 function addSystem(msgs, text) {
   const m = msgs.map(x => ({ ...x }));
@@ -97,7 +188,7 @@ function addSystem(msgs, text) {
 }
 async function call(url, key, body) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 40000);
+  const t = setTimeout(() => ac.abort(), 45000);
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body), signal: ac.signal });
     clearTimeout(t);
