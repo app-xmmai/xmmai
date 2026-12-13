@@ -4,7 +4,7 @@
 #g874 h2{font-size:15px;margin:22px 0 10px;opacity:.85;font-weight:600}
 #g874 .sub{opacity:.7;margin:4px 0 14px}
 #g874 .beta,#g874 .cd em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#ff9f5a;color:#1a1208;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
-.m874c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m874c{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:620px){.m874c{grid-template-columns:1fr}}
 #g874 .cd{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
 #g874 .cd:hover{background:rgba(255,255,255,.11)}
