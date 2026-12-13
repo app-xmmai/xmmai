@@ -3,7 +3,7 @@
 var d=document,CFG=window.XMM_CONFIG||{},used=false,until=0,tick=null;
 function toast(t){try{window.XMM_API.toast(t)}catch(e){}}
 var URLR=/https?:\/\/\S+/i,EXPL=/\b(search|look ?up|google|browse|latest|news)\b/i,FRESH=/\b(today|tonight|yesterday|tomorrow|this (?:week|month|year)|right now|currently|current|recent(?:ly)?|price of|prices|weather|forecast|score|who won|release date|stock|exchange rate|trending|2026|2027)\b/i,CODER=/```|\b(code|coding|function|bug|debug|error|exception|traceback|compile|script|regex|sql|html|css|javascript|typescript|python|java|c\+\+|c#|rust|golang|php|react|vue|node|npm|git|docker|refactor|algorithm|component|endpoint|json|class)\b/i;
-function lastUser(b){var m=(b.messages||[]).slice().reverse().filter(function(x){return x&&x.role==="user"})[0];if(!m)return"";return typeof m.content==="string"?m.content:JSON.stringify(m.content||"")}
+function lastUser(b){var m=(b.messages||[]).slice().reverse().filter(function(x){return x&&x.role==="user"})[0];if(!m)return"";var t=Array.isArray(m.content)?m.content.filter(function(p){return p&&p.type==="text"}).map(function(p){return p.text}).join("\n"):String(m.content||"");return t.replace(/<file name="[^\n]*">[\s\S]*?\n<\/file>/g,"")}
 function predictSearch(t,code,stream){return!!stream&&!code&&(URLR.test(t)||EXPL.test(t)||(FRESH.test(t)&&!CODER.test(t)))}
 
 /* ----- label on the Thinking row ----- */

@@ -54,7 +54,9 @@ export default {
     if (!body || !Array.isArray(body.messages) || !body.messages.length) return json(request, 400, err("messages missing"));
 
     const last = [...body.messages].reverse().find(m => m && m.role === "user");
-    const lastText = last ? (typeof last.content === "string" ? last.content : JSON.stringify(last.content || "")) : "";
+    // only the words the user typed: picture data and attached documents must not switch on coding mode or web search
+    const lastText = (last ? (Array.isArray(last.content) ? last.content.filter(p => p && p.type === "text").map(p => p.text).join("\n") : String(last.content || "")) : "")
+      .replace(/<file name="[^\n]*">[\s\S]*?\n<\/file>/g, "");
     const sysText = body.messages.filter(m => m.role === "system").map(m => (typeof m.content === "string" ? m.content : "")).join("\n");
     const codeBtn = body.xmm_mode === "code";
     const coding = codeBtn || CODE_RE.test(lastText.slice(0, 4000));

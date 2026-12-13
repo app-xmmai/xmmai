@@ -102,6 +102,9 @@ html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #
 html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in:has(#x899t) #ta#ta{grid-row:2!important}
 html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in:has(#x899t) :is(#plus,#go,#k79v,.x825pl){grid-row:3!important}
 #x899t{min-width:0}
+/* v904: "Thinking" bubble has room for its text, and the chat leaves space for it so it never covers a picture or file */
+html:root:root:root body.x896.x896 #win#win #log#log .row.spin.x899f{padding:4px 16px 4px 10px!important;width:max-content!important}
+html:root:root:root body[data-x899g].x896.x896 #win#win#win#win#win#win#win#win #log#log#log#log#log#log#log#log{padding-bottom:calc(var(--x899p,190px))!important}
 #x899t{grid-area:tray}
 #x899t .t{position:relative;flex:none;width:116px;height:88px;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(170,178,255,.18)}
 #x899t .pv{position:absolute;inset:0;display:grid;place-items:center}
