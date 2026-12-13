@@ -88,14 +88,20 @@ html:root:root:root body.x815on #win{visibility:hidden!important}
  html:root:root:root body.x896.x896 #x815 .st{flex:1 1 auto!important;min-height:0!important;height:100%!important;max-width:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
  html:root:root:root body.x896.x896 #x815 h1{flex:1 1 auto!important;min-height:0!important;margin:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:16px!important;padding:0!important;font-size:20px!important}
  html:root:root:root body.x896.x896 #x815 h1 img{width:min(128px,34vw)!important}
- html:root:root:root body.x896.x896 #x815 .fm{flex:none!important;margin:0!important;width:100%!important;max-width:none!important}
+ html:root:root:root body.x896.x896 #x815 .fm{flex:none!important;margin:0!important;width:auto!important;max-width:none!important}
 }
 
 /* uploaded files */
 #x899t{display:flex;gap:10px;flex:0 0 100%;order:-1;width:100%;grid-column:1/-1;overflow-x:auto;padding:0 0 10px;box-sizing:border-box;scrollbar-width:none}
 #x899t::-webkit-scrollbar{display:none}
 #in:has(#x899t){flex-wrap:wrap}
-html:root:root:root body #x815 .fm:has(#x899t){grid-template-areas:"tray tray tray" "in in in" "pl up sd"!important}
+/* v903: the tray gets its own full-width row; the areas must match the real columns or the buttons and text box get pushed aside */
+html:root:root:root body #x815 .fm:has(#x899t){grid-template-areas:"tray tray tray tray" "in in in in" "pl up vm sd"!important}
+html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in:has(#x899t){grid-template-areas:"tray tray tray" "ta ta ta" "pl pu go"!important}
+/* older rules pin these to row numbers, so move them down one row while the tray is showing */
+html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in:has(#x899t) #ta#ta{grid-row:2!important}
+html:root:root:root body.x825on.x825on.x825on #win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in:has(#x899t) :is(#plus,#go,#k79v,.x825pl){grid-row:3!important}
+#x899t{min-width:0}
 #x899t{grid-area:tray}
 #x899t .t{position:relative;flex:none;width:116px;height:88px;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(170,178,255,.18)}
 #x899t .pv{position:absolute;inset:0;display:grid;place-items:center}
