@@ -92,7 +92,7 @@ function voicePage(){
 async function makeVoice(prompt){
  prompt=String(prompt||"").trim();if(!prompt){toast("Type what you want first");return}if(S.busy)return;S.busy=true;
  var go=$("m874go"),out=$("m874out");go.disabled=true;
- out.innerHTML='<div class="ph"><div class="spin"></div><span id="m874st">Writing…</span></div>';
+ out.innerHTML='<div class="ph"><div class="m874sp"></div><span id="m874st">Writing…</span></div>';
  try{
   var maxChars=Math.round(S.vlen*14.5),text=prompt;
   if(S.vmode==="write"){
