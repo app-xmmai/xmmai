@@ -3,7 +3,7 @@
 "use strict";
 var d=document,log=d.getElementById("log");if(!log)return;
 var menu=null,openedAt=0,timer=0,start=null,lastTouch=0;
-function row(t){if(!t||!t.closest)return null;var r=t.closest("#log>.u,#log>.a");return r}
+function row(t){if(!t||!t.closest)return null;var r=t.closest("#log>.u");return r} /* v887: AI answers have no hold / hover / right-click menu */
 function own(t){return !!t.closest("button,a,input,textarea,select,summary,label,img,video,canvas,iframe,.fc,.box")}
 function textOf(r){if(r._m&&typeof r._m.content==="string")return r._m.content;var b=r.classList.contains("u")?r.querySelector("div"):r.querySelector(".body");return((b||r).innerText||"").trim()}
 function close(){if(menu){menu.remove();menu=null}[].forEach.call(d.querySelectorAll(".msel"),function(x){x.classList.remove("msel")})}
@@ -28,7 +28,7 @@ function open(r,x,y){
  d.body.appendChild(menu);var w=menu.offsetWidth,h=menu.offsetHeight;
  menu.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";menu.style.top=Math.max(8,y+h+8>innerHeight?y-h-6:y+6)+"px"}
 /* never show the system menu (typing boxes keep it so paste still works) */
-d.addEventListener("contextmenu",function(e){var t=e.target;if(t.closest&&t.closest("textarea,input"))return;e.preventDefault();var r=row(t);if(r&&!(menu&&Date.now()-openedAt<700))open(r,e.clientX,e.clientY)},true);
+d.addEventListener("contextmenu",function(e){var t=e.target;if(t.closest&&t.closest("textarea,input"))return;var r=row(t);if(!r)return;e.preventDefault();if(!(menu&&Date.now()-openedAt<700))open(r,e.clientX,e.clientY)},true);
 /* hold on touch screens */
 function cancel(){clearTimeout(timer);start=null}
 log.addEventListener("touchstart",function(e){lastTouch=Date.now();cancel();var r=row(e.target);if(!r||e.touches.length>1||own(e.target))return;var p=e.touches[0];start={x:p.clientX,y:p.clientY};timer=setTimeout(function(){if(!start)return;open(r,start.x,start.y);start=null;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}},450)},{passive:true});
@@ -58,7 +58,7 @@ function showBar(r){
  var y=Math.max(lc.top+4,Math.min(rc.bottom-h-2,rc.top-h+6));
  if(rc.bottom<lc.top||rc.top>lc.bottom){bar.classList.remove("on");return}
  bar.style.left=Math.round(Math.max(8,x))+"px";bar.style.top=Math.round(y)+"px";bar.classList.add("on")}
-log.addEventListener("mouseover",function(e){var r=row(e.target);if(!r){return}if(r!==barRow||!bar||!bar.classList.contains("on"))showBar(r)});
+log.addEventListener("mouseover",function(e){var r=row(e.target);if(!r){if(bar&&bar.classList.contains("on"))hideBar(80);return}if(r!==barRow||!bar||!bar.classList.contains("on"))showBar(r)});
 log.addEventListener("mouseleave",function(){hideBar(160)});
 log.addEventListener("scroll",function(){hideBar(0)},{passive:true});
 log.addEventListener("scroll",function(){close();cancel()},{passive:true});
