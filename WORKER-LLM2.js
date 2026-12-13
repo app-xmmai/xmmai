@@ -162,7 +162,7 @@ async function searchStream(request, env, messages, lastText, tried) {
         await w.write(enc.encode("data: [DONE]\n\n"));
       } catch {} finally { try { await w.close(); } catch {} }
     })();
-    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Provider": "xllm-search" } });
+    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Provider": "gemini-search", "Access-Control-Expose-Headers": "X-Provider, X-Model" } });
   }
   return null;
 }

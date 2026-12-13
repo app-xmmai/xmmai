@@ -207,17 +207,19 @@ function paneOf(t){
   else if(k==="exp"){var bl=new Blob([JSON.stringify(chats(),null,1)],{type:"application/json"}),a=el("a");a.href=URL.createObjectURL(bl);a.download="xllm-chats.json";d.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}}}
 
 /* ---------- DeepThink / Search pills ---------- */
+var CODE_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></svg>';
+function syncThink(on){try{if(window.XMM_X&&XMM_X.isThink&&XMM_X.isThink()!==on)XMM_X.toggleThink(true)}catch(e){}}
 function pillBox(){
  var box=el("div","x825pl");
  var st={};try{st=JSON.parse(g(PILLS,"{}"))||{}}catch(e){}
- [["think","DeepThink",I.think],["search","Search",I.globe]].forEach(function(p){
-  var b=el("button","",p[2]+p[1]);b.type="button";b.dataset.p=p[0];b.setAttribute("aria-pressed",st[p[0]]?"true":"false");if(st[p[0]])b.classList.add("on");
-  b.dataset.tip=p[0]==="think"?"Think before responding to solve reasoning problems":"Search the web when necessary";
-  b.addEventListener("click",function(e){e.stopPropagation();var on=!b.classList.contains("on");st[p[0]]=on;s(PILLS,JSON.stringify(st));
+ [["think","DeepThink",I.think],["code","Code",CODE_I]].forEach(function(p){
+  var b=el("button","",p[2]+(p[0]==="code"?'<span class="t">Code</span>':p[1]));b.type="button";b.dataset.p=p[0];b.setAttribute("aria-pressed",st[p[0]]?"true":"false");if(p[0]==="code"?w.XMM_CODE_ON:st[p[0]])b.classList.add("on");
+  b.dataset.tip=p[0]==="think"?"Think before responding to solve reasoning problems":"Code mode: maximum power for coding";
+  b.addEventListener("click",function(e){e.stopPropagation();var on=!b.classList.contains("on");if(p[0]==="code"){w.XMM_CODE_ON=on;d.querySelectorAll('.x825pl [data-p="code"]').forEach(function(x){x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});return}st[p[0]]=on;s(PILLS,JSON.stringify(st));
    d.querySelectorAll('.x825pl [data-p="'+p[0]+'"]').forEach(function(x){x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});
-   w.XMM825=st});
+   w.XMM825=st;if(p[0]==="think")syncThink(on)});
   box.appendChild(b)});
- w.XMM825=st;return box}
+ w.XMM825=st;setTimeout(function(){syncThink(!!st.think)},1500);return box}
 function pills(){
  var fm=d.querySelector("#x815 .fm"),inn=$("in");
  if(fm&&!fm.querySelector(".x825pl"))fm.appendChild(pillBox());
