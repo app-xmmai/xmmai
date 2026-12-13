@@ -22,20 +22,10 @@ function label(){var c=read(),i=g("xmm.inst");return "Commit "+((c&&c.short)||(i
 var pop;
 function close(){if(pop){pop.classList.remove("on");var p=pop;pop=null;setTimeout(function(){p.remove()},220)}}
 function applyUpdate(c){
- var done=0,fin=function(){if(done)return;done=1;if(c)s("xmm.inst",c.sha);del("xmm.pend");location.reload()};setTimeout(fin,1200);
+ var done=0,fin=function(){if(done)return;done=1;if(c){s("xmm.inst",c.sha);s("xmm.just",JSON.stringify({title:c.title,body:c.body,short:c.short}))}del("xmm.pend");location.reload()};setTimeout(fin,1200);
  try{Promise.all([w.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(fin,fin)}catch(e){fin()}}
 function show(c){
- if(pop)return;
- pop=d.createElement("div");pop.id="g872";pop.setAttribute("role","alertdialog");pop.setAttribute("aria-modal","true");pop.setAttribute("aria-labelledby","g872t");
- pop.innerHTML='<div class="gi"><h2 id="g872t">New Update Available</h2>'+
-  '<p>We\u2019ve made some exciting improvements on the xllm app! Update now to enjoy the latest features and performance upgrades!</p>'+
-  '<button type="button" class="go">Update Now</button></div>'+
-  '<img class="ic" src="/chat/pwa-512.png" alt="" draggable="false">';
- d.body.appendChild(pop);requestAnimationFrame(function(){pop&&pop.classList.add("on")});
- /* forced update: no skip, no close, no Escape */
- pop.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Tab"&&!e.shiftKey&&e.target.classList.contains("go")){e.preventDefault()}},true);
- var go=pop.querySelector(".go");go.onclick=function(){this.disabled=true;this.textContent="Updating…";applyUpdate(c)};
- }
+ if(w.XMM_SCREEN)w.XMM_SCREEN.update(c,function(){applyUpdate(c)})}
 function check(manual,out){
  return latest(manual).then(function(c){
   if(!c){if(out)out.textContent="Offline";return}
@@ -45,7 +35,7 @@ function check(manual,out){
   var p;try{p=JSON.parse(g("xmm.pend")||"null")}catch(e){}
   if(!p){p={sha:c.sha,since:Date.now()};s("xmm.pend",JSON.stringify(p))}
     if(out)out.textContent=label()+" · Update available";
-  show(c)})}
+  show(c)}).then(function(){try{w.XMM_SCREEN&&w.XMM_SCREEN.checked()}catch(e){}},function(){try{w.XMM_SCREEN&&w.XMM_SCREEN.checked()}catch(e){}})}
 w.XMM_UPD={check:check,label:label,latest:latest};
 
 /* ---- links: plain URLs in answers become blue clickable links ---- */

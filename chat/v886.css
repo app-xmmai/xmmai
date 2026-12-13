@@ -7,8 +7,8 @@
 
 /* ---- messages: no system selector / callout on phones; hold opens our menu ---- */
 @media (hover:none),(pointer:coarse){
- html body #log>.u,html body #log>.a,html body #log>.u *,html body #log>.a *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
- html body #log>.u,html body #log>.a{-webkit-tap-highlight-color:transparent}
+ html body #log>.u,html body #log>.u *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+ html body #log>.u{-webkit-tap-highlight-color:transparent}
 }
 
 /* ---- messages: hover buttons on PC ---- */
