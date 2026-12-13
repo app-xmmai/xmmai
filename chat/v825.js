@@ -75,7 +75,7 @@ function build(){
  $("x825u").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();userMenu(this)}});
  list.addEventListener("click",function(e){
   var mo=e.target.closest(".mo");var it=e.target.closest(".it");if(!it)return;
-  if(mo){e.stopPropagation();rowMenu(mo,it.dataset.id);return}
+  if(mo){e.stopPropagation();e.preventDefault();delChat(it.dataset.id);return}
   openChat(it.dataset.id)});
  d.addEventListener("click",function(){closeMenus()});
  d.addEventListener("keydown",function(e){
@@ -124,7 +124,7 @@ function render(){
  var G=groups(L),h="";
  G.forEach(function(gr,i){
   h+='<div class="gh"><span>'+esc(gr.k)+'</span>'+(i===0?I.sort:"")+'</div>';
-  gr.a.forEach(function(c){h+='<div class="it'+(c.id==cid?" on":"")+'" data-id="'+esc(c.id)+'" role="button" tabindex="0"><span>'+esc(c.name||"New chat")+'</span><button class="mo" type="button" aria-label="More" data-tip="More">'+I.dots+'</button></div>'})});
+  gr.a.forEach(function(c){h+='<div class="it'+(c.id==cid?" on":"")+'" data-id="'+esc(c.id)+'" role="button" tabindex="0"><span>'+esc(c.name||"New chat")+'</span><button class="mo" type="button" aria-label="Delete chat" data-tip="Delete chat">'+I.trash+'</button></div>'})});
  list.innerHTML=h||'<div class="em">No chats yet. Say hi!</div>';
  var n=userName();$("x825n").textContent=n;
  var av=$("x825a");av.textContent=(n.trim()[0]||"?").toUpperCase();

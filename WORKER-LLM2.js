@@ -82,8 +82,16 @@ export default {
       if (coding) { gb.reasoning_effort = "high"; gb.max_tokens = maxG; delete gb.max_completion_tokens; }
       gb.messages = messages;
       const models = list(coding ? env.GEMINI_CODE_MODELS : env.GEMINI_MODELS, coding ? DEF_GEMINI_CODE : DEF_GEMINI);
+      // FAST: normal chat answers at once (no hidden thinking) and gives up on a stuck model after 8 s.
+      const fast = !coding && !thinking;
+      const waitMs = fast ? 8000 : 45000;
+      if (fast && !gb.reasoning_effort) gb.reasoning_effort = "none";
       for (const model of models) {
-        const r = await call(GEMINI_URL, env.GEMINI_API_KEY, { ...gb, model });
+        let r = await call(GEMINI_URL, env.GEMINI_API_KEY, { ...gb, model }, waitMs);
+        if (r && r.status === 400 && gb.reasoning_effort === "none") {   // this model can't switch thinking off: retry as-is
+          const g2 = { ...gb, model }; delete g2.reasoning_effort;
+          r = await call(GEMINI_URL, env.GEMINI_API_KEY, g2, waitMs);
+        }
         if (r && r.ok) return pass(request, r, "gemini", model);
         tried.push("gemini/" + model + ":" + (r ? r.status : "net"));
       }
@@ -98,7 +106,7 @@ export default {
         delete gb.xmm_mode; delete gb.xmm_search;
         if (coding) gb.max_tokens = maxR;
         if (/gpt-oss|qwen3/i.test(model)) { if (coding) gb.reasoning_effort = "high"; } else delete gb.reasoning_effort;
-        const r = await call(GROQ_URL, env.GROQ_API_KEY, gb);
+        const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, (coding || thinking) ? 45000 : 10000);
         if (r && r.ok) return pass(request, r, "groq", model);
         tried.push("groq/" + model + ":" + (r ? r.status : "net"));
       }
@@ -186,9 +194,9 @@ function addSystem(msgs, text) {
   if (i >= 0) m[i].content += "\n\n" + text; else m.unshift({ role: "system", content: text });
   return m;
 }
-async function call(url, key, body) {
+async function call(url, key, body, ms) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 45000);
+  const t = setTimeout(() => ac.abort(), ms || 45000);
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body), signal: ac.signal });
     clearTimeout(t);

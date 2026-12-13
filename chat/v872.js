@@ -1,7 +1,7 @@
-/* v872: update popup (GitHub commit based, 7-day skip), blue clickable links in answers. */
+/* v886: forced update screen (no skip). v872: update popup (GitHub commit based), blue clickable links in answers. */
 (function(){"use strict";
 var d=document,w=window,LS;try{LS=w.localStorage}catch(e){}
-var REPO="app-xmmai/xmmai",API="https://api.github.com/repos/"+REPO+"/commits/main",DAY=864e5,GRACE=0,TTL=10*60*1e3;
+var REPO="app-xmmai/xmmai",API="https://api.github.com/repos/"+REPO+"/commits/main",DAY=864e5,GRACE=0,TTL=60*1e3;
 function g(k){try{return LS.getItem(k)}catch(e){return null}}
 function s(k,v){try{LS.setItem(k,v)}catch(e){}}
 function del(k){try{LS.removeItem(k)}catch(e){}}
@@ -22,20 +22,20 @@ function label(){var c=read(),i=g("xmm.inst");return "Commit "+((c&&c.short)||(i
 var pop;
 function close(){if(pop){pop.classList.remove("on");var p=pop;pop=null;setTimeout(function(){p.remove()},220)}}
 function applyUpdate(c){
- var fin=function(){if(c)s("xmm.inst",c.sha);del("xmm.pend");location.reload()};
+ var done=0,fin=function(){if(done)return;done=1;if(c)s("xmm.inst",c.sha);del("xmm.pend");location.reload()};setTimeout(fin,1200);
  try{Promise.all([w.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(fin,fin)}catch(e){fin()}}
-function show(c,since){
+function show(c){
  if(pop)return;
- var left=Math.max(0,GRACE-(Date.now()-since)),must=left<=0,days=Math.ceil(left/DAY);
- var what=esc(c.title||"Improvements and fixes")+(c.body?"<br><span>"+esc(c.body.slice(0,300))+"</span>":"");
- pop=d.createElement("div");pop.id="g872";pop.setAttribute("role","dialog");pop.setAttribute("aria-modal","true");
- pop.innerHTML='<div class="bx"><h2>Update available</h2><p class="wn"><b>What’s new</b><br>'+what+'</p>'+
-  '<p class="vr">New version: <a href="'+esc(c.url)+'" target="_blank" rel="noopener">GitHub commit '+esc(c.short)+'</a></p>'+
-  '<p class="sk">'+(must?'This update is now required.':'You can skip for 7 days. '+days+' day'+(days===1?"":"s")+' left, then the update is required.')+'</p>'+
-  '<div class="bt"><button type="button" class="go">Update now</button>'+(must?'':'<button type="button" class="no">Skip</button>')+'</div></div>';
+ pop=d.createElement("div");pop.id="g872";pop.setAttribute("role","alertdialog");pop.setAttribute("aria-modal","true");pop.setAttribute("aria-labelledby","g872t");
+ pop.innerHTML='<div class="gi"><h2 id="g872t">New Update Available</h2>'+
+  '<p>We\u2019ve made some exciting improvements on the xllm app! Update now to enjoy the latest features and performance upgrades!</p>'+
+  '<button type="button" class="go">Update Now</button></div>'+
+  '<img class="ic" src="/chat/pwa-512.png" alt="" draggable="false">';
  d.body.appendChild(pop);requestAnimationFrame(function(){pop&&pop.classList.add("on")});
- pop.querySelector(".go").onclick=function(){this.textContent="Updating…";applyUpdate(c)};
- var n=pop.querySelector(".no");if(n)n.onclick=function(){sessionStorage.setItem("xmm.skip","1");close()}}
+ /* forced update: no skip, no close, no Escape */
+ pop.addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Tab"&&!e.shiftKey&&e.target.classList.contains("go")){e.preventDefault()}},true);
+ var go=pop.querySelector(".go");go.onclick=function(){this.disabled=true;this.textContent="Updating…";applyUpdate(c)};
+ }
 function check(manual,out){
  return latest(manual).then(function(c){
   if(!c){if(out)out.textContent="Offline";return}
@@ -44,9 +44,8 @@ function check(manual,out){
   if(inst===c.sha){del("xmm.pend");if(out)out.textContent=label()+" · Up to date";return}
   var p;try{p=JSON.parse(g("xmm.pend")||"null")}catch(e){}
   if(!p){p={sha:c.sha,since:Date.now()};s("xmm.pend",JSON.stringify(p))}
-  var must=Date.now()-p.since>=GRACE,skipped=false;try{skipped=sessionStorage.getItem("xmm.skip")==="1"}catch(e){}
-  if(out)out.textContent=label()+" · Update available";
-  if(manual||must||!skipped)show(c,p.since)})}
+    if(out)out.textContent=label()+" · Update available";
+  show(c)})}
 w.XMM_UPD={check:check,label:label,latest:latest};
 
 /* ---- links: plain URLs in answers become blue clickable links ---- */
@@ -68,6 +67,6 @@ function watch(){var L=d.getElementById("log");if(!L)return setTimeout(watch,400
 /* open every answer link in a new tab */
 d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#log .body a[href]");if(a&&!a.target){a.target="_blank";a.rel="noopener noreferrer"}},true);
 
-function boot(){watch();setTimeout(function(){check(false)},1200)}
+function boot(){watch();check(false);d.addEventListener("visibilitychange",function(){if(!d.hidden)check(false)});w.addEventListener("online",function(){check(true)})}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot();
 })();
