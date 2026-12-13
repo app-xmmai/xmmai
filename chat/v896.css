@@ -62,3 +62,10 @@ html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x89
 html:root:root:root body.x896.x896 #x815 h1{padding-top:0!important;gap:26px!important}
 html:root:root:root body.x896.x896 #x815 h1 img{width:min(240px,62vw)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;animation:none!important}
 @media(max-width:899px){html:root:root:root body.x896.x896 #x815 h1 img{width:min(190px,56vw)!important}}
+
+/* v898: planet icon everywhere in the app, transparent, no tile (PWA icons and maps untouched) */
+html:root:root:root body #x825s .lg img,html:root:root:root body #x825p img{width:44px!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html:root:root:root body #x847w .c img{width:min(220px,60vw)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+html:root:root:root body .x827w img{width:min(200px,56vw)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+/* second row of suggestions removed */
+html:root:root:root .k79chips,html:root:root:root #x815 .k79chips{display:none!important}
