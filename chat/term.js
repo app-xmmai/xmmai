@@ -340,7 +340,7 @@ async function send(text,quiet,V){
  /* follow-up questions about the last picture send it again */
  if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot|video|clip)\b|عکس|تصویر|ویدیو|فیلم/i.test(text))liveImgs=lastImg.d;
  if(!liveImgs.length)liveImgs=null;
- const disp=text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):"");const urow=quiet?null:userRow(disp);if(urow&&shown.length)thumbs(urow,shown);
+ const disp=text+(att.length?"\n"+att.map(a=>a.name).join(", "):"");const urow=quiet?null:userRow(disp);if(urow&&shown.length)thumbs(urow,shown);
  cur.m.push(Object.assign({role:"user",content:full},att.length?{disp:disp}:{},shown.length?{imgs:shown}:{}));if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
@@ -465,10 +465,12 @@ const IX=window.XMM_IMG_KIND||"png";body.innerHTML='<div class="pic"></div><div 
 }
 /* ---------- /upload ---------- */
 let pending=[];const PH="Ask me. Task me...";
+function emitP(){try{window.dispatchEvent(new CustomEvent("xmm-pending",{detail:pending.map(a=>({name:a.name,kind:a.kind,src:a.kind=="img"?a.data:a.kind=="video"?a.poster:"",dur:a.duration||0}))}))}catch(e){}}
+window.XMM_PENDING_REMOVE=i=>{pending.splice(i,1);ta.placeholder=PH;try{syncIn()}catch(e){}};
 const fi=$("#fi");function upload(){fi.click()}
 fi.onchange=()=>{fiOpen=false;[...fi.files].forEach(addFile);fi.value="";setTimeout(syncIn,50);setTimeout(syncIn,400)};
 const plusB=$("#plus"),srchB=document.createElement("button");let plusMode=false;
-function syncIn(){syncX();plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
+function syncIn(){emitP();syncX();plusMode=plusMode||pending.length>0;if(!pending.length&&!fiOpen)plusMode=false;plusB.classList.toggle("off",searchOn);plusB.setAttribute("aria-disabled",searchOn);srchB.classList.toggle("on",searchOn);srchB.classList.toggle("off",plusMode);srchB.setAttribute("aria-pressed",searchOn);srchB.setAttribute("aria-disabled",plusMode)}
 let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
@@ -484,9 +486,9 @@ function addFile(f){
   if(pending.some(a=>a.kind=="video")||vidBusy)return say("One video per message.","er");
   if(pending.filter(a=>a.kind=="img").length+imgBusy>1)return say("A video can go with at most 1 picture. Send the other pictures separately.","er");
   if(f.size>V.maxBytes)return say("That video is over "+V.maxMB+" MB.","er");
-  vidBusy++;imgBusy++;const note=say("🎬 Reading "+f.name+" …","dim");
-  V.read(f).then(r=>{pending.push(Object.assign({name:f.name||"video.mp4",kind:"video"},r));note.remove();say("🎬 "+(f.name||"video")+" is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 Video ready — ask about it";try{syncIn()}catch(e){}},()=>{note.remove();say("I couldn’t open that video. Try an MP4 (H.264).","er")}).finally(()=>{vidBusy--;imgBusy--});return}
- const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
+  vidBusy++;imgBusy++;const note=say("Reading "+f.name+"…","dim");
+  V.read(f).then(r=>{pending.push(Object.assign({name:f.name||"video.mp4",kind:"video"},r));note.remove();ta.placeholder="Ask about the video";try{syncIn()}catch(e){}},()=>{note.remove();say("I couldn’t open that video. Try an MP4 (H.264).","er")}).finally(()=>{vidBusy--;imgBusy--});return}
+ const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{ta.placeholder="Ask about your file"+(pending.length>1?"s":"");ta.focus()};
  if(f.type.startsWith("image/")||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)){
   if(pending.filter(a=>a.kind=="img").length+2*pending.filter(a=>a.kind=="video").length+imgBusy+vidBusy>=MAXIMG)return say("Up to "+MAXIMG+" pictures per message.","er");
   if(f.size>25e6)return say("That picture is over 25 MB.","er");
