@@ -1,34 +1,34 @@
-/* v896 "Orbit": xllm's own look. Deep space ink, mint accent, orbit rings around the planet icon. */
-html:root:root:root body.x896.x896{--ox-bg:#0b1012;--ox-panel:#10181a;--ox-card:#141f21;--ox-line:rgba(120,220,190,.14);--ox-mint:#4ee6b1;--ox-ink:#eaf4f1;--ox-dim:#8ba39d;--bg:#0b1012;background:var(--ox-bg)!important}
+/* v896 "Orbit": xllm's own look. True-black space, starlight ink, violet nebula accent, orbit rings around the planet icon, live starfield. */
+html:root:root:root body.x896.x896{--ox-bg:#000;--ox-panel:#000;--ox-card:#07080d;--ox-line:rgba(170,178,255,.15);--ox-mint:#9d93ff;--ox-btn:#f2f4ff;--ox-ink:#f2f4ff;--ox-dim:#8c92ad;--bg:#000;background:transparent!important}
 html:root:root:root body.x896.x896 :is(#win,#log,#top){background-color:transparent!important}
-html:root:root:root body.x896.x896 #win{background:var(--ox-bg)!important}
+html:root:root:root body.x896.x896 #win{background:transparent!important}
 
 /* sidebar */
 html:root:root:root body.x896.x896 #g870{background:var(--ox-panel)!important;border-right:1px solid var(--ox-line)!important}
-html:root:root:root body.x896.x896 #g870 .nw{background:var(--ox-mint)!important;color:#06231a!important;border-radius:999px!important;font-weight:700!important;justify-content:center!important}
-html:root:root:root body.x896.x896 #g870 .nw *{color:#06231a!important}
-html:root:root:root body.x896.x896 #g870 .rec .row:hover{background:rgba(78,230,177,.09)!important;border-radius:12px}
+html:root:root:root body.x896.x896 #g870 .nw{background:var(--ox-btn)!important;color:#000!important;border-radius:999px!important;font-weight:700!important;justify-content:center!important}
+html:root:root:root body.x896.x896 #g870 .nw *{color:#000!important}
+html:root:root:root body.x896.x896 #g870 .rec .row:hover{background:rgba(157,147,255,.09)!important;border-radius:12px}
 
 /* home */
-html:root:root:root body.x896.x896 #x815{background:var(--ox-bg)!important;overflow-x:hidden;overflow-y:auto;justify-content:safe center!important;padding-top:64px!important;padding-bottom:40px!important}
+html:root:root:root body.x896.x896 #x815{background:transparent!important;overflow-x:hidden;overflow-y:auto;justify-content:safe center!important;padding-top:64px!important;padding-bottom:40px!important}
 html:root:root:root body.x896.x896 #x815 .st{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;max-width:720px!important}
 html:root:root:root body.x896.x896 #x815 h1{position:relative;isolation:isolate;margin:0 auto 30px!important;max-width:560px!important;gap:44px!important;padding-top:28px;color:var(--ox-ink)!important;font-size:30px!important}
-html:root:root:root body.x896.x896 #x815 h1 img{width:64px!important;height:64px!important;border-radius:20px!important;box-shadow:0 0 0 1px var(--ox-line),0 0 44px rgba(78,230,177,.28)!important}
+html:root:root:root body.x896.x896 #x815 h1 img{width:64px!important;height:64px!important;border-radius:20px!important;box-shadow:0 0 0 1px var(--ox-line),0 0 44px rgba(157,147,255,.28)!important}
 /* two tilted orbit rings, centred on the icon */
-html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x896.x896 #x815 h1::after{content:"";position:absolute;z-index:-1;left:50%;top:60px;width:230px;height:78px;margin:-39px 0 0 -115px;border-radius:50%;border:1px solid rgba(78,230,177,.3);transform:rotate(-16deg);pointer-events:none}
-html:root:root:root body.x896.x896 #x815 h1::after{width:330px;height:118px;margin:-59px 0 0 -165px;border-color:rgba(78,230,177,.13)}
+html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x896.x896 #x815 h1::after{content:"";position:absolute;z-index:-1;left:50%;top:60px;width:230px;height:78px;margin:-39px 0 0 -115px;border-radius:50%;border:1px solid rgba(157,147,255,.3);transform:rotate(-16deg);pointer-events:none}
+html:root:root:root body.x896.x896 #x815 h1::after{width:330px;height:118px;margin:-59px 0 0 -165px;border-color:rgba(157,147,255,.13)}
 
 /* composer (the long id chain outranks the older in-chat composer rules) */
 html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in){background:var(--ox-card)!important;border:1px solid var(--ox-line)!important;border-radius:28px!important;box-shadow:0 18px 50px -24px #000!important}
-html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in):focus-within{border-color:rgba(78,230,177,.55)!important;box-shadow:0 0 0 4px rgba(78,230,177,.09),0 18px 50px -24px #000!important}
-html:root:root:root body.x896.x896 #x815 .fm #x815v,html:root:root:root body.x896.x896 #x815 .fm #x815s,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v){background:var(--ox-mint)!important;color:#06231a!important;border-color:transparent!important}
-html:root:root:root body.x896.x896 #x815 .fm :is(#x815v,#x815s) *,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v) *{color:#06231a!important}
+html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in):focus-within{border-color:rgba(157,147,255,.55)!important;box-shadow:0 0 0 4px rgba(157,147,255,.09),0 18px 50px -24px #000!important}
+html:root:root:root body.x896.x896 #x815 .fm #x815v,html:root:root:root body.x896.x896 #x815 .fm #x815s,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v){background:var(--ox-btn)!important;color:#000!important;border-color:transparent!important}
+html:root:root:root body.x896.x896 #x815 .fm :is(#x815v,#x815s) *,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v) *{color:#000!important}
 @media(min-width:900px){html:root:root:root body.x896.x896 #x815 .fm{width:100%!important;max-width:720px!important;align-self:stretch;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important}}
 
 /* starter cards */
 #x896c{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;margin-top:22px}
-#x896c button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:18px;padding:14px;border-radius:18px;border:1px solid var(--ox-line);background:rgba(20,31,33,.6);color:var(--ox-ink);font:600 13.5px/1.35 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:border-color .2s,transform .2s,background .2s}
-#x896c button:hover{border-color:rgba(78,230,177,.5);background:var(--ox-card);transform:translateY(-2px)}
+#x896c button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:18px;padding:14px;border-radius:18px;border:1px solid var(--ox-line);background:rgba(7,8,13,.72);color:var(--ox-ink);font:600 13.5px/1.35 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:border-color .2s,transform .2s,background .2s}
+#x896c button:hover{border-color:rgba(157,147,255,.5);background:var(--ox-card);transform:translateY(-2px)}
 #x896c button:focus-visible{outline:2px solid var(--ox-mint);outline-offset:2px}
 #x896c svg{width:20px;height:20px;fill:none;stroke:var(--ox-mint);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:899px){
@@ -40,11 +40,19 @@ html:root:root:root body.x896.x896 #x815 .fm :is(#x815v,#x815s) *,html:root:root
 @media(max-height:620px){#x896c{display:none}}
 
 /* conversation */
-html:root:root:root body.x896.x896 #win #log#log>.u{background:rgba(78,230,177,.13)!important;border:1px solid var(--ox-line)!important;border-radius:22px 22px 6px 22px!important;color:var(--ox-ink)!important}
+html:root:root:root body.x896.x896 #win #log#log>.u{background:rgba(157,147,255,.13)!important;border:1px solid var(--ox-line)!important;border-radius:22px 22px 6px 22px!important;color:var(--ox-ink)!important}
 html:root:root:root body.x896.x896 #log .fc{background:var(--ox-card)!important;border-color:var(--ox-line)!important}
 
 /* upload sheet */
-html:root:root:root body.x896.x896 #u886 .sh{background:var(--ox-panel);border:1px solid var(--ox-line)}
+html:root:root:root body.x896.x896 #u886 .sh{background:#05060a;border:1px solid var(--ox-line)}
 html:root:root:root body.x896.x896 #u886 :is(.tl,.rows){background:var(--ox-card)}
 html:root:root:root body.x896.x896 #u886 svg{color:var(--ox-mint)}
 @media(prefers-reduced-motion:reduce){#x896c button{transition:none}}
+
+/* space: pure black everywhere, old dot wave replaced by the starfield */
+html:root:root:root,html:root:root:root body.x896.x896{background:#000!important}
+html:root:root:root #dots660{display:none!important}
+#x896sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+html:root:root:root body.x896.x896 #x815 h1 img{box-shadow:0 0 0 1px var(--ox-line),0 0 60px rgba(157,147,255,.32)!important}
+html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x896.x896 #x815 h1::after{border-color:rgba(190,196,255,.3)}
+html:root:root:root body.x896.x896 #x815 h1::after{border-color:rgba(190,196,255,.12)}

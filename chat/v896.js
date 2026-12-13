@@ -1,4 +1,4 @@
-/* v896 "Orbit": turns the look on and adds the starter cards to the home screen. */
+/* v896 "Orbit": turns the look on, paints the starfield and adds the starter cards to the home screen. */
 (function(){"use strict";
 var d=document;
 var CARDS=[
@@ -13,6 +13,31 @@ function cards(){
   b.onclick=function(){var i=d.getElementById("x815in");if(!i)return;i.value=c[1];i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()};
   box.appendChild(b)});
  st.appendChild(box)}
-function tick(){d.body.classList.add("x896");cards()}
+
+function sky(){
+ if(d.getElementById("x896sky")||!d.body)return;
+ var c=d.createElement("canvas");c.id="x896sky";c.setAttribute("aria-hidden","true");d.body.insertBefore(c,d.body.firstChild);
+ var x=c.getContext("2d");if(!x)return;
+ var S=[],W=0,H=0,R=Math.min(window.devicePixelRatio||1,2),still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,go=true,shot=null,next=0;
+ var TINT=["242,244,255","242,244,255","242,244,255","190,205,255","200,190,255","255,236,214"];
+ function seed(){S=[];var n=Math.max(70,Math.min(300,Math.round(W*H/5600)));
+  for(var i=0;i<n;i++){var big=Math.random()<.07;
+   S.push({x:Math.random()*W,y:Math.random()*H,r:big?1.1+Math.random()*.7:.3+Math.random()*.6,a:big?.9:.25+Math.random()*.55,p:Math.random()*6.28,s:.4+Math.random()*1.6,t:TINT[Math.floor(Math.random()*TINT.length)]})}}
+ function size(){var w=window.innerWidth,h=window.innerHeight;if(!w||!h)return;
+  var grew=Math.abs(w*h-W*H)>W*H*.2||!S.length;W=w;H=h;c.width=Math.round(w*R);c.height=Math.round(h*R);x.setTransform(R,0,0,R,0,0);if(grew)seed();paint(performance.now())}
+ function paint(t){x.clearRect(0,0,W,H);var k=t/1000;
+  for(var i=0;i<S.length;i++){var s=S[i],a=still?s.a:s.a*(.6+.4*Math.sin(k*s.s+s.p));
+   x.fillStyle="rgba("+s.t+","+a.toFixed(3)+")";x.beginPath();x.arc(s.x,s.y,s.r,0,6.2832);x.fill();
+   if(s.r>1.1){x.fillStyle="rgba("+s.t+","+(a*.12).toFixed(3)+")";x.beginPath();x.arc(s.x,s.y,s.r*4,0,6.2832);x.fill()}}
+  if(shot){var q=(t-shot.t0)/shot.d;if(q>=1)shot=null;else{var hx=shot.x+shot.dx*q,hy=shot.y+shot.dy*q,g=x.createLinearGradient(hx,hy,hx-shot.dx*.16,hy-shot.dy*.16);
+   g.addColorStop(0,"rgba(242,244,255,"+(.9*(1-q)).toFixed(3)+")");g.addColorStop(1,"rgba(242,244,255,0)");x.strokeStyle=g;x.lineWidth=1.4;x.lineCap="round";x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-shot.dx*.16,hy-shot.dy*.16);x.stroke()}}}
+ function loop(t){if(!go)return;
+  if(!shot&&t>next){var sx=Math.random()*W*.8,sy=Math.random()*H*.35;shot={x:sx,y:sy,dx:W*.35,dy:W*.35*.45,t0:t,d:1100};next=t+9000+Math.random()*9000}
+  paint(t);requestAnimationFrame(loop)}
+ size();window.addEventListener("resize",size);window.addEventListener("orientationchange",function(){setTimeout(size,250)});
+ if(!still){next=performance.now()+4000;requestAnimationFrame(loop);
+  d.addEventListener("visibilitychange",function(){go=!d.hidden;if(go)requestAnimationFrame(loop)})}
+}
+function tick(){d.body.classList.add("x896");sky();cards()}
 tick();setInterval(tick,600);
 })();
