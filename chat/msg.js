@@ -1,4 +1,4 @@
-/* v672 message menu. Phone: tap or hold a message. PC: right-click. Yours: Edit + Copy. AI: Copy. */
+/* v886 message actions. PC: hover a message, Edit/Copy buttons appear. Phone: press and hold (no tap, no system selection menu). Yours: Edit + Copy. AI: Copy. */
 (function(){
 "use strict";
 var d=document,log=d.getElementById("log");if(!log)return;
@@ -34,8 +34,33 @@ function cancel(){clearTimeout(timer);start=null}
 log.addEventListener("touchstart",function(e){lastTouch=Date.now();cancel();var r=row(e.target);if(!r||e.touches.length>1||own(e.target))return;var p=e.touches[0];start={x:p.clientX,y:p.clientY};timer=setTimeout(function(){if(!start)return;open(r,start.x,start.y);start=null;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}},450)},{passive:true});
 log.addEventListener("touchmove",function(e){if(!start)return;var p=e.touches[0];if(Math.abs(p.clientX-start.x)+Math.abs(p.clientY-start.y)>10)cancel()},{passive:true});
 ["touchend","touchcancel"].forEach(function(t){log.addEventListener(t,function(){lastTouch=Date.now();cancel()},{passive:true})});
-/* tap on a phone */
-log.addEventListener("click",function(e){var r=row(e.target);if(!r||own(e.target)||Date.now()-lastTouch>800||Date.now()-openedAt<700)return;e.stopPropagation();open(r,e.clientX,e.clientY)});
+
+/* hover buttons (mouse devices only) */
+var fine=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)"),bar=null,barRow=null,hideT=0;
+var IC={copy:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'};
+function mkBar(){
+ bar=d.createElement("div");bar.id="mhover";bar.setAttribute("role","toolbar");
+ bar.innerHTML='<button type="button" data-a="edit" aria-label="Edit message" title="Edit">'+IC.edit+'</button><button type="button" data-a="copy" aria-label="Copy" title="Copy">'+IC.copy+'</button>';
+ bar.addEventListener("mouseenter",function(){clearTimeout(hideT)});
+ bar.addEventListener("mouseleave",function(){hideBar(120)});
+ bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||!barRow)return;e.stopPropagation();var r=barRow;
+  if(b.dataset.a==="copy"){copy(textOf(r));b.classList.add("ok");setTimeout(function(){b.classList.remove("ok")},900)}
+  else{hideBar(0);edit(r)}});
+ d.body.appendChild(bar)}
+function hideBar(ms){clearTimeout(hideT);hideT=setTimeout(function(){if(bar)bar.classList.remove("on");barRow=null},ms)}
+function showBar(r){
+ if(!fine||!fine.matches||menu)return;clearTimeout(hideT);
+ if(!bar)mkBar();barRow=r;
+ var mine=r.classList.contains("u");bar.querySelector('[data-a="edit"]').style.display=mine?"":"none";
+ var rc=r.getBoundingClientRect(),lc=log.getBoundingClientRect(),w=bar.offsetWidth||64,h=bar.offsetHeight||32;
+ var x=mine?Math.min(rc.right,lc.right-8)-w:Math.max(rc.left,lc.left+8);
+ var y=Math.max(lc.top+4,Math.min(rc.bottom-h-2,rc.top-h+6));
+ if(rc.bottom<lc.top||rc.top>lc.bottom){bar.classList.remove("on");return}
+ bar.style.left=Math.round(Math.max(8,x))+"px";bar.style.top=Math.round(y)+"px";bar.classList.add("on")}
+log.addEventListener("mouseover",function(e){var r=row(e.target);if(!r){return}if(r!==barRow||!bar||!bar.classList.contains("on"))showBar(r)});
+log.addEventListener("mouseleave",function(){hideBar(160)});
+log.addEventListener("scroll",function(){hideBar(0)},{passive:true});
 log.addEventListener("scroll",function(){close();cancel()},{passive:true});
 ["pointerdown","touchstart"].forEach(function(t){d.addEventListener(t,function(e){if(menu&&!menu.contains(e.target)&&Date.now()-openedAt>350)close()},{capture:true,passive:true})});
 d.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
