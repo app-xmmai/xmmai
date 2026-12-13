@@ -41,10 +41,13 @@ var CSS="html.xv859-on #vo,html.xv859-on #clVoice,html.xv859-on #x827h,html.xv85
 "#v859 .vm svg{width:28px;height:28px;pointer-events:none}"+
 "#v859 .vm,#v859 .vm:active,#v859 .vm:focus{background:#3b8cf0!important;opacity:1!important;filter:none!important;color:#fff!important;outline:0}"+
 "#v859.rec .vm{transform:scale(1.34);box-shadow:0 0 0 12px rgba(59,140,240,.18),0 8px 26px rgba(59,140,240,.45)}"+
+"#v859 .m .dl{display:none;align-items:center;gap:6px;margin-top:8px;height:32px;padding:0 12px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#e6e6ea;font:500 13px/1 inherit;font-family:inherit;cursor:pointer}"+
+"#v859 .m.a:not(.w) .dl{display:inline-flex}#v859 .m .dl svg{width:15px;height:15px}#v859 .m .dl[disabled]{opacity:.55}"+
 "@media(max-height:560px){#v859 .vt{display:none}#v859 .vr{height:50px}#v859 .vm{width:54px;height:54px}}";
 var I={chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
 mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg>',
 spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 function $(s){return document.querySelector(s)}
 function pad(n,l){n=String(n);while(n.length<l)n="0"+n;return n}
@@ -106,7 +109,12 @@ function mirror(){
  if(curA&&at&&at!==curA.__t){curA.__t=at;curA.firstChild.nodeValue=at;curA.classList.remove("w");logEl.scrollTop=logEl.scrollHeight}
  else if(!curA&&at&&at!==logEl.__n){logEl.__n=at;/* notices like "I didn't hear anything" */stEl.textContent=at}
  soundUi()}
-function add(k,t){var d=document.createElement("div");d.className="m "+k;d.appendChild(document.createTextNode(t));var s=document.createElement("small");s.textContent=clock();d.appendChild(s);logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;return d}
+function add(k,t){var d=document.createElement("div");d.className="m "+k;d.appendChild(document.createTextNode(t));
+ if(k==="a"){var b=document.createElement("button");b.type="button";b.className="dl";b.innerHTML=I.dl+"<span>Download</span>";
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var txt=d.firstChild.nodeValue||"";if(!txt||!window.XMM_VOICE||b.disabled)return;
+   b.disabled=true;b.lastChild.textContent="Preparing";XMM_VOICE.download(txt,"xmm-ai-voice").then(function(){b.lastChild.textContent="Download"},function(){b.lastChild.textContent="Failed, tap to retry"}).then(function(){b.disabled=false})});
+  d.appendChild(b)}
+ var s=document.createElement("small");s.textContent=clock();d.appendChild(s);logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;return d}
 function open(){
  build();exited=false;pressed=false;rec=false;lastU="";curA=null;logEl.innerHTML="";stEl.textContent="";stEl.__t="";logEl.__n="";
  root.classList.remove("rec");root.hidden=false;document.documentElement.classList.add("xv859-on");
