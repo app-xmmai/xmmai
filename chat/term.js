@@ -341,6 +341,7 @@ async function send(text,quiet,V){
  dropHome();if(!quiet&&window.XMM_X&&XMM_X.reset)XMM_X.reset();
  if(!V&&!quiet&&!pending.length){const ip=imgIntent(text);if(ip){userRow(text);cur.m.push({role:"user",content:text});if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();return image(ip)}}
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
+ if(!quiet&&window.XMM_HOOKS&&XMM_HOOKS.has("onSend"))text=await XMM_HOOKS.send(text);
  let full=text;
  att.filter(a=>a.kind=="txt").forEach(a=>{full=(/\.(txt|md|csv|log)$/i.test(a.name)?'<file name="'+a.name+'">\n'+a.text+"\n</file>":"File "+a.name+":\n```\n"+a.text+"\n```")+"\n\n"+full});
  const vids=att.filter(a=>a.kind=="video");vids.forEach(a=>{full=(full.trim()?full:"Describe what happens in this video.")+"\n\n"+XMM_VIDEO.note(a)});
@@ -364,6 +365,7 @@ async function send(text,quiet,V){
   window.XMM_TR=null;const r=await ask_ai(onD,ac.signal);out=strip(r.text||out);const TR=window.XMM_TRC?XMM_TRC(window.XMM_TR):null;
   const[clean,facts,upds]=takeMem(out);out=clean||(facts.length||upds.length?"Got it.":"");
   if(!out)throw new Error("The server returned an empty answer.");
+  if(window.XMM_HOOKS)out=await XMM_HOOKS.reply(out);
   fin=1;if(!row){sp.style.display="none";row=mkRow()}window.__xmmFin=1;try{ans().innerHTML=(V?md:mdx)(out)}finally{window.__xmmFin=0}bottom();
   cur.m.push(Object.assign({role:"assistant",content:out},TR?{tr:TR}:{}));if(!V&&row){row._m=cur.m[cur.m.length-1];try{TR&&window.XMM_TRBOX&&XMM_TRBOX(row,TR)}catch(e){}}persist();if(autoMem()){upds.forEach(u=>updateMemory(u[0],u[1]));facts.forEach(remember)}
   if(!V&&window.XMM_X&&XMM_X.after)followUp=await XMM_X.after(out);

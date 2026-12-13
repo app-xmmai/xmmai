@@ -61,7 +61,7 @@ function statusLine(){var on=[],off=[];S.forEach(function(s){if(s.builtin)return
  var b=S.filter(function(s){return s.builtin})[0];
  return "Built-in Browser tools: "+(b&&b.on?"on":"off")+". Connected MCP servers/plugins: "+(on.length?on.join("; "):"none")+"."+(off.length?" Turned off: "+off.join("; ")+".":"")}
 function hint(){
- var L=[];S.forEach(function(s){if(!s.on)return;toolsOf(s).slice(0,40).forEach(function(t){L.push("- "+s.name+" › "+t.name+"("+sig(t)+")"+(t.description?": "+String(t.description).replace(/\s+/g," ").slice(0,110):""))})});
+ var L=[];S.forEach(function(s){if(!s.on)return;toolsOf(s).slice(0,40).forEach(function(t){if(s.plugin&&/\bon(Reply|Send)\b/.test(t.code||""))return;L.push("- "+s.name+" › "+t.name+"("+sig(t)+")"+(t.description?": "+String(t.description).replace(/\s+/g," ").slice(0,110):""))})});
  return "\n\nMCP STATUS (as of the last check): "+statusLine()+"\nIf the user asks whether you are connected to MCP, plugins or tools, you MUST first call the mcp_status tool (it checks live), then answer using only its result.\n"+
  (L.length?"TOOLS (MCP): You can take real actions in the user's browser with these tools:\n"+L.slice(0,70).join("\n")+"\n":"")+
  "To use a tool, reply with ONLY one fenced block and nothing else:\n```mcp-call\n{\"server\":\"<server name>\",\"tool\":\"<tool name>\",\"args\":{...}}\n```\nThe result will be sent back to you; then answer the user. Use a tool only when it really helps; never invent tool results; never claim to have done something a tool did not confirm."}
@@ -218,6 +218,7 @@ function boot(){ensureStyle();inject();new MutationObserver(sched).observe(docum
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 
 window.XMM_MCP={active:active,
+ runCode:runPlugin,
  servers:function(){return S.filter(function(x){return !x.builtin&&!x.plugin})},
  addServer:async function(name,url,token){if(!/^https?:\/\//i.test(url))url="https://"+url;
   var old=S.filter(function(x){return x.url===url})[0],s={id:old?old.id:"s"+Date.now().toString(36),name:String(name||"").slice(0,30),url:url,token:String(token||""),on:true,tools:[]};

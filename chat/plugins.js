@@ -8,7 +8,7 @@ function build(name,desc,lang,code){var n=nm(name);
  if(lang==="js")code=code+"\nif(typeof main==='function')return await main(args);";
  return{id:"p"+Date.now().toString(36)+Math.floor(Math.random()*99),name:String(name).slice(0,30),plugin:1,local:1,source:"you",on:true,
   tools:[{name:n,description:String(desc||"Plugin "+name).slice(0,300),lang:lang,inputSchema:{type:"object",properties:{input:{type:"string",description:"Input for the plugin"}}},code:code}]}}
-function add(o){if(!window.XMM_MCP||!XMM_MCP.addPlugin){toast("Plugins are still loading, try again");return false}XMM_MCP.addPlugin(o);return true}
+function add(o){var t=o.tools&&o.tools[0],bad=t&&window.XMM_HOOKS&&XMM_HOOKS.problem(t.code,t.lang);if(bad){toast("Not added. "+bad);return false}if(!window.XMM_MCP||!XMM_MCP.addPlugin){toast("Plugins are still loading, try again");return false}XMM_MCP.addPlugin(o);return true}
 function list(){return window.XMM_MCP&&XMM_MCP.plugins?XMM_MCP.plugins().filter(function(p){return p.local}):[]}
 function css(){if($("#xpCss"))return;var s=document.createElement("style");s.id="xpCss";s.textContent=
 ".xp-m{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);opacity:0;transition:opacity .25s ease}.xp-m.in{opacity:1}"+
