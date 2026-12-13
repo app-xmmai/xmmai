@@ -71,3 +71,9 @@ html:root:root:root body .x827w img{width:min(200px,56vw)!important;height:auto!
 html:root:root:root .k79chips,html:root:root:root #x815 .k79chips{display:none!important}
 
 html:root:root:root #k79chips,html:root:root:root body #k79chips,html:root:root:root #k79chips[hidden]{display:none!important}
+
+/* v901: collapsed rail - new chat button is a clean centred circle (label no longer pushes the icon off-centre) */
+html:root:root:root body.x896.x896:not(.g870o) #g870 .nw{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0 auto!important;gap:0!important;justify-content:center!important;align-items:center!important;border-radius:50%!important;flex:none!important}
+html:root:root:root body.x896.x896:not(.g870o) #g870 .nw .l{display:none!important}
+html:root:root:root body.x896.x896:not(.g870o) #g870 .nw svg{margin:0!important}
+html:root:root:root body.x896.x896.g870o #g870 .nw{height:42px!important;padding:0 14px!important;gap:10px!important}
