@@ -8,9 +8,9 @@ var SKIP=/^(video|place|weather|timer|image|preview|img|carousel|images|gallery|
 var rot=0,Q=[],run=0,lastStart=0,MEM={},KEY="xmm.boxImg";
 try{MEM=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){MEM={}}
 function save(){try{var k=Object.keys(MEM);if(k.length>60)k.slice(0,k.length-60).forEach(function(x){delete MEM[x]});localStorage.setItem(KEY,JSON.stringify(MEM))}catch(e){}}
-function tmo(ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);return{s:c.signal,d:function(){clearTimeout(t)}}}
+function tmo(ms){var c=new AbortController(),t=ms?setTimeout(function(){c.abort()},ms):0;return{s:c.signal,d:function(){if(t)clearTimeout(t)}}}
 function pickUrl(j){if(!j)return"";var u=j.url||j.image_url||j.image||j.output||(j.data&&(j.data[0]&&(j.data[0].url||j.data[0].b64_json&&"data:image/png;base64,"+j.data[0].b64_json)))||(j.images&&j.images[0])||j.b64_json&&"data:image/png;base64,"+j.b64_json||"";if(u&&typeof u==="object")u=u.url||"";return String(u)}
-async function viaGradio(p,prompt){var t=tmo(60000);try{
+async function viaGradio(p,prompt){var t=tmo(0);try{
  var r=await fetch(p.base+"/gradio_api/call/"+p.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[prompt,0,true,768,384,4]}),signal:t.s});if(!r.ok)throw new Error("HTTP "+r.status);
  var id=(await r.json()).event_id;if(!id)throw new Error("no event");
  var tx=await (await fetch(p.base+"/gradio_api/call/"+p.fn+"/"+id,{signal:t.s})).text();var m=tx.match(/event: complete\s*\ndata: (.*)/);if(!m)throw new Error("no image");
