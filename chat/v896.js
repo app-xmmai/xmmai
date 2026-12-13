@@ -38,6 +38,7 @@ function sky(){
  if(!still){next=performance.now()+4000;requestAnimationFrame(loop);
   d.addEventListener("visibilitychange",function(){go=!d.hidden;if(go)requestAnimationFrame(loop)})}
 }
-function tick(){d.body.classList.add("x896");sky();cards()}
+function icon(){var i=d.querySelector("#x815 h1 img");if(i&&(i.getAttribute("src")||"").indexOf("planet897")<0){i.removeAttribute("width");i.removeAttribute("height");i.src="/chat/planet897.png?v=897"}}
+function tick(){d.body.classList.add("x896");sky();cards();icon()}
 tick();setInterval(tick,600);
 })();

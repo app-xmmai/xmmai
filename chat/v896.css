@@ -56,3 +56,9 @@ html:root:root:root #dots660{display:none!important}
 html:root:root:root body.x896.x896 #x815 h1 img{box-shadow:0 0 0 1px var(--ox-line),0 0 60px rgba(157,147,255,.32)!important}
 html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x896.x896 #x815 h1::after{border-color:rgba(190,196,255,.3)}
 html:root:root:root body.x896.x896 #x815 h1::after{border-color:rgba(190,196,255,.12)}
+
+/* v898: big transparent planet, no tile, no glow, no rings, no floating */
+html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x896.x896 #x815 h1::after{display:none!important;content:none!important}
+html:root:root:root body.x896.x896 #x815 h1{padding-top:0!important;gap:26px!important}
+html:root:root:root body.x896.x896 #x815 h1 img{width:min(240px,62vw)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;animation:none!important}
+@media(max-width:899px){html:root:root:root body.x896.x896 #x815 h1 img{width:min(190px,56vw)!important}}
