@@ -15,7 +15,7 @@ function wav(samples,rate){var n=samples.length,v=new DataView(new ArrayBuffer(4
 function unlock(){if(unlocked)return;unlocked=true;
  try{if(syn){var u=new SpeechSynthesisUtterance(" ");u.volume=0;syn.speak(u)}}catch(e){}
  try{player.src=URL.createObjectURL(wav(new Float32Array(400),8000));var p=player.play();if(p)p.catch(function(){unlocked=false})}catch(e){}}
-function clean(t){return String(t).replace(/```[\s\S]*?(```|$)/g," code is on screen. ").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/https?:\/\/\S+/g," ").replace(/[*_#>`|~]/g," ").replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[☀-➿️]/g," ").replace(/\s+/g," ").trim()}
+function clean(t){return String(t).replace(/```[^\n]*\n?/g," ").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/https?:\/\/\S+/g," ").replace(/[*_#>`|~]/g,"").replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\uFE0F]/g," ").replace(/\s+/g," ").trim()}
 function langOf(t){if(/[؀-ۿ]/.test(t))return/[پچژگ]/.test(t)||/^fa/i.test(navigator.language||"")?"fa":"ar";if(/[Ѐ-ӿ]/.test(t))return"ru";if(/[぀-ヿ]/.test(t))return"ja";if(/[一-鿿]/.test(t))return"zh-CN";var n=(navigator.language||"en").slice(0,2);return/^(es|de|fr|it|pt|tr)$/.test(n)?n:"en"}
 function chunks(t,max){var out=[],cur="";(t.match(/[^.!?؟。\n]+[.!?؟。]*\s*/g)||[t]).forEach(function(s){while(s.length>max){var k=s.lastIndexOf(" ",max);if(k<40)k=max;if(cur){out.push(cur);cur=""}out.push(s.slice(0,k));s=s.slice(k)}if((cur+s).length>max){out.push(cur);cur=s}else cur+=s});if(cur.trim())out.push(cur);return out.filter(function(x){return x.trim()})}
 function gender(){try{return localStorage.getItem("xmm.vgender")==="male"?"male":"female"}catch(e){return"female"}}
@@ -39,8 +39,20 @@ function native(text,l,v,id){var list=chunks(text,170),i=0,started=false;
   window.__xmmUtter=u;syn.speak(u)}
  step();
  setTimeout(function(){if(id===job&&!started&&!syn.speaking){syn.cancel();job++;window.XMM_SPEAKING=true;online(chunks(text,190),l,job,0)}},2500)}
-function speak(raw){stop();var t=clean(raw).slice(0,1500);if(!t)return;var l=langOf(t),v=voiceFor(l),id=++job;window.XMM_SPEAKING=true;
- if(syn&&window.SpeechSynthesisUtterance&&(v||(!syn.getVoices().length&&!/Firefox/.test(navigator.userAgent))))native(t,l,v,id);else online(chunks(t,190),l,id,0)}
+function tts(c,l){return fetch(base()+"/tts?tl="+encodeURIComponent(l)+"&q="+encodeURIComponent(c.trim())).then(function(r){if(!r.ok)throw new Error("voice "+r.status);return r.blob()})}
+function speak(raw){stop();var t=clean(raw).slice(0,6000);if(!t)return;var l=langOf(t),id=++job,list=chunks(t,180),i=0;window.XMM_SPEAKING=true;
+ function get(k){return k<list.length?tts(list[k],l):null}
+ var cur=get(0);
+ function backup(){if(id!==job)return;var rest=list.slice(i).join(" ");job++;var nid=job;try{player.onended=player.onerror=null;player.pause()}catch(e){}
+  if(syn&&window.SpeechSynthesisUtterance)native(rest,l,voiceFor(l),nid);else done(nid)}
+ function step(){if(id!==job)return;if(i>=list.length)return done(id);var p=cur;cur=get(i+1);
+  p.then(function(b){if(id!==job)return;var u=URL.createObjectURL(b);
+   player.onended=function(){try{URL.revokeObjectURL(u)}catch(e){}i++;step()};player.onerror=backup;player.src=u;var pp=player.play();if(pp)pp.catch(backup)}).catch(backup)}
+ step()}
+/* same voice as speak(), saved as one mp3 file */
+function audio(raw){var t=clean(raw).slice(0,6000),l=langOf(t),list=chunks(t,180),out=[];if(!t)return Promise.reject(new Error("nothing to say"));
+ return list.reduce(function(p,c){return p.then(function(){return tts(c,l).then(function(b){out.push(b)})})},Promise.resolve()).then(function(){return new Blob(out,{type:"audio/mpeg"})})}
+function download(raw,name){return audio(raw).then(function(b){var a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=(name||"xmm-ai-voice")+".mp3";document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}a.remove()},4000);return true})}
 function stop(){job++;window.XMM_SPEAKING=false;try{syn&&syn.cancel()}catch(e){}try{player.onended=player.onerror=null;player.pause()}catch(e){}}
 if(syn){try{syn.getVoices();syn.onvoiceschanged=function(){syn.getVoices()}}catch(e){}}
 
@@ -75,7 +87,7 @@ function listen(){
    return en.then(function(et){return auto.then(function(at){var f=!!(at&&window.XMM_V675&&XMM_V675.foreign(at,et));window.__xmmForeign=f;return f?at:et})})}
  /* record a short tail after release so the last word is not cut off */
  return{ready:ready,cancel:end,stop:function(){return new Promise(function(r){setTimeout(r,stream?220:0)}).then(finish)}}}
-window.XMM_VOICE={askMic:askMic,gender:gender,speak:speak,stop:stop,unlock:unlock,listen:listen,canRecord:canRecord};
+window.XMM_VOICE={askMic:askMic,gender:gender,speak:speak,stop:stop,audio:audio,download:download,unlock:unlock,listen:listen,canRecord:canRecord};
 ["touchend","mousedown"].forEach(function(t){document.addEventListener(t,function(e){if(e.target.closest&&e.target.closest("#vbtn,#vo"))unlock()},true)});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#vbtn"))unlock()},true);
 })();
