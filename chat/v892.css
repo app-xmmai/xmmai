@@ -1,0 +1,40 @@
+/* v892: code file cards, live preview and the code panel on phones.
+   The app is always dark, so OS light mode must not recolor these (older light-mode rules made card text dark on dark). */
+html body #log .fc,html body #va .fc{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:10px 0;padding:0!important;border-radius:16px!important;background:#15171c!important;border:1px solid rgba(255,255,255,.12)!important;overflow:hidden;white-space:normal}
+html body #log .fc .fm{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px 14px;background:none!important;border:0!important;color:#f2f3f6!important;text-align:left}
+html body #log .fc .fi{flex:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:#bfc4d2!important;font-size:11px;font-style:normal;text-transform:uppercase}
+html body #log .fc .ft{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body #log .fc .ft b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f2f3f6!important;font-size:15px}
+html body #log .fc .ft small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9aa0ae!important;font-size:12.5px}
+html body #log .fc .ft em{color:#7bdca0!important}
+html body #log .fc .fb{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px;border:0!important}
+html body #log .fc .fb button{flex:1 1 0;min-width:84px;min-height:40px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f2f3f6!important;font-size:14px;font-weight:600;white-space:nowrap}
+html body #log .fc .fb button:active{background:rgba(255,255,255,.16)!important}
+html body #log .fc .fb .dl{flex:1 1 100%;margin:0;background:#f4f4f5!important;border-color:#f4f4f5!important;color:#111!important}
+html body #log .fc .fb .dl *{color:#111!important}
+html body #log .fc pre[hidden]{display:none!important}
+html body #log .body{min-width:0;max-width:100%;overflow-wrap:anywhere}
+html body #log .fsum{flex-wrap:wrap;gap:8px}
+
+/* live preview box under the answer */
+html body .xlive{display:block;box-sizing:border-box;max-width:100%;margin:12px 0 4px;border-radius:16px;background:#0d0f14;border:1px solid rgba(255,255,255,.12)}
+html body .xlv-h{color:#f2f3f6}
+html body .xlv-f{height:min(300px,46vh);overflow:hidden}
+html body .xlv-full{height:100dvh;background:#0d0f14}
+html body .xlv-bar{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;flex:none}
+html body .xlv-bar button{min-height:38px;display:inline-flex;align-items:center}
+html body .xlv-full iframe{flex:1 1 auto;min-height:0;height:auto}
+
+/* code panel (Code / Preview tabs) */
+@media(max-width:900px){
+ html body #cx{z-index:2147482000;width:100vw!important;left:0;right:0;height:var(--app-h,100dvh);background:#0b0c0f;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+ html body #cx .ch{padding:10px 14px}
+ html body #cx .ch button{min-width:40px;min-height:40px;font-size:18px}
+ html body #cx .cbar{padding:8px 12px;flex-wrap:wrap;gap:8px}
+ html body #cx .tabs button,html body #cx .acts button{min-height:38px;padding:0 14px}
+ html body #cx .cmain{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ html body #cx iframe{height:100%;min-height:60vh}
+ html body #cx .ctree{max-height:22%}
+ html body #cx .src{font-size:12px}
+ html body #cx .src u{width:3em;padding-right:8px}
+}
