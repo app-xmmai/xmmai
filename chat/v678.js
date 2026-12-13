@@ -196,7 +196,7 @@ pn.addEventListener("click",function(e){
  if(a==="short"){T.setShort(!T.short);show("chat");return}
  if(a==="export"){closeSettings();T.command("/export");return}
  if(a==="clear"){closeSettings();T.command("/clear");return}
- if(a==="mcp"){closeSettings();T.command("/mcp");return}
+ if(a==="mcp"){closeSettings();if(window.XMM_MCP)XMM_MCP.open();else T.command("/mcp");return}
  if(a==="install"){if(deferred){deferred.prompt();deferred=null}else window.open("/chat/?install=1","_blank","noopener");return}
  if(a==="logout"){closeSettings();T.command("/logout");return}
  if(a==="pwadd"||a==="pwchange"){if(window.XMMACC)XMMACC.passwordModal(a==="pwadd");return}

@@ -1,0 +1,10 @@
+/* v908: plugin / MCP cards, toasts, modals above every page */
+.x908c{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:.4em 0 1em;padding:14px 16px;border:1px solid rgba(170,178,255,.2);border-radius:18px;background:rgba(157,147,255,.06)}
+.x908c small{opacity:.7;overflow-wrap:anywhere}
+.x908c pre{max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:6px 0 0}
+.x908c summary{cursor:pointer;opacity:.7;font-size:13px}
+.x908c .ft{display:flex;gap:8px;font-size:14px}.x908c .ft.ok{color:#6ddc8b}.x908c .ft.er{color:#ff9a9a}
+html body .x908c .ft button{border:0;border-radius:999px;padding:8px 22px;font:700 14px/1.2 inherit;font-family:inherit;cursor:pointer;background:rgba(160,160,180,.22);color:inherit}
+html body .x908c .ft button[data-y]{background:#f2f4ff;color:#000}
+.x908t{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:2147483600;background:#f2f4ff;color:#000;border-radius:999px;padding:9px 18px;font:600 13px system-ui,sans-serif;max-width:86vw;text-align:center}
+html body :is(.xmcp-m,.xp-m,.xp-ov){z-index:2147483400!important}

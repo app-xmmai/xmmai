@@ -217,7 +217,15 @@ var T=0;function sched(){if(T)return;T=setTimeout(function(){T=0;try{inject()}ca
 function boot(){ensureStyle();inject();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});setInterval(inject,2500)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 
-window.XMM_MCP={active:active,hint:hint,parse:parse,strip:strip,raw:raw,run:run,open:open,
+window.XMM_MCP={active:active,
+ servers:function(){return S.filter(function(x){return !x.builtin&&!x.plugin})},
+ addServer:async function(name,url,token){if(!/^https?:\/\//i.test(url))url="https://"+url;
+  var old=S.filter(function(x){return x.url===url})[0],s={id:old?old.id:"s"+Date.now().toString(36),name:String(name||"").slice(0,30),url:url,token:String(token||""),on:true,tools:[]};
+  if(!s.name)try{s.name=new URL(url).hostname.replace(/^www\./,"")}catch(e){s.name="mcp"}
+  await withTimeout(connect(s),15000);
+  if(old)S[S.indexOf(old)]=s;else S.push(s);save();draw();return s},
+ setOn:function(id,on){S.forEach(function(x){if(x.id===id)x.on=!!on});save();draw()},
+hint:hint,parse:parse,strip:strip,raw:raw,run:run,open:open,
  plugins:function(){return S.filter(function(x){return x.plugin})},
  addPlugin:function(o){S.push(o);save();draw()},
  delPlugin:function(id){S=S.filter(function(x){return x.id!==id});save();draw()},
