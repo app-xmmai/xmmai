@@ -19,7 +19,7 @@ html:root:root:root body.x896.x896 #x815 h1::before,html:root:root:root body.x89
 html:root:root:root body.x896.x896 #x815 h1::after{width:330px;height:118px;margin:-59px 0 0 -165px;border-color:rgba(157,147,255,.13)}
 
 /* composer (the long id chain outranks the older in-chat composer rules) */
-html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in){background:var(--ox-card)!important;border:1px solid var(--ox-line)!important;border-radius:28px!important;box-shadow:0 18px 50px -24px #000!important}
+html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in){background:rgba(6,7,12,.34)!important;-webkit-backdrop-filter:blur(10px) saturate(1.1)!important;backdrop-filter:blur(10px) saturate(1.1)!important;border:1px solid var(--ox-line)!important;border-radius:28px!important;box-shadow:0 18px 50px -24px #000!important}
 html:root:root:root body.x896.x896 :is(#x815 .fm,#win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in):focus-within{border-color:rgba(157,147,255,.55)!important;box-shadow:0 0 0 4px rgba(157,147,255,.09),0 18px 50px -24px #000!important}
 html:root:root:root body.x896.x896 #x815 .fm #x815v,html:root:root:root body.x896.x896 #x815 .fm #x815s,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v){background:var(--ox-btn)!important;color:#000!important;border-color:transparent!important}
 html:root:root:root body.x896.x896 #x815 .fm :is(#x815v,#x815s) *,html:root:root:root body.x896.x896 #win#win#win#win#win#win#win#win#win #in#in#in#in#in#in#in#in#in :is(#go,#k79v) *{color:#000!important}
@@ -77,3 +77,38 @@ html:root:root:root body.x896.x896:not(.g870o) #g870 .nw{width:40px!important;he
 html:root:root:root body.x896.x896:not(.g870o) #g870 .nw .l{display:none!important}
 html:root:root:root body.x896.x896:not(.g870o) #g870 .nw svg{margin:0!important}
 html:root:root:root body.x896.x896.g870o #g870 .nw{height:42px!important;padding:0 14px!important;gap:10px!important}
+
+/* v902: old new-chat page no longer shows through, glass composer, sidebar X spacing, upload tiles, floating "Thinking" text */
+html:root:root:root body.x815on #win{visibility:hidden!important}
+@media(max-width:899px),(hover:none){html:root:root:root body #g870 .row .c{padding-right:46px!important}}
+
+@media(max-width:899px){
+ html:root:root:root body.x896.x896 #x896c{display:none!important}
+ html:root:root:root body.x896.x896 #x815{justify-content:flex-start!important;padding:calc(env(safe-area-inset-top,0px) + 56px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)!important}
+ html:root:root:root body.x896.x896 #x815 .st{flex:1 1 auto!important;min-height:0!important;height:100%!important;max-width:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important}
+ html:root:root:root body.x896.x896 #x815 h1{flex:1 1 auto!important;min-height:0!important;margin:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:16px!important;padding:0!important;font-size:20px!important}
+ html:root:root:root body.x896.x896 #x815 h1 img{width:min(128px,34vw)!important}
+ html:root:root:root body.x896.x896 #x815 .fm{flex:none!important;margin:0!important;width:100%!important;max-width:none!important}
+}
+
+/* uploaded files */
+#x899t{display:flex;gap:10px;flex:0 0 100%;order:-1;width:100%;grid-column:1/-1;overflow-x:auto;padding:0 0 10px;box-sizing:border-box;scrollbar-width:none}
+#x899t::-webkit-scrollbar{display:none}
+#in:has(#x899t){flex-wrap:wrap}
+html:root:root:root body #x815 .fm:has(#x899t){grid-template-areas:"tray tray tray" "in in in" "pl up sd"!important}
+#x899t{grid-area:tray}
+#x899t .t{position:relative;flex:none;width:116px;height:88px;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(170,178,255,.18)}
+#x899t .pv{position:absolute;inset:0;display:grid;place-items:center}
+#x899t .pv img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+#x899t .pl{position:absolute;left:50%;top:44%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}
+#x899t .pl svg{width:14px;height:14px;fill:#f2f4ff;margin-left:2px}
+#x899t .gl{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-10px;color:#9d93ff}
+#x899t .gl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#x899t .gl b{font:700 11px/1 Inter,system-ui,sans-serif;color:#f2f4ff;letter-spacing:.04em}
+#x899t .nm{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.14);color:#f2f4ff;font:600 11px/1.35 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#x899t .rm{all:unset;box-sizing:border-box;position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);color:#f2f4ff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#x899t .rm svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#x899t .rm:focus-visible{outline:2px solid #9d93ff}
+
+/* "Thinking..." sits right above the text box */
+body[data-x899g] #log .row.spin.x899f{position:fixed;left:50%;bottom:var(--x899b,96px);transform:translateX(-50%);z-index:40;margin:0;width:auto;max-width:calc(100% - 28px);padding:7px 14px;border-radius:999px;background:rgba(6,7,12,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(170,178,255,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
