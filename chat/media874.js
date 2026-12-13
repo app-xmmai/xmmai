@@ -4,6 +4,7 @@ var d=document,w=window,CFG=w.XMM_CONFIG||{};
 function $(i){return d.getElementById(i)}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function base(){return String(CFG.GROQ_PROXY||"").replace(/\/+$/,"")}
+function say(t){var e=d.getElementById("m874st");if(e)e.textContent=t}
 function toast(t){try{w.XMM_API.toast(t)}catch(e){}}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j(new Error("timeout"))},ms)})])}
@@ -39,7 +40,7 @@ async function ttsGoogle(text,l,prog){var parts=chunks(text,180),bufs=new Array(
   if(!ok)throw new Error("Voice server unreachable, try again");bufs[i]=ok;done++;if(prog)prog(done/parts.length)}}
  await Promise.all([work(),work(),work()]);return new Blob(bufs,{type:"audio/mpeg"})}
 async function speak(text,voice,prog){var l=langOf(text);
- if(voice!=="classic"&&l==="en"){try{return await ttsPol(text,voice)}catch(e){}}
+ if(w.XMM_VOICE&&XMM_VOICE.audio){try{return await XMM_VOICE.audio(text)}catch(e){}}
  return ttsGoogle(text,l,prog)}
 
 /* ================= UI ================= */
@@ -84,8 +85,7 @@ function voicePage(){
  '<div class="m874r" id="m874out"><div class="ph">'+IC.mic+'<span>Your audio shows here</span></div></div>'+
  '<textarea id="m874p" rows="4" placeholder="e.g. a friendly welcome message for my coffee shop"></textarea>'+
  '<div class="m874o"><div class="g"><label>Mode</label>'+chips("vmode",[["write","Write it for me"],["exact","Read exactly"]],S.vmode)+'</div><div class="g"><label>Length</label>'+chips("vlen",[[15,"15s"],[30,"30s"],[60,"60s"]],S.vlen)+'</div></div>'+
- '<div class="m874o"><div class="g"><label>Voice</label>'+chips("voice",VOICES,S.voice)+'</div></div>'+
- '<div class="m874o"><div class="g"><button type="button" class="go" data-m="go" id="m874go">Make voice</button></div></div></div>');
+  '<div class="m874o"><div class="g"><button type="button" class="go" data-m="go" id="m874go">Make voice</button></div></div></div>');
  e.onclick=function(ev){var b=ev.target.closest("[data-m],[data-c]");if(!b)return;
   if(b.dataset.c){S[b.dataset.c]=/^(vlen)$/.test(b.dataset.c)?+b.dataset.v:b.dataset.v;e.querySelectorAll('[data-c="'+b.dataset.c+'"]').forEach(function(x){x.classList.toggle("on",x===b)});return}
   var a=b.dataset.m;if(a==="back")hubPage();else if(a==="go")makeVoice($("m874p").value)}}
