@@ -19,7 +19,7 @@ window.fetch=function(u,o){
  try{var L=String(CFG.LLM_API||"");
   if(L&&typeof u==="string"&&u.indexOf(L)===0&&o&&typeof o.body==="string"){
    var b=JSON.parse(o.body),code=!!window.XMM_CODE_ON,txt=lastUser(b);
-   if(code){b.xmm_mode="code";b.reasoning_effort="high";b.max_tokens=Math.max(+b.max_tokens||0,16000);o=Object.assign({},o,{body:JSON.stringify(b)});used=true}
+   if(code){b.xmm_mode="code";b.reasoning_effort="low";b.max_tokens=Math.max(+b.max_tokens||0,16000);o=Object.assign({},o,{body:JSON.stringify(b)});used=true}
    var srch=predictSearch(txt,code,b.stream);if(srch)mark(true,"");
    return F.call(this,u,o).then(function(r){
     if(r&&r.status===503)lock(60);

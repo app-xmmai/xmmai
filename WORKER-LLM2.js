@@ -12,14 +12,15 @@
  *    The first thing streamed back is "Searching the web for: ...", then the answer, then the sources.
  *  - If every Gemini model fails -> Groq. If Groq fails too -> HTTP 503 "Server overloaded" (the site shows a 1 minute timer).
  *  - The AI is told to be "XMM AI" and never to say it is Gemini, Google, Groq or any other model.
- *  - Word limits: normal 500, thinking mode 1000, coding 2000.
+ *  - No word limit.
  * Never put API keys in this file or in chat. Only in Cloudflare -> Settings -> Variables and Secrets.
  */
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const GEMINI_NATIVE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEF_GEMINI = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
-const DEF_GEMINI_CODE = "gemini-2.5-pro,gemini-3.8-flash,gemini-flash-latest";
+const DEF_GEMINI_CODE = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";   // fast models only
+const HEDGE_MS = 1500;
 const DEF_GEMINI_SEARCH = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
 const DEF_GROQ = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
 const GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
@@ -60,10 +61,8 @@ export default {
     const sysText = body.messages.filter(m => m.role === "system").map(m => (typeof m.content === "string" ? m.content : "")).join("\n");
     const codeBtn = body.xmm_mode === "code";
     const coding = codeBtn || CODE_RE.test(lastText.slice(0, 4000));
-    const thinking = /MODE xllm pro 7\.0|MODE: smartest/i.test(sysText);
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
-    const limit = coding ? 2000 : thinking ? 1000 : 500;
-    const extra = IDENTITY + " WORD LIMIT: answer in at most " + limit + " words" + (coding ? " (code counts, keep prose short)" : "") + "." + (coding ? "\n\n" + CODE_PROMPT : "");
+        const extra = IDENTITY + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
     const messages = addSystem(body.messages, extra);
     const tried = [];
 
@@ -75,44 +74,48 @@ export default {
       if (s) return s;
     }
 
-    // ---- 1) Gemini (main)
+    // ---- FAST: no hidden thinking, and a slow model never blocks the answer. The next one starts after HEDGE_MS
+    // (at once if a model fails) and whichever answers first wins. Order: Gemini, Groq, Gemini, Groq, ...
     const maxG = Number(env.GEMINI_MAX_TOKENS) || 32768;
+    const maxR = Number(env.GROQ_MAX_TOKENS) || 8192;
+    const gem = [], grq = [];
     if (env.GEMINI_API_KEY) {
       const gb = {};
       for (const k of GEMINI_KEEP) if (body[k] !== undefined) gb[k] = body[k];
-      if (gb.reasoning_effort && !EFFORT_OK.includes(gb.reasoning_effort)) delete gb.reasoning_effort;
-      if (coding) { gb.reasoning_effort = "high"; gb.max_tokens = maxG; delete gb.max_completion_tokens; }
       gb.messages = messages;
-      const models = list(coding ? env.GEMINI_CODE_MODELS : env.GEMINI_MODELS, coding ? DEF_GEMINI_CODE : DEF_GEMINI);
-      // FAST: normal chat answers at once (no hidden thinking) and gives up on a stuck model after 8 s.
-      const fast = !coding && !thinking;
-      const waitMs = fast ? 8000 : 45000;
-      if (fast && !gb.reasoning_effort) gb.reasoning_effort = "none";
-      for (const model of models) {
-        let r = await call(GEMINI_URL, env.GEMINI_API_KEY, { ...gb, model }, waitMs);
-        if (r && r.status === 400 && gb.reasoning_effort === "none") {   // this model can't switch thinking off: retry as-is
-          const g2 = { ...gb, model }; delete g2.reasoning_effort;
-          r = await call(GEMINI_URL, env.GEMINI_API_KEY, g2, waitMs);
-        }
-        if (r && r.ok) return pass(request, r, "gemini", model);
-        tried.push("gemini/" + model + ":" + (r ? r.status : "net"));
+      gb.reasoning_effort = "none";
+      gb.max_tokens = maxG; delete gb.max_completion_tokens;   // never cut a long answer short
+      for (const model of list(coding ? env.GEMINI_CODE_MODELS : env.GEMINI_MODELS, coding ? DEF_GEMINI_CODE : DEF_GEMINI)) {
+        gem.push(async signal => {
+          let r = await call(GEMINI_URL, env.GEMINI_API_KEY, { ...gb, model }, signal);
+          if (r && r.status === 400) {   // this model can't switch thinking off: retry with the least it allows
+            r = await call(GEMINI_URL, env.GEMINI_API_KEY, { ...gb, model, reasoning_effort: "low" }, signal);
+          }
+          if (r && r.ok) return pass(request, r, "gemini", model);
+          tried.push("gemini/" + model + ":" + (r ? r.status : "net"));
+          return null;
+        });
       }
     } else tried.push("gemini:no key");
-
-    // ---- 2) Groq (only after Gemini failed)
     if (env.GROQ_API_KEY) {
-      const models = hasImage ? [GROQ_VISION] : list(env.GROQ_MODELS, DEF_GROQ);
-      const maxR = Number(env.GROQ_MAX_TOKENS) || 8192;
-      for (const model of models) {
+      for (const model of hasImage ? [GROQ_VISION] : list(env.GROQ_MODELS, DEF_GROQ)) {
         const gb = { ...body, messages, model };
         delete gb.xmm_mode; delete gb.xmm_search;
         if (coding) gb.max_tokens = maxR;
-        if (/gpt-oss|qwen3/i.test(model)) { if (coding) gb.reasoning_effort = "high"; } else delete gb.reasoning_effort;
-        const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, (coding || thinking) ? 45000 : 10000);
-        if (r && r.ok) return pass(request, r, "groq", model);
-        tried.push("groq/" + model + ":" + (r ? r.status : "net"));
+        if (/gpt-oss/i.test(model)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
+        grq.push(async signal => {
+          const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, signal);
+          if (r && r.ok) return pass(request, r, "groq", model);
+          tried.push("groq/" + model + ":" + (r ? r.status : "net"));
+          return null;
+        });
       }
     } else tried.push("groq:no key");
+    const queue = [];
+    for (let i = 0; i < Math.max(gem.length, grq.length); i++) { if (gem[i]) queue.push(gem[i]); if (grq[i]) queue.push(grq[i]); }
+    // a non-streamed reply only arrives when it is complete, so give it longer before giving up
+    const win = await race(queue, HEDGE_MS, body.stream ? 15000 : 45000);
+    if (win) return win;
 
     // ---- 3) both failed
     return json(request, 503, err("Server overloaded. Try again in a minute."));
@@ -128,7 +131,7 @@ async function searchStream(request, env, messages, lastText, tried) {
   const payload = { systemInstruction: { parts: [{ text: system }] }, contents, tools, generationConfig: { temperature: 0.6, maxOutputTokens: 8192 } };
   for (const model of list(env.GEMINI_SEARCH_MODELS, DEF_GEMINI_SEARCH)) {
     const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 40000);
+    const t = setTimeout(() => ac.abort(), 3000);   // search too slow: answer without it
     let r = null;
     try {
       r = await fetch(GEMINI_NATIVE + model + ":streamGenerateContent?alt=sse", { method: "POST", signal: ac.signal,
@@ -196,14 +199,38 @@ function addSystem(msgs, text) {
   if (i >= 0) m[i].content += "\n\n" + text; else m.unshift({ role: "system", content: text });
   return m;
 }
-async function call(url, key, body, ms) {
-  const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), ms || 45000);
+async function call(url, key, body, signal) {
   try {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body), signal: ac.signal });
-    clearTimeout(t);
-    return r;
-  } catch { clearTimeout(t); return null; }
+    return await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body), signal });
+  } catch { return null; }
+}
+/* starts the attempts one by one (next after `hedge` ms, or at once after a failure); the first good reply wins, the others are cancelled */
+function race(attempts, hedge, limit) {
+  return new Promise(resolve => {
+    const running = new Set();
+    let next = 0, done = false, timer = null;
+    const finish = (value, winner) => {
+      if (done) return;
+      done = true; clearTimeout(timer); clearTimeout(end);
+      for (const ac of running) if (ac !== winner) ac.abort();
+      resolve(value);
+    };
+    const end = setTimeout(() => finish(null), limit);
+    const start = () => {
+      clearTimeout(timer);
+      if (done) return;
+      if (next >= attempts.length) { if (!running.size) finish(null); return; }
+      const ac = new AbortController();
+      running.add(ac);
+      attempts[next++](ac.signal).catch(() => null).then(value => {
+        if (done) return;
+        if (value) return finish(value, ac);
+        running.delete(ac); start();
+      });
+      timer = setTimeout(start, hedge);
+    };
+    start();
+  });
 }
 function pass(request, r, provider, model) {
   return new Response(r.body, { status: 200, headers: { ...cors(request),
