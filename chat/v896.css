@@ -69,3 +69,5 @@ html:root:root:root body #x847w .c img{width:min(220px,60vw)!important;height:au
 html:root:root:root body .x827w img{width:min(200px,56vw)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:none!important}
 /* second row of suggestions removed */
 html:root:root:root .k79chips,html:root:root:root #x815 .k79chips{display:none!important}
+
+html:root:root:root #k79chips,html:root:root:root body #k79chips,html:root:root:root #k79chips[hidden]{display:none!important}
