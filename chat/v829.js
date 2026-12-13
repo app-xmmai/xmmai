@@ -63,9 +63,7 @@ function tiles(){
   else if(b.dataset.k==="img")fi.setAttribute("accept","image/*");
   else fi.setAttribute("accept",fiAccept);
   fi.click()};
- w.addEventListener("click",function(e){
-  if(!mob())return;var p=e.target.closest&&e.target.closest("#plus,#x815u");if(!p)return;
-  e.stopImmediatePropagation();e.preventDefault();a.classList.add("on");bk.classList.add("on")},true)}
+ /* v894: the + button opens the upload sheet (v886.js) on every screen size */}
 
 /* ---------- hold to speak ---------- */
 var rec=null,hold=null,ov=null,startY=0,cancel=false,txt="";
