@@ -326,7 +326,7 @@ async function ask_ai(onD,sig){
  catch(e){if(sig.aborted)throw e;return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
- for(let i=0;imgBusy&&i<100;i++)await new Promise(r=>setTimeout(r,100));
+ for(let i=0;imgBusy&&i<1200;i++)await new Promise(r=>setTimeout(r,100));
  if(!auth)await boot();
  if(!cur)newChat();
  dropHome();if(!quiet&&window.XMM_X&&XMM_X.reset)XMM_X.reset();
@@ -334,12 +334,14 @@ async function send(text,quiet,V){
  const att=pending;pending=[];ta.placeholder=PH;try{syncIn()}catch(e){}
  let full=text;
  att.filter(a=>a.kind=="txt").forEach(a=>{full="File "+a.name+":\n```\n"+a.text+"\n```\n\n"+full});
- liveImgs=att.filter(a=>a.kind=="img").map(a=>a.data);
+ const vids=att.filter(a=>a.kind=="video");vids.forEach(a=>{full=(full.trim()?full:"Describe what happens in this video.")+"\n\n"+XMM_VIDEO.note(a)});
+ const pics=[].concat(...att.map(a=>a.kind=="img"?[a.data]:a.kind=="video"?a.sheets:[])),shown=att.map(a=>a.kind=="img"?a.data:a.kind=="video"?a.poster:"").filter(Boolean);
+ liveImgs=pics.slice();
  /* follow-up questions about the last picture send it again */
- if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot)\b|عکس|تصویر/i.test(text))liveImgs=lastImg.d;
+ if(liveImgs.length)lastImg={id:cur.id,d:liveImgs};else if(lastImg&&lastImg.id==cur.id&&/\b(image|picture|photo|pic|screenshot|video|clip)\b|عکس|تصویر|ویدیو|فیلم/i.test(text))liveImgs=lastImg.d;
  if(!liveImgs.length)liveImgs=null;
- const disp=text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):"");const urow=quiet?null:userRow(disp);if(urow&&liveImgs&&att.some(a=>a.kind=="img"))thumbs(urow,att.filter(a=>a.kind=="img").map(a=>a.data));
- cur.m.push(Object.assign({role:"user",content:full},att.length?{disp:disp}:{},att.some(a=>a.kind=="img")?{imgs:att.filter(a=>a.kind=="img").map(a=>a.data)}:{}));if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
+ const disp=text+(att.length?"\n📎 "+att.map(a=>a.name).join(", "):"");const urow=quiet?null:userRow(disp);if(urow&&shown.length)thumbs(urow,shown);
+ cur.m.push(Object.assign({role:"user",content:full},att.length?{disp:disp}:{},shown.length?{imgs:shown}:{}));if(urow)urow._m=cur.m[cur.m.length-1];if(cur.name=="New chat")cur.name=text.replace(/\s+/g," ").slice(0,42);persist();
  sysV=!!V;const hard=HARD.test(text)||att.length>0;
  const sp=V?document.createElement("div"):el("row spin");let n=0,w=WORDS[0],t0=Date.now();
  sp.innerHTML='<span class="tk"><i></i><i></i><i></i></span><span class="tw sw">'+w+'</span><span class="td"><b>.</b><b>.</b><b>.</b></span> <em></em>';
@@ -471,15 +473,22 @@ let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
 srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Groq). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
-const MAXIMG=3;let imgBusy=0,lastImg=null;
+const MAXIMG=3;let imgBusy=0,vidBusy=0,lastImg=null;
 /* resize and re-encode to JPEG so phone photos upload fast and stay under Groq's request limit */
 function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
  i.onload=()=>{try{const k=Math.min(1,1568/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.86))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};
  i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
 function addFile(f){
+ const V=window.XMM_VIDEO;
+ if(V&&V.is(f)){
+  if(pending.some(a=>a.kind=="video")||vidBusy)return say("One video per message.","er");
+  if(pending.filter(a=>a.kind=="img").length+imgBusy>1)return say("A video can go with at most 1 picture. Send the other pictures separately.","er");
+  if(f.size>V.maxBytes)return say("That video is over "+V.maxMB+" MB.","er");
+  vidBusy++;imgBusy++;const note=say("🎬 Reading "+f.name+" …","dim");
+  V.read(f).then(r=>{pending.push(Object.assign({name:f.name||"video.mp4",kind:"video"},r));note.remove();say("🎬 "+(f.name||"video")+" is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 Video ready — ask about it";try{syncIn()}catch(e){}},()=>{note.remove();say("I couldn’t open that video. Try an MP4 (H.264).","er")}).finally(()=>{vidBusy--;imgBusy--});return}
  const kb=Math.max(1,Math.round(f.size/1024))+" KB",ok=()=>{say("📎 "+f.name+" ("+kb+") is ready. Ask about it, or press Enter.","ok");ta.placeholder="📎 "+pending.length+" file(s) ready — ask about them";ta.focus()};
  if(f.type.startsWith("image/")||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)){
-  if(pending.filter(a=>a.kind=="img").length+imgBusy>=MAXIMG)return say("Up to "+MAXIMG+" pictures per message.","er");
+  if(pending.filter(a=>a.kind=="img").length+2*pending.filter(a=>a.kind=="video").length+imgBusy+vidBusy>=MAXIMG)return say("Up to "+MAXIMG+" pictures per message.","er");
   if(f.size>25e6)return say("That picture is over 25 MB.","er");
   imgBusy++;shrink(f).then(data=>{pending.push({name:f.name||"picture.jpg",kind:"img",data});ok();try{syncIn()}catch(e){}},()=>say("I couldn’t open that picture. Try a JPG or PNG.","er")).finally(()=>imgBusy--);return}
  if(/pdf|zip|word|officedocument|audio|video/i.test(f.type)||/\.(pdf|zip|docx?|xlsx?|pptx?|mp3|mp4)$/i.test(f.name))return say("I can read text and code files only. For a PDF, copy the text instead.");
