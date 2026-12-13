@@ -7,7 +7,7 @@ window.XMM_CONFIG = {
   GROQ_PROXY: "https://xmmai.xbm-bayat.workers.dev",
 
   // Your Gemini+Groq worker (WORKER-LLM2.js, named xllm-api-2). Leave "" to keep using GROQ_PROXY for chat.
-  LLM_API: "",
+  LLM_API: "https://xllm-api-2.xbm-bayat.workers.dev",
 
   // Which Groq plan the Worker's key is on. This sets how big each request may be.
   //   "free" = ~8K tokens/minute (long sites are built in chunks, a few chunks per minute)
