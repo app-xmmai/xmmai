@@ -71,7 +71,9 @@ function gen(){
  if(!sp){if(d.body.dataset.x899g){d.body.removeAttribute("data-x899g");toEnd(l);setTimeout(function(){toEnd(l)},500)}return}
  sp.classList.add("x899f");
  var c=d.getElementById("in");if(!c)return;var r=c.getBoundingClientRect();
- if(r.height){var b=Math.max(60,Math.round(window.innerHeight-r.top+10));sp.style.setProperty("--x899b",b+"px");if(l)l.style.setProperty("--x899p",(b+60)+"px")}
+ if(r.height){var b=Math.max(60,Math.round(window.innerHeight-r.top+10));sp.style.setProperty("--x899b",b+"px");
+  /* v907: centre over the text box, not the whole window, so an open sidebar doesn't push it sideways */
+  var x=Math.round(r.left+r.width/2);sp.style.setProperty("--x899x",x+"px");sp.style.setProperty("--x899w",Math.round(r.width)+"px");if(l)l.style.setProperty("--x899p",(b+60)+"px")}
  if(!d.body.dataset.x899g){d.body.dataset.x899g="1";toEnd(l)}}
 setInterval(function(){gen();if(LIST.length)tiles2()},300);
 

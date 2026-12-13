@@ -1,0 +1,24 @@
+/* v907: math, tables, leaderboards, forms */
+.body .mth{margin:.3em 0 .9em;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+.body .mth .katex-display{margin:0}
+.body .katex{direction:ltr;unicode-bidi:isolate}
+html body .body .tbw{max-width:100%;overflow-x:auto;margin:.2em 0 1em;border:1px solid rgba(170,178,255,.18);border-radius:14px;width:fit-content}
+html body .body .tbw table{display:table;margin:0;border-collapse:collapse;min-width:220px}
+html body .body .tbw :is(th,td){border:0;border-bottom:1px solid rgba(170,178,255,.12);padding:8px 14px;text-align:start;vertical-align:top}
+html body .body .tbw th{font-weight:700;background:rgba(157,147,255,.1)}
+html body .body .tbw tbody tr:last-child td{border-bottom:0}
+html body .body .tbw.lb tbody tr:nth-child(1){background:rgba(255,200,60,.14)}
+html body .body .tbw.lb tbody tr:nth-child(2){background:rgba(200,210,230,.11)}
+html body .body .tbw.lb tbody tr:nth-child(3){background:rgba(215,140,80,.12)}
+html body .body .xfm{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:.3em 0 1em;padding:16px;border:1px solid rgba(170,178,255,.18);border-radius:18px;background:rgba(157,147,255,.05);box-sizing:border-box}
+html body .body .xfm .h{font-size:16px}
+html body .body .xfm label{display:flex;flex-direction:column;gap:5px;font-size:13px;margin:0}
+html body .body .xfm label.ck{flex-direction:row;align-items:center;gap:9px}
+html body .body .xfm :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-width:0;font:16px/1.4 inherit;font-family:inherit;color:inherit;background:rgba(0,0,0,.28);border:1px solid rgba(170,178,255,.2);border-radius:11px;padding:9px 11px;resize:vertical}
+html body .body .xfm select option{background:#111;color:#f2f4ff}
+html body .body .xfm input[type=checkbox]{all:revert!important;appearance:auto!important;-webkit-appearance:checkbox!important;width:18px!important;height:18px!important;margin:0!important;accent-color:#9d93ff}
+html body .body .xfm input[type=checkbox]::before,html body .body .xfm input[type=checkbox]::after{content:none!important}
+html body .body .xfm button{align-self:flex-start;border:0;border-radius:999px;padding:9px 22px;font:700 14px/1.2 inherit;font-family:inherit;background:#f2f4ff;color:#000;cursor:pointer}
+html body .body .xfm button:disabled{opacity:.45;cursor:default}
+html[data-theme=light] body .body .xfm :is(input,select,textarea){background:#fff}
+html[data-theme=light] body .body .xfm button{background:#111;color:#fff}

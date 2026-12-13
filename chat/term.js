@@ -31,15 +31,21 @@ const say=(t,c="dim")=>el("row "+c,esc(t));
 
 /* ---------- markdown (small, safe) ---------- */
 function md(src){
- const blocks=[];src=src.replace(/```([^\n`]*)(?:\n|(?=```|$))([\s\S]*?)(```|$)/g,(m,l,c,end,at,all)=>{blocks.push([l,c.replace(/\n$/,""),end==="```"||!!window.__xmmFin,all.slice(Math.max(0,at-200),at)]);return "\u0000"+(blocks.length-1)+"\u0000"});
+ const blocks=[],keep=[],R=window.XMM_RICH;src=src.replace(/```([^\n`]*)(?:\n|(?=```|$))([\s\S]*?)(```|$)/g,(m,l,c,end,at,all)=>{
+  const fm=R&&l.match(/^\s*form\b\s*(.*)$/i);if(fm){const h=end==="```"||window.__xmmFin?R.form(fm[1],c):'<p>Building the form…</p>';if(h)return"\n\u0001"+(keep.push(h)-1)+"\u0001\n"}
+  if(/^\s*(markdown|md|table|leaderboard|text|)\s*$/i.test(l)){const ls=c.trim().split("\n");if(ls.length>1&&ls.every(x=>!x.trim()||/^\s*(\||#)/.test(x))&&/\n\s*\|[\s:|-]*-[\s:|-]*(\n|$)/.test(c))return"\n"+c+"\n"}blocks.push([l,c.replace(/\n$/,""),end==="```"||!!window.__xmmFin,all.slice(Math.max(0,at-200),at)]);return "\u0000"+(blocks.length-1)+"\u0000"});
  const used={};
+ if(R)src=src.split("\u0000").map((x,i)=>i%2?x:R.take(x,keep)).join("\u0000");
  let h=esc(src);
- const inl=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const inl=t=>t.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?=$|[\s).,;:!?])/g,"$1<i>$2</i>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  const out=[];let list=null;
  const flush=()=>{if(list){out.push("<"+list.t+">"+list.i.map(x=>"<li>"+inl(x)+"</li>").join("")+"</"+list.t+">");list=null}};
  let para=[];const fp=()=>{if(para.length){out.push("<p>"+inl(para.join("<br>"))+"</p>");para=[]}};
- for(const ln of h.split("\n")){
-  let m;
+ const L=h.split("\n");
+ for(let n=0;n<L.length;n++){
+  const ln=L[n];let m;
+  if(/^\u0001\d+\u0001$/.test(ln.trim())){fp();flush();out.push(ln.trim());continue}
+  const tb=R&&R.table(L,n,inl);if(tb){fp();flush();out.push(tb.html);n=tb.end;continue}
   if(/^\u0000\d+\u0000$/.test(ln.trim())){fp();flush();out.push(ln.trim());continue}
   if(m=ln.match(/^\s*[-*]\s+(.*)/)){fp();if(!list||list.t!="ul"){flush();list={t:"ul",i:[]}}list.i.push(m[1]);continue}
   if(m=ln.match(/^\s*\d+[.)]\s+(.*)/)){fp();if(!list||list.t!="ol"){flush();list={t:"ol",i:[]}}list.i.push(m[1]);continue}
@@ -48,7 +54,7 @@ function md(src){
   if(!ln.trim()){fp();flush();continue}
   flush();para.push(ln)}
  fp();flush();
- let res=out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c,done,before]=blocks[+i];if(window.XMM_CARD)return XMM_CARD(l,c,done,before,used);return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
+ let res=out.join("").replace(/\u0001(\d+)\u0001/g,(m,i)=>keep[+i]||"").replace(/\u0000(\d+)\u0000/g,(m,i)=>{const [l,c,done,before]=blocks[+i];if(window.XMM_CARD)return XMM_CARD(l,c,done,before,used);return '<div class="cb"><header><span>'+esc(l||"code")+'</span><button data-copy>copy</button></header><pre><code>'+esc(c)+"</code></pre></div>"});
  if(blocks.length>1&&blocks.every(b=>b[2]))res+='<div class="fsum"><span>Created '+blocks.length+' files <em>+'+blocks.reduce((n,b)=>n+b[1].split("\n").length,0)+'</em></span><button class="fzip" data-act="zipmsg" type="button">↓ Download all (.zip)</button></div>';
  return res
 }
@@ -244,7 +250,7 @@ const CODEPOWER=" "+"CODE POWER MODE: you are an elite senior engineer who ships
 const CODEMODE=" CODING: when the request is about code, act as the user's senior pair-programmer. Always put every file in its own fenced block with the file name on the fence line (```html index.html). For projects with more than one file, first show a short file tree, then every file in full. If the user pastes code or an error without a question, fix or explain it. Prefer working over asking: ask at most one short question and only if you are truly blocked. After the code give the exact run steps in 1 to 3 lines. Never shorten or skip files; when you change an existing file, return the whole updated file. The user can also type /fix /explain /review /tests /refactor /optimize /docs /convert /files /zip.";
 /* attached documents are material to read, not a request: leave them out when guessing what the user wants */
 const noDocs=s=>String(s||"").replace(/<file name="[^\n]*">[\s\S]*?\n<\/file>/g,"");
-const wantsCode=()=>{try{if(cur&&cur.m.some(m=>m.role!="user"&&typeof m.content=="string"&&m.content.includes("```")))return true;const u=cur&&cur.m.filter(m=>m.role=="user").pop();return !!(u&&typeof u.content=="string"&&/code|app|game|roblox|luau|script|website|html|css|\bui\b|build|make|create|tool|bug|fix|function|python|javascript|react|c\+\+|rust|sql|program|calculator|landing/i.test(noDocs(u.content)))}catch{return false}};
+const wantsCode=()=>{try{if(cur&&cur.m.some(m=>m.role!="user"&&typeof m.content=="string"&&/```(?!form|xmm-|markdown\b|table\b|leaderboard\b|\s*\n\s*\|)[\s\S]*?```/.test(m.content)))return true;const u=cur&&cur.m.filter(m=>m.role=="user").pop();const q=u&&typeof u.content=="string"?noDocs(u.content):"";if(/\b(leader ?board|score ?board|ranking|form|table|formula|equation|quiz|survey)\b|^My answers \(/i.test(q)&&!/\b(code|html|css|javascript|python|react|website|app|script|sql|file)\b/i.test(q))return false;return !!(u&&typeof u.content=="string"&&/code|app|game|roblox|luau|script|website|html|css|\bui\b|build|make|create|tool|bug|fix|function|python|javascript|react|c\+\+|rust|sql|program|calculator|landing/i.test(noDocs(u.content)))}catch{return false}};
 const MAXT=()=>wantsCode()?6500:3000;
 let searchOn=false;
 function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}
@@ -260,8 +266,9 @@ function dateNote(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();let tz="
  return t}
 const persona=()=>window.XMM_PERSONA?XMM_PERSONA.text(cur&&cur.m)+"\n\n":"";
 const FILEHINT=" FILES: every fenced code block is shown to the user as a downloadable file card, so always put the language and then a file name on the opening fence line, for example ```html index.html or ```python main.py.";
+const RICH=" SHOWING THINGS: your reply is drawn as rich text in the chat, so when the user asks for a leaderboard, table, ranking, form or formula, make the finished thing right in the reply, never as a file, HTML or code unless they ask for code. You may make several in one reply. Tables: normal markdown pipe tables, not inside a code block. Leaderboard: a table whose first column is Rank. Math: \\( ... \\) inside a sentence and \\[ ... \\] on its own line. Form the user can fill in: a block that opens with ```form Title and closes with ```, one field per line as Label: type, where type is text, long, email, number, date, check, or choice A | B | C, and optionally a last line submit: Button text.";
 const rulesTxt=()=>window.XMM_RULES_TXT?"READ THIS RULES FILE FIRST. It decides what to answer and how.\n\n"+window.XMM_RULES_TXT+"\n\n=== END OF RULES FILE ===\n\n":"";
-const sysText=()=>rulesTxt()+persona()+SYSB+memText()+FILEHINT+(window.XMM_X&&XMM_X.sys?XMM_X.sys():"")+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(wantsCode()?CODEPOWER+CODEMODE:"")+(sysV?" VOICE MODE: the user is talking to you out loud. Every rule, fact and piece of news above still applies exactly as in text chat. Only the style changes: answer in 1 to 3 short, natural spoken sentences, no markdown, no lists, no emoji. If the answer is code or a long list, say it is on screen and summarise in one sentence.":"")+SHORT;
+const sysText=()=>rulesTxt()+persona()+SYSB+memText()+FILEHINT+RICH+(window.XMM_X&&XMM_X.sys?XMM_X.sys():"")+(window.XMM_NEWS||"")+dateNote()+(searchOn?" WEB SEARCH IS ON: use the live web results, give fresh facts, and name your sources briefly.":"")+(wantsCode()?CODEPOWER+CODEMODE:"")+(sysV?" VOICE MODE: the user is talking to you out loud. Every rule, fact and piece of news above still applies exactly as in text chat. Only the style changes: answer in 1 to 3 short, natural spoken sentences, no markdown, no lists, no emoji. If the answer is code or a long list, say it is on screen and summarise in one sentence.":"")+SHORT;
 const WORDS=["Thinking","Pondering","Brewing","Hatching","Noodling","Cooking","Tinkering","Scheming"];
 /* free servers: each try has a 15s limit, several run at once and the first good answer wins; a dead server rests for 5 minutes so it is skipped fast */
 async function freeTry(i,ms,grp,sig){const p=CFG.FREE_AI[i],ac=new AbortController();let to=false;
@@ -290,7 +297,7 @@ async function streamTo(url,headers,body,onD,sig){
  {const nt=r.headers.get("X-XMM-Notice");if(nt)say(nt)}
  return sse(r,onD,sig)}
 const compactMs=ms=>{const sys=(ms.find(x=>x.role=="system")||{content:""}).content;const tail=ms.filter(x=>x.role!="system").slice(-8).map(x=>({role:x.role,content:typeof x.content=="string"?x.content.slice(0,6000):(Array.isArray(x.content)?(x.content.find(c=>c.type=="text")||{text:""}).text.slice(0,6000):"")}));
- return[{role:"system",content:"You are xllm, a helpful assistant made by the company XMM AI. Reply in English by default. Only reply in another language (for example Persian) if the user's message is written in that language or the user asks for it. "+SHORT},...tail]};
+ return[{role:"system",content:"You are xllm, a helpful assistant made by the company XMM AI. Reply in English by default. Only reply in another language (for example Persian) if the user's message is written in that language or the user asks for it. "+RICH+SHORT},...tail]};
 async function freeFallback(ms,onD,sig){
  const F=CFG.FREE_AI||[];if(!F.length)throw new Error("no free server answered");
  const cm=compactMs(ms);
