@@ -115,6 +115,8 @@ function toSuccess(j){
      u2.querySelector(".fn").onclick=function(){S.up.classList.remove("on");leave()}})}})},750)}
 
 
+function verText(o){var m=String(o&&o.title||"").match(/^v?(\d+[a-z]?)\b/i);return (m?"Version "+m[1]:"Version")+(o&&o.short?" \u00b7 "+o.short:"")}
+function setVer(o){var e=S.root&&S.root.querySelector(".vr");if(e&&o)e.textContent=verText(o)}
 /* ---------- update check: latest commit of app-xmmai/xmmai vs the one this browser has ---------- */
 var API="https://api.github.com/repos/app-xmmai/xmmai/commits/main";
 function lss(k,v){try{LS.setItem(k,v)}catch(e){}}
@@ -125,6 +127,7 @@ function checkUpdate(){
  var ctl=w.AbortController?new AbortController():null,tm=setTimeout(function(){ctl&&ctl.abort()},5000);
  fetch(API,{headers:{Accept:"application/vnd.github+json"},signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){
   var m=String(j.commit&&j.commit.message||"").trim(),c={sha:j.sha,short:String(j.sha).slice(0,7),title:m.split("\n")[0],body:m.split("\n").slice(1).join("\n").trim()},inst=ls("xmm.map.inst");
+  setVer(c);
   if(!inst)lss("xmm.map.inst",c.sha);else if(inst!==c.sha)S.upd={c:c,apply:function(){applyUpdate(c)}};
   S.checked=true}).catch(function(){clearTimeout(tm);S.checked=true})}
 

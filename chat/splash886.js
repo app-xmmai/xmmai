@@ -69,10 +69,23 @@ function build(instant){
  if(instant){r.classList.add("c","upd");void r.offsetWidth;setTimeout(function(){r.classList.remove("nomo")},60)}
  return r}
 
+
+/* ---------- version label = latest commit on GitHub (cached, shared with the update check) ---------- */
+function verText(o){var m=String(o&&o.title||"").match(/^v?(\d+[a-z]?)\b/i);return (m?"Version "+m[1]:"Version")+(o&&o.short?" \u00b7 "+o.short:"")}
+function setVer(o){var e=S.root&&S.root.querySelector(".vr");if(e&&o)e.textContent=verText(o)}
+function verLoad(){
+ var c=null;try{c=JSON.parse(ls("xmm.latest")||"null")}catch(e){}
+ if(c)setVer(c);
+ if(c&&Date.now()-c.at<60000)return;
+ var ctl=w.AbortController?new AbortController():null,tm=setTimeout(function(){ctl&&ctl.abort()},6000);
+ fetch("https://api.github.com/repos/app-xmmai/xmmai/commits/main",{headers:{Accept:"application/vnd.github+json"},signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var m=String(j.commit&&j.commit.message||"").trim(),o={sha:j.sha,short:String(j.sha).slice(0,7),title:m.split("\n")[0],body:m.split("\n").slice(1).join("\n").trim(),url:j.html_url,date:j.commit&&j.commit.committer&&j.commit.committer.date,at:Date.now()};
+  try{LS.setItem("xmm.latest",JSON.stringify(o))}catch(e){}setVer(o)}).catch(function(){clearTimeout(tm)})}
+
 /* ---------- the loading timeline ---------- */
 var LD=["Loading\u2026","Getting things ready\u2026","Almost there\u2026"];
 function start(){
- var r=build(false);
+ var r=build(false);verLoad();
  setTimeout(function(){r.classList.add("c")},60);
  setTimeout(function(){r.classList.add("p1")},500);
  setTimeout(function(){r.classList.remove("p1");r.classList.add("p2")},2100);
