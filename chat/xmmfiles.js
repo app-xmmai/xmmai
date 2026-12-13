@@ -106,11 +106,12 @@ async function build(c,prog){
 
 /* ---------- cards ---------- */
 var IC={download:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>',view:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',play:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>'};
-B.file2=B.export=B.mp3=B.wav=B.voice=B.png=B.pdf=B.docx=B.pptx=B.xlsx=B.csv=B.word=B.powerpoint=B.excel=B.txt=B.md=B.html=B.json=B.svg=function(c){
+function one(c){
  if(!c.type&&!c.format){}var t=typeOf(c),m=T[t],name=clean(c.name||c.title,m[1]),kind=m[3];
  var btn=function(a,l){return'<button class="xw-btn xf-b" data-xf="'+a+'">'+IC[a]+'<span>'+l+'</span></button>'};
  return'<div class="xw xw-files xf-card" data-xw-t="file2" data-cfg="'+E(JSON.stringify(c))+'"><div class="xw-file xf-row"><div class="xw-fi">'+E(m[0])+'</div><div class="xw-fm"><b>'+E(name)+'</b><small class="xf-st">'+(kind==="audio"?"Voice file · tap Play to listen":kind==="image"?"Image · tap View to preview":"Ready")+'</small></div></div><div class="xf-bar">'+(kind==="audio"?btn("play","Play"):"")+btn("view","View")+btn("download","Download")+'</div></div>'};
 
+B.file2=B.export=B.mp3=B.wav=B.voice=B.png=B.pdf=B.docx=B.pptx=B.xlsx=B.csv=B.word=B.powerpoint=B.excel=B.txt=B.md=B.html=B.json=B.svg=function(c){if(c&&Array.isArray(c.files))return c.files.map(function(f){return one(f||{})}).join("");return one(c||{})};
 var CACHE=new WeakMap(),ACT=null;
 function getBuilt(card,c,st){var p=CACHE.get(card);if(p)return p;st.textContent="Building…";p=build(c,function(n){st.textContent="Making voice "+n+"%"}).then(function(r){st.textContent=r.name;return r}).catch(function(e){CACHE.delete(card);st.textContent="Failed: "+(e.message||"error");throw e});CACHE.set(card,p);return p}
 function modal(r,c){
@@ -137,5 +138,5 @@ document.addEventListener("click",function(e){
 /* tell the AI about the new formats */
 var oh=window.XMM_WIDGET_HINT;
 window.XMM_WIDGET_HINT=function(){var h=typeof oh==="function"?oh.apply(this,arguments):"";
- return h+" FILE CARDS (any format): when the user asks for a file, voice, audio, MP3, PNG, image file, PDF, Word, PowerPoint, Excel, CSV, TXT, HTML, JSON etc., reply with one short line then ```xmm-file2 {\"type\":\"mp3|wav|png|pdf|docx|pptx|xlsx|csv|txt|md|html|json|svg\",\"name\":\"file-name\",\"title\":\"...\",\"text\":\"full text for mp3/wav/txt/md/html/json\",\"blocks\":[{\"h\":\"heading\"},{\"p\":\"paragraph\"},{\"ul\":[\"item\"]},{\"table\":{\"headers\":[],\"rows\":[[]]}}],\"slides\":[{\"title\":\"\",\"bullets\":[]}],\"sheets\":[{\"name\":\"\",\"headers\":[],\"rows\":[[]]}],\"lang\":\"en\"} ``` . Use blocks for docx/pdf/png, slides for pptx, sheets for xlsx/csv, text for mp3/wav (the voice reads it). The card gets Download, View and Play buttons by itself; never say you cannot make files."};
+ return h+" FILE CARDS (any format): when the user asks for a file, voice, audio, MP3, PNG, image file, PDF, Word, PowerPoint, Excel, CSV, TXT, HTML, JSON etc., reply with one short line then ```xmm-file2 {\"type\":\"mp3|wav|png|pdf|docx|pptx|xlsx|csv|txt|md|html|json|svg\",\"name\":\"file-name\",\"title\":\"...\",\"text\":\"full text for mp3/wav/txt/md/html/json\",\"blocks\":[{\"h\":\"heading\"},{\"p\":\"paragraph\"},{\"ul\":[\"item\"]},{\"table\":{\"headers\":[],\"rows\":[[]]}}],\"slides\":[{\"title\":\"\",\"bullets\":[]}],\"sheets\":[{\"name\":\"\",\"headers\":[],\"rows\":[[]]}],\"lang\":\"en\"} ``` . Use blocks for docx/pdf/png, slides for pptx, sheets for xlsx/csv, text for mp3/wav (the voice reads it). For several things at once (for example a Word file, a PowerPoint and an MP3 together) either write several xmm-file2 blocks or one block shaped {\"files\":[{...},{...}]}; each gets its own card. The card gets Download, View and Play buttons by itself; never say you cannot make files."};
 })();

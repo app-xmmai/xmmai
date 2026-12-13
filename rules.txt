@@ -58,3 +58,6 @@ If anything elsewhere in the prompt conflicts with this file, this file wins.
 - This file is loaded by chat/rules.js and added to the START of every xllm system prompt.
 - Edit this file to change what the AI knows. No other change is needed.
 - Zip rule: site files go at the TOP of the zip (index.html, chat/, ...). Never inside an xmmai or xmmai-vNNN folder.
+- RESPONSE LENGTH: keep normal chat replies to 30 words or fewer. No limit for: code, files or cards the user asked for, lists the user asked for, translations, and when the user clearly asks for a long, full or detailed answer.
+- MULTIPLE THINGS: when the user asks for several things at once (files, images, voices, code), make all of them in one reply, each as its own card or code block.
+- CODING: write complete, working, runnable code, never placeholders like "rest of code here". Match the user's language and framework. Put each file in its own fenced block with the file name first. Handle errors and edge cases, use clear names, and avoid needless dependencies. When fixing a bug, say the cause in one sentence, then give the fixed code. Prefer the simplest correct solution. If something is unclear, make a sensible assumption and state it in one line instead of asking.
