@@ -139,13 +139,6 @@ nav .go:hover{color:#0b0f20;background:#dfe7ff}
 <nav>
   <a class="logo" href="/"><img src="/img/xmm-ring.png" alt="">XMM AI</a>
   <div class="l"><a class="hide" href="https://support.xmm-ai.com">Support</a><a href="https://dev.xmm-ai.com">Developers</a>
-    <div class="dd" id="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Products &#9662;</button>
-      <div class="menu">
-        <a href="https://xllm.xmm-ai.com"><img class="pv" src="/img/xllm-desktop.webp" alt="" loading="lazy"><span class="nm"><img src="/img/xmm-ring.png" alt="">xLLM</span><small>Fast AI chat and research</small></a>
-        <a href="https://simplelauncher.xmm-ai.com"><img class="pv" src="/img/sl-home.webp" alt="" loading="lazy"><span class="nm"><img src="/img/sl-icon.png" alt="">SimpleLauncher</span><small>Minecraft versions, mods, modpacks</small></a>
-        <a href="https://map.xmm-ai.com"><img class="pv" src="/img/maps-preview.svg" alt="" loading="lazy"><span class="nm"><img src="/img/maps-icon.png" alt="">XMM Maps</span><small>Search, routes, live directions</small></a>
-        <a href="/downloads/SpikeDash.html"><div class="sp">&#9889;</div><span class="nm">SpikeDash</span><small>Play in your browser</small></a>
-      </div></div>
     <a class="go" href="https://xllm.xmm-ai.com">Go to xLLM</a>
   </div>
 </nav>
@@ -201,7 +194,7 @@ nav .go:hover{color:#0b0f20;background:#dfe7ff}
     <div><h4>Apps</h4><a href="https://xllm.xmm-ai.com">xLLM</a><a href="https://map.xmm-ai.com">XMM Maps</a><a href="https://simplelauncher.xmm-ai.com">SimpleLauncher</a><a href="/downloads/SpikeDash.html">SpikeDash</a></div>
   </div>
 </footer>
-<p class="copy">2026 &copy; XMM AI</p>
+<p class="copy">2026 &copy; XMM AI &middot; Made by <a href="https://dev.xmm-ai.com" style="text-decoration:underline">Mohammad Yasin Bayat</a></p>
 <button class="cookie" type="button">Cookie Preferences</button>
 
 <script>
@@ -212,8 +205,6 @@ document.querySelectorAll('[data-tilt]').forEach(function(el){
     el.style.transform=(el.classList.contains('win')?'rotateX('+(18-y*8)+'deg) rotateY('+(-9+x*12)+'deg) rotateZ(1.5deg)':'rotateY('+(-12+x*10)+'deg) rotateX('+(5-y*8)+'deg)')});
   p.addEventListener('mouseleave',function(){el.style.transform=b});
 });
-var dd=document.getElementById('dd');dd.querySelector('button').addEventListener('click',function(e){e.stopPropagation();var o=dd.classList.toggle('open');this.setAttribute('aria-expanded',o)});
-document.addEventListener('click',function(e){if(!dd.contains(e.target))dd.classList.remove('open')});
 </script>
 </body>
 </html>
