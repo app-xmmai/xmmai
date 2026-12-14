@@ -357,3 +357,13 @@ a{color:var(--link)}
  .comp .ib{width:36px;height:36px;border-radius:12px}.comp .ib svg{width:20px;height:20px}
  .foot{max-width:760px}
 }
+
+/* ---- v1012: smaller chat input on PC ---- */
+@media (min-width:761px){
+ .comp,.foot{max-width:720px}
+ .comp{border-radius:20px;padding:8px 10px}.comp.slim{padding:4px 8px}
+ .comp textarea{font-size:15.5px;line-height:1.45;padding:6px 6px 4px}
+ .comp.slim textarea{padding:7px 6px 5px}
+ .comp .ib{width:36px;height:36px;border-radius:12px}.comp .ib svg{width:20px;height:20px}
+ .foot{font-size:13px}.mdl,.foot .mdl{font-size:14px;padding:4px 8px}
+}
