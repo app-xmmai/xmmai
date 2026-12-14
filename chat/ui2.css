@@ -194,9 +194,7 @@ a{color:var(--link)}
 #vo .pill button.off{color:var(--red)}
 }
 
-/* ---- v1006: big mobile UI, lower placeholder, mobile AI note ---- */
-.d-mob{display:none}
-@media (max-width:760px){
+/* ---- v1007: big UI on mobile AND PC, lower placeholder, mobile AI note ---- */
  body{font-size:20px}
  .d-desk{display:none}.d-mob{display:block}
  .hnote{text-align:center;color:var(--mut);font-size:17px;margin:12px 4px 2px}
@@ -217,4 +215,4 @@ a{color:var(--link)}
  .r{min-height:64px;font-size:21px}.r .v{font-size:18px}.set .sc,.set label{font-size:17px}.set .nt{font-size:16px}
  .btn,.card button{font-size:20px;min-height:56px}.card input,.card select{font-size:21px}
  .ph .ib{width:56px;height:56px}
-}
+ .comp,.foot{max-width:900px}
