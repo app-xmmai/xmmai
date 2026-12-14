@@ -6,14 +6,15 @@
    Loaded first in <head>. window.XMM_SCREEN = { update(c,apply), checked() } is used by v872.js. */
 (function(){"use strict";
 var d=document,w=window,H=d.documentElement,LS;try{LS=w.localStorage}catch(e){}
-var VERSION="1001",TOTAL=6500,MAXWAIT=2500;
+var VERSION="1002",TOTAL=6500,MAXWAIT=2500;
 w.XMM_VERSION=VERSION;
+var PWA=(function(){try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches}catch(e){return false}})();
 var S={root:null,up:null,done:false,checked:false,upd:null,t0:Date.now(),shownUpdate:false};
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ls(k){try{return LS.getItem(k)}catch(e){return null}}
 function lsd(k){try{LS.removeItem(k)}catch(e){}}
 
-var CSS='#x886{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#000;color:#fff;font-family:"Karla",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--W:min(84vmin,480px);opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:none}'+
+var CSS='#x886{position:fixed;inset:0;z-index:2147483600;overflow:hidden;background:#1a1a1a;color:#fff;font-family:"Karla",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--W:min(84vmin,480px);opacity:1;transition:opacity .5s ease;-webkit-user-select:none;user-select:none;touch-action:none}'+
 '#x886.out{opacity:0;pointer-events:none}'+
 '#x886 .ic{position:absolute;left:50%;top:50%;width:var(--W);height:var(--W);margin:calc(var(--W)/-2) 0 0 calc(var(--W)/-2);border-radius:0;object-fit:contain;opacity:0;'+
  '--x:calc(50vw - var(--W)/2 + 12vmin);--y:calc(50vh - var(--W)/2 + 12vmin);--r:-14deg;--s:1;'+
@@ -97,9 +98,9 @@ function finish(){
  /* wait (a little) for the update check so an update never slips by */
  if(!S.checked&&Date.now()-S.t0<TOTAL+MAXWAIT)return setTimeout(finish,100);
  clearInterval(S.tk);
- if(S.upd)return toUpdate();
+ if(S.upd&&PWA)return toUpdate();
  var j=null;try{j=JSON.parse(ls("xmm.just")||"null")}catch(e){}
- if(j){lsd("xmm.just");return toSuccess(j)}
+ if(j){lsd("xmm.just");if(PWA)return toSuccess(j)}
  leave()}
 
 function leave(){
@@ -136,6 +137,7 @@ function toSuccess(j){
 /* ---------- API used by v872.js ---------- */
 w.XMM_SCREEN={
  update:function(c,apply){
+  if(!PWA)return;
   S.upd={c:c,apply:apply};
   if(S.done||!S.root){S.done=false;S.instant=true;S.shownUpdate=false;var r=build(true);r.classList.remove("out");toUpdate()}},
  checked:function(){S.checked=true},

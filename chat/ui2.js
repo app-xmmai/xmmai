@@ -4,6 +4,7 @@
 const d=document,$=s=>d.querySelector(s),CFG=window.XMM_CONFIG||{};
 const SB="https://kapvamkfrpzxnchoecju.supabase.co",SBK="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
 const ls={get(k,v){try{const x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch{return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+window.XMM_API=window.XMM_API||{async groq(messages,o){const r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL,messages,max_tokens:(o&&o.maxTokens)||1800,temperature:.4})});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();return j.choices[0].message.content||""}};
 const PWA=matchMedia("(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)").matches||navigator.standalone===true;
 
 /* ---------- languages ---------- */
@@ -21,7 +22,7 @@ function setLang(l){lang=l;ls.set("xmm.lang2",l);const a=T[l].split("|");dict=Ob
 const t=k=>dict[k]||k;
 
 /* ---------- icons ---------- */
-const P={side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',right:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+const P={kb:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',cam:'<rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/>',sliders:'<circle cx="7" cy="8" r="2.5"/><path d="M12 8h8"/><circle cx="17" cy="16" r="2.5"/><path d="M4 16h8.5"/>',plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',puzzle:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13v8M13 17h8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>',data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',aa:'<path d="M3 18 8 6l5 12M4.8 14h6.4M15 18l3-8 3 8M16 16h4"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500h.01"/>',back:'<path d="m15 6-6 6 6 6"/>',lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',right:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
 new:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 3.5a2 2 0 0 1 2.8 2.8L13 14.6l-4 1 1-4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
 chat:'<path d="M12 3.5a8.5 8.5 0 1 1-4.2 15.9L3.5 20.5l1.1-4.3A8.5 8.5 0 0 1 12 3.5z"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.8"/>',
 lib:'<path d="M5 4v16M10 4v16M14 5l5 14"/>',explore:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3M9 15h6"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
@@ -65,7 +66,7 @@ const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth"
 function setUrl(replace){if(PWA)return;let u="/";if(cur&&cur.m.length){if(!cur.sid){cur.sid=code();save(cur)}u=cur.shared?"/share/chat/"+cur.sid:"/chat/"+encodeURIComponent(slug(title(cur)))+"-"+cur.sid}
  if(location.pathname!==u)history[replace?"replaceState":"pushState"](null,"",u)}
 async function route(){const p=location.pathname;let m;
- if((m=p.match(/^\/share\/chat\/([A-Za-z0-9]{10})\/?$/)))return openShared(m[1]);
+ if((m=p.match(/^\/share\/chat\/([A-Za-z0-9]{10})\/?$/))){if(!(window.XMMACC&&XMMACC.signedIn)){cur=null;return render()}return openShared(m[1])}
  if((m=p.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/))){const c=chats.find(x=>x.sid===m[1]);if(c){cur=c;return render()}toast(t("missing"))}
  cur=null;render()}
 addEventListener("popstate",route);
@@ -163,7 +164,7 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
  catch(e){if(!a.content&&!ac.signal.aborted)a.content=t("failed")}
  busy=null;if(!a.content&&!a.img)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(voiceMode&&cur===c){speak(a.content,()=>voiceMode&&dictate(true))}}
+ render();if(voiceMode&&cur===c){if(a.content&&window.speechSynthesis){vstate("speak");vcap(a.content.slice(0,320));speak(a.content,()=>{vcap("");vstate("listen");vlisten()})}else vlisten()}}
 
 /* ---------- voice ---------- */
 let rec=null;
@@ -174,6 +175,63 @@ function dictate(auto){const R=window.SpeechRecognition||window.webkitSpeechReco
  rec.onresult=e=>{draft=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");const ta=$("#ta");if(ta){ta.value=draft;grow(ta);drawSend()}};
  rec.onend=()=>{rec=null;drawDock();if(auto&&draft.trim())send(draft);else if(auto)voiceMode=false};rec.onerror=()=>{voiceMode=false};rec.start();drawDock()}
 
+/* ---------- voice mode (new screen) ---------- */
+let vo=null,vTick=0,vT0=0,vCC=false,vMute=false,vText="";
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function vstate(x){if(vo)vo.dataset.s=x}
+function vcap(x){vText=x;const e=vo&&vo.querySelector(".vcap");if(e)e.textContent=vCC?x:""}
+function openVoice(){if(vo)return;if(!SRC)return toast("Speech recognition is not supported in this browser");
+ voiceMode=true;vMute=false;vCC=false;vText="";
+ vo=d.createElement("div");vo.id="vo";vo.dataset.s="listen";
+ vo.innerHTML=`<div class="vt">0:00</div><div class="vtr"><button class="cc" data-a="vcc" aria-label="Captions">CC</button><button data-a="vset2" aria-label="${t("language")}">${ic("sliders")}</button></div><div class="dots">${[0,1,2,3,4,5,6].map(n=>`<i style="--n:${n}"></i>`).join("")}</div><div class="vcap" aria-live="polite"></div><div class="vbar"><button class="rb" data-a="vplus" aria-label="${t("attach")}">${ic("plus")}</button><div class="pill"><button data-a="vkb" aria-label="Keyboard">${ic("kb")}</button><button data-a="vcam" aria-label="Camera">${ic("cam")}</button><button data-a="vmic" aria-label="Microphone">${ic("mic")}</button></div><button class="rb vx" data-a="vclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
+ d.body.appendChild(vo);vT0=Date.now();
+ vTick=setInterval(()=>{const n=Math.floor((Date.now()-vT0)/1000),e=vo&&vo.querySelector(".vt");if(e)e.textContent=Math.floor(n/60)+":"+String(n%60).padStart(2,"0")},500);
+ vlisten()}
+function closeVoice(){voiceMode=false;clearInterval(vTick);if(rec){const r=rec;rec=null;try{r.abort()}catch{}}try{speechSynthesis.cancel()}catch{}
+ if(vo){const o=vo;vo=null;o.classList.add("out");setTimeout(()=>o.remove(),260)}}
+function vlisten(){if(!voiceMode||vMute||rec||busy)return;
+ const r=new SRC();rec=r;r.lang=VL[prefs.voiceLang||lang];r.interimResults=true;let text="";
+ r.onresult=e=>{text=[...e.results].map(x=>x[0].transcript).join("");vcap(text)};
+ r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Microphone is blocked");closeVoice()}};
+ r.onend=()=>{if(rec===r)rec=null;if(!voiceMode)return;if(text.trim()){vcap("");vstate("think");draft="";send(text.trim())}else setTimeout(vlisten,300)};
+ vstate("listen");try{r.start()}catch{rec=null;setTimeout(vlisten,600)}}
+
+/* ---------- settings (the old Settings sheet) ---------- */
+const FS=["Small","Standard","Large","Extra large"],FV=[.92,1,1.1,1.2];
+const fsI=()=>{const i=+ls.get("x847.fs",1);return i>=0&&i<4?i:1};
+const applyFont=()=>d.documentElement.style.setProperty("--fs",FV[fsI()]);applyFont();
+const row=(k,icon,label,val)=>`<button class="r" data-a="sset" data-v="${k}">${ic(icon)}<span class="l">${esc(label)}</span>${val!=null?`<span class="v">${esc(val)}</span>`:""}${ic("next")}</button>`;
+const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
+function settings(){
+ modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
+ <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
+ <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}</div>
+ <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
+ <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
+ <div class="sc">About</div><div class="gp">${row("upd","info","Check for updates",window.XMM_UPD?XMM_UPD.label():"Version "+(window.XMM_VERSION||""))}${row("tos","file","Service agreement")}</div>
+ <div class="gp sp">${row("help","help","Help & Feedback")}</div>${signed()?`<div class="gp sp">${row("out","out","Log out")}</div>`:""}</div>`)}
+function account(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Account settings</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
+ <label>${t("name")}<input id="sn" value="${esc(userName())}" maxlength="40"></label>
+ ${signed()?`<div class="gp">${row("pw","lock",XMMACC.hasPassword?"Change password":"Add a password")}${row("out","out","Log out")}</div><div class="gp sp">${row("del","trash","Delete account")}</div>`:""}</div>`);
+ $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();drawSide()}}
+function dataCtl(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Data controls</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
+ <div class="gp">${row("exp","dl","Export data")}${row("all","trash","Delete all chats")}</div></div>`)}
+function sset(v,el){
+ if(v==="lang"){const k=Object.keys(LANGS);setLang(k[(k.indexOf(lang)+1)%k.length]);render();settings()}
+ else if(v==="mlang"){const k=Object.keys(LANGS),c=prefs.voiceLang||lang;prefs.voiceLang=k[(k.indexOf(c)+1)%k.length];savePrefs();settings()}
+ else if(v==="font"){ls.set("x847.fs",(fsI()+1)%4);applyFont();settings()}
+ else if(v==="acct")account();
+ else if(v==="data")dataCtl();
+ else if(v==="pw")XMMACC.passwordModal(!XMMACC.hasPassword);
+ else if(v==="upd"){const sp=el.querySelector(".v");if(sp)sp.textContent="Checking…";if(window.XMM_UPD)XMM_UPD.check(true,sp);else if(sp)sp.textContent="Offline"}
+ else if(v==="tos")window.open("/terms/","_blank","noopener");
+ else if(v==="help")window.open("/support/","_blank","noopener");
+ else if(v==="out"){mclose();XMMACC.logout()}
+ else if(v==="del"){mclose();XMMACC.deleteAccount()}
+ else if(v==="exp"){const a=d.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(chats.map(lite),null,1)],{type:"application/json"}));a.download="xllm-chats.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ else if(v==="all"){modal(`<h2>Delete all chats?</h2><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">Delete all</button></div>`);
+  $("#yes").onclick=()=>{mclose();if(busy)busy.ac.abort();try{ls.set("xmm.deleted",[...ls.get("xmm.deleted",[]),...chats.map(c=>c.id)])}catch{}chats=[];cur=null;save();setUrl();render()}}}
+
 /* ---------- drawing ---------- */
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
@@ -182,10 +240,10 @@ function drawSide(){d.body.classList.toggle("mini",prefs.mini&&!phone());
  const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
  $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
- ${item("new","new",t("new"),cur?"":"on")}${item("create","plus",t("create"))}
+ ${item("new","new",t("new"),cur?"":"on")}
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
  <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
- <div class="grow"></div>${item("library","lib",t("library"))}${item("explore","explore",t("explore"))}${item("search","search",t("search"))}
+ <div class="grow"></div>${item("explore","explore",t("explore"))}${item("search","search",t("search"))}
  <button class="it" data-a="user"><i class="av">${esc(userName()[0].toUpperCase())}</i><span>${esc(userName())}</span>${ic("down")}</button>`}
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("new")}</button>
@@ -231,7 +289,7 @@ let anchor=null;
 function menu(el,html){anchor=el;const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
  let x=d.documentElement.dir==="rtl"?r.right-w:r.left,y=r.bottom+4;if(y+h>innerHeight-8)y=r.top-h-4;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
 const closePop=()=>{$("#pop").hidden=true};
-const modal=h=>{const m=$("#modal");m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
+const modal=h=>{const m=$("#modal"),was=!m.hidden;m.innerHTML=`<div class="card${was?" still":""}" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
 const mclose=()=>{$("#modal").hidden=true};
 let tt;function toast(x){const e=$("#toast");e.textContent=x;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
 const copy=x=>navigator.clipboard.writeText(x).then(()=>toast(t("copied"))).catch(()=>toast(x));
@@ -252,8 +310,7 @@ function groupMenu(key){const list=prefs[key+"s"];menu(anchor,list.map(n=>`<butt
 function search(){modal(`<h2>${t("search")}</h2><input id="q" placeholder="${t("search")}…"><div id="qr"></div>`);const q=$("#q"),draw=()=>{const v=q.value.toLowerCase();$("#qr").innerHTML=chats.filter(c=>c.m.length&&(title(c)+" "+c.m.map(m=>m.content).join(" ")).toLowerCase().includes(v)).slice(0,30).map(c=>item("open","chat",title(c),"",`data-v="${c.id}"`)).join("")||`<p>${t("empty")}</p>`};q.oninput=draw;draw();q.focus()}
 function library(){const imgs=[],fl=[];chats.forEach(c=>{c.m.forEach(m=>{if(m.role==="assistant"&&m.img)imgs.push(m.img)});files(c).forEach(f=>fl.push([c,f]))});
  modal(`<h2>${t("library")}</h2><div class="gal">${imgs.slice(0,30).map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>${fl.slice(0,60).map(([c,f])=>item("libfile","file",f.name+" · "+title(c),"",`data-v="${esc(f.name)}" data-c="${c.id}"`)).join("")}${imgs.length||fl.length?"":`<p>${t("empty")}</p>`}`)}
-function settings(){modal(`<h2>${t("settings")}</h2><label>${t("name")}<input id="sn" value="${esc(userName())}"></label><label>${t("language")}<select id="sl">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===lang?"selected":""}>${v}</option>`).join("")}</select></label><div class="btns"><button class="btn" data-a="mclose">${t("close")}</button></div>`);
- $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();render()};$("#sl").onchange=e=>{setLang(e.target.value);render();settings()}}
+
 
 /* ---------- actions ---------- */
 const opt=(a,v,label,on,sub="")=>`<button class="it two" data-a="${a}" data-v="${v}"><span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
@@ -265,7 +322,9 @@ const A={
  all(){showAll=!showAll;drawSide()},
  create(v,el){menu(el,[["eye","image","/image "],["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
  starter(v){A.new();draft=v;drawDock();const x=$("#ta");x.focus();x.setSelectionRange(v.length,v.length)},
- explore(v,el){menu(el,[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
+ explore(v,el){menu(el,item("mcp","plug","MCP server")+item("plugins","puzzle","Plugins")+"<hr>"+[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
+ mcp(){closePop();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")},
+ plugins(){closePop();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")},
  go(v){closePop();window.open(v,"_blank","noopener")},
  library,search,
  user(v,el){menu(el,item("settings","gear",t("settings"))+item("languages","globe",t("language"))+item("help","help",t("help"))+"<hr>"+item("apps","apps",t("apps"))+(window.XMMACC&&XMMACC.signedIn?"<hr>"+item("logout","out",t("logout")):""))},
@@ -288,7 +347,15 @@ const A={
  unatt(v){atts.splice(+v,1);drawDock()},
  send(){send(draft)},stop(){busy&&busy.ac.abort()},
  dictate(){voiceMode=false;dictate()},
- voice(){voiceMode=!voiceMode||!rec;if(voiceMode)dictate(true)},
+ voice(){openVoice()},
+ vclose(){closeVoice()},
+ vcc(v,el){vCC=!vCC;el.classList.toggle("on",vCC);vcap(vText)},
+ vmic(v,el){vMute=!vMute;el.classList.toggle("off",vMute);if(vMute){if(rec){const r=rec;rec=null;try{r.abort()}catch{}}vstate("mute")}else vlisten()},
+ vkb(){closeVoice();const x=$("#ta");if(x)x.focus()},
+ vplus(){$("#file").click()},
+ vcam(){const i=d.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>{addFiles(i.files);toast("Photo added. Now say what to do with it.")};i.click()},
+ vset2(v,el){A.vlang(v,el)},
+ sset,
  vlang(v,el){menu(el,Object.entries(LANGS).map(([k,n])=>opt("vset",k,n,k===(prefs.voiceLang||lang))).join(""))},
  vset(v){prefs.voiceLang=v;savePrefs();closePop()},
  copy(v){copy(cur.m[+v].content)},speak(v){speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
@@ -310,7 +377,7 @@ const grow=x=>{x.style.height="auto";x.style.height=Math.min(200,x.scrollHeight)
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{
  if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}
- if(e.key==="Escape"){closePop();mclose();d.body.classList.remove("open");return}
+ if(e.key==="Escape"){if(vo)closeVoice();closePop();mclose();d.body.classList.remove("open");return}
  if(!$("#pop").hidden&&menuChat&&$('#pop [data-a="pin"]')&&!e.ctrlKey&&!e.metaKey){const a={p:"pin",r:"rename",c:"clink",Backspace:"del"}[e.key];if(a){e.preventDefault();chatAct(a,menuChat)}}});
 async function addFiles(list){for(const f of [...list].slice(0,6)){
  if(f.type.startsWith("image/")){const url=await new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=d.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL("image/jpeg",.82))};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});if(url)atts.push({name:f.name,img:url})}
@@ -328,7 +395,7 @@ if(vv){const fit=()=>{if(!phone()){$("#app").style.height="";return}if(vv.scale>
 (async()=>{setLang(lang);
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
- await route();
- /* people opening a shared link do not need an account */
- if(!location.pathname.startsWith("/share/")){const s=d.createElement("script");s.src="/chat/account.js?v=1000";s.onload=()=>{if(!busy){drawSide()}};d.body.appendChild(s)}})();
+ /* everyone signs in first, shared links included; after login the page reloads on the same link */
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1002";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await route();drawSide()})();
 })();
