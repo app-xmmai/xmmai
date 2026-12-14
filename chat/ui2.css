@@ -480,3 +480,7 @@ a{color:var(--link)}
 .msg.u .b{background:var(--box);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 .foot,.hnote{color:var(--mut)}
 @media (min-width:761px){#side{background:linear-gradient(180deg,#222,#1b1b1b)}}
+
+/* ---- v1020: donate heart ---- */
+.fab.don{color:#ff7a93}
+.fab.don svg{fill:rgba(255,122,147,.14)}
