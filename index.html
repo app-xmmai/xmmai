@@ -131,6 +131,21 @@ nav .go:hover{color:#0b0f20;background:#dfe7ff}
  .copy{padding:20px 0 70px}
 }
 @media(max-width:380px){nav .l a:not(.go){display:none}.dd{display:block}.dd>button{font-size:13px}}
+
+.ck{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,14,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ck.on{display:flex}
+.ckb{width:min(460px,100%);max-height:90vh;overflow:auto;border-radius:22px;padding:24px;background:#0c1026;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.ckb h3{font-size:22px;font-weight:600}
+.ckb .sb{color:var(--mut);font-size:14px;margin:8px 0 16px;line-height:1.5}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.1)}
+.cr b{display:block;font-size:15px;font-weight:600}.cr span{display:block;font-size:13px;color:var(--mut);margin-top:2px;line-height:1.4}
+.cr input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;cursor:pointer;transition:background .2s}
+.cr input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.cr input:checked{background:#2f5bff}.cr input:checked::after{transform:translateX(18px)}
+.cr input:disabled{opacity:.55;cursor:not-allowed}
+.ca{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ca button{flex:1 1 130px;padding:12px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.ca button.p{background:#fff;color:#0b0f20;border-color:#fff}
 @media(max-width:860px){.card{flex-direction:column;align-items:flex-start;position:relative;top:0;min-height:0}.vis{width:100%;max-width:none;transform:none}.chip{display:none}nav .l>a.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero .win,.vis,.rail{transform:none!important}}
 </style>
@@ -195,7 +210,18 @@ nav .go:hover{color:#0b0f20;background:#dfe7ff}
   </div>
 </footer>
 <p class="copy">2026 &copy; XMM AI &middot; Made by <a href="https://dev.xmm-ai.com" style="text-decoration:underline">Mohammad Yasin Bayat</a></p>
-<button class="cookie" type="button">Cookie Preferences</button>
+<button class="cookie" type="button" id="ckbtn">Cookie Preferences</button>
+<div class="ck" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckt">
+  <div class="ckb">
+    <h3 id="ckt">Cookie Preferences</h3>
+    <p class="sb">Choose which cookies XMM AI may use. Essential cookies keep the site working and can't be turned off.</p>
+    <label class="cr"><div><b>Essential</b><span>Required for the site to load and stay secure.</span></div><input type="checkbox" checked disabled></label>
+    <label class="cr"><div><b>Performance</b><span>Helps us understand speed and errors so we can make XMM AI faster.</span></div><input type="checkbox" id="ckp"></label>
+    <label class="cr"><div><b>Functional</b><span>Remembers your settings and choices.</span></div><input type="checkbox" id="ckf"></label>
+    <div class="ca"><button type="button" id="ckr">Reject all</button><button type="button" id="cks">Save</button><button type="button" class="p" id="cka">Accept all</button></div>
+  </div>
+</div>
+
 
 <script>
 document.querySelectorAll('[data-tilt]').forEach(function(el){
@@ -205,6 +231,20 @@ document.querySelectorAll('[data-tilt]').forEach(function(el){
     el.style.transform=(el.classList.contains('win')?'rotateX('+(18-y*8)+'deg) rotateY('+(-9+x*12)+'deg) rotateZ(1.5deg)':'rotateY('+(-12+x*10)+'deg) rotateX('+(5-y*8)+'deg)')});
   p.addEventListener('mouseleave',function(){el.style.transform=b});
 });
+
+(function(){
+  var m=document.getElementById('ck'),P=document.getElementById('ckp'),F=document.getElementById('ckf'),K='xmm_cookie_prefs';
+  function load(){try{var v=JSON.parse(localStorage.getItem(K)||'null');if(v){P.checked=!!v.performance;F.checked=!!v.functional}}catch(e){}}
+  function save(p,f){P.checked=p;F.checked=f;try{localStorage.setItem(K,JSON.stringify({performance:p,functional:f}))}catch(e){}close()}
+  function open(){load();m.classList.add('on');document.getElementById('cks').focus()}
+  function close(){m.classList.remove('on');document.getElementById('ckbtn').focus()}
+  document.getElementById('ckbtn').addEventListener('click',open);
+  document.getElementById('cka').addEventListener('click',function(){save(true,true)});
+  document.getElementById('ckr').addEventListener('click',function(){save(false,false)});
+  document.getElementById('cks').addEventListener('click',function(){save(P.checked,F.checked)});
+  m.addEventListener('click',function(e){if(e.target===m)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on'))close()});
+})();
 </script>
 </body>
 </html>
