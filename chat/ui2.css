@@ -461,3 +461,13 @@ a{color:var(--link)}
  #pill .pb svg{width:21px;height:21px;stroke-width:1.7}
  #pill .pa .av{width:34px;height:34px;box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
 }
+
+/* ---- v1018: no pill, plain top buttons ---- */
+@media (min-width:761px){
+ #main>#pill{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:2px;top:4px;inset-inline-start:10px}
+ #pill .pb{width:42px;height:42px;border-radius:50%}
+ #pill .pb:hover{background:var(--hov)}
+ #pill .pb svg{width:23px;height:23px;stroke-width:1.6}
+ #pill .pa .av{width:32px;height:32px;box-shadow:none}
+ .sbc #top{padding-inline-start:150px}
+}
