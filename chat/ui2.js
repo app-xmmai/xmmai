@@ -273,7 +273,7 @@ function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===c
 function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+`<div class="hnote d-mob">xllm is an AI and can make mistakes.</div>`}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span><span class="d-mob">xllm is an AI and can make mistakes.</span>${modelBtn()}</div>`;const ta=$("#ta");if(ta)grow(ta);drawSend()}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.content?md(m.content):live?`<span class="wait">${t("thinking")}</span>`:""}</div>${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
@@ -298,7 +298,7 @@ function drawPanel(){const p=$("#panel");if(!panel||!cur){p.hidden=true;shownKey
 const curFile=()=>{const l=files(cur);return l.find(x=>x.name===panel.name)||l[0]};
 
 /* ---------- menus and dialogs ---------- */
-let anchor=null;
+let anchor=null,mTrig=null;
 function menu(el,html){anchor=el;const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
  let x=d.documentElement.dir==="rtl"?r.right-w:r.left,y=r.bottom+4;if(y+h>innerHeight-8)y=r.top-h-4;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
 const closePop=()=>{$("#pop").hidden=true};
@@ -385,7 +385,7 @@ const A={
 };
 d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
- if(!b.closest("#pop"))closePop();const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
+ if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
 const grow=x=>{x.style.height="auto";x.style.height=Math.min(200,x.scrollHeight)+"px"};
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{

@@ -302,3 +302,13 @@ a{color:var(--link)}
  .pfp{width:46px;height:46px}.fab{width:44px;height:44px}.fab svg{width:22px;height:22px}
  .mini #side{width:78px}.mini #side .it{width:48px;min-height:48px}
 }
+
+/* ---- v1010: thinking animation ---- */
+.wait{display:inline-flex;align-items:center;gap:10px;animation:none;color:var(--mut);font-size:19px}
+.wait .tdots{display:inline-flex;gap:5px}
+.wait .tdots b{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:tb 1.1s ease-in-out infinite}
+.wait .tdots b:nth-child(2){animation-delay:.15s}.wait .tdots b:nth-child(3){animation-delay:.3s}
+.wait .tshim{background:linear-gradient(90deg,#6f6f6f 0%,#f2f2f2 50%,#6f6f6f 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tsh 1.6s linear infinite}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+@keyframes tsh{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (min-width:761px){.wait{font-size:15px;gap:8px}.wait .tdots{gap:4px}.wait .tdots b{width:6px;height:6px}}
