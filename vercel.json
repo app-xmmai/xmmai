@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/chat/classic.html",
+      "destination": "/chat/index.html",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {

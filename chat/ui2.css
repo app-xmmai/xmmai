@@ -1,8 +1,8 @@
-/* XMM AI UI v1000: a second layer with its own cascade layer. The old UI lives in classic.html. */
+/* XMM AI UI v1000: a second layer with its own cascade layer. */
 @layer ui2 {
 :root{--bg:#1a1a1a;--side:#1f1f1f;--box:#2f2f2f;--pop:#2d2d2d;--hov:#333;--sel:#353535;--line:#333;--line2:#424242;--tx:#ececea;--mut:#8f8f8c;--acc:#d97757;--link:#5a9fe0;--red:#e5736c;
   --ui:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Vazirmatn,Tahoma,sans-serif;--serif:ui-serif,Georgia,"Times New Roman",Vazirmatn,Tahoma,serif;color-scheme:dark}
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.5 var(--ui);overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;outline:0}
@@ -50,8 +50,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .comp.slim .bar{display:contents}.comp.slim .bar .sp{display:none}
 .comp.slim #plus{order:0}.comp.slim textarea{order:1;flex:1;width:auto;padding:5px 6px}.comp.slim .bar>:not(#plus){order:2}
 .comp.slim .atts{order:-1;width:100%}
-.seg{display:flex;background:#3a3a3a;border-radius:9px;padding:0}
-.seg button{padding:4px 11px;border-radius:8px}.seg button.on{background:#606060}
 .mdl{display:flex;gap:8px;padding:5px 9px;border-radius:7px;white-space:nowrap}.mdl:hover{background:#3a3a3a}.mdl span{color:var(--mut)}
 .chev{width:18px}.chev svg{width:12px;height:12px}
 .send{background:var(--acc);color:#fff;border-radius:8px}.send:hover{background:#c96a4b}
@@ -100,11 +98,30 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .empty{margin:auto;color:var(--mut);padding:30px;text-align:center}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#eee;color:#111;border-radius:8px;padding:8px 14px;z-index:50;max-width:90vw}
 #scrim{display:none}
-@media (max-width:900px){#panel{position:fixed;inset:0;width:100%;z-index:20}}
+.mob{display:none}
+#top{height:calc(48px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+@media (max-width:900px){#panel{position:fixed;inset:0;width:100%;height:100%;z-index:28;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ .ph{min-height:52px}.ph .ib{width:42px;height:42px}#panel iframe{min-height:0;height:100%}}
 @media (max-width:760px){
- #side,.mini #side{position:fixed;inset-block:0;inset-inline-start:0;width:min(288px,85vw);z-index:25;display:none;padding:8px 10px}
+ #app{overflow:hidden}
+ #side,.mini #side{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,85vw);z-index:25;display:none;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}
  .open #side{display:flex}.open #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:24}
- .mini #side .it>span,.mini #side .it small,.mini #side .lbl,.mini #side #list,.mini .brand b,.mini .brand img{display:revert}.mini #side .it>span{display:block}
- #burger{display:inline-grid}.row>.more{opacity:1}.share b{display:none}.foot>span{font-size:11px}
+ #side .it{min-height:42px}#list{min-height:60px}#side{overflow-y:auto}
+ #burger,.mob{display:inline-grid}.desk{display:none}
+ #top{padding-inline:6px;gap:0}#top .ib,.share{width:42px;height:42px;flex:none}
+ .share{justify-content:center;padding:0}.share b{display:none}
+ #top .ttl{flex:0 1 auto;min-width:0;max-width:none;padding:0 4px}#top .sp{flex:1 0 4px}
+ .row>.more{opacity:1;top:8px}
+ .col{padding:12px 16px}
+ .home{justify-content:flex-end;padding:12px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+ .hi{flex-direction:column;margin:auto 0;font-size:28px}
+ .comp textarea,.card input,.card select{font-size:16px}
+ .comp{border-radius:18px;padding:8px}.comp.slim{padding:4px 6px}
+ .comp .ib{width:40px;height:40px}.chev{display:none}
+ .mdl{min-height:40px;align-items:center}
+ #dock{padding:0 8px calc(6px + env(safe-area-inset-bottom,0px))}#dock:empty{display:none}
+ .foot{margin-top:2px;font-size:11px}.foot>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.foot .mdl{flex:none;font-size:13px;min-height:32px}
+ .msg.u .b{max-width:90%}.acts .ib{width:36px;height:36px}.acts svg{width:16px;height:16px}
+ #pop .it{min-height:42px}
 }
 }

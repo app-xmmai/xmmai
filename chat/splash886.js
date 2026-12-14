@@ -6,7 +6,7 @@
    Loaded first in <head>. window.XMM_SCREEN = { update(c,apply), checked() } is used by v872.js. */
 (function(){"use strict";
 var d=document,w=window,H=d.documentElement,LS;try{LS=w.localStorage}catch(e){}
-var VERSION="887",TOTAL=6500,MAXWAIT=2500;
+var VERSION="1001",TOTAL=6500,MAXWAIT=2500;
 w.XMM_VERSION=VERSION;
 var S={root:null,up:null,done:false,checked:false,upd:null,t0:Date.now(),shownUpdate:false};
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -115,13 +115,13 @@ function toUpdate(){
  if(S.shownUpdate)return;S.shownUpdate=true;
  var r=S.root;r.classList.add("upd");
  setTimeout(function(){
-  show('<h2>New Update Available</h2><p>We\u2019ve made some exciting improvements on the xllm app! Update now to enjoy the latest features and performance upgrades!</p><button type="button" class="go">Update Now</button>',function(u){
+  show('<h2>New Update Available</h2><p>xllm has a new look that fits your phone. Tap Update Now to get it.</p><button type="button" class="go">Update Now</button>',function(u){
    u.querySelector(".go").onclick=function(){this.disabled=true;this.textContent="Updating\u2026";try{S.upd.apply()}catch(e){location.reload()}}})},S.instant?0:750)}
 
 function items(j){
  var t=String(j.body||"").trim(),a;
  if(t){a=t.split(/\n+/)}else{a=String(j.title||"").replace(/^v?\d+[a-z]?:\s*/i,"").split(/;\s+|,\s+(?![^()]*\))|\s\+\s/)}
- a=a.map(function(x){return x.replace(/^[\s\-\*\u2022]+/,"").trim()}).filter(Boolean).slice(0,8);
+ a=a.map(function(x){return x.replace(/^[\s\-\*\u2022]+/,"").trim()}).filter(function(x){return x&&!/^(co-authored-by|claude-session)\b|^authored by:|https?:\/\/claude\./i.test(x)}).slice(0,8);
  return a.length?a:["Improvements and fixes"]}
 
 function toSuccess(j){

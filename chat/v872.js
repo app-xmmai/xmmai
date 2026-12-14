@@ -52,7 +52,7 @@ function linkify(root){
    var a=d.createElement("a");a.href=m[0];a.textContent=m[0];a.target="_blank";a.rel="noopener noreferrer";f.appendChild(a);i=m.index+m[0].length}
   if(i){if(i<t.length)f.appendChild(d.createTextNode(t.slice(i)));n.parentNode.replaceChild(f,n)}})}
 function sweep(){pend=0;d.querySelectorAll("#log .a .body, #log .body").forEach(function(b){try{linkify(b)}catch(e){}})}
-function watch(){var L=d.getElementById("log");if(!L)return setTimeout(watch,400);
+function watch(){if(d.getElementById("app"))return;var L=d.getElementById("log");if(!L)return setTimeout(watch,400);
  new MutationObserver(function(){if(!pend)pend=setTimeout(sweep,250)}).observe(L,{childList:true,subtree:true,characterData:true});sweep()}
 /* open every answer link in a new tab */
 d.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#log .body a[href]");if(a&&!a.target){a.target="_blank";a.rel="noopener noreferrer"}},true);
