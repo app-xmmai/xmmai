@@ -412,3 +412,10 @@ a{color:var(--link)}
  .comp{padding:9px 14px}.comp.slim{padding:4px 8px 4px 10px}
  #plus svg{width:24px;height:24px}
 }
+
+/* ---- v1014: no hover bounce ---- */
+.dockrow button:hover,.dockrow .fab:hover{transform:none}
+.row>.more,.row:hover>.more,.row>.more:focus-visible{transform:translateY(-50%)}
+@media (min-width:761px){#side .it:hover{transform:none;box-shadow:0 2px 8px #0003}}
+.dockrow button:hover{box-shadow:0 4px 14px #0006}
+.comp #plus svg{stroke-width:1.7}
