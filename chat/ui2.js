@@ -18,7 +18,7 @@ es:"Nuevo chat|Crear|Recientes|Fijados|Ver más|Ver menos|Tu biblioteca|Explorar
 de:"Neuer Chat|Erstellen|Zuletzt|Angeheftet|Mehr anzeigen|Weniger anzeigen|Deine Bibliothek|Entdecken|Suche|Einstellungen|Sprache|Hilfe|Apps und Erweiterungen|Abmelden|Anheften|Lösen|Umbenennen|Link kopieren|In Abschnitt verschieben|Zu Projekt hinzufügen|Aus Zuletzt entfernen|Löschen|Teilen|Vorschau|Dateien|Seitenleiste|Wie kann ich dir heute helfen?|Nachricht schreiben…|XMM AI ist eine KI und kann Fehler machen. Bitte prüfe die Antworten.|Aufwand|Niedrig|Mittel|Hoch|Auto|Wählt das beste Modell|Neuestes, schnell und klug|Gründlich, je nach Aufwand|Guten Morgen|Guten Tag|Guten Abend|Kopieren|Vorlesen|Gute Antwort|Schlechte Antwort|Erneut|Abbrechen|Speichern|Name|Kopiert|Denkt nach…|Noch keine Dateien.|Noch nichts zur Vorschau|Neuer Abschnitt|Neues Projekt|Keine|Bild|Webseite|Dokument|Herunterladen|Chat teilen|Jeder mit diesem Link kann den Chat lesen und fortsetzen. Nachrichten werden synchronisiert.|Geteilter Chat|Dein Name in geteilten Chats|Neuer Name|Diesen Chat löschen?|Dateien oder Fotos hinzufügen|Sprachmodus|Diktieren|Noch nichts hier|Stopp|Senden|Schließen|Keine Antwort erhalten. Versuch es erneut.|Chat nicht gefunden.|Zum Installieren im Browsermenü: App installieren oder Zum Startbildschirm."};
 let lang=ls.get("xmm.lang2",null)||(navigator.language||"en").slice(0,2);if(!T[lang])lang="en";
 let dict={};
-function setLang(l){lang=l;ls.set("xmm.lang2",l);const a=T[l].split("|");dict=Object.fromEntries(KEYS.map((k,i)=>[k,a[i]]));d.documentElement.lang=l;d.documentElement.dir=l==="fa"||l==="ar"?"rtl":"ltr"}
+function setLang(l){lang=l;ls.set("xmm.lang2",l);const a=T[l].split("|");dict=Object.fromEntries(KEYS.map((k,i)=>[k,a[i]]));d.documentElement.lang=l;d.documentElement.dir="ltr"}
 const t=k=>dict[k]||k;
 
 /* ---------- icons ---------- */
@@ -26,7 +26,7 @@ const P={kb:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10
 new:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 3.5a2 2 0 0 1 2.8 2.8L13 14.6l-4 1 1-4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
 chat:'<path d="M12 3.5a8.5 8.5 0 1 1-4.2 15.9L3.5 20.5l1.1-4.3A8.5 8.5 0 0 1 12 3.5z"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.8"/>',
 lib:'<path d="M5 4v16M10 4v16M14 5l5 14"/>',explore:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3M9 15h6"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
-gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.500v3M2.5 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
+gear:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 17h.01"/>',
 apps:'<rect x="3" y="5" width="13" height="11" rx="2"/><rect x="15" y="10" width="6" height="10" rx="1.5"/><path d="M6 20h6"/>',out:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
 file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
@@ -164,7 +164,7 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
  catch(e){if(!a.content&&!ac.signal.aborted)a.content=t("failed")}
  busy=null;if(!a.content&&!a.img)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(voiceMode&&cur===c){if(a.content&&window.speechSynthesis){vstate("speak");vcap(a.content.slice(0,320));speak(a.content,()=>{vcap("");vstate("listen");vlisten()})}else vlisten()}}
+ render();if(voiceMode&&cur===c){if(a.content)vspeak(a.content);else vlisten()}}
 
 /* ---------- voice ---------- */
 let rec=null;
@@ -176,25 +176,38 @@ function dictate(auto){const R=window.SpeechRecognition||window.webkitSpeechReco
  rec.onend=()=>{rec=null;drawDock();if(auto&&draft.trim())send(draft);else if(auto)voiceMode=false};rec.onerror=()=>{voiceMode=false};rec.start();drawDock()}
 
 /* ---------- voice mode (new screen) ---------- */
-let vo=null,vTick=0,vT0=0,vCC=false,vMute=false,vText="";
+let vo=null,vTick=0,vT0=0,vCC=false,vMute=false,vText="",vrec=null;
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 function vstate(x){if(vo)vo.dataset.s=x}
 function vcap(x){vText=x;const e=vo&&vo.querySelector(".vcap");if(e)e.textContent=vCC?x:""}
-function openVoice(){if(vo)return;if(!SRC)return toast("Speech recognition is not supported in this browser");
+function openVoice(){if(vo)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
+ try{V.unlock()}catch{}
  voiceMode=true;vMute=false;vCC=false;vText="";
  vo=d.createElement("div");vo.id="vo";vo.dataset.s="listen";
  vo.innerHTML=`<div class="vt">0:00</div><div class="vtr"><button class="cc" data-a="vcc" aria-label="Captions">CC</button><button data-a="vset2" aria-label="${t("language")}">${ic("sliders")}</button></div><div class="dots">${[0,1,2,3,4,5,6].map(n=>`<i style="--n:${n}"></i>`).join("")}</div><div class="vcap" aria-live="polite"></div><div class="vbar"><button class="rb" data-a="vplus" aria-label="${t("attach")}">${ic("plus")}</button><div class="pill"><button data-a="vkb" aria-label="Keyboard">${ic("kb")}</button><button data-a="vcam" aria-label="Camera">${ic("cam")}</button><button data-a="vmic" aria-label="Microphone">${ic("mic")}</button></div><button class="rb vx" data-a="vclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
  d.body.appendChild(vo);vT0=Date.now();
  vTick=setInterval(()=>{const n=Math.floor((Date.now()-vT0)/1000),e=vo&&vo.querySelector(".vt");if(e)e.textContent=Math.floor(n/60)+":"+String(n%60).padStart(2,"0")},500);
  vlisten()}
-function closeVoice(){voiceMode=false;clearInterval(vTick);if(rec){const r=rec;rec=null;try{r.abort()}catch{}}try{speechSynthesis.cancel()}catch{}
+function vstop(){if(vrec){const r=vrec;vrec=null;try{r.cancel()}catch{}}}
+function closeVoice(){voiceMode=false;clearInterval(vTick);vstop();try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
  if(vo){const o=vo;vo=null;o.classList.add("out");setTimeout(()=>o.remove(),260)}}
-function vlisten(){if(!voiceMode||vMute||rec||busy)return;
- const r=new SRC();rec=r;r.lang=VL[prefs.voiceLang||lang];r.interimResults=true;let text="";
- r.onresult=e=>{text=[...e.results].map(x=>x[0].transcript).join("");vcap(text)};
- r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Microphone is blocked");closeVoice()}};
- r.onend=()=>{if(rec===r)rec=null;if(!voiceMode)return;if(text.trim()){vcap("");vstate("think");draft="";send(text.trim())}else setTimeout(vlisten,300)};
- vstate("listen");try{r.start()}catch{rec=null;setTimeout(vlisten,600)}}
+/* hears you: records with WebAudio (works on old iPhones), stops when you pause, Whisper turns it into text */
+function vlisten(){if(!voiceMode||vMute||vrec||busy)return;
+ let l;try{l=XMM_VOICE.listen()}catch{toast("Microphone is not available");return closeVoice()}
+ vrec=l;vstate("listen");let spoke=0,quiet=0;const t0=Date.now();
+ const fin=()=>{if(vrec!==l)return;vrec=null;
+  if(spoke<3){l.cancel();setTimeout(vlisten,200);return}
+  vstate("think");
+  l.stop().then(x=>{x=String(x||"").trim();if(!voiceMode)return;if(x){vcap(x);draft="";send(x)}else vlisten()}).catch(()=>{if(voiceMode)setTimeout(vlisten,700)})};
+ const iv=setInterval(()=>{if(vrec!==l){clearInterval(iv);return}
+  const lv=window.XMM_VLEVEL||0;if(lv>.2){spoke++;quiet=0}else if(spoke>2)quiet++;
+  const el=Date.now()-t0;if((spoke>2&&quiet>=8)||el>55000||(!spoke&&el>20000)){clearInterval(iv);fin()}},150);
+ l.ready.catch(()=>{if(vrec===l){clearInterval(iv);vrec=null;toast("Microphone is blocked. Allow it in Settings, Safari, Microphone.");closeVoice()}})}
+/* talks back with the Worker voice (works on iPhone), then listens again */
+function vspeak(x){const V=window.XMM_VOICE;if(!V){vlisten();return}
+ vstate("speak");vcap(x.slice(0,320));V.speak(x);let n=0;
+ const iv=setInterval(()=>{n++;if(!voiceMode){clearInterval(iv);return}
+  if(!window.XMM_SPEAKING&&n>3){clearInterval(iv);vcap("");vstate("listen");setTimeout(vlisten,400)}},250)}
 
 /* ---------- settings (the old Settings sheet) ---------- */
 const FS=["Small","Standard","Large","Extra large"],FV=[.92,1,1.1,1.2];
@@ -253,10 +266,10 @@ const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class=
 function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home?2:1}" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
  <span class="sp"></span>${home?modelBtn():""}
- <button class="ib ${rec?"rec":""}" data-a="dictate" title="${t("dictate")}" aria-label="${t("dictate")}">${ic("mic")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
+ <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("mic")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
  <span id="go"></span></div></div>`}
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
- g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("enter")}</button>`:`<button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("wave")}</button>`}
+ g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("enter")}</button>`:""}
 function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)}else dk.innerHTML=composer(false)+`<div class="foot"><span>${t("disc")}</span>${modelBtn()}</div>`;const ta=$("#ta");if(ta)grow(ta);drawSend()}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
@@ -350,7 +363,7 @@ const A={
  voice(){openVoice()},
  vclose(){closeVoice()},
  vcc(v,el){vCC=!vCC;el.classList.toggle("on",vCC);vcap(vText)},
- vmic(v,el){vMute=!vMute;el.classList.toggle("off",vMute);if(vMute){if(rec){const r=rec;rec=null;try{r.abort()}catch{}}vstate("mute")}else vlisten()},
+ vmic(v,el){vMute=!vMute;el.classList.toggle("off",vMute);if(vMute){vstop();vstate("mute")}else vlisten()},
  vkb(){closeVoice();const x=$("#ta");if(x)x.focus()},
  vplus(){$("#file").click()},
  vcam(){const i=d.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>{addFiles(i.files);toast("Photo added. Now say what to do with it.")};i.click()},
@@ -358,7 +371,7 @@ const A={
  sset,
  vlang(v,el){menu(el,Object.entries(LANGS).map(([k,n])=>opt("vset",k,n,k===(prefs.voiceLang||lang))).join(""))},
  vset(v){prefs.voiceLang=v;savePrefs();closePop()},
- copy(v){copy(cur.m[+v].content)},speak(v){speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
+ copy(v){copy(cur.m[+v].content)},speak(v){if(window.XMM_VOICE){if(window.XMM_SPEAKING)XMM_VOICE.stop();else{XMM_VOICE.unlock();XMM_VOICE.speak(cur.m[+v].content)}}else speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
