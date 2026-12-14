@@ -312,3 +312,34 @@ a{color:var(--link)}
 @keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
 @keyframes tsh{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (min-width:761px){.wait{font-size:15px;gap:8px}.wait .tdots{gap:4px}.wait .tdots b{width:6px;height:6px}}
+
+/* ---- v1011: big AI replies on mobile, PC smaller again ---- */
+@media (max-width:760px){
+ .md{font-size:calc(22px*var(--fs,1));line-height:1.6}
+ .md code{font-size:18px}
+ .md>*{margin-bottom:16px}
+}
+@media (min-width:761px){
+ body{font-size:16px}
+ .md{font-size:calc(17px*var(--fs,1));line-height:1.65}.md code{font-size:14px}
+ .msg.u .b{font-size:calc(17px*var(--fs,1))}
+ .comp textarea{font-size:17px}
+ .comp .ib{width:42px;height:42px}.comp .ib svg{width:23px;height:23px}
+ #top{min-height:50px}#top .ib{width:42px;height:42px}#top .ib svg,.share svg{width:23px;height:23px}
+ .share{height:42px;padding:0 14px;font-size:15px;border-radius:21px}
+ #top .ttl{font-size:16px}
+ .mdl,.foot .mdl{font-size:15px}.foot{font-size:14px}
+ .hi{font-size:32px}.hi img{width:80px;height:80px;border-radius:20px}
+ .acts .ib{width:36px;height:36px}.acts svg{width:18px;height:18px}
+ #pop .it{min-height:44px;font-size:15px}#pop .it svg{width:22px;height:22px}
+ .r{min-height:48px;font-size:16px}.r .v{font-size:14px}
+ .btn,.card button{font-size:15px;min-height:42px}.card input,.card select{font-size:16px}
+ #side{width:272px}
+ .brand{height:44px}.brand b{font-size:19px}.brand .ib{width:36px;height:36px}
+ #side .it{min-height:42px;font-size:15px;padding:6px 12px;border-radius:15px}#side .it svg{width:19px;height:19px}
+ #side .lbl{font-size:12px}
+ .row>.more{width:28px;height:28px}.row:hover>.it{padding-inline-end:42px}
+ .pfp{width:42px;height:42px}.fab{width:40px;height:40px}.fab svg{width:20px;height:20px}
+ .mini #side{width:72px}.mini #side .it{width:44px;min-height:44px}
+ .wait{font-size:14px}
+}
