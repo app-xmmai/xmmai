@@ -9,7 +9,7 @@ button,input,textarea,select{font:inherit;color:inherit;background:none;border:0
 button{cursor:pointer;text-align:start}
 button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
 a{color:var(--link)}
-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:where(#app,#pop,#modal,#vo,#toast) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{display:flex;height:100dvh}
 #side{width:288px;flex:none;background:var(--side);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;padding:8px 10px;min-height:0}
 .brand{display:flex;align-items:center;gap:10px;height:36px;padding:0 6px;margin-bottom:8px}
