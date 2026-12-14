@@ -275,3 +275,30 @@ a{color:var(--link)}
  .mini #side .it{width:52px;min-height:52px;padding:0;margin:0 auto 8px;justify-content:center}
  .mini .brand{justify-content:center;padding:0}.mini .dockrow{flex-direction:column;padding:12px 0 2px}
 }
+
+/* ---- v1009: fix Share overlap, tighter model switcher hit box, arrow opener, PC a bit smaller ---- */
+.fab[data-a=explore] svg{transform:rotate(180deg)}
+.mdl,.foot .mdl{min-height:0;height:auto;padding:5px 10px;border-radius:10px;line-height:1.25;align-items:center}
+@media (max-width:760px){.mdl,.foot .mdl{padding:8px 12px;border-radius:12px}}
+@media (min-width:761px){
+ body{font-size:17px}
+ .comp textarea{font-size:19px}
+ .comp .ib{width:46px;height:46px}.comp .ib svg{width:25px;height:25px}
+ #top{min-height:54px}#top .ib{width:46px;height:46px}#top .ib svg,.share svg{width:25px;height:25px}
+ .share{width:auto;height:46px;padding:0 16px;gap:8px;border-radius:23px;font-size:16px;flex:none}
+ #top .ttl{font-size:17px}
+ .mdl{font-size:16px}.foot{font-size:15px}.foot .mdl{font-size:16px}
+ .hi{font-size:34px}.hi img{width:88px;height:88px;border-radius:22px}
+ .msg.u .b{font-size:calc(18px*var(--fs,1))}
+ .acts .ib{width:40px;height:40px}.acts svg{width:20px;height:20px}
+ #pop .it{min-height:48px;font-size:16px}#pop .it svg{width:24px;height:24px}
+ .r{min-height:52px;font-size:17px}.r .v{font-size:15px}
+ .btn,.card button{font-size:16px;min-height:46px}.card input,.card select{font-size:17px}
+ #side{width:290px}
+ .brand{height:48px}.brand b{font-size:20px}.brand .ib{width:38px;height:38px}
+ #side .it{min-height:46px;font-size:16px;padding:6px 14px;border-radius:16px}#side .it svg{width:20px;height:20px}
+ #side .lbl{font-size:13px}
+ .row>.more{width:30px;height:30px}.row:hover>.it{padding-inline-end:46px}
+ .pfp{width:46px;height:46px}.fab{width:44px;height:44px}.fab svg{width:22px;height:22px}
+ .mini #side{width:78px}.mini #side .it{width:48px;min-height:48px}
+}
