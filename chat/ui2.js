@@ -404,7 +404,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e});
 
 /* phones: follow the visible height so the keyboard never covers the input */
 const vv=window.visualViewport;
-if(vv){const fit=()=>{if(!phone()){$("#app").style.height="";return}if(vv.scale>1.01)return;$("#app").style.height=vv.height+"px";scrollTo(0,0)};vv.addEventListener("resize",fit);addEventListener("orientationchange",fit);fit()}
+if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.style.cssText=a.style.cssText.replace(/(position|top|left|right|height)\s*:[^;]*;?/g,"");d.documentElement.classList.remove("kbd");return}if(vv.scale>1.01)return;const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop)>80||(screen.height&&innerHeight-vv.height>80);d.documentElement.classList.toggle("kbd",kb);a.style.position="fixed";a.style.left="0";a.style.right="0";a.style.top=vv.offsetTop+"px";a.style.height=vv.height+"px";if(scrollY)scrollTo(0,0)};const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};vv.addEventListener("resize",go);vv.addEventListener("scroll",go);addEventListener("orientationchange",go);addEventListener("scroll",go,{passive:true});d.addEventListener("focusin",()=>{go();setTimeout(go,120);setTimeout(go,350);setTimeout(()=>{const t=$("#ta");if(t&&d.activeElement===t)t.scrollIntoView({block:"nearest"})},400)});d.addEventListener("focusout",()=>{setTimeout(go,120);setTimeout(go,400)});fit()}
 
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
