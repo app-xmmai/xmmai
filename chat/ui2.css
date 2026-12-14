@@ -343,3 +343,17 @@ a{color:var(--link)}
  .mini #side{width:72px}.mini #side .it{width:44px;min-height:44px}
  .wait{font-size:14px}
 }
+
+/* ---- v1012: smaller chat input ---- */
+@media (max-width:760px){
+ .comp{border-radius:24px;padding:10px}.comp.slim{padding:6px 8px}
+ .comp textarea{font-size:20px;padding:10px 6px 4px}.comp.slim textarea{padding:10px 8px 6px}
+ .comp .ib{width:48px;height:48px;border-radius:14px}.comp .ib svg{width:26px;height:26px}
+ .hnote,.foot{font-size:15px}
+}
+@media (min-width:761px){
+ .comp{border-radius:20px;padding:8px 10px;max-width:760px}.comp.slim{padding:5px 8px}
+ .comp textarea{font-size:16px;padding:10px 6px 4px}.comp.slim textarea{padding:8px 6px}
+ .comp .ib{width:36px;height:36px;border-radius:12px}.comp .ib svg{width:20px;height:20px}
+ .foot{max-width:760px}
+}
