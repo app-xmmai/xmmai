@@ -70,19 +70,47 @@ footer a{display:block;font-size:13px;color:var(--mut);margin-bottom:9px}footer 
 .soc{display:flex;gap:12px}.soc a{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:12px;color:#fff;margin:0}
 .copy{text-align:center;color:var(--mut);font-size:13px;padding:40px 0 70px}
 .cookie{position:fixed;left:0;bottom:0;z-index:60;background:#000;color:#fff;font-size:11px;padding:6px 8px;border-radius:0 8px 0 0;border:0;font-family:inherit;cursor:pointer}
-@media(max-width:860px){.card{flex-direction:column;align-items:flex-start;position:relative;top:0;min-height:0}.vis{width:100%;max-width:none;transform:none}.chip{display:none}nav .l a:nth-child(2){display:none}.hero .win{margin-top:40px;transform:rotateX(14deg) rotateY(-5deg)}}
+
+nav .l{align-items:center}
+nav .go{background:#fff;color:#0b0f20;padding:8px 16px;border-radius:99px;font-weight:600;opacity:1}
+nav .go:hover{color:#0b0f20;background:#dfe7ff}
+.dd{position:relative}
+.dd>button{font:inherit;font-weight:500;color:inherit;background:none;border:0;cursor:pointer;opacity:.92;padding:0}
+.dd>button:hover{opacity:1;color:#9db8ff}
+.menu{display:none;position:absolute;top:34px;right:-40px;width:min(560px,92vw);padding:14px;border-radius:18px;background:rgba(12,16,38,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.6);grid-template-columns:repeat(2,1fr);gap:12px}
+.dd.open .menu,.dd:hover .menu{display:grid}
+.menu a{display:block;border-radius:12px;padding:8px;background:rgba(255,255,255,.05);opacity:1}
+.menu a:hover{background:rgba(255,255,255,.12);color:#fff}
+.menu img.pv{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block}
+.menu .nm{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
+.menu .nm img{width:22px;height:22px;border-radius:6px}
+.menu small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+.sp{aspect-ratio:16/10;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#1b2a6b,#2f5bff);font-size:34px}
+.links{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:34px auto 0;max-width:760px}
+.links a{padding:12px 22px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:600;font-size:15px}
+.links a:hover{background:#fff;color:#0b0f20}
+@media(max-width:860px){.card{flex-direction:column;align-items:flex-start;position:relative;top:0;min-height:0}.vis{width:100%;max-width:none;transform:none}.chip{display:none}nav .l>a.hide{display:none}.menu{right:-60px}.hero .win{margin-top:40px;transform:rotateX(14deg) rotateY(-5deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero .win,.vis,.rail{transform:none!important}}
 </style>
 </head>
 <body>
 <nav>
   <a class="logo" href="/"><img src="/img/xmm-ring.png" alt="">XMM AI</a>
-  <div class="l"><a href="#download">Download</a><a href="https://github.com/app-xmmai/xmmai">Blog</a><a href="https://support.xmm-ai.com">Support</a><a href="#developers">Developers</a></div>
+  <div class="l"><a href="/downloads/XMM-AI-Setup.exe">Download</a><a class="hide" href="https://github.com/app-xmmai/xmmai">Blog</a><a class="hide" href="https://support.xmm-ai.com">Support</a><a href="#developers">Developers</a>
+    <div class="dd" id="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Products &#9662;</button>
+      <div class="menu">
+        <a href="https://xllm.xmm-ai.com"><img class="pv" src="/img/xllm-desktop.webp" alt="" loading="lazy"><span class="nm"><img src="/img/xmm-ring.png" alt="">xLLM</span><small>Fast AI chat and research</small></a>
+        <a href="https://simplelauncher.xmm-ai.com"><img class="pv" src="/img/sl-home.webp" alt="" loading="lazy"><span class="nm"><img src="/img/sl-icon.png" alt="">SimpleLauncher</span><small>Minecraft versions, mods, modpacks</small></a>
+        <a href="https://map.xmm-ai.com"><img class="pv" src="/img/maps-preview.svg" alt="" loading="lazy"><span class="nm"><img src="/img/maps-icon.png" alt="">XMM Maps</span><small>Search, routes, live directions</small></a>
+        <a href="/downloads/SpikeDash.html"><div class="sp">&#9889;</div><span class="nm">SpikeDash</span><small>Play in your browser</small></a>
+      </div></div>
+    <a class="go" href="https://xllm.xmm-ai.com">Go to xLLM</a>
+  </div>
 </nav>
 
 <header class="hero">
   <h1 class="sr">XMM AI — xLLM, XMM Maps and SimpleLauncher</h1>
-  <div class="win" data-tilt><img class="shot" src="/img/sl-home.webp" alt="SimpleLauncher home screen" fetchpriority="high"></div>
+  <div class="win" data-tilt><img class="shot" src="/img/xllm-desktop.webp" alt="xLLM chat on desktop" fetchpriority="high"></div>
 </header>
 
 <main class="stack">
@@ -114,6 +142,7 @@ footer a{display:block;font-size:13px;color:var(--mut);margin-bottom:9px}footer 
 <section class="center" id="download">
   <h2>Endless Apps For Endless Communities</h2>
   <p>Build the ultimate toolkit for your day with apps that grow with you and take control of what comes next.</p>
+  <div class="links"><a href="https://xllm.xmm-ai.com">xLLM</a><a href="https://map.xmm-ai.com">XMM Maps</a><a href="https://simplelauncher.xmm-ai.com">SimpleLauncher</a><a href="/downloads/SpikeDash.html">SpikeDash</a></div>
   <div class="rail"><img src="/img/sl-library.webp" alt="" loading="lazy"><img src="/img/sl-mods.webp" alt="" loading="lazy"><img src="/img/sl-skins.webp" alt="" loading="lazy"></div>
 </section>
 
@@ -139,7 +168,7 @@ footer a{display:block;font-size:13px;color:var(--mut);margin-bottom:9px}footer 
     <div><h4>App</h4><a href="/downloads/XMM-AI-Setup.exe">Download</a></div>
     <div><h4>Resources</h4><a href="#">Blog</a><a href="https://support.xmm-ai.com">Support</a><a href="#">Changelog</a><a href="https://github.com/app-xmmai/xmmai">Developer Docs</a></div>
     <div><h4>Policies</h4><a href="/child-safety/">Community Guidelines</a><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a></div>
-    <div><h4>Apps</h4><a href="https://xllm.xmm-ai.com">xLLM</a><a href="https://map.xmm-ai.com">XMM Maps</a><a href="https://simplelauncher.xmm-ai.com">SimpleLauncher</a></div>
+    <div><h4>Apps</h4><a href="https://xllm.xmm-ai.com">xLLM</a><a href="https://map.xmm-ai.com">XMM Maps</a><a href="https://simplelauncher.xmm-ai.com">SimpleLauncher</a><a href="/downloads/SpikeDash.html">SpikeDash</a></div>
   </div>
   <div class="soc"><a href="https://github.com/app-xmmai/xmmai" aria-label="GitHub">G</a></div>
 </footer>
@@ -154,6 +183,8 @@ document.querySelectorAll('[data-tilt]').forEach(function(el){
     el.style.transform=(el.classList.contains('win')?'rotateX('+(18-y*8)+'deg) rotateY('+(-9+x*12)+'deg) rotateZ(1.5deg)':'rotateY('+(-12+x*10)+'deg) rotateX('+(5-y*8)+'deg)')});
   p.addEventListener('mouseleave',function(){el.style.transform=b});
 });
+var dd=document.getElementById('dd');dd.querySelector('button').addEventListener('click',function(e){e.stopPropagation();var o=dd.classList.toggle('open');this.setAttribute('aria-expanded',o)});
+document.addEventListener('click',function(e){if(!dd.contains(e.target))dd.classList.remove('open')});
 </script>
 </body>
 </html>
