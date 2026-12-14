@@ -496,3 +496,5 @@ a{color:var(--link)}
  html body #msgs .m-bot:last-child:has(.m-acts)::after{font-size:clamp(11px,3.3vw,14px)!important;text-align:center;white-space:normal}
 }
 @media(max-width:760px){html body .hnote,html body .foot .d-mob,html body #msgs .m-bot:last-child:has(.m-acts)::after{display:none!important;content:none!important}}
+/* keyboard open on phones: input sits right on top of the keyboard, no extra bottom gap */
+@media(max-width:760px){html.kbd #dock{padding-bottom:6px!important}html.kbd .home{padding-bottom:10px!important}}
