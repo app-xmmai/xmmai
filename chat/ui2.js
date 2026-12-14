@@ -265,7 +265,7 @@ function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggl
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="ib desk" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button><button class="ib desk" data-a="docs" title="${t("panel")}" aria-label="${t("panel")}">${ic("right")}</button>`:""}`}
 const modelBtn=()=>`<button class="mdl" data-a="models">Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home?2:1}" placeholder="${home&&phone()?(lang==="en"?"Hi there":t("ask")):t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
+function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home&&!phone()?2:1}" placeholder="${home&&phone()?(lang==="en"?"Hi there":t("ask")):t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
  <span class="sp"></span>${modelBtn()}
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
@@ -388,7 +388,7 @@ const A={
 d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
  if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
-const grow=x=>{x.style.height="auto";const cs=getComputedStyle(x),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||16)*1.45,pv=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),mx=lh*8+pv;x.style.height=Math.min(mx,x.scrollHeight)+"px";x.style.overflowY=x.scrollHeight>mx+1?"auto":"hidden"};
+const grow=x=>{x.style.height="auto";const cs=getComputedStyle(x),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||16)*1.45,pv=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),mx=Math.min(lh*8+pv,parseFloat(cs.maxHeight)||1e9);x.style.height=Math.min(mx,x.scrollHeight)+"px";x.style.overflowY=x.scrollHeight>mx+1?"auto":"hidden"};
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{
  if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}
