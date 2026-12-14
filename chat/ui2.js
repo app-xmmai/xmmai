@@ -388,7 +388,7 @@ const A={
 d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
  if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
-const grow=x=>{x.style.height="auto";x.style.height=Math.min(200,x.scrollHeight)+"px"};
+const grow=x=>{x.style.height="auto";const cs=getComputedStyle(x),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||16)*1.45,pv=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),mx=lh*8+pv;x.style.height=Math.min(mx,x.scrollHeight)+"px";x.style.overflowY=x.scrollHeight>mx+1?"auto":"hidden"};
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{
  if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}

@@ -438,3 +438,16 @@ a{color:var(--link)}
  .sbc #pill .pn,.sbc #pill .pa{transform:none}
  .sbc #pill .pn{transition-delay:.06s}.sbc #pill .pa{transition-delay:.1s}
 }
+
+/* ---- v1016: input grows to 8 lines; in-chat input a little bigger ---- */
+.comp textarea{max-height:none;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+@media (min-width:761px){
+ .comp.slim{padding:6px 10px 6px 12px}
+ .comp.slim textarea{font-size:16.5px;padding:10px 8px 8px}
+ .comp.slim .ib{width:40px;height:40px}.comp.slim .ib svg{width:22px;height:22px}.comp.slim #plus svg{width:26px;height:26px}
+}
+@media (max-width:760px){
+ .comp.slim{padding:6px 8px 6px 10px}
+ .comp.slim textarea{font-size:17.5px;padding:12px 8px 8px}
+ .comp.slim .ib{width:44px;height:44px}.comp.slim .ib svg{width:24px;height:24px}.comp.slim #plus svg{width:28px;height:28px}
+}
