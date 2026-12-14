@@ -63,7 +63,8 @@ const title=c=>c.name||String((c.m.find(m=>m.role==="user")||{}).content||t("new
 const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"XMM User";
 
 /* ---------- routing: /chat/NAME-ID on the web only ---------- */
-function setUrl(replace){if(PWA)return;let u="/chat/";if(cur&&cur.m.length){if(!cur.sid){cur.sid=code();save(cur)}u=cur.shared?"/share/chat/"+cur.sid:"/chat/"+encodeURIComponent(slug(title(cur)))+"-"+cur.sid}
+const APP=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function setUrl(replace){if(APP)return;let u="/chat/";if(cur&&cur.m.length){if(!cur.sid){cur.sid=code();save(cur)}u=cur.shared?"/share/chat/"+cur.sid:"/chat/"+encodeURIComponent(slug(title(cur)))+"-"+cur.sid}
  if(location.pathname!==u)history[replace?"replaceState":"pushState"](null,"",u)}
 async function route(){const p=location.pathname;let m;
  if((m=p.match(/^\/share\/chat\/([A-Za-z0-9]{10})\/?$/))){if(!(window.XMMACC&&XMMACC.signedIn)){cur=null;return render()}return openShared(m[1])}
