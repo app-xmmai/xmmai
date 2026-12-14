@@ -144,6 +144,6 @@ w.XMM_SCREEN={
  version:VERSION};
 
 /* start as soon as <html> exists */
-function go(){if(H&&!S.root)start()}
+function go(){if(H&&!S.root&&PWA)start()}
 if(H)go();else d.addEventListener("DOMContentLoaded",go);
 })();
