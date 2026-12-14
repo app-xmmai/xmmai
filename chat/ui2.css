@@ -193,3 +193,28 @@ a{color:var(--link)}
 #vo .pill svg{width:24px;height:24px}
 #vo .pill button.off{color:var(--red)}
 }
+
+/* ---- v1006: big mobile UI, lower placeholder, mobile AI note ---- */
+.d-mob{display:none}
+@media (max-width:760px){
+ body{font-size:20px}
+ .d-desk{display:none}.d-mob{display:block}
+ .hnote{text-align:center;color:var(--mut);font-size:17px;margin:12px 4px 2px}
+ .comp{border-radius:28px;padding:14px}.comp.slim{padding:8px 10px}
+ .comp textarea{font-size:23px;line-height:1.4;padding:16px 6px 6px}
+ .comp.slim textarea{padding:14px 8px 8px}
+ .comp .ib{width:60px;height:60px;border-radius:16px}.comp .ib svg{width:32px;height:32px}
+ #top{min-height:64px}#top .ib,.share{width:58px;height:58px}#top .ib svg,.share svg{width:32px;height:32px}
+ #top .ttl{font-size:21px}
+ .mdl{font-size:20px;min-height:56px;padding:0 12px}
+ .foot{font-size:17px;gap:10px;align-items:center}.foot>span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+ .foot .mdl{font-size:19px;min-height:52px}
+ .hi{font-size:42px}.hi img{width:60px;height:60px;border-radius:14px}
+ .msg.u .b{font-size:calc(22px*var(--fs,1));padding:12px 18px}
+ .acts .ib{width:50px;height:50px}.acts svg{width:24px;height:24px}
+ #side .it,#pop .it{min-height:62px;font-size:21px}#side .it svg,#pop .it svg{width:28px;height:28px}
+ .lbl{font-size:16px}.av{width:34px;height:34px;font-size:16px}
+ .r{min-height:64px;font-size:21px}.r .v{font-size:18px}.set .sc,.set label{font-size:17px}.set .nt{font-size:16px}
+ .btn,.card button{font-size:20px;min-height:56px}.card input,.card select{font-size:21px}
+ .ph .ib{width:56px;height:56px}
+}
