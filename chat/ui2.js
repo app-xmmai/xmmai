@@ -1,0 +1,332 @@
+/* XMM AI UI v1000 */
+(()=>{
+"use strict";
+const d=document,$=s=>d.querySelector(s),CFG=window.XMM_CONFIG||{};
+const SB="https://kapvamkfrpzxnchoecju.supabase.co",SBK="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
+const ls={get(k,v){try{const x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch{return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const PWA=matchMedia("(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)").matches||navigator.standalone===true;
+
+/* ---------- languages ---------- */
+const LANGS={en:"English",fa:"فارسی",ar:"العربية",es:"Español",de:"Deutsch"};
+const KEYS="new|create|recents|pinned|more|less|library|explore|search|settings|language|help|old|apps|logout|pin|unpin|rename|copylink|section|project|removerec|delete|share|preview|files|panel|ask|write|disc|chat|cowork|effort|low|medium|high|auto|autod|m71|m70|morning|afternoon|evening|copy|read|good|bad|retry|cancel|save|name|copied|thinking|nofiles|noprev|newsec|newproj|none|image|webpage|document|download|shared|linkinfo|members|yourname|newname|confirm|attach|voice|dictate|empty|stop|send|close|failed|missing|install".split("|");
+const T={
+en:"New chat|Create|Recents|Pinned|Show more|Show less|Your library|Explore|Search|Settings|Language|Help|Back to the old look|Get apps and extensions|Log out|Pin|Unpin|Rename|Copy link|Move to section|Add to project|Remove from Recents|Delete|Share|Preview|Files|Side panel|How can I help you today?|Write a message…|XMM AI is AI and can make mistakes. Please double-check responses.|Chat|Cowork|Effort|Low|Medium|High|Auto|Picks the best model for you|Newest, fast and smart|Deep answers, follows effort|Good morning|Good afternoon|Good evening|Copy|Read aloud|Good reply|Bad reply|Retry|Cancel|Save|Name|Copied|Thinking…|No files yet. Ask the AI to make one.|Nothing to preview yet|New section|New project|None|Image|Web page|Document|Download|Share chat|Anyone with this link can read this chat and continue it. Messages sync between everyone.|Shared chat|Your name in shared chats|New name|Delete this chat?|Add files or photos|Voice mode|Dictate|Nothing here yet|Stop|Send|Close|Could not get an answer. Try again.|This chat was not found.|To install, use your browser menu: Install app or Add to Home screen.",
+fa:"گفتگوی جدید|ساختن|اخیر|سنجاق‌شده|نمایش بیشتر|نمایش کمتر|کتابخانه شما|کاوش|جستجو|تنظیمات|زبان|راهنما|بازگشت به ظاهر قدیمی|برنامه‌ها و افزونه‌ها|خروج|سنجاق کردن|برداشتن سنجاق|تغییر نام|کپی پیوند|انتقال به بخش|افزودن به پروژه|حذف از اخیر|حذف|اشتراک‌گذاری|پیش‌نمایش|فایل‌ها|پنل کناری|امروز چطور کمکتان کنم؟|پیام بنویسید…|XMM AI هوش مصنوعی است و ممکن است اشتباه کند. پاسخ‌ها را بررسی کنید.|گفتگو|همکاری|میزان تلاش|کم|متوسط|زیاد|خودکار|بهترین مدل را انتخاب می‌کند|جدیدترین، سریع و باهوش|پاسخ عمیق بر اساس تلاش|صبح بخیر|ظهر بخیر|عصر بخیر|کپی|خواندن|پاسخ خوب|پاسخ بد|تلاش دوباره|انصراف|ذخیره|نام|کپی شد|در حال فکر…|هنوز فایلی نیست. از هوش مصنوعی بخواهید بسازد.|چیزی برای پیش‌نمایش نیست|بخش جدید|پروژه جدید|هیچ‌کدام|تصویر|صفحه وب|سند|دانلود|اشتراک گفتگو|هر کس این پیوند را داشته باشد می‌تواند گفتگو را ببیند و ادامه دهد. پیام‌ها بین همه همگام می‌شود.|گفتگوی مشترک|نام شما در گفتگوهای مشترک|نام جدید|این گفتگو حذف شود؟|افزودن فایل یا عکس|حالت صوتی|تایپ صوتی|هنوز چیزی نیست|توقف|ارسال|بستن|پاسخی دریافت نشد. دوباره تلاش کنید.|این گفتگو پیدا نشد.|برای نصب، از منوی مرورگر گزینه نصب برنامه یا افزودن به صفحه اصلی را بزنید.",
+ar:"محادثة جديدة|إنشاء|الأخيرة|المثبتة|عرض المزيد|عرض أقل|مكتبتك|استكشاف|بحث|الإعدادات|اللغة|المساعدة|العودة إلى الشكل القديم|التطبيقات والإضافات|تسجيل الخروج|تثبيت|إلغاء التثبيت|إعادة تسمية|نسخ الرابط|نقل إلى قسم|إضافة إلى مشروع|إزالة من الأخيرة|حذف|مشاركة|معاينة|الملفات|اللوحة الجانبية|كيف يمكنني مساعدتك اليوم؟|اكتب رسالة…|XMM AI ذكاء اصطناعي وقد يخطئ. يرجى التحقق من الردود.|محادثة|تعاون|الجهد|منخفض|متوسط|عالٍ|تلقائي|يختار أفضل نموذج|الأحدث، سريع وذكي|إجابات أعمق حسب الجهد|صباح الخير|نهارك سعيد|مساء الخير|نسخ|قراءة|رد جيد|رد سيئ|إعادة المحاولة|إلغاء|حفظ|الاسم|تم النسخ|يفكر…|لا توجد ملفات بعد.|لا شيء للمعاينة|قسم جديد|مشروع جديد|بدون|صورة|صفحة ويب|مستند|تنزيل|مشاركة المحادثة|يمكن لأي شخص لديه الرابط قراءة المحادثة ومتابعتها. تتم مزامنة الرسائل بين الجميع.|محادثة مشتركة|اسمك في المحادثات المشتركة|اسم جديد|حذف هذه المحادثة؟|إضافة ملفات أو صور|الوضع الصوتي|إملاء|لا يوجد شيء بعد|إيقاف|إرسال|إغلاق|تعذر الحصول على رد. حاول مجددًا.|المحادثة غير موجودة.|للتثبيت استخدم قائمة المتصفح: تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.",
+es:"Nuevo chat|Crear|Recientes|Fijados|Ver más|Ver menos|Tu biblioteca|Explorar|Buscar|Ajustes|Idioma|Ayuda|Volver al diseño anterior|Apps y extensiones|Cerrar sesión|Fijar|Desfijar|Renombrar|Copiar enlace|Mover a sección|Añadir a proyecto|Quitar de recientes|Eliminar|Compartir|Vista previa|Archivos|Panel lateral|¿En qué puedo ayudarte hoy?|Escribe un mensaje…|XMM AI es una IA y puede equivocarse. Revisa las respuestas.|Chat|Cowork|Esfuerzo|Bajo|Medio|Alto|Auto|Elige el mejor modelo|El más nuevo, rápido e inteligente|Respuestas profundas según el esfuerzo|Buenos días|Buenas tardes|Buenas noches|Copiar|Leer en voz alta|Buena respuesta|Mala respuesta|Reintentar|Cancelar|Guardar|Nombre|Copiado|Pensando…|Aún no hay archivos.|Nada que previsualizar|Nueva sección|Nuevo proyecto|Ninguno|Imagen|Página web|Documento|Descargar|Compartir chat|Cualquiera con este enlace puede leer y continuar el chat. Los mensajes se sincronizan entre todos.|Chat compartido|Tu nombre en chats compartidos|Nuevo nombre|¿Eliminar este chat?|Añadir archivos o fotos|Modo voz|Dictar|Aún no hay nada|Detener|Enviar|Cerrar|No se pudo obtener respuesta. Reintenta.|No se encontró el chat.|Para instalar, usa el menú del navegador: Instalar app o Añadir a pantalla de inicio.",
+de:"Neuer Chat|Erstellen|Zuletzt|Angeheftet|Mehr anzeigen|Weniger anzeigen|Deine Bibliothek|Entdecken|Suche|Einstellungen|Sprache|Hilfe|Zurück zum alten Design|Apps und Erweiterungen|Abmelden|Anheften|Lösen|Umbenennen|Link kopieren|In Abschnitt verschieben|Zu Projekt hinzufügen|Aus Zuletzt entfernen|Löschen|Teilen|Vorschau|Dateien|Seitenleiste|Wie kann ich dir heute helfen?|Nachricht schreiben…|XMM AI ist eine KI und kann Fehler machen. Bitte prüfe die Antworten.|Chat|Cowork|Aufwand|Niedrig|Mittel|Hoch|Auto|Wählt das beste Modell|Neuestes, schnell und klug|Gründlich, je nach Aufwand|Guten Morgen|Guten Tag|Guten Abend|Kopieren|Vorlesen|Gute Antwort|Schlechte Antwort|Erneut|Abbrechen|Speichern|Name|Kopiert|Denkt nach…|Noch keine Dateien.|Noch nichts zur Vorschau|Neuer Abschnitt|Neues Projekt|Keine|Bild|Webseite|Dokument|Herunterladen|Chat teilen|Jeder mit diesem Link kann den Chat lesen und fortsetzen. Nachrichten werden synchronisiert.|Geteilter Chat|Dein Name in geteilten Chats|Neuer Name|Diesen Chat löschen?|Dateien oder Fotos hinzufügen|Sprachmodus|Diktieren|Noch nichts hier|Stopp|Senden|Schließen|Keine Antwort erhalten. Versuch es erneut.|Chat nicht gefunden.|Zum Installieren im Browsermenü: App installieren oder Zum Startbildschirm."};
+let lang=ls.get("xmm.lang2",null)||(navigator.language||"en").slice(0,2);if(!T[lang])lang="en";
+let dict={};
+function setLang(l){lang=l;ls.set("xmm.lang2",l);const a=T[l].split("|");dict=Object.fromEntries(KEYS.map((k,i)=>[k,a[i]]));d.documentElement.lang=l;d.documentElement.dir=l==="fa"||l==="ar"?"rtl":"ltr"}
+const t=k=>dict[k]||k;
+
+/* ---------- icons ---------- */
+const P={side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',right:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+new:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 3.5a2 2 0 0 1 2.8 2.8L13 14.6l-4 1 1-4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+chat:'<path d="M12 3.5a8.5 8.5 0 1 1-4.2 15.9L3.5 20.5l1.1-4.3A8.5 8.5 0 0 1 12 3.5z"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.8"/>',
+lib:'<path d="M5 4v16M10 4v16M14 5l5 14"/>',explore:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3M9 15h6"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.500v3M2.5 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 17h.01"/>',
+undo:'<path d="M4 4v6h6"/><path d="M4.500 10a8 8 0 1 1-.3 4.500"/>',apps:'<rect x="3" y="5" width="13" height="11" rx="2"/><rect x="15" y="10" width="6" height="10" rx="1.5"/><path d="M6 20h6"/>',out:'<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
+file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',eye:'<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>',
+share:'<path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',down:'<path d="m7 10 5 5 5-5"/>',next:'<path d="m9 6 6 6-6 6"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',wave:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',enter:'<path d="M19 6v5a3 3 0 0 1-3 3H6M10 10l-4 4 4 4"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="1.500"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6"/>',
+up:'<path d="M7 11v9H4v-9zM7 11l4-7c2 0 2.500 1.500 2 3l-.7 3h6a2 2 0 0 1 2 2.400l-1.300 6a2 2 0 0 1-2 1.600H7"/>',dn:'<path d="M7 13V4H4v9zM7 13l4 7c2 0 2.500-1.500 2-3l-.7-3h6a2 2 0 0 0 2-2.400l-1.300-6A2 2 0 0 0 17 4H7"/>',
+retry:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',dl:'<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- ids and links ---------- */
+const AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+function code(){let s="";while(s.length<10){for(const b of crypto.getRandomValues(new Uint8Array(16)))if(b<248&&s.length<10)s+=AZ[b%62]}return s}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const slug=n=>String(n||"chat").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,48)||"chat";
+const origin=/(^|\.)xmm-ai\.com$/.test(location.hostname)?"https://xllm.xmm-ai.com":location.origin;
+const shareUrl=id=>origin+"/share/chat/"+id;
+
+/* ---------- storage (same keys as the old app) ---------- */
+let chats=ls.get("xmm5.chats",[])||[],cur=null,busy=null,atts=[],cowork=false,showAll=false,panel=null,draft="",voiceMode=false;
+let prefs=Object.assign({model:"auto",effort:"medium",mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
+const savePrefs=()=>ls.set("xmm.ui2",prefs);
+const db=(mode,fn)=>new Promise(res=>{try{const q=indexedDB.open("xllm-chats",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onerror=()=>res(null);
+ q.onsuccess=()=>{const x=q.result,tx=x.transaction("s",mode),r=fn(tx.objectStore("s"));tx.oncomplete=()=>{x.close();res(r.result)};tx.onerror=tx.onabort=()=>{x.close();res(null)}}}catch{res(null)}});
+const lite=c=>Object.assign({},c,{m:(c.m||[]).map(m=>{if(!m.imgs&&!m.img)return m;const r=Object.assign({},m);delete r.imgs;delete r.img;return r})});
+function store(){const all=chats.slice(0,200),l=all.map(lite);if(!ls.set("xmm5.chats",l))ls.set("xmm5.chats",l.slice(0,30));db("readwrite",s=>s.put(all,"chats"))}
+function save(c){if(c){c.t=Date.now();if(!chats.includes(c))chats.unshift(c);chats.sort((a,b)=>(b.t||0)-(a.t||0))}store();try{window.XMMACC&&XMMACC.dirty()}catch{}}
+window.XMM_SYNC={get:()=>chats,
+ merge(got,keep){got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0)chats.push(c);else if(!(busy&&busy.chat===chats[i])){const old=chats[i];chats[i]=c;if(cur===old)cur=c}});
+  chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
+ async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
+const title=c=>c.name||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
+const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"XMM User";
+
+/* ---------- routing: /chat/NAME-ID on the web only ---------- */
+function setUrl(replace){if(PWA)return;let u="/";if(cur&&cur.m.length){if(!cur.sid){cur.sid=code();save(cur)}u=cur.shared?"/share/chat/"+cur.sid:"/chat/"+encodeURIComponent(slug(title(cur)))+"-"+cur.sid}
+ if(location.pathname!==u)history[replace?"replaceState":"pushState"](null,"",u)}
+async function route(){const p=location.pathname;let m;
+ if((m=p.match(/^\/share\/chat\/([A-Za-z0-9]{10})\/?$/)))return openShared(m[1]);
+ if((m=p.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/))){const c=chats.find(x=>x.sid===m[1]);if(c){cur=c;return render()}toast(t("missing"))}
+ cur=null;render()}
+addEventListener("popstate",route);
+function open(c){cur=c;atts=[];d.body.classList.remove("open");closePop();setUrl();render();if(c&&c.shared)pull()}
+
+/* ---------- shared chats ---------- */
+async function rpc(fn,body){const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+/* messages written by other people keep only the known text fields */
+const clean=x=>({id:String(x.id),role:x.role==="assistant"?"assistant":"user",content:String(x.content||""),by:String(x.by||"").slice(0,40),at:+x.at||0,...(/^data:image\//.test(x.img)?{img:x.img}:{})});
+const ids=c=>c.m.forEach(m=>{if(!m.id)m.id=uid()});
+async function push(c,msgs){ids(c);const list=(msgs||c.m).map(m=>{const x={id:m.id,role:m.role,content:String(m.content||""),by:m.by||(m.role==="user"?userName():""),at:m.at||Date.now()};if(m.img&&m.img.length<300000)x.img=m.img;return x});
+ /* big histories go up in parts */
+ let part=[],n=0;for(const m of list){const l=JSON.stringify(m).length;if(part.length&&n+l>600000){await rpc("xmm_share_put",{p_id:c.sid,p_title:title(c),p_messages:part});part=[];n=0}part.push(m);n+=l}
+ if(part.length)await rpc("xmm_share_put",{p_id:c.sid,p_title:title(c),p_messages:part})}
+let pulling=false;
+async function pull(){const c=cur;if(!c||!c.shared||pulling)return;pulling=true;
+ try{const r=await rpc("xmm_share_get",{p_id:c.sid,p_rev:c.rev||0});if(r&&r.messages){const mine=new Map(c.m.map(m=>[m.id,m]));
+   const next=r.messages.map(x=>Object.assign({},mine.get(x.id),clean(x)));const have=new Set(next.map(x=>x.id));c.m.forEach(m=>{if(!have.has(m.id))next.push(m)});
+   if(busy&&busy.chat===c){next.forEach(x=>{if(!mine.has(x.id))c.m.splice(Math.max(0,c.m.length-1),0,x)})}else{c.m=next;c.rev=r.rev;store();if(cur===c){drawMsgs();drawPanel()}}}}
+ catch{}finally{pulling=false}}
+setInterval(()=>{if(!d.hidden)pull()},3000);
+async function openShared(sid){let c=chats.find(x=>x.sid===sid);
+ if(!c){try{const r=await rpc("xmm_share_get",{p_id:sid,p_rev:0});if(!r)throw 0;c={id:uid(),sid,shared:true,name:String(r.title),m:r.messages.map(clean),rev:r.rev,t:Date.now()};save(c)}catch{toast(t("missing"));cur=null;return render()}}
+ c.shared=true;cur=c;render();pull()}
+async function share(c){if(!c||!c.m.length)return toast(t("empty"));if(!c.sid)c.sid=code();
+ try{await push(c)}catch{return toast(t("failed"))}
+ c.shared=true;save(c);setUrl();render();
+ const u=shareUrl(c.sid);
+ modal(`<h2>${t("shared")}</h2><p>${t("linkinfo")}</p><input readonly value="${esc(u)}" dir="ltr"><label>${t("yourname")}<input id="myn" value="${esc(userName())}"></label><div class="btns"><button class="btn" data-a="mclose">${t("close")}</button><button class="btn pri" data-a="cp" data-v="${esc(u)}">${t("copylink")}</button></div>`);
+ const n=$("#myn");n.oninput=()=>{prefs.name=n.value.trim().slice(0,40);savePrefs()}}
+
+/* ---------- markdown ---------- */
+const FENCE=/(^|\n)[ \t]*(`{3,})([^\n]*)\n([\s\S]*?)(?:\n[ \t]*\2[ \t]*(?=\n|$)|$)/g;
+const EXT={html:"html",css:"css",javascript:"js",js:"js",python:"py",py:"py",json:"json",markdown:"md",md:"md",svg:"svg",typescript:"ts",bash:"sh",sh:"sh",java:"java",c:"c",cpp:"cpp"};
+function fileName(info,n){const [l="",...r]=info.trim().split(/\s+/);const f=r.join(" ").replace(/["'`]/g,"");if(/^[\w./ -]+\.\w{1,8}$/.test(f))return f;if(/^[\w./-]+\.\w{1,8}$/.test(l))return l;const e=EXT[l.toLowerCase()]||"txt";return e==="html"?"index.html":e==="css"?"style.css":e==="js"?"script.js":"file"+(n||"")+"."+e}
+function files(c){const out=new Map();let n=0;(c?c.m:[]).forEach(m=>{if(m.role!=="assistant")return;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";const name=fileName(info,++n);const v=out.get(name);out.delete(name);out.set(name,{name,body,v:(v?v.v:0)+1});return""})});return[...out.values()].reverse()}
+function inline(s){const k=[];s=esc(s).replace(/`([^`]+)`/g,(_,c)=>"\u0001"+(k.push("<code>"+c+"</code>")-1)+"\u0001")
+ .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,a,u)=>"\u0001"+(k.push(`<a href="${u}" target="_blank" rel="noopener">${a}</a>`)-1)+"\u0001")
+ .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,"$1<i>$2</i>");
+ return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>k[i])}
+function md(src){const blocks=[];let n=0;
+ src=String(src||"").replace(FENCE,(_,a,b,info,body)=>{const name=fileName(info,++n),lines=body.split("\n").length;
+  blocks.push(lines>12?`<button class="fcard" data-a="file" data-v="${esc(name)}">${ic("file")}<span>${esc(name)}</span><small>${lines}</small></button>`:`<pre><code>${esc(body)}</code></pre>`);return a+"\n\u0002"+(blocks.length-1)+"\n"});
+ let h="",list="",rows=[],para=[];
+ const fp=()=>{if(para.length){h+="<p>"+para.map(inline).join("<br>")+"</p>";para=[]}},fl=()=>{if(list){h+=`</${list}>`;list=""}},
+ ft=()=>{if(!rows.length)return;const r=rows.filter(x=>!/^[\s|:-]+$/.test(x)).map(x=>x.trim().replace(/^\||\|$/g,"").split("|"));h+="<table>"+r.map((c,i)=>"<tr>"+c.map(v=>i?`<td>${inline(v.trim())}</td>`:`<th>${inline(v.trim())}</th>`).join("")+"</tr>").join("")+"</table>";rows=[]},all=()=>{fp();fl();ft()};
+ for(const line of src.split("\n")){let m;
+  if((m=line.match(/^\u0002(\d+)$/))){all();h+=blocks[+m[1]]}
+  else if(/^\s*\|.*\|\s*$/.test(line)){fp();fl();rows.push(line)}
+  else if((m=line.match(/^(#{1,6})\s+(.*)/))){all();const l=Math.min(4,m[1].length+1);h+=`<h${l}>${inline(m[2])}</h${l}>`}
+  else if((m=line.match(/^\s*(?:([-*+])|(\d+)[.)])\s+(.*)/))){fp();ft();const tag=m[1]?"ul":"ol";if(list!==tag){fl();h+=tag==="ol"?`<ol start="${m[2]}">`:"<ul>";list=tag}h+="<li>"+inline(m[3])+"</li>"}
+  else if((m=line.match(/^>\s?(.*)/))){all();h+="<blockquote>"+inline(m[1])+"</blockquote>"}
+  else if(!line.trim()){fp();ft();}
+  else{fl();ft();para.push(line)}}
+ all();return h}
+
+/* ---------- models ---------- */
+const MODELS={auto:["auto","autod"],"7.1":["XLLM 7.1","m71"],"7.0":["XLLM 7.0","m70"]};
+const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
+const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
+let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
+const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+"You are xllm, a helpful assistant made by XMM AI. Reply in the language the user writes in; if unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+EFF[prefs.effort].sys;
+function history_(c){const list=c.m.filter(m=>m.content||m.imgs).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
+ return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
+async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok)throw new Error("HTTP "+r.status);
+ let full="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
+ if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||""}
+ else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split("\n");buf=l.pop();
+  for(const x of l){if(!x.startsWith("data:"))continue;try{const c=JSON.parse(x.slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch{}}}}
+ if(!clean())throw new Error("empty");return clean()}
+async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,base={messages,stream:true,temperature:0.6,max_tokens:EFF[e].max};
+ const vision=Array.isArray(messages[messages.length-1].content);
+ const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},base),onText,signal);
+ const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},base),onText,signal);
+ const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
+ try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
+const IMG=/^\s*(\/image\s+|(please\s+)?(create|make|draw|generate)\s+(me\s+)?(an?\s+)?(image|picture|photo|drawing)\b|(یه|یک)?\s*(عکس|تصویر).*(بساز|بکش))/i;
+
+async function send(text,retry){if(busy)return;text=(text||"").trim();
+ if(!retry&&!text&&!atts.length)return;
+ if(!cur){cur={id:uid(),sid:code(),name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
+ const c=cur;
+ if(!retry){const imgs=atts.filter(a=>a.img).map(a=>a.img),docs=atts.filter(a=>!a.img);
+  const m={id:uid(),role:"user",content:text||docs.map(a=>a.name).join(", "),by:userName(),at:Date.now()};
+  if(imgs.length){m.imgs=imgs;m.img=imgs[0]}if(docs.length)m.docs=docs.map(a=>"\n\nAttached file "+a.name+":\n"+a.text).join("");
+  c.m.push(m);atts=[];draft=""}
+ const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();
+ busy={chat:c,ac,msg:a};save(c);
+ if(cowork&&!c.shared){c.shared=true;push(c).then(()=>toast(t("shared")+": "+shareUrl(c.sid))).catch(()=>{c.shared=false;toast(t("failed"))})}
+ else if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
+ c.m.push(a);setUrl();render();bottom(true);
+ let last=0;const paint=x=>{a.content=x;if(Date.now()-last<80||cur!==c)return;last=Date.now();const el=$(`[data-id="${a.id}"] .md`);if(el){el.innerHTML=md(x);bottom()}};
+ try{const q=c.m[c.m.length-2].content;
+  if(IMG.test(q)){const r=await fetch(CFG.GROQ_PROXY+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:q.replace(/^\s*\/image\s+/,"")}),signal:ac.signal});const j=await r.json();if(!j.image)throw new Error(j.error);a.img=j.image;a.content=""}
+  else a.content=await ask(c,paint,ac.signal)}
+ catch(e){if(!a.content&&!ac.signal.aborted)a.content=t("failed")}
+ busy=null;if(!a.content&&!a.img)c.m.splice(c.m.indexOf(a),1);
+ if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
+ render();if(voiceMode&&cur===c){speak(a.content,()=>voiceMode&&dictate(true))}}
+
+/* ---------- voice ---------- */
+let rec=null;
+const VL={en:"en-US",fa:"fa-IR",ar:"ar-SA",es:"es-ES",de:"de-DE"};
+function speak(x,done){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(x).replace(/```[\s\S]*?```/g,"").replace(/[*#`|]/g,""));u.lang=/[؀-ۿ]/.test(x)?(lang==="ar"?"ar-SA":"fa-IR"):VL[lang];u.onend=done||null;speechSynthesis.speak(u)}
+function dictate(auto){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(rec){rec.stop();return}if(!R){voiceMode=false;return toast("Speech recognition is not supported in this browser")}
+ rec=new R();rec.lang=VL[prefs.voiceLang||lang];rec.interimResults=true;const before=draft;
+ rec.onresult=e=>{draft=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");const ta=$("#ta");if(ta){ta.value=draft;grow(ta);drawSend()}};
+ rec.onend=()=>{rec=null;drawDock();if(auto&&draft.trim())send(draft);else if(auto)voiceMode=false};rec.onerror=()=>{voiceMode=false};rec.start();drawDock()}
+
+/* ---------- drawing ---------- */
+const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon?ic(icon):""}<span>${esc(label)}</span></button>`;
+function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
+function drawSide(){d.body.classList.toggle("mini",prefs.mini);
+ const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
+ const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
+ $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
+ ${item("new","new",t("new"),cur?"":"on")}${item("create","plus",t("create"))}
+ <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
+ <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
+ <div class="grow"></div>${item("library","lib",t("library"))}${item("explore","explore",t("explore"))}${item("search","search",t("search"))}
+ <button class="it" data-a="user"><i class="av">${esc(userName()[0].toUpperCase())}</i><span>${esc(userName())}</span>${ic("down")}</button>`}
+function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
+ top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span>
+ ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("eye")}</button><button class="ib" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button><button class="ib" data-a="docs" title="${t("panel")}" aria-label="${t("panel")}">${ic("right")}</button>`:""}`}
+const modelBtn=()=>`<button class="mdl" data-a="models">${mname(prefs.model)} <span>${t(prefs.effort)}</span></button>`;
+const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
+function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home?2:1}" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
+ <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
+ ${home?`<div class="seg"><button data-a="mode" data-v="0" class="${cowork?"":"on"}">${t("chat")}</button><button data-a="mode" data-v="1" class="${cowork?"on":""}">${t("cowork")}</button></div><span class="sp"></span>${modelBtn()}`:`<span class="sp"></span>`}
+ <button class="ib ${rec?"rec":""}" data-a="dictate" title="${t("dictate")}" aria-label="${t("dictate")}">${ic("mic")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
+ <span id="go"></span></div></div>`}
+function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
+ g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("enter")}</button>`:`<button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("wave")}</button>`}
+function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)}else dk.innerHTML=composer(false)+`<div class="foot"><span>${t("disc")}</span>${modelBtn()}</div>`;const ta=$("#ta");if(ta)grow(ta);drawSend()}
+function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
+ const live=busy&&busy.msg===m;
+ return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.content?md(m.content):live?`<span class="wait">${t("thinking")}</span>`:""}</div>${live?"":`<div class="acts">
+ ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
+const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
+function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
+function render(){drawSide();drawTop();const v=$("#view");
+ if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
+ else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
+ d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
+
+/* ---------- preview and files panel ---------- */
+function previewDoc(list){const f=list.find(x=>/\.(html?|svg|md)$/i.test(x.name));if(!f)return null;
+ if(/\.svg$/i.test(f.name))return f.body;if(/\.md$/i.test(f.name))return`<meta charset="utf-8"><body style="font:16px/1.6 system-ui;padding:24px">${md(f.body)}`;
+ const get=n=>list.find(x=>x.name===n.replace(/^\.?\//,""));
+ return f.body.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(a,n)=>get(n)?`<style>${get(n).body}</style>`:a).replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,(a,n)=>get(n)?`<script>${get(n).body.replace(/<\/script/gi,"<\\/script")}<\/script>`:a)}
+let shownKey="";
+function drawPanel(){const p=$("#panel");if(!panel||!cur){p.hidden=true;shownKey="";return}p.hidden=false;
+ const list=files(cur),f=list.find(x=>x.name===panel.name)||list[0],doc=panel.mode==="preview"?previewDoc(list):null,key=JSON.stringify([panel,lang,list.map(x=>x.name),f&&f.body,doc]);if(key===shownKey)return;shownKey=key;
+ p.innerHTML=`<div class="ph"><button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("eye")}</button><button class="ib" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button>
+ <div class="tabs">${panel.mode==="files"?list.map(x=>`<button class="${x===f?"on":""}" data-a="file" data-v="${esc(x.name)}">${esc(x.name)}${x.v>1?" v"+x.v:""}</button>`).join(""):""}</div>
+ ${panel.mode==="files"&&f?`<button class="ib" data-a="fcopy" title="${t("copy")}" aria-label="${t("copy")}">${ic("copy")}</button><button class="ib" data-a="fdl" title="${t("download")}" aria-label="${t("download")}">${ic("dl")}</button>`:""}<button class="ib" data-a="pclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
+ if(panel.mode==="preview"&&doc){const fr=d.createElement("iframe");fr.setAttribute("sandbox","allow-scripts allow-forms allow-modals");fr.title=t("preview");fr.srcdoc=doc;p.appendChild(fr)}
+ else p.insertAdjacentHTML("beforeend",panel.mode==="files"&&f?`<pre>${esc(f.body)}</pre>`:`<div class="empty">${t(panel.mode==="preview"?"noprev":"nofiles")}</div>`)}
+const curFile=()=>{const l=files(cur);return l.find(x=>x.name===panel.name)||l[0]};
+
+/* ---------- menus and dialogs ---------- */
+let anchor=null;
+function menu(el,html){anchor=el;const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+ let x=d.documentElement.dir==="rtl"?r.right-w:r.left,y=r.bottom+4;if(y+h>innerHeight-8)y=r.top-h-4;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
+const closePop=()=>{$("#pop").hidden=true};
+const modal=h=>{const m=$("#modal");m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
+const mclose=()=>{$("#modal").hidden=true};
+let tt;function toast(x){const e=$("#toast");e.textContent=x;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
+const copy=x=>navigator.clipboard.writeText(x).then(()=>toast(t("copied"))).catch(()=>toast(x));
+function prompt_(label,val,ok){modal(`<h2>${esc(label)}</h2><form id="pf"><input id="pv" value="${esc(val)}" maxlength="80"><div class="btns"><button type="button" class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri">${t("save")}</button></div></form>`);
+ $("#pv").focus();$("#pf").onsubmit=e=>{e.preventDefault();const v=$("#pv").value.trim();mclose();if(v)ok(v)}}
+function remove(c){modal(`<h2>${t("confirm")}</h2><p>${esc(title(c))}</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">${t("delete")}</button></div>`);
+ $("#yes").onclick=()=>{mclose();if(busy&&busy.chat===c)busy.ac.abort();chats=chats.filter(x=>x!==c);try{ls.set("xmm.deleted",[...ls.get("xmm.deleted",[]),c.id])}catch{}save();if(cur===c){cur=null;setUrl()}render()}}
+let menuChat=null;
+function chatMenu(el,c){menuChat=c;menu(el,[["pin",c.pinned?"unpin":"pin","P"],["rename","rename","R"],["clink","copylink","C"],0,["section","section","›"],["project","project","›"],0,["hide","removerec",""],0,["del","delete","⌫"]]
+ .map(x=>x?`<button class="it ${x[0]==="del"?"red":""}" data-a="${x[0]}"><span>${t(x[1])}</span><small>${x[2]}</small></button>`:"<hr>").join(""))}
+function chatAct(a,c){if(!c)return;closePop();
+ if(a==="pin"){c.pinned=!c.pinned;save(c);render()}
+ if(a==="rename")prompt_(t("newname"),title(c),v=>{c.name=v;save(c);if(c===cur)setUrl(true);render();if(c.shared)push(c,c.m.slice(-1)).catch(()=>{})});
+ if(a==="clink"){if(c.shared)copy(shareUrl(c.sid));else{if(!c.sid){c.sid=code();save(c)}copy(origin+"/chat/"+encodeURIComponent(slug(title(c)))+"-"+c.sid)}}
+ if(a==="hide"){c.hidden=true;save(c);render()}
+ if(a==="del")remove(c)}
+function groupMenu(key){const list=prefs[key+"s"];menu(anchor,list.map(n=>`<button class="it" data-a="setg" data-k="${key}" data-v="${esc(n)}"><span>${esc(n)}</span></button>`).join("")+`<button class="it" data-a="setg" data-k="${key}" data-v=""><span>${t("none")}</span></button><hr>${item("newg","plus",t(key==="section"?"newsec":"newproj"),"",`data-k="${key}"`)}`)}
+function search(){modal(`<h2>${t("search")}</h2><input id="q" placeholder="${t("search")}…"><div id="qr"></div>`);const q=$("#q"),draw=()=>{const v=q.value.toLowerCase();$("#qr").innerHTML=chats.filter(c=>c.m.length&&(title(c)+" "+c.m.map(m=>m.content).join(" ")).toLowerCase().includes(v)).slice(0,30).map(c=>item("open","chat",title(c),"",`data-v="${c.id}"`)).join("")||`<p>${t("empty")}</p>`};q.oninput=draw;draw();q.focus()}
+function library(){const imgs=[],fl=[];chats.forEach(c=>{c.m.forEach(m=>{if(m.role==="assistant"&&m.img)imgs.push(m.img)});files(c).forEach(f=>fl.push([c,f]))});
+ modal(`<h2>${t("library")}</h2><div class="gal">${imgs.slice(0,30).map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>${fl.slice(0,60).map(([c,f])=>item("libfile","file",f.name+" · "+title(c),"",`data-v="${esc(f.name)}" data-c="${c.id}"`)).join("")}${imgs.length||fl.length?"":`<p>${t("empty")}</p>`}`)}
+function settings(){modal(`<h2>${t("settings")}</h2><label>${t("name")}<input id="sn" value="${esc(userName())}"></label><label>${t("language")}<select id="sl">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===lang?"selected":""}>${v}</option>`).join("")}</select></label><div class="btns"><button class="btn" data-a="mclose">${t("close")}</button></div>`);
+ $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();render()};$("#sl").onchange=e=>{setLang(e.target.value);render();settings()}}
+
+/* ---------- actions ---------- */
+const opt=(a,v,label,on,sub="")=>`<button class="it two" data-a="${a}" data-v="${v}"><span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
+const A={
+ new(){cur=null;atts=[];draft="";panel=null;d.body.classList.remove("open");setUrl();render();$("#ta").focus()},
+ open(v){mclose();open(chats.find(c=>c.id===v))},
+ mini(){if(matchMedia("(max-width:760px)").matches)d.body.classList.remove("open");else{prefs.mini=!prefs.mini;savePrefs();drawSide()}},
+ burger(){d.body.classList.add("open")},
+ all(){showAll=!showAll;drawSide()},
+ create(v,el){menu(el,[["eye","image","/image "],["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
+ starter(v){A.new();draft=v;drawDock();const x=$("#ta");x.focus();x.setSelectionRange(v.length,v.length)},
+ explore(v,el){menu(el,[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
+ go(v){closePop();window.open(v,"_blank","noopener")},
+ library,search,
+ user(v,el){menu(el,item("settings","gear",t("settings"))+item("languages","globe",t("language"))+item("help","help",t("help"))+"<hr>"+item("oldlook","undo",t("old"))+"<hr>"+item("apps","apps",t("apps"))+(window.XMMACC&&XMMACC.signedIn?"<hr>"+item("logout","out",t("logout")):""))},
+ settings(){closePop();settings()},
+ languages(){menu(anchor,Object.entries(LANGS).map(([k,v])=>opt("lang",k,v,k===lang)).join(""))},
+ lang(v){closePop();setLang(v);render()},
+ help(){A.go("https://support.xmm-ai.com/")},
+ oldlook(){location.href="/chat/classic.html"},
+ apps(){closePop();if(window.__bip){window.__bip.prompt();window.__bip=null}else modal(`<h2>${t("apps")}</h2><p>${t("install")}</p><div class="btns"><button class="btn" data-a="mclose">${t("close")}</button></div>`)},
+ logout(){closePop();XMMACC.logout()},
+ cmenu(v,el){chatMenu(el,chats.find(c=>c.id===v))},
+ pin(){chatAct("pin",menuChat)},rename(){chatAct("rename",menuChat)},clink(){chatAct("clink",menuChat)},hide(){chatAct("hide",menuChat)},del(){chatAct("del",menuChat)},
+ section(){groupMenu("section")},project(){groupMenu("project")},
+ setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
+ newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
+ models(v,el){menu(el,Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===prefs.model,t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="efforts"><span>${t("effort")}</span><small>${t(prefs.effort)} ›</small></button>`)},
+ model(v){prefs.model=v;savePrefs();closePop();drawDock()},
+ efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
+ effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
+ mode(v){cowork=v==="1";drawDock()},
+ attach(){$("#file").click()},
+ unatt(v){atts.splice(+v,1);drawDock()},
+ send(){send(draft)},stop(){busy&&busy.ac.abort()},
+ dictate(){voiceMode=false;dictate()},
+ voice(){voiceMode=!voiceMode||!rec;if(voiceMode)dictate(true)},
+ vlang(v,el){menu(el,Object.entries(LANGS).map(([k,n])=>opt("vset",k,n,k===(prefs.voiceLang||lang))).join(""))},
+ vset(v){prefs.voiceLang=v;savePrefs();closePop()},
+ copy(v){copy(cur.m[+v].content)},speak(v){speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
+ good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
+ retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
+ share(){share(cur)},
+ preview(){panel={mode:"preview"};drawPanel()},docs(){panel=panel&&panel.mode==="files"?null:{mode:"files"};drawPanel()},
+ file(v){panel={mode:"files",name:v};drawPanel()},
+ libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},
+ pclose(){panel=null;drawPanel()},
+ fcopy(){copy(curFile().body)},
+ fdl(){const f=curFile(),a=d.createElement("a");a.href=URL.createObjectURL(new Blob([f.body]));a.download=f.name.split("/").pop();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+ mclose,cp(v){copy(v)}
+};
+d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
+ if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
+ if(!b.closest("#pop"))closePop();const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b)}});
+const grow=x=>{x.style.height="auto";x.style.height=Math.min(200,x.scrollHeight)+"px"};
+d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
+d.addEventListener("keydown",e=>{
+ if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}
+ if(e.key==="Escape"){closePop();mclose();d.body.classList.remove("open");return}
+ if(!$("#pop").hidden&&menuChat&&$('#pop [data-a="pin"]')&&!e.ctrlKey&&!e.metaKey){const a={p:"pin",r:"rename",c:"clink",Backspace:"del"}[e.key];if(a){e.preventDefault();chatAct(a,menuChat)}}});
+async function addFiles(list){for(const f of [...list].slice(0,6)){
+ if(f.type.startsWith("image/")){const url=await new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=d.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL("image/jpeg",.82))};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});if(url)atts.push({name:f.name,img:url})}
+ else if(f.size<400000)atts.push({name:f.name,text:(await f.text()).slice(0,30000)});else toast(f.name+": too large")}drawDock()}
+$("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+d.addEventListener("paste",e=>{if(e.clipboardData.files.length){e.preventDefault();addFiles(e.clipboardData.files)}});
+d.addEventListener("dragover",e=>e.preventDefault());d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__bip=e});
+
+/* ---------- start ---------- */
+(async()=>{setLang(lang);
+ const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
+ chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
+ await route();
+ /* people opening a shared link do not need an account */
+ if(!location.pathname.startsWith("/share/")){const s=d.createElement("script");s.src="/chat/account.js?v=1000";s.onload=()=>{if(!busy){drawSide()}};d.body.appendChild(s)}})();
+})();

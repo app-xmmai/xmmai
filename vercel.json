@@ -351,6 +351,14 @@
   ],
   "rewrites": [
     {
+      "source": "/chat/:slug([^/.]+-[A-Za-z0-9]{10})",
+      "destination": "/chat/index.html"
+    },
+    {
+      "source": "/share/chat/:id([A-Za-z0-9]{10})",
+      "destination": "/chat/index.html"
+    },
+    {
       "source": "/terms",
       "has": [
         {
