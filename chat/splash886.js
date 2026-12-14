@@ -6,9 +6,12 @@
    Loaded first in <head>. window.XMM_SCREEN = { update(c,apply), checked() } is used by v872.js. */
 (function(){"use strict";
 var d=document,w=window,H=d.documentElement,LS;try{LS=w.localStorage}catch(e){}
-var VERSION="1002",TOTAL=6500,MAXWAIT=2500;
+var VERSION="1002",COMMIT="51c695e",TOTAL=6500,MAXWAIT=2500;
 w.XMM_VERSION=VERSION;
 var PWA=(function(){try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches}catch(e){return false}})();
+
+/* show the latest GitHub commit on the loading screen (falls back to the built-in one offline / rate-limited) */
+try{fetch("https://api.github.com/repos/app-xmmai/xmmai/commits/main",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.sha)return;COMMIT=j.sha.slice(0,7);var a=d.querySelectorAll("#x886 .vr");for(var i=0;i<a.length;i++)a[i].textContent="Commit "+COMMIT}).catch(function(){})}catch(e){}
 var S={root:null,up:null,done:false,checked:false,upd:null,t0:Date.now(),shownUpdate:false};
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ls(k){try{return LS.getItem(k)}catch(e){return null}}
@@ -64,7 +67,7 @@ function build(instant){
  r.innerHTML='<img class="ic" src="/chat/planet897.png?v=1021" alt="" draggable="false">'+
   '<div class="tx"><div class="t1"><small>A product by</small><b>XMM AI</b></div><div class="t2"><b>xllm</b></div></div>'+
   '<div class="up" role="dialog" aria-modal="true"></div>'+
-  '<div class="ft"><div class="ld" aria-live="polite">Loading\u2026</div><div class="bar"><i></i></div><div class="vr">Version '+esc(VERSION)+'</div></div>';
+  '<div class="ft"><div class="ld" aria-live="polite">Loading\u2026</div><div class="bar"><i></i></div><div class="vr">Commit '+esc(COMMIT)+'</div></div>';
  if(instant)r.classList.add("nomo");
  H.appendChild(r);S.root=r;S.up=r.querySelector(".up");
  if(instant){r.classList.add("c","upd");void r.offsetWidth;setTimeout(function(){r.classList.remove("nomo")},60)}
