@@ -451,3 +451,13 @@ a{color:var(--link)}
  .comp.slim textarea{font-size:17.5px;padding:12px 8px 8px}
  .comp.slim .ib{width:44px;height:44px}.comp.slim .ib svg{width:24px;height:24px}.comp.slim #plus svg{width:28px;height:28px}
 }
+
+/* ---- v1017: clear glass pill ---- */
+#top.line{border-bottom-color:rgba(255,255,255,.1)}
+@media (min-width:761px){
+ #main>#pill{gap:2px;padding:4px;top:7px;background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 6px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+ #pill .pb{width:40px;height:40px;color:#fff}
+ #pill .pb:hover{background:rgba(255,255,255,.2)}
+ #pill .pb svg{width:21px;height:21px;stroke-width:1.7}
+ #pill .pa .av{width:34px;height:34px;box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
+}
