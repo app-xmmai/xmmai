@@ -265,7 +265,7 @@ function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggl
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="ib desk" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button><button class="ib desk" data-a="docs" title="${t("panel")}" aria-label="${t("panel")}">${ic("right")}</button>`:""}`}
 const modelBtn=()=>`<button class="mdl" data-a="models">Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home?2:1}" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
+function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home?2:1}" placeholder="${home&&phone()?(lang==="en"?"Hi there":t("ask")):t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
  <span class="sp"></span>${modelBtn()}
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
