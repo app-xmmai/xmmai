@@ -471,3 +471,12 @@ a{color:var(--link)}
  #pill .pa .av{width:32px;height:32px;box-shadow:none}
  .sbc #top{padding-inline-start:150px}
 }
+
+/* ---- v1019: cherry blossom background removed ---- */
+#main::before,#main::after{display:none}
+#side{background:var(--side)}
+.comp{background:var(--box);border:1px solid var(--line2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 2px 10px #0003}
+.comp:focus-within{border-color:#555}
+.msg.u .b{background:var(--box);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.foot,.hnote{color:var(--mut)}
+@media (min-width:761px){#side{background:linear-gradient(180deg,#222,#1b1b1b)}}
