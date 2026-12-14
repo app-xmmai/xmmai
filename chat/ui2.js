@@ -250,7 +250,9 @@ function sset(v,el){
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
-function drawSide(){d.body.classList.toggle("mini",prefs.mini&&!phone());
+function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
+ let pl=$("#pill");if(!pl){pl=d.createElement("div");pl.id="pill";$("#main").prepend(pl)}
+ pl.innerHTML=`<button class="pb" data-a="mini" title="${t("panel")}" aria-label="${t("panel")}">${ic("side")}</button><button class="pb pn" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button><button class="pb pa" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button>`;
  const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
  $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>

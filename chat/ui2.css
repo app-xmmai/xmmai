@@ -419,3 +419,22 @@ a{color:var(--link)}
 @media (min-width:761px){#side .it:hover{transform:none;box-shadow:0 2px 8px #0003}}
 .dockrow button:hover{box-shadow:0 4px 14px #0006}
 .comp #plus svg{stroke-width:1.7}
+
+/* ---- v1015: sidebar fully closes into a floating pill; blurred image in sidebar ---- */
+#side{background:linear-gradient(180deg,rgba(16,16,18,.58),rgba(16,16,18,.74)),url(/chat/bg-blossom.jpg?v=1015) center/cover no-repeat}
+#pill{display:none}
+@media (min-width:761px){
+ #side{transition:width .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease,border-color .3s ease,visibility 0s}
+ .sbc #side{width:0;padding-inline:0;opacity:0;overflow:hidden;border-color:transparent;pointer-events:none;visibility:hidden;transition:width .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease,border-color .3s ease,visibility 0s linear .45s}
+ #top{transition:padding .45s cubic-bezier(.2,.8,.2,1)}
+ .sbc #top{padding-inline-start:168px}
+ #main>#pill{display:flex;position:absolute;z-index:8;top:8px;inset-inline-start:12px;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(34,34,36,.6);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transform:translateX(-12px) scale(.94);pointer-events:none;transition:opacity .25s ease,transform .45s cubic-bezier(.2,.9,.3,1)}
+ .sbc #main>#pill{opacity:1;transform:none;pointer-events:auto;transition-delay:.08s}
+ #pill .pb{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;color:var(--tx);transition:transform .6s cubic-bezier(.2,.9,.3,1),background-color .18s}
+ #pill .pb:hover{background:rgba(255,255,255,.14)}
+ #pill .pb svg{width:22px;height:22px}
+ #pill .pa .av{width:34px;height:34px;font-size:15px}
+ #pill .pn{transform:translateY(55px)}#pill .pa{transform:translateY(calc(100vh - 150px))}
+ .sbc #pill .pn,.sbc #pill .pa{transform:none}
+ .sbc #pill .pn{transition-delay:.06s}.sbc #pill .pa{transition-delay:.1s}
+}
