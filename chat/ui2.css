@@ -505,7 +505,7 @@ a{color:var(--link)}
  html body .comp .atts{order:-1;flex:0 0 100%;padding:2px 4px 4px}
  html body .comp .bar{display:contents!important}
  html body .comp #plus{order:0;flex:none}
- html body .comp textarea{order:1;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:0!important;max-height:120px;padding:8px 4px!important;margin:0!important;border:0!important;background:transparent!important}
+ html body .comp textarea{order:1;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:0!important;max-height:140px;line-height:24px!important;padding:8px 4px!important;margin:0!important;border:0!important;background:transparent!important;align-self:center}
  html body .comp .bar>*:not(#plus):not(.sp){order:2;flex:none}
  html body .comp .bar>.sp{display:none!important}
  html body .comp #go{order:3;display:contents}
