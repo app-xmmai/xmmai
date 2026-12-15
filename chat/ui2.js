@@ -170,7 +170,7 @@ async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,ba
   try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
-const NOCHAT=/embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
+const NOCHAT=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
 const PORD={gemini:0,groq:1,community:2},PNAME={gemini:"Google Gemini",groq:"Groq",community:"Free community"};
 let catList=((ls.get("xmm.cat1",{})||{}).list||[]).filter(m=>m.prov!=="community");
 function jget(u){const c=window.AbortController?new AbortController():null,tm=setTimeout(()=>c&&c.abort(),9000);return fetch(u,{signal:c?c.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).catch(e=>{clearTimeout(tm);return null})}
