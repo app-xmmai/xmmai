@@ -5,7 +5,7 @@ var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function ea(s){return esc(s).replace(/"/g,"&quot;")}
 function $(s,r){return(r||root).querySelector(s)}
-function uid(){return Math.random().toString(36).slice(2,9)}
+function uid(){var a="abcdefghijklmnopqrstuvwxyz0123456789",o="";for(var i=0;i<10;i++)o+=a[Math.floor(Math.random()*a.length)];return o}
 function toast(t){try{w.XMM_API.toast(t)}catch(e){}}
 function P(){return DB.filter(function(p){return p.id===S.pid})[0]||DB[0]}
 function T(){var p=P();return p.threads.filter(function(t){return t.id===p.tid})[0]||p.threads[0]}
@@ -13,7 +13,7 @@ function newProject(name){var p={id:uid(),name:name||"Project "+(DB.length+1),fi
 function newThread(p){var t={id:uid(),title:"New thread",chat:[],at:Date.now()};p.threads.unshift(t);p.tid=t.id;return t}
 function mark(p){var pr=P();if(!pr.chg[p])pr.chg[p]={old:pr.files[p]===undefined?null:pr.files[p]}}
 function save(){var pr=P();if(pr)pr.threads.forEach(function(t){if(t.chat.length>60)t.chat=t.chat.slice(-60)});try{LS.setItem(KEY,JSON.stringify({DB:DB,pid:S.pid,auto:S.auto,effort:S.effort}))}catch(e){toast("Storage is full. Download your project as a ZIP.")}}
-function load(){try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"high"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id}
+function load(){try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"high"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id;DB.forEach(function(p){p.threads.forEach(function(t){if(!/^[A-Za-z0-9]{10}$/.test(t.id)){var n=uid();if(p.tid===t.id)p.tid=n;t.id=n}})})}
 function signedIn(){return !w.XMMACC||w.XMMACC.signedIn||!!(function(){try{return JSON.parse(LS.getItem("xmm5.auth")||"null")}catch(e){return null}})()}
 
 /* ---------- syntax highlighting (no dependencies) ---------- */
@@ -118,6 +118,15 @@ async function ingest(list){var n=0,files=[].slice.call(list),strip="",pr=P();
  save();drawAll();toast(n?n+" file"+(n>1?"s":"")+" added":"No text files found")}
 async function dl(){try{var Z=await jszip(),z=new Z();var pf=P().files;Object.keys(pf).forEach(function(k){z.file(k,pf[k])});var b=await z.generateAsync({type:"blob"}),a=d.createElement("a");a.href=URL.createObjectURL(b);a.download=P().name+".zip";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}catch(e){var a2=d.createElement("a");a2.href=URL.createObjectURL(new Blob([P().files[P().active]||""]));a2.download=(P().active||"file.txt").split("/").pop();a2.click()}}
 
+/* ---------- URL: /code/chat/NAME-ID (normal browser only, not the installed app) ---------- */
+var WEB=!(navigator.standalone===true||(w.matchMedia&&matchMedia("(display-mode: standalone)").matches));
+function slug(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40).replace(/-+$/,"")||"chat"}
+function codeId(p){var m=String(p||location.pathname).match(/^\/code\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);return m?m[1]:""}
+function findT(id){for(var i=0;i<DB.length;i++)for(var j=0;j<DB[i].threads.length;j++)if(DB[i].threads[j].id===id)return{p:DB[i],t:DB[i].threads[j]};return null}
+function syncUrl(){if(!WEB||!root||!DB.length)return;var t=T(),u="/code/chat/"+slug(t.title)+"-"+t.id,c=location.pathname;if(c===u)return;try{history[codeId(c)===t.id?"replaceState":"pushState"](null,"",u)}catch(e){}}
+function closeUI(quiet){if(!root)return;S.ctl&&S.ctl.abort();save();root.remove();root=null;if(!quiet&&WEB&&/^\/code(\/|$)/.test(location.pathname)){try{history.pushState(null,"","/chat/");w.dispatchEvent(new PopStateEvent("popstate"))}catch(e){}}}
+w.addEventListener("popstate",function(){if(!WEB)return;var id=codeId();if(id){if(!root){open(id);return}var f=findT(id);if(f){S.pid=f.p.id;f.p.tid=f.t.id;S.errs=[];save();drawAll()}}else if(root&&!/^\/code(\/|$)/.test(location.pathname))closeUI(true)});
+
 /* ---------- drawing ---------- */
 function ico(p){var e=(p.split(".").pop()||"").toLowerCase();return({html:"\u25C7",css:"#",js:"JS",ts:"TS",jsx:"\u269B",tsx:"\u269B",json:"{}",py:"\u2022",md:"M"})[e]||"\u00B7"}
 var I={thread:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',folder:'<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',side:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>',panel:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>',stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',dots:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'};
@@ -160,10 +169,10 @@ function drawChg(){var pr=P(),keys=Object.keys(pr.chg).filter(function(p){return
 function drawPv(){var f=$("iframe");var h=build();if(!h){f.srcdoc="<body style='font:14px system-ui;padding:24px;color:#666'>Add an index.html to see a live preview.</body>";return}$(".con").innerHTML="";f.srcdoc=h}
 function drawPanel(){root.classList.toggle("pon",S.panel);root.setAttribute("data-t",S.tab);root.classList.toggle("son",S.side);[].forEach.call(root.querySelectorAll(".rtabs [data-t]"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===S.tab)})}
 function drawFiles(){$(".ftree").innerHTML=tree();drawTabs();drawEd()}
-function drawAll(){if(!root)return;drawSide();drawHead();drawLog();drawFiles();drawChg();drawPv();drawPanel();btns();hdr();$("#cm-auto").checked=S.auto;$("#cm-eff").value=S.effort}
+function drawAll(){if(!root)return;syncUrl();drawSide();drawHead();drawLog();drawFiles();drawChg();drawPv();drawPanel();btns();hdr();$("#cm-auto").checked=S.auto;$("#cm-eff").value=S.effort}
 function openFile(p){var pr=P();if(pr.files[p]===undefined)return;pr.active=p;if(pr.open.indexOf(p)<0)pr.open.push(p);S.panel=true;S.tab="files";save();drawFiles();drawPanel()}
 function switchTo(pid,tid){S.pid=pid;var p=P();if(tid)p.tid=tid;S.errs=[];S.side=false;S.tab=Object.keys(p.chg).some(function(x){return stat(x)})?S.tab:"files";save();drawAll()}
-function open(){if(root)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}load();
+function open(tid){if(root)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}load();if(tid){var f=findT(tid);if(f){S.pid=f.p.id;f.p.tid=f.t.id}else toast("That thread isn\u2019t on this device")}
  root=d.createElement("div");root.id="cm";
  root.innerHTML='<aside class="side"></aside><div class="scr"></div><main class="mn"><header class="hdr"></header><div class="stage"><div class="empty0"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div><h1>Let\u2019s build</h1><button class="chip eproj" data-do="side"></button><div class="sug"><button data-q="Build a polished landing page for a coffee shop (HTML, CSS, JS)">Landing page</button><button data-q="Build a todo app with local storage and a clean dark UI">Todo app</button><button data-q="Explain this project and how it is structured">Explain project</button><button data-q="Find and fix any bugs or errors in this project">Fix bugs</button></div></div><div class="log"></div></div>'+
  '<div class="comp"><textarea id="cm-in" rows="1" placeholder="Ask anything"></textarea><div class="cr"><button class="ib" data-do="up" title="Upload files, folder or ZIP">'+I.plus+'</button><select id="cm-mdl" title="Model" aria-label="Model"></select><select id="cm-eff" title="Reasoning effort" aria-label="Effort"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select><label class="au" title="Automatically fix preview errors"><input type="checkbox" id="cm-auto"> auto-fix</label><span class="gap"></span><button class="send" id="cm-send" data-do="send"></button></div></div></main>'+
@@ -195,7 +204,7 @@ function onClick(e){var t=e.target,el,pr=P();
  if((el=t.closest(".rtabs [data-t]"))){S.tab=el.getAttribute("data-t");if(S.tab==="preview"){var bd=el.querySelector("i");if(bd)bd.hidden=true}drawPanel();return}
  if(t.classList&&t.classList.contains("scr")){S.side=false;drawPanel();return}
  if((el=t.closest("[data-do]"))){var a2=el.getAttribute("data-do");
-  if(a2==="exit"){S.ctl&&S.ctl.abort();save();root.remove();root=null}
+  if(a2==="exit")closeUI(false)
   else if(a2==="up"){if(confirm("Upload a whole folder?\nOK = folder, Cancel = files or ZIP"))$("#cm-dir").click();else $("#cm-file").click()}
   else if(a2==="dl")dl();
   else if(a2==="send")go();
@@ -214,7 +223,8 @@ function inject(){var side=d.getElementById("side");if(!side||d.getElementById("
  var b=d.createElement("button");b.id="cmbtn";b.type="button";b.title="Code Mode";b.setAttribute("aria-label","Code Mode");
  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Code Mode</span><i>NEW</i>';anchor.insertAdjacentElement("afterend",b)}
 d.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#cmbtn");if(b){e.preventDefault();e.stopPropagation();open();var sc=d.getElementById("scrim");if(sc&&sc.click&&d.body.classList.contains("sb"))sc.click()}},true);
-function boot(){var side=d.getElementById("side");if(!side){setTimeout(boot,300);return}inject();new MutationObserver(inject).observe(side,{childList:true})}
+function boot(){var side=d.getElementById("side");if(!side){setTimeout(boot,300);return}inject();new MutationObserver(inject).observe(side,{childList:true});
+ if(WEB&&/^\/code(\/|$)/.test(location.pathname)){var id=codeId(),n=0,tick=function(){if(w.XMMACC&&!w.XMMACC.signedIn&&n++<20)return setTimeout(tick,250);open(id)};tick()}}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot();
 w.XMM_CODE={open:open};
 })();
