@@ -1,12 +1,19 @@
-/* v1042 Code Mode: AI coding workspace (Gemini, strongest available). Uses the existing XMM worker (CFG.LLM_API) and XMM account state. */
+/* v1044 Code Mode: Codex-style AI coding workspace. Projects with their own files + threads, chat-first layout, Changes/Files/Preview panel, Gemini via the XMM worker. */
 (function(){"use strict";
 var d=document,w=window,CFG=w.XMM_CONFIG||{},LS;try{LS=w.localStorage}catch(e){}
-var KEY="xmm.codemode.v1",S={files:{},open:[],active:"",chat:[],name:"my-project",sel:"",model:"",busy:false,ctl:null,view:"ed",pv:false,errs:[],dirty:{},auto:true},root,pend=0;
+var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,errs:[],auto:true,effort:"high",side:false,panel:false,tab:"changes",pid:"",dirty:{},collapsed:{}},DB=[],root,pend=0,orig={};
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function ea(s){return esc(s).replace(/"/g,"&quot;")}
 function $(s,r){return(r||root).querySelector(s)}
+function uid(){return Math.random().toString(36).slice(2,9)}
 function toast(t){try{w.XMM_API.toast(t)}catch(e){}}
-function save(){try{LS.setItem(KEY,JSON.stringify({files:S.files,open:S.open,active:S.active,chat:S.chat.slice(-40),name:S.name,auto:S.auto}))}catch(e){toast("Project too large to autosave. Download it as a ZIP.")}}
-function load(){try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o){S.files=o.files||{};S.open=o.open||[];S.active=o.active||"";S.chat=o.chat||[];S.name=o.name||S.name;S.auto=o.auto!==false}}catch(e){}}
+function P(){return DB.filter(function(p){return p.id===S.pid})[0]||DB[0]}
+function T(){var p=P();return p.threads.filter(function(t){return t.id===p.tid})[0]||p.threads[0]}
+function newProject(name){var p={id:uid(),name:name||"Project "+(DB.length+1),files:{},open:[],active:"",threads:[],tid:"",chg:{}};DB.push(p);newThread(p);S.pid=p.id;return p}
+function newThread(p){var t={id:uid(),title:"New thread",chat:[],at:Date.now()};p.threads.unshift(t);p.tid=t.id;return t}
+function mark(p){var pr=P();if(!pr.chg[p])pr.chg[p]={old:pr.files[p]===undefined?null:pr.files[p]}}
+function save(){var pr=P();if(pr)pr.threads.forEach(function(t){if(t.chat.length>60)t.chat=t.chat.slice(-60)});try{LS.setItem(KEY,JSON.stringify({DB:DB,pid:S.pid,auto:S.auto,effort:S.effort}))}catch(e){toast("Storage is full. Download your project as a ZIP.")}}
+function load(){try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"high"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id}
 function signedIn(){return !w.XMMACC||w.XMMACC.signedIn||!!(function(){try{return JSON.parse(LS.getItem("xmm5.auth")||"null")}catch(e){return null}})()}
 
 /* ---------- syntax highlighting (no dependencies) ---------- */
@@ -56,117 +63,151 @@ async function ask(messages,onText,signal){var ids=(await pickModels()).slice(0,
 /* ---------- agent prompt + project context ---------- */
 var SYS="You are XMM Code, an autonomous senior software engineer inside the XMM AI coding workspace. You can see the whole project and change it.\n"+
 "RULES:\n- To create or change a file, output the COMPLETE new content in this exact format (never partial diffs, never placeholders like '...rest of file'):\n<file path=\"relative/path.ext\">\ncontent\n</file>\n- To delete a file: <delete path=\"relative/path.ext\"/>\n- Do not wrap file blocks in markdown fences. Outside file blocks write brief plain text: what you did and why, plus how to run it.\n- Fix root causes. When given runtime errors, find the bug in the project files and fix it.\n- For web projects keep index.html as the entry point and link local css/js with relative paths so the live preview works. Make UIs polished and responsive.\n- Preserve existing code style and behaviour unless asked to change it. Only touch files that need to change.\n- Think about the whole project: imports, names, and file paths must stay consistent across files.";
-function ctx(){var names=Object.keys(S.files).sort(),tot=0,out="PROJECT: "+S.name+"\nFILES ("+names.length+"):\n"+names.join("\n")+"\n\n";
+function ctx(){var pr=P(),F=pr.files,names=Object.keys(F).sort(),tot=0,out="PROJECT: "+pr.name+"\nFILES ("+names.length+"):\n"+names.join("\n")+"\n\n";
  if(S.errs.length)out+="PREVIEW ERRORS:\n"+S.errs.slice(-8).join("\n")+"\n\n";
- var order=names.slice().sort(function(a,b){return(b===S.active)-(a===S.active)});
- order.forEach(function(n){var c=S.files[n];if(c.length>40000||/\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|pdf|mp[34])$/i.test(n)){out+="--- "+n+" (skipped: binary or large)\n";return}if(tot+c.length>120000&&n!==S.active){out+="--- "+n+" (omitted for size)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
+ names.slice().sort(function(a,b){return(b===pr.active)-(a===pr.active)}).forEach(function(n){var c=F[n];if(c.length>40000||BIN.test(n)){out+="--- "+n+" (skipped: binary or large)\n";return}if(tot+c.length>120000&&n!==pr.active){out+="--- "+n+" (omitted for size)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
  return out}
 function parse(t){var ops=[],m,re=/<file path="([^"]+)">\r?\n?([\s\S]*?)(?:\r?\n)?<\/file>/g;while((m=re.exec(t))){var c=m[2].replace(/^```[\w-]*\r?\n/,"").replace(/\r?\n```\s*$/,"");ops.push({t:"w",p:norm(m[1]),c:c})}
  var r2=/<delete path="([^"]+)"\s*\/?>(?:<\/delete>)?/g;while((m=r2.exec(t)))ops.push({t:"d",p:norm(m[1])});return ops}
 function norm(p){return String(p).replace(/\\/g,"/").replace(/^\.?\//,"").replace(/\/+/g,"/").replace(/\.\.+\//g,"").trim()}
-function pretty(t){var h=esc(t).replace(/&lt;file path="([^"]+)"&gt;[\s\S]*?(&lt;\/file&gt;|$)/g,function(_,p){return'\u0001W'+p+'\u0002'}).replace(/&lt;delete path="([^"]+)"\s*\/?&gt;(&lt;\/delete&gt;)?/g,function(_,p){return'\u0001D'+p+'\u0002'});
- h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
- return h.replace(/\u0001([WD])([^\u0002]*)\u0002/g,function(_,k,p){return'<div class="fc '+(k==="D"?"del":"")+'" data-open="'+p+'"><b>'+(k==="D"?"deleted":"edited")+"</b> "+p+"</div>"}).trim()}
+
+/* ---------- diff ---------- */
+function diff(a,b){a=a==null?[]:String(a).split("\n");b=b==null?[]:String(b).split("\n");var s=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;var ea_=a.length,eb=b.length;while(ea_>s&&eb>s&&a[ea_-1]===b[eb-1]){ea_--;eb--}
+ var A=a.slice(s,ea_),B=b.slice(s,eb),out=[],i;for(i=0;i<s;i++)out.push([" ",a[i]]);
+ if(A.length*B.length>2.5e6){A.forEach(function(x){out.push(["-",x])});B.forEach(function(x){out.push(["+",x])})}
+ else{var n=A.length,m=B.length,L=[];for(i=0;i<=n;i++)L.push(new Uint16Array(m+1));for(i=n-1;i>=0;i--)for(var j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  i=0;j=0;while(i<n&&j<m){if(A[i]===B[j]){out.push([" ",A[i]]);i++;j++}else if(L[i+1][j]>=L[i][j+1]){out.push(["-",A[i]]);i++}else{out.push(["+",B[j]]);j++}}while(i<n)out.push(["-",A[i++]]);while(j<m)out.push(["+",B[j++]])}
+ for(i=ea_;i<a.length;i++)out.push([" ",a[i]]);return out}
+function stat(p){var pr=P(),c=pr.chg[p];if(!c)return null;var nw=pr.files[p]===undefined?null:pr.files[p];if(c.old===nw)return null;var df=diff(c.old,nw),ad=0,de=0;df.forEach(function(x){if(x[0]==="+")ad++;else if(x[0]==="-")de++});return{df:df,ad:ad,de:de,kind:c.old===null?"new":nw===null?"deleted":"edited"}}
 
 /* ---------- agent loop ---------- */
 async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.busy)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}
- S.busy=true;S.ctl=w.AbortController?new AbortController():{signal:{aborted:false},abort:function(){this.signal.aborted=true}};
- if(!quiet)S.chat.push({r:"user",c:text});else S.chat.push({r:"user",c:text,sys:1});
- var a={r:"assistant",c:""};S.chat.push(a);drawChat();btns();
- var msgs=[{role:"system",content:SYS+"\n\n"+ctx()}];S.chat.slice(0,-1).slice(-12).forEach(function(m){msgs.push({role:m.r,content:m.c.length>6000?m.c.slice(0,6000):m.c})});
+ var pr=P(),th=T();S.busy=true;S.ctl=w.AbortController?new AbortController():{signal:{aborted:false},abort:function(){this.signal.aborted=true}};
+ if(th.title==="New thread")th.title=text.replace(/\s+/g," ").slice(0,42);
+ th.chat.push({r:"user",c:text,sys:quiet?1:0});var a={r:"assistant",c:"",ch:[]};th.chat.push(a);th.at=Date.now();drawLog();drawSide();btns();
+ var msgs=[{role:"system",content:SYS+"\n\n"+ctx()}];th.chat.slice(0,-1).slice(-12).forEach(function(m){msgs.push({role:m.r,content:m.c.length>6000?m.c.slice(0,6000):m.c})});
  var raf=0;
  try{var full=await ask(msgs,function(t){a.c=t;if(!raf)raf=requestAnimationFrame(function(){raf=0;drawLive(a)})},S.ctl.signal);a.c=full;
-  var ops=parse(full),ch=[];ops.forEach(function(o){if(o.t==="w"){S.files[o.p]=o.c;S.dirty[o.p]=0;if(S.open.indexOf(o.p)<0)S.open.push(o.p);ch.push(o.p)}else if(o.t==="d"){delete S.files[o.p];S.open=S.open.filter(function(x){return x!==o.p});if(S.active===o.p)S.active=S.open[0]||""}});
-  if(ch.length){S.active=ch[0];S.errs=[];if(!pv_ok())S.pv=false;if(hasHtml())S.pv=true}
+  parse(full).forEach(function(o){mark(o.p);if(o.t==="w"){pr.files[o.p]=o.c;if(pr.open.indexOf(o.p)<0)pr.open.push(o.p);a.ch.push(o.p)}else{delete pr.files[o.p];pr.open=pr.open.filter(function(x){return x!==o.p});if(pr.active===o.p)pr.active=pr.open[0]||"";a.ch.push(o.p)}});
+  if(a.ch.length){var wr=a.ch.filter(function(p){return pr.files[p]!==undefined});if(wr.length)pr.active=wr[0];S.errs=[];S.panel=true;S.tab="changes"}
   save();
-  if(ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
+  if(a.ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy&&P()===pr)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
  }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else a.c="Something went wrong ("+(e&&e.message||e)+"). Try again in a moment."}
  S.busy=false;save();drawAll()}
-function pv_ok(){return true}
-function hasHtml(){return Object.keys(S.files).some(function(n){return/\.html?$/i.test(n)})}
+function hasHtml(){return Object.keys(P().files).some(function(n){return/\.html?$/i.test(n)})}
+w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}var b=$("[data-t=preview] i");if(b)b.hidden=false});
 
-/* ---------- live preview ---------- */
-function build(){var f=S.files,entry=f["index.html"]?"index.html":Object.keys(f).filter(function(n){return/\.html?$/i.test(n)})[0];if(!entry)return"";
+function build(){var f=P().files,entry=f["index.html"]?"index.html":Object.keys(f).filter(function(n){return/\.html?$/i.test(n)})[0];if(!entry)return"";
  var base=entry.indexOf("/")>0?entry.replace(/[^/]*$/,""):"",html=f[entry];
  function get(p){p=norm(p.replace(/[?#].*$/,""));return f[base+p]!==undefined?f[base+p]:f[p]}
  html=html.replace(/<link[^>]+href=["']([^"']+)["'][^>]*>/gi,function(m,h){if(/^(https?:)?\/\//i.test(h)||!/stylesheet/i.test(m))return m;var c=get(h);return c!==undefined?"<style>"+c+"</style>":m});
  html=html.replace(/<script([^>]*?)src=["']([^"']+)["']([^>]*)><\/script>/gi,function(m,a,s,b){if(/^(https?:)?\/\//i.test(s))return m;var c=get(s);return c!==undefined?"<script"+a+b.replace(/\bsrc=\S+/,"")+">"+c.replace(/<\/script/gi,"<\\/script")+"<\/script>":m});
  var hook="<script>(function(){function p(m){try{parent.postMessage({xmmcm:1,m:String(m)},'*')}catch(e){}}addEventListener('error',function(e){p((e.message||'Error')+(e.lineno?' (line '+e.lineno+')':''))});addEventListener('unhandledrejection',function(e){p('Unhandled promise: '+(e.reason&&e.reason.message||e.reason))});var ce=console.error;console.error=function(){p([].slice.call(arguments).join(' '));ce.apply(console,arguments)}})()<\/script>";
  return/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+hook}):hook+html}
-w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}});
 
-/* ---------- files: upload, zip, download ---------- */
 var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|woff2?|ttf|otf|eot|zip|gz|pdf|mp[34]|mov|wav|ogg|exe|dll|so|class|jar|bin)$/i;
-function addFile(p,txt){p=norm(p);if(!p||/(^|\/)(node_modules|\.git|dist|build|\.next|__pycache__|\.venv)\//.test(p))return;S.files[p]=txt}
+function addFile(p,txt){p=norm(p);if(!p||/(^|\/)(node_modules|\.git|dist|build|\.next|__pycache__|\.venv)\//.test(p))return;mark(p);P().files[p]=txt}
 function readText(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=function(){ok(null)};r.readAsText(f)})}
 function jszip(){return w.JSZip?Promise.resolve(w.JSZip):new Promise(function(ok,no){var s=d.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=function(){ok(w.JSZip)};s.onerror=function(){no(new Error("zip library blocked"))};d.head.appendChild(s)})}
-async function ingest(list){var n=0,files=[].slice.call(list),strip="";
- if(files.length&&files[0].webkitRelativePath){var top=files[0].webkitRelativePath.split("/")[0];if(files.every(function(f){return f.webkitRelativePath.indexOf(top+"/")===0}))strip=top+"/";if(!Object.keys(S.files).length)S.name=top}
- for(var i=0;i<files.length;i++){var f=files[i];if(/\.zip$/i.test(f.name)){try{var Z=await jszip(),z=await Z.loadAsync(f),ks=Object.keys(z.files).filter(function(k){return!z.files[k].dir}),pre="";var tops={};ks.forEach(function(k){tops[k.split("/")[0]]=1});if(Object.keys(tops).length===1&&ks[0].indexOf("/")>0)pre=ks[0].split("/")[0]+"/";
-   for(var j=0;j<ks.length;j++){var k=ks[j];if(BIN.test(k))continue;var t=await z.files[k].async("string");addFile(k.slice(pre.length),t);n++}if(!Object.keys(S.files).length||S.name==="my-project")S.name=f.name.replace(/\.zip$/i,"")}catch(e){toast("Could not read the ZIP: "+e.message)}continue}
+async function ingest(list){var n=0,files=[].slice.call(list),strip="",pr=P();
+ if(files.length&&files[0].webkitRelativePath){var top=files[0].webkitRelativePath.split("/")[0];if(files.every(function(f){return f.webkitRelativePath.indexOf(top+"/")===0}))strip=top+"/";if(!Object.keys(pr.files).length)pr.name=top}
+ for(var i=0;i<files.length;i++){var f=files[i];if(/\.zip$/i.test(f.name)){try{var Z=await jszip(),z=await Z.loadAsync(f),ks=Object.keys(z.files).filter(function(k){return!z.files[k].dir}),pre="",tops={};ks.forEach(function(k){tops[k.split("/")[0]]=1});if(Object.keys(tops).length===1&&ks[0].indexOf("/")>0)pre=ks[0].split("/")[0]+"/";
+   for(var j=0;j<ks.length;j++){var k=ks[j];if(BIN.test(k))continue;addFile(k.slice(pre.length),await z.files[k].async("string"));n++}if(!Object.keys(pr.files).length||/^Project \d+$/.test(pr.name))pr.name=f.name.replace(/\.zip$/i,"")}catch(e){toast("Could not read the ZIP: "+e.message)}continue}
   if(BIN.test(f.name)||f.size>1500000)continue;var tx=await readText(f);if(tx===null||tx.indexOf("\u0000")>=0)continue;var rel=(f.webkitRelativePath||f.name);addFile(strip&&rel.indexOf(strip)===0?rel.slice(strip.length):rel,tx);n++}
- if(!S.active||!S.files[S.active]){var first=S.files["index.html"]?"index.html":Object.keys(S.files).sort()[0];S.active=first||"";if(first&&S.open.indexOf(first)<0)S.open.push(first)}
- if(hasHtml())S.pv=true;save();drawAll();toast(n?n+" file"+(n>1?"s":"")+" added":"No text files found")}
-async function dl(){try{var Z=await jszip(),z=new Z();Object.keys(S.files).forEach(function(k){z.file(k,S.files[k])});var b=await z.generateAsync({type:"blob"}),a=d.createElement("a");a.href=URL.createObjectURL(b);a.download=S.name+".zip";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}catch(e){var a2=d.createElement("a");a2.href=URL.createObjectURL(new Blob([S.files[S.active]||""]));a2.download=(S.active||"file.txt").split("/").pop();a2.click()}}
+ pr.chg={};if(!pr.active||pr.files[pr.active]===undefined){var first=pr.files["index.html"]?"index.html":Object.keys(pr.files).sort()[0];pr.active=first||"";if(first&&pr.open.indexOf(first)<0)pr.open.push(first)}
+ save();drawAll();toast(n?n+" file"+(n>1?"s":"")+" added":"No text files found")}
+async function dl(){try{var Z=await jszip(),z=new Z();var pf=P().files;Object.keys(pf).forEach(function(k){z.file(k,pf[k])});var b=await z.generateAsync({type:"blob"}),a=d.createElement("a");a.href=URL.createObjectURL(b);a.download=P().name+".zip";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}catch(e){var a2=d.createElement("a");a2.href=URL.createObjectURL(new Blob([P().files[P().active]||""]));a2.download=(P().active||"file.txt").split("/").pop();a2.click()}}
 
 /* ---------- drawing ---------- */
 function ico(p){var e=(p.split(".").pop()||"").toLowerCase();return({html:"\u25C7",css:"#",js:"JS",ts:"TS",jsx:"\u269B",tsx:"\u269B",json:"{}",py:"\u2022",md:"M"})[e]||"\u00B7"}
-function tree(){var names=Object.keys(S.files).sort(),dirs={},out="",ex=S.sel;
- if(!names.length)return'<div class="empty">No project yet.<br>Upload files, a folder or a ZIP, or just ask the AI to build something.<br><button class="bt" data-do="up">Upload files</button></div>';
- names.forEach(function(n){var seg=n.split("/");for(var i=1;i<seg.length;i++)dirs[seg.slice(0,i).join("/")]=1});
- var all=names.concat(Object.keys(dirs)).sort(function(a,b){var A=a.split("/"),B=b.split("/");for(var i=0;i<Math.min(A.length,B.length);i++){if(A[i]!==B[i]){var ad=(i<A.length-1)||dirs[a],bd=(i<B.length-1)||dirs[b];if(ad!==bd)return ad?-1:1;return A[i]<B[i]?-1:1}}return A.length-B.length});
- all.forEach(function(p){var dir=!!dirs[p]&&S.files[p]===undefined,depth=p.split("/").length-1,nm=p.split("/").pop();
-  out+='<div class="fi '+(dir?"dir":"")+(p===S.active?" on":"")+'" style="padding-left:'+(8+depth*14)+'px" data-f="'+esc(p)+'" data-dir="'+(dir?1:0)+'"><span class="ic">'+(dir?"\u25BE":ico(nm))+"</span><span>"+esc(nm)+"</span>"+(dir?"":'<span class="x" data-del="'+esc(p)+'" title="Delete">\u2715</span>')+"</div>"});return out}
-function hdr(){if(!root)return;var m=$("#cm-mdl");if(!m)return;var L=MODELS.length?MODELS:[{id:S.model||"gemini",name:S.model||"Gemini"}];m.innerHTML=L.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===S.model?" selected":"")+">"+esc(x.name)+(x.prov==="groq"?" (Groq)":"")+"</option>"}).join("")}
-function drawChat(){var l=$(".log");if(!l)return;var h="";S.chat.forEach(function(m){if(m.sys){h+='<div class="msg u" style="opacity:.7">\u21BB Auto-fixing preview errors\u2026</div>';return}h+='<div class="msg '+(m.r==="user"?"u":"a")+'">'+(m.r==="user"?esc(m.c):(pretty(m.c)||'<span style="color:var(--mut)">Thinking\u2026</span>'))+"</div>"});
- if(!S.chat.length)h='<div class="msg a">Hi, I\u2019m <b>XMM Code</b>. I can read your whole project, write and edit files, debug and fix errors, and preview the result live. Upload a project or tell me what to build.</div>';
- l.innerHTML=h;l.scrollTop=1e9}
-function drawLive(a){var l=$(".log");if(!l)return;var last=l.lastElementChild;if(last&&last.classList.contains("a")){last.innerHTML=pretty(a.c)||"Thinking\u2026";l.scrollTop=1e9}else drawChat()}
-function btns(){var b=$("#cm-send");if(b)b.textContent=S.busy?"Stop":"Send"; var i=$("#cm-in");if(i)i.placeholder=S.busy?"Working\u2026":"Ask me to build, change or fix something"}
-function drawTabs(){var t=$(".tabs");t.innerHTML=S.open.filter(function(p){return S.files[p]!==undefined}).map(function(p){return'<div class="tab '+(p===S.active?"on":"")+'" data-f="'+esc(p)+'">'+(S.dirty[p]?"<em></em>":"")+"<span>"+esc(p.split("/").pop())+'</span><u data-close="'+esc(p)+'">\u00D7</u></div>'}).join("")}
-function drawEd(){var eb=$(".eb"),p=S.active;if(!p||S.files[p]===undefined){eb.innerHTML='<div class="noed"><h2>XMM Code</h2><div>Open a file, upload a project, or ask the AI to build one.</div></div>';return}
+var I={thread:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',folder:'<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',side:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>',panel:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>',stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',dots:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'};
+function drawSide(){var h='<div class="sh"><button class="it" data-do="newt">'+I.thread+'<span>New thread</span></button><button class="it" data-do="newp">'+I.folder+'<span>New project</span></button><button class="it" data-do="up">'+I.plus+'<span>Upload project</span></button></div><div class="sl">Projects</div><div class="sp2">';
+ DB.forEach(function(p){var on=p.id===S.pid;h+='<div class="pg"><div class="ph2 '+(on?"on":"")+'" data-proj="'+p.id+'">'+I.folder+"<b>"+esc(p.name)+'</b><span class="cnt">'+Object.keys(p.files).length+'</span><button class="mini" data-pmenu="'+p.id+'" title="Rename or delete">'+I.dots+"</button></div>";
+  if(on||DB.length<4)p.threads.slice(0,12).forEach(function(t){h+='<div class="th '+(p.id===S.pid&&t.id===p.tid?"on":"")+'" data-th="'+t.id+'" data-proj="'+p.id+'"><span>'+esc(t.title)+'</span><u data-tdel="'+t.id+'" data-proj="'+p.id+'" title="Delete thread">\u00D7</u></div>'});h+="</div>"});
+ h+='</div><div class="sf"><button class="it" data-do="exit">'+I.back+"<span>Back to XMM AI</span></button></div>";$(".side").innerHTML=h}
+function drawHead(){var pr=P(),th=T(),n=0,ad=0,de=0;Object.keys(pr.chg).forEach(function(p){var s=stat(p);if(s){n++;ad+=s.ad;de+=s.de}});
+ $(".hdr").innerHTML='<button class="ib" data-do="side" title="Projects">'+I.side+'</button><div class="ht"><b>'+esc(th.title)+'</b><span>'+esc(pr.name)+'</span></div><span class="gap"></span>'+(n?'<button class="chip" data-do="chg"><span class="ad">+'+ad+'</span> <span class="de">\u2212'+de+"</span> \u00B7 "+n+" file"+(n>1?"s":"")+"</button>":"")+'<button class="ib '+(S.panel?"on":"")+'" data-do="panel" title="Changes, files and preview">'+I.panel+"</button>"}
+function msgHtml(m){if(m.sys)return'<div class="note">\u21BB Auto-fixing preview errors\u2026</div>';if(m.r==="user")return'<div class="msg u">'+esc(m.c)+"</div>";
+ var h=esc(m.c).replace(/&lt;file path="([^"]+)"&gt;[\s\S]*?(&lt;\/file&gt;|$)/g,function(_,p){return"\u0001W"+p+"\u0002"}).replace(/&lt;delete path="([^"]+)"\s*\/?&gt;(&lt;\/delete&gt;)?/g,function(_,p){return"\u0001D"+p+"\u0002"});
+ h=h.replace(/```[\w-]*\n?([\s\S]*?)```/g,"<pre class='cb'>$1</pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+ h=h.replace(/\u0001([WD])([^\u0002]*)\u0002/g,function(_,k,p){var s=stat(ea0(p));var st=s?'<span class="ad">+'+s.ad+'</span> <span class="de">\u2212'+s.de+"</span>":"";return'<div class="fc '+(k==="D"?"del":"")+'" data-chg="'+p+'"><b>'+(k==="D"?"Deleted":(s&&s.kind==="new"?"Created":"Edited"))+"</b><span>"+p+"</span>"+st+"</div>"}).trim();
+ return'<div class="msg a">'+(h||'<span class="think"><i></i><i></i><i></i></span>')+"</div>"}
+function ea0(p){return String(p).replace(/&amp;/g,"&")}
+function drawLog(){var th=T(),l=$(".log"),e=$(".empty0");if(!th.chat.length){l.innerHTML="";l.style.display="none";e.style.display="flex";$(".eproj").textContent=P().name;return}e.style.display="none";l.style.display="flex";l.innerHTML=th.chat.map(msgHtml).join("");l.scrollTop=1e9}
+function drawLive(a){var l=$(".log");if(!l||!l.lastElementChild)return;var th=T();if(th.chat[th.chat.length-1]!==a){return}l.lastElementChild.outerHTML=msgHtml(a);l.scrollTop=1e9}
+function btns(){var b=$("#cm-send");if(b){b.innerHTML=S.busy?I.stop:I.up;b.classList.toggle("stop",S.busy)}var i=$("#cm-in");if(i)i.placeholder=S.busy?"Working\u2026 (press stop to cancel)":"Ask anything"}
+function hdr(){if(!root)return;var m=$("#cm-mdl");if(!m)return;var L=MODELS.length?MODELS:[{id:S.model||"gemini",name:S.model||"Gemini"}];m.innerHTML=L.map(function(x){return'<option value="'+ea(x.id)+'"'+(x.id===S.model?" selected":"")+">"+esc(x.name)+(x.prov==="groq"?" (Groq)":"")+"</option>"}).join("")}
+/* right panel */
+function tree(){var pr=P(),names=Object.keys(pr.files).sort(),dirs={};if(!names.length)return'<div class="emp">No files yet.<br>Upload a project or ask the agent to build one.</div>';
+ names.forEach(function(n){var seg=n.split("/");for(var i=1;i<seg.length;i++)dirs[seg.slice(0,i).join("/")]=1});var out="";
+ names.concat(Object.keys(dirs)).sort(function(a,b){var A=a.split("/"),B=b.split("/");for(var i=0;i<Math.min(A.length,B.length);i++){if(A[i]!==B[i]){var ad=(i<A.length-1)||dirs[a],bd=(i<B.length-1)||dirs[b];if(ad!==bd)return ad?-1:1;return A[i]<B[i]?-1:1}}return A.length-B.length}).forEach(function(p){
+  var dir=!!dirs[p]&&pr.files[p]===undefined,depth=p.split("/").length-1,nm=p.split("/").pop(),c=pr.chg[p]&&stat(p);
+  out+='<div class="fi '+(dir?"dir":"")+(p===pr.active?" on":"")+'" style="padding-left:'+(8+depth*12)+'px" data-f="'+ea(p)+'" data-dir="'+(dir?1:0)+'"><span class="ic">'+(dir?"\u25BE":ico(nm))+"</span><span class=\"nm\">"+esc(nm)+"</span>"+(c?'<span class="dot"></span>':"")+(dir?"":'<span class="x" data-del="'+ea(p)+'" title="Delete">\u2715</span>')+"</div>"});return out}
+function drawTabs(){var pr=P();$(".tabs").innerHTML=pr.open.filter(function(p){return pr.files[p]!==undefined}).map(function(p){return'<div class="tab '+(p===pr.active?"on":"")+'" data-f="'+ea(p)+'"><span>'+esc(p.split("/").pop())+'</span><u data-close="'+ea(p)+'">\u00D7</u></div>'}).join("")}
+function drawEd(){var pr=P(),eb=$(".eb"),p=pr.active;if(!p||pr.files[p]===undefined){eb.innerHTML='<div class="noed">Select a file to edit</div>';return}
  eb.innerHTML='<div class="gut"><div></div></div><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>';
- var ta=$("textarea",eb);ta.value=S.files[p];paint();ta.addEventListener("input",function(){S.files[p]=ta.value;S.dirty[p]=1;paint();drawTabs();clearTimeout(pend);pend=setTimeout(function(){S.dirty[p]=0;save();drawTabs();if(S.pv)drawPv()},700)});
- ta.addEventListener("scroll",sync);ta.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();var s=ta.selectionStart;ta.setRangeText("  ",s,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();toast("Saved")}})}
-function paint(){var ta=$("textarea"),pre=$("pre"),g=$(".gut div");if(!ta)return;var v=ta.value;pre.innerHTML=hl(v,lang(S.active))+"\n";var n=v.split("\n").length,s="";for(var i=1;i<=n;i++)s+=i+"\n";g.textContent=s}
-function sync(){var ta=$("textarea"),pre=$("pre");pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;$(".gut div").style.transform="translateY(-"+ta.scrollTop+"px)"}
-function drawPv(){var pv=$(".pv");if(!S.pv){pv.style.display="none";return}pv.style.display="flex";var h=build();var f=$("iframe",pv);if(!h){f.srcdoc="<body style='font:14px system-ui;padding:24px;color:#555'>Add an index.html to see a live preview.</body>";return}$(".con").innerHTML="";f.srcdoc=h}
-function drawAll(){if(!root)return;$(".tree").innerHTML=tree();drawTabs();drawEd();drawPv();drawChat();btns();hdr();$("#cm-name").textContent=S.name;$("#cm-auto").checked=S.auto;root.setAttribute("data-v",S.view);var pb=$("[data-do=pv]");if(pb)pb.classList.toggle("on",S.pv)}
-
-function openFile(p){if(S.files[p]===undefined)return;S.active=p;if(S.open.indexOf(p)<0)S.open.push(p);S.view="ed";save();drawAll()}
-function open(){if(root)return;load();if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}
- root=d.createElement("div");root.id="cm";root.setAttribute("data-v","ed");
- root.innerHTML='<div class="tb"><button class="bt" data-do="exit" title="Back to chat">\u2190 <span class="hd">Chat</span></button><b>XMM Code</b><select class="mdl" id="cm-mdl" title="Switch model" aria-label="Model"></select><span class="sp"></span><span class="hd" style="color:var(--mut)" id="cm-name"></span><button class="bt" data-do="up">Upload</button><button class="bt" data-do="pv">\u25B6 Preview</button><button class="bt" data-do="dl">\u2B07 ZIP</button></div>'+
- '<div class="body"><div class="pn ex"><div class="ph">Explorer<span class="sp"></span><button data-do="newf" title="New file">+ File</button><button data-do="clear" title="Clear project">\u21BA</button></div><div class="tree"></div></div>'+
- '<div class="pn ed"><div class="tabs"></div><div class="split"><div class="eb"></div><div class="pv" style="display:none"><div class="ph" style="color:#8b95a5">Live preview<span class="sp"></span><button data-do="reload">Reload</button><button data-do="pv">Close</button></div><iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" title="preview"></iframe><div class="con"></div></div></div></div>'+
- '<div class="pn ch"><div class="ph">Coding agent<span class="sp"></span><label style="text-transform:none;letter-spacing:0"><input type="checkbox" id="cm-auto"> auto-fix</label><button data-do="newc" title="New conversation">New</button></div><div class="log"></div><div class="sug"><button data-q="Explain this project and how it is structured">Explain project</button><button data-q="Find and fix any bugs or errors in this project">Fix bugs</button><button data-q="Improve the design and make it responsive">Polish UI</button></div><div class="inp"><textarea id="cm-in" rows="2"></textarea><div class="r"><button class="bt" data-do="fix" title="Send preview errors to the AI">Fix errors</button><span class="sp"></span><button class="bt pr" id="cm-send" data-do="send">Send</button></div></div></div></div>'+
- '<div class="nav"><button data-v="ex">Files</button><button data-v="ed">Editor</button><button data-v="ch">Chat</button></div><input type="file" id="cm-file" multiple hidden><input type="file" id="cm-dir" webkitdirectory hidden>';
+ var ta=$("textarea",eb);ta.value=pr.files[p];paint();ta.addEventListener("input",function(){mark(p);pr.files[p]=ta.value;paint();clearTimeout(pend);pend=setTimeout(function(){save();drawChg();drawHead();if(hasHtml())drawPv()},700)});
+ ta.addEventListener("scroll",sync);ta.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();ta.setRangeText("  ",ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();toast("Saved")}})}
+function paint(){var ta=$(".eb textarea"),pre=$(".eb pre"),g=$(".eb .gut div");if(!ta)return;var v=ta.value;pre.innerHTML=hl(v,lang(P().active))+"\n";var n=v.split("\n").length,s="";for(var i=1;i<=n;i++)s+=i+"\n";g.textContent=s}
+function sync(){var ta=$(".eb textarea"),pre=$(".eb pre");pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;$(".eb .gut div").style.transform="translateY(-"+ta.scrollTop+"px)"}
+function drawChg(){var pr=P(),keys=Object.keys(pr.chg).filter(function(p){return stat(p)}),ad=0,de=0,h="";
+ if(!keys.length){$(".pc").innerHTML='<div class="emp">No changes yet.<br>Edits made by the agent or by you show up here as diffs.</div>';return}
+ keys.forEach(function(p){var s=stat(p);ad+=s.ad;de+=s.de;var open=!S.collapsed[p],body="";
+  if(open){var df=s.df,keep=new Array(df.length),i,last=-1;for(i=0;i<df.length;i++)if(df[i][0]!==" ")for(var k=Math.max(0,i-3);k<=Math.min(df.length-1,i+3);k++)keep[k]=1;
+   var ln=0,lo=0;df.forEach(function(x,i){if(x[0]!=="+")lo++;if(x[0]!=="-")ln++;if(!keep[i]){last=i;return}if(last>=0&&last===i-1||(i>0&&!keep[i-1]))body+='<div class="dl sep">\u22EF</div>';body+='<div class="dl '+(x[0]==="+"?"pl":x[0]==="-"?"mi":"")+'"><i>'+(x[0]==="-"?lo:ln)+"</i><em>"+x[0]+"</em><span>"+hl(x[1],lang(p))+"</span></div>"})}
+  h+='<div class="df"><div class="dh" data-tog="'+ea(p)+'"><span class="kd '+s.kind+'">'+s.kind+"</span><b>"+esc(p)+'</b><span class="ad">+'+s.ad+'</span><span class="de">\u2212'+s.de+'</span><button class="mini" data-open="'+ea(p)+'">Open</button><button class="mini" data-rev="'+ea(p)+'">Revert</button></div>'+(open?'<div class="db">'+body+"</div>":"")+"</div>"});
+ $(".pc").innerHTML='<div class="cs"><b>'+keys.length+" file"+(keys.length>1?"s":"")+' changed</b> <span class="ad">+'+ad+'</span> <span class="de">\u2212'+de+'</span><span class="gap"></span><button class="bt" data-do="revall">Revert all</button><button class="bt pr" data-do="accept">Accept all</button></div>'+h}
+function drawPv(){var f=$("iframe");var h=build();if(!h){f.srcdoc="<body style='font:14px system-ui;padding:24px;color:#666'>Add an index.html to see a live preview.</body>";return}$(".con").innerHTML="";f.srcdoc=h}
+function drawPanel(){root.classList.toggle("pon",S.panel);root.setAttribute("data-t",S.tab);root.classList.toggle("son",S.side);[].forEach.call(root.querySelectorAll(".rtabs [data-t]"),function(b){b.classList.toggle("on",b.getAttribute("data-t")===S.tab)})}
+function drawFiles(){$(".ftree").innerHTML=tree();drawTabs();drawEd()}
+function drawAll(){if(!root)return;drawSide();drawHead();drawLog();drawFiles();drawChg();drawPv();drawPanel();btns();hdr();$("#cm-auto").checked=S.auto;$("#cm-eff").value=S.effort}
+function openFile(p){var pr=P();if(pr.files[p]===undefined)return;pr.active=p;if(pr.open.indexOf(p)<0)pr.open.push(p);S.panel=true;S.tab="files";save();drawFiles();drawPanel()}
+function switchTo(pid,tid){S.pid=pid;var p=P();if(tid)p.tid=tid;S.errs=[];S.side=false;S.tab=Object.keys(p.chg).some(function(x){return stat(x)})?S.tab:"files";save();drawAll()}
+function open(){if(root)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}load();
+ root=d.createElement("div");root.id="cm";
+ root.innerHTML='<aside class="side"></aside><div class="scr"></div><main class="mn"><header class="hdr"></header><div class="stage"><div class="empty0"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div><h1>Let\u2019s build</h1><button class="chip eproj" data-do="side"></button><div class="sug"><button data-q="Build a polished landing page for a coffee shop (HTML, CSS, JS)">Landing page</button><button data-q="Build a todo app with local storage and a clean dark UI">Todo app</button><button data-q="Explain this project and how it is structured">Explain project</button><button data-q="Find and fix any bugs or errors in this project">Fix bugs</button></div></div><div class="log"></div></div>'+
+ '<div class="comp"><textarea id="cm-in" rows="1" placeholder="Ask anything"></textarea><div class="cr"><button class="ib" data-do="up" title="Upload files, folder or ZIP">'+I.plus+'</button><select id="cm-mdl" title="Model" aria-label="Model"></select><select id="cm-eff" title="Reasoning effort" aria-label="Effort"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select><label class="au" title="Automatically fix preview errors"><input type="checkbox" id="cm-auto"> auto-fix</label><span class="gap"></span><button class="send" id="cm-send" data-do="send"></button></div></div></main>'+
+ '<section class="rp"><div class="rtabs"><button data-t="changes">Changes</button><button data-t="files">Files</button><button data-t="preview">Preview<i hidden></i></button><span class="gap"></span><button class="mini" data-do="dl">\u2B07 ZIP</button><button class="mini" data-do="panel">\u2715</button></div>'+
+ '<div class="rpane pc"></div><div class="rpane pf"><div class="ftree"></div><div class="fed"><div class="tabs"></div><div class="eb"></div></div></div><div class="rpane pp"><div class="pbar"><button class="mini" data-do="reload">Reload</button><button class="mini" data-do="fix">Fix errors</button></div><iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" title="preview"></iframe><div class="con"></div></div></section>'+
+ '<input type="file" id="cm-file" multiple hidden><input type="file" id="cm-dir" webkitdirectory hidden>';
  d.body.appendChild(root);root.addEventListener("click",onClick);
  $("#cm-file").onchange=function(e){ingest(e.target.files);e.target.value=""};$("#cm-dir").onchange=function(e){ingest(e.target.files);e.target.value=""};
- $("#cm-mdl").onchange=function(e){setModel(e.target.value)};$("#cm-auto").onchange=function(e){S.auto=e.target.checked;save()};
- var ta=$("#cm-in");ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();go()}});
+ $("#cm-mdl").onchange=function(e){setModel(e.target.value)};$("#cm-auto").onchange=function(e){S.auto=e.target.checked;save()};$("#cm-eff").onchange=function(e){S.effort=e.target.value;save()};
+ var ta=$("#cm-in");ta.addEventListener("input",function(){ta.style.height="auto";ta.style.height=Math.min(180,ta.scrollHeight)+"px"});
+ ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();go()}});
  root.addEventListener("dragover",function(e){e.preventDefault()});root.addEventListener("drop",function(e){e.preventDefault();if(e.dataTransfer.files.length)ingest(e.dataTransfer.files)});
- if(!S.active&&Object.keys(S.files).length){S.active=S.files["index.html"]?"index.html":Object.keys(S.files).sort()[0];S.open=[S.active]}
- S.view=Object.keys(S.files).length?"ed":"ch";if(hasHtml())S.pv=true;pickModels().then(hdr);drawAll()}
-function go(){var t=$("#cm-in");if(S.busy){S.ctl&&S.ctl.abort();return}var v=t.value;t.value="";send(v)}
-function onClick(e){var t=e.target;var el;
- if((el=t.closest("[data-del]"))){var p=el.getAttribute("data-del");if(confirm("Delete "+p+"?")){delete S.files[p];S.open=S.open.filter(function(x){return x!==p});if(S.active===p)S.active=S.open[0]||"";save();drawAll()}return}
- if((el=t.closest("[data-close]"))){var c=el.getAttribute("data-close");S.open=S.open.filter(function(x){return x!==c});if(S.active===c)S.active=S.open[S.open.length-1]||"";drawAll();return}
+ var pr=P();if(!pr.active&&Object.keys(pr.files).length){pr.active=pr.files["index.html"]?"index.html":Object.keys(pr.files).sort()[0];pr.open=[pr.active]}
+ S.tab="files";pickModels().then(hdr);drawAll()}
+function go(){var t=$("#cm-in");if(S.busy){S.ctl&&S.ctl.abort();return}var v=t.value;t.value="";t.style.height="auto";send(v)}
+function onClick(e){var t=e.target,el,pr=P();
+ if((el=t.closest("[data-tdel]"))){var id=el.getAttribute("data-tdel"),p=DB.filter(function(x){return x.id===el.getAttribute("data-proj")})[0];e.stopPropagation();if(p&&confirm("Delete this thread?")){p.threads=p.threads.filter(function(x){return x.id!==id});if(!p.threads.length)newThread(p);else if(p.tid===id)p.tid=p.threads[0].id;save();drawAll()}return}
+ if((el=t.closest("[data-pmenu]"))){e.stopPropagation();var pj=DB.filter(function(x){return x.id===el.getAttribute("data-pmenu")})[0],a=prompt('Rename project (leave empty and press OK to delete it, or type "keep")',pj.name);if(a===null)return;a=a.trim();if(a===""){if(DB.length>1&&confirm("Delete project \u201C"+pj.name+"\u201D and all its files?")){DB=DB.filter(function(x){return x!==pj});if(S.pid===pj.id)S.pid=DB[0].id;save();drawAll()}else toast("You need at least one project")}else if(a!=="keep"){pj.name=a;save();drawAll()}return}
+ if((el=t.closest("[data-th]"))){switchTo(el.getAttribute("data-proj"),el.getAttribute("data-th"));return}
+ if((el=t.closest("[data-proj]"))){switchTo(el.getAttribute("data-proj"));return}
+ if((el=t.closest("[data-del]"))){var p2=el.getAttribute("data-del");e.stopPropagation();if(confirm("Delete "+p2+"?")){mark(p2);delete pr.files[p2];pr.open=pr.open.filter(function(x){return x!==p2});if(pr.active===p2)pr.active=pr.open[0]||"";save();drawAll()}return}
+ if((el=t.closest("[data-close]"))){var c=el.getAttribute("data-close");e.stopPropagation();pr.open=pr.open.filter(function(x){return x!==c});if(pr.active===c)pr.active=pr.open[pr.open.length-1]||"";drawFiles();return}
+ if((el=t.closest("[data-rev]"))){var rp=el.getAttribute("data-rev"),c0=pr.chg[rp];if(c0){if(c0.old===null)delete pr.files[rp];else pr.files[rp]=c0.old;delete pr.chg[rp];if(pr.files[pr.active]===undefined)pr.active="";save();drawAll()}return}
+ if((el=t.closest("[data-tog]"))){var q=el.getAttribute("data-tog");S.collapsed[q]=!S.collapsed[q];drawChg();return}
  if((el=t.closest("[data-open]"))){openFile(el.getAttribute("data-open"));return}
+ if((el=t.closest("[data-chg]"))){S.panel=true;S.tab="changes";drawPanel();drawChg();return}
  if((el=t.closest("[data-f]"))){if(el.getAttribute("data-dir")==="1")return;openFile(el.getAttribute("data-f"));return}
  if((el=t.closest("[data-q]"))){send(el.getAttribute("data-q"));return}
- if((el=t.closest(".nav [data-v]"))){S.view=el.getAttribute("data-v");root.setAttribute("data-v",S.view);return}
- if((el=t.closest("[data-do]"))){var a=el.getAttribute("data-do");
-  if(a==="exit"){S.ctl&&S.ctl.abort();save();root.remove();root=null}
-  else if(a==="up"){var dv=confirm("Upload a whole folder? OK = folder, Cancel = files or ZIP");$(dv?"#cm-dir":"#cm-file").click()}
-  else if(a==="dl")dl();
-  else if(a==="pv"){S.pv=!S.pv;drawPv();el.classList.toggle("on",S.pv)}
-  else if(a==="reload")drawPv();
-  else if(a==="send")go();
-  else if(a==="newf"){var n=prompt("New file path (e.g. src/app.js)");if(n){n=norm(n);if(n&&S.files[n]===undefined){S.files[n]="";openFile(n)}}}
-  else if(a==="clear"){if(confirm("Remove all files from this project?")){S.files={};S.open=[];S.active="";S.errs=[];save();drawAll()}}
-  else if(a==="newc"){S.chat=[];save();drawChat()}
-  else if(a==="fix"){send(S.errs.length?"The preview reports these errors. Fix them:\n"+S.errs.slice(-8).join("\n"):"Review the whole project for bugs and errors and fix whatever you find.")}}}
+ if((el=t.closest(".rtabs [data-t]"))){S.tab=el.getAttribute("data-t");if(S.tab==="preview"){var bd=el.querySelector("i");if(bd)bd.hidden=true}drawPanel();return}
+ if(t.classList&&t.classList.contains("scr")){S.side=false;drawPanel();return}
+ if((el=t.closest("[data-do]"))){var a2=el.getAttribute("data-do");
+  if(a2==="exit"){S.ctl&&S.ctl.abort();save();root.remove();root=null}
+  else if(a2==="up"){if(confirm("Upload a whole folder?\nOK = folder, Cancel = files or ZIP"))$("#cm-dir").click();else $("#cm-file").click()}
+  else if(a2==="dl")dl();
+  else if(a2==="send")go();
+  else if(a2==="side"){S.side=!S.side;drawPanel()}
+  else if(a2==="panel"){S.panel=!S.panel;drawPanel()}
+  else if(a2==="chg"){S.panel=true;S.tab="changes";drawPanel()}
+  else if(a2==="newt"){newThread(pr);S.side=false;save();drawAll();$("#cm-in").focus()}
+  else if(a2==="newp"){var n=prompt("Project name","Project "+(DB.length+1));if(n!==null){newProject(n.trim()||undefined);S.tab="files";S.side=false;save();drawAll()}}
+  else if(a2==="reload")drawPv();
+  else if(a2==="accept"){pr.chg={};save();drawAll()}
+  else if(a2==="revall"){if(confirm("Revert all changes?")){Object.keys(pr.chg).forEach(function(k){var o=pr.chg[k];if(o.old===null)delete pr.files[k];else pr.files[k]=o.old});pr.chg={};if(pr.files[pr.active]===undefined)pr.active="";save();drawAll()}}
+  else if(a2==="fix"){send(S.errs.length?"The preview reports these errors. Fix them:\n"+S.errs.slice(-8).join("\n"):"Review the whole project for bugs and errors and fix whatever you find.")}}}
 
 /* ---------- sidebar button (survives the app redrawing the sidebar) ---------- */
 function inject(){var side=d.getElementById("side");if(!side||d.getElementById("cmbtn"))return;var anchor=side.querySelector('[data-a="new"]');if(!anchor)return;
