@@ -125,7 +125,21 @@ function md(src){const blocks=[];let n=0;
  all();return h}
 
 /* ---------- models ---------- */
-const MODELS={auto:["auto","autod"],"7.1":["XLLM 7.1","m71"],"7.0":["XLLM 7.0","m70"]};
+/* [label, translated-description key, icon, plain description, exact model id (picked models only)] */
+const MODELS={auto:["auto","autod","x"],"7.1":["XLLM 7.1","m71","x"],"7.0":["XLLM 7.0","m70","x"],
+ g38:["Gemini 3.8 Flash","","gemini","Google · free","gemini-3.8-flash"],
+ gpt120:["GPT-OSS 120B","","openai","OpenAI on Groq · free","openai/gpt-oss-120b"],
+ gpt20:["GPT-OSS 20B","","openai","OpenAI on Groq · free, very fast","openai/gpt-oss-20b"],
+ gptsg:["GPT-OSS Safeguard 20B","","openai","OpenAI on Groq · free","openai/gpt-oss-safeguard-20b"],
+ qwen38:["Qwen 3.8 27B","","qwen","Alibaba on Groq · free, reads pictures","qwen/qwen3.8-27b"],
+ llama70:["Llama 3.3 70B","","meta","Meta on Groq · free","llama-3.3-70b-versatile"],
+ llama8:["Llama 3.1 8B","","meta","Meta on Groq · free, fastest","llama-3.1-8b-instant"]};
+const MICO={x:'<img src="/favicon-48x48.png" alt="" width="20" height="20" style="border-radius:5px">',
+ gemini:'<svg viewBox="0 0 24 24" style="fill:#4B90FF;stroke:none"><path d="M12 1c.6 6 5 10.4 11 11-6 .6-10.4 5-11 11-.6-6-5-10.4-11-11C7 11.4 11.4 7 12 1Z"/></svg>',
+ openai:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7.5l4 2.3v4.4L12 16.5l-4-2.3V9.8z"/></svg>',
+ qwen:'<svg viewBox="0 0 24 24" style="fill:none;stroke:#7B61FF;stroke-width:2.4;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M15.5 15.5L21 21"/></svg>',
+ meta:'<svg viewBox="0 0 24 24" style="fill:none;stroke:#0A84FF;stroke-width:2.2;stroke-linejoin:round"><path d="M2.5 12c0-2.2 1.4-4 3.4-4 3.6 0 6.6 8 10.2 8 2 0 3.4-1.8 3.4-4s-1.4-4-3.4-4c-3.6 0-6.6 8-10.2 8-2 0-3.4-1.8-3.4-4z"/></svg>'};
+const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
@@ -143,6 +157,9 @@ async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,ba
  const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},base),onText,signal);
  const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},base),onText,signal);
  const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
+ const pk=MODELS[prefs.model]&&MODELS[prefs.model][4];
+ if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk,xmm_pick:pk});if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e;
+  try{return await stream(CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 const IMG=/^\s*(\/image\s+|(please\s+)?(create|make|draw|generate)\s+(me\s+)?(an?\s+)?(image|picture|photo|drawing)\b|(یه|یک)?\s*(عکس|تصویر).*(بساز|بکش))/i;
 
@@ -263,7 +280,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="ib desk" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button><button class="ib desk" data-a="docs" title="${t("panel")}" aria-label="${t("panel")}">${ic("right")}</button>`:""}`}
-const modelBtn=()=>`<button class="mdl" data-a="models">Model</button>`;
+const modelBtn=()=>`<button class="mdl" data-a="models">${prefs.model!=="auto"&&MODELS[prefs.model]?mico(prefs.model):""}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}<textarea id="ta" rows="${home&&!phone()?2:1}" placeholder="${home&&phone()?(lang==="en"?"Hi there":t("ask")):t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
@@ -328,7 +345,7 @@ function library(){const imgs=[],fl=[];chats.forEach(c=>{c.m.forEach(m=>{if(m.ro
 
 
 /* ---------- actions ---------- */
-const opt=(a,v,label,on,sub="")=>`<button class="it two" data-a="${a}" data-v="${v}"><span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
+const opt=(a,v,label,on,sub="")=>`<button class="it two" data-a="${a}" data-v="${v}">${a==="model"?mico(v):""}<span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
 const A={
  new(){cur=null;atts=[];draft="";panel=null;d.body.classList.remove("open");setUrl();render();if(!phone())$("#ta").focus()},
  open(v){mclose();open(chats.find(c=>c.id===v))},
@@ -354,7 +371,7 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
- models(v,el){menu(el,Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===prefs.model,t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="efforts"><span>${t("effort")}</span><small>${t(prefs.effort)} ›</small></button>`)},
+ models(v,el){menu(el,`<div class="mstrip">${Object.keys(MODELS).map(k=>`<button class="mchip${k===prefs.model?" on":""}" data-a="model" data-v="${k}" title="${esc(mname(k))}" aria-label="${esc(mname(k))}">${mico(k)}</button>`).join("")}</div>`+Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===prefs.model,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="efforts"><span>${t("effort")}</span><small>${t(prefs.effort)} ›</small></button>`)},
  model(v){prefs.model=v;savePrefs();closePop();drawDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},

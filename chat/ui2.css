@@ -513,3 +513,14 @@ a{color:var(--link)}
  html body .comp .mdl span{display:none!important}
 }
 @media(max-width:760px){html body .comp #go .ib,html body .comp #go button{order:3;flex:none}}
+
+/* model icons: one row at the top of the picker + one beside every name */
+#pop .mstrip{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 8px;border-bottom:1px solid var(--line2);margin-bottom:6px}
+#pop .mchip{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--tx);cursor:pointer}
+#pop .mchip:hover{background:var(--hov)}#pop .mchip.on{background:var(--sel);border-color:var(--line2)}
+.mi{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;font-style:normal}
+.mi svg,.mi img{width:20px;height:20px;display:block}
+#pop .it.two>.mi{margin-inline-end:10px}
+#pop .it.two{display:flex;align-items:center}#pop .it.two>span{flex:1;min-width:0}
+.mdl .mi{width:18px;height:18px}.mdl .mi svg,.mdl .mi img{width:16px;height:16px}
+.mdl{align-items:center}
