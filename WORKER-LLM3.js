@@ -123,7 +123,7 @@ export default {
     const strict = body.xmm_strict === true;   // Code Mode: use ONLY the picked model, never fall back to another one
 
     // ---- auto web search (Gemini grounding), streamed
-    const wantsSearch = body.xmm_search !== false && body.stream && !hasImage && env.GEMINI_API_KEY && !codeBtn && (!pick || pick.provider === "gemini") &&
+    const wantsSearch = body.xmm_search !== false && !strict && body.stream && !hasImage && env.GEMINI_API_KEY && !codeBtn && (!pick || pick.provider === "gemini") &&
       (URL_RE.test(lastText) || EXPLICIT_RE.test(lastText) || (FRESH_RE.test(lastText) && !coding));
     if (wantsSearch) {
       const s = await searchStream(request, env, messages, lastText, tried, pick && pick.provider === "gemini" ? pick.id : null);
