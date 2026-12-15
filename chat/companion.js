@@ -87,7 +87,7 @@ addEventListener("xmm-code-start",toEngine);
 /* ================= UPDATE POPUP ================= */
 var KEY="xmm.whatsnew.v6";
 function showPopup(){
- if(ls.get(KEY)||window.XMM_SUN)return;
+ if(ls.get(KEY)||window.XMM_SUN||window.XMM_PC)return;
  var busy=function(id){var e=document.getElementById(id);return e&&!e.hidden&&getComputedStyle(e).display!=="none"};
  if(busy("login")||busy("welcome")||document.getElementById("cine")){setTimeout(showPopup,700);return}
  var o=document.createElement("div");o.id="xwn";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","New features");

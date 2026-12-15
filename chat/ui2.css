@@ -534,3 +534,21 @@ a{color:var(--link)}
 /* Model button: exactly as tall as the round icon buttons, text and icon centred, so it lines up with the mic */
 html body .comp .mdl{display:inline-flex!important;align-items:center!important;box-sizing:border-box;min-height:0!important;height:36px;padding-top:0!important;padding-bottom:0!important;line-height:1!important;align-self:flex-end;margin:0}
 html body .comp .mdl .mi{align-self:center}
+
+/* v1031: full-screen models list */
+#mcat{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:var(--bg,#1a1a1a);color:var(--tx,#fff);padding-top:env(safe-area-inset-top,0px);animation:mcin .18s ease}
+@keyframes mcin{from{opacity:0;transform:translateY(8px)}}
+html[data-theme=light] #mcat{background:#fff;color:#000}
+#mcat .mch{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}
+#mcat .mch h2{margin:0;font-size:20px;font-weight:600;flex:1}#mcat .mcn{font-size:13px;opacity:.6}
+#mcat .mcb{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px}#mcat .mcb:hover{background:var(--hov,rgba(255,255,255,.1))}
+#mcat .mcs{max-width:760px;width:100%;margin:0 auto;padding:0 16px 8px;box-sizing:border-box}
+#mcat input{width:100%;box-sizing:border-box;height:42px;border-radius:12px;border:1px solid var(--line2,rgba(255,255,255,.14));background:transparent;color:inherit;padding:0 14px;font:inherit;font-size:15px;outline:none}
+#mcat .mcf{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}#mcat .mcf button{all:unset;cursor:pointer;flex:none;padding:6px 13px;border-radius:999px;font-size:13px;border:1px solid var(--line2,rgba(255,255,255,.14))}
+#mcat .mcf button.on{background:var(--sel,rgba(255,255,255,.14))}
+#mcat .mcl{flex:1;overflow-y:auto;overscroll-behavior:contain;max-width:760px;width:100%;margin:0 auto;padding:0 10px calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#mcat .mcg{padding:14px 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+#mcat .mcr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:9px 8px;border-radius:12px;cursor:pointer}#mcat .mcr:hover{background:var(--hov,rgba(255,255,255,.08))}
+#mcat .mcr span{flex:1;min-width:0}#mcat .mcr b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mcat .mcr small{display:block;font-size:12px;opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mcat .mcr em{font-style:normal;width:18px;text-align:center}
+#mcat .mce{padding:40px 8px;text-align:center;opacity:.6}
