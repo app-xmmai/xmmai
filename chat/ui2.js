@@ -324,7 +324,7 @@ const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class=
 function composer(home){return`<div class="comp">${attsHtml()}<textarea id="ta" rows="2" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="attach" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
  <span class="sp"></span>${modelBtn()}
- <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button class="ib chev" data-a="vlang" aria-label="${t("language")}">${ic("down")}</button>
+ <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button>
  <span id="go"></span></div></div>`}
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
  g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("send2")}</button>`:""}
