@@ -75,7 +75,9 @@ function prov(id){var m=MODELS.filter(function(x){return x.id===id})[0];return m
 function setModel(id){if(!id)return;ranked=[id].concat((ranked||[]).filter(function(i){return i!==id}));S.model=id;try{LS.setItem("xmm.codemode.model",id)}catch(e){}hdr();toast("Model: "+((MODELS.filter(function(x){return x.id===id})[0]||{}).name||id))}
 
 /* ---------- streaming through the existing XMM API ---------- */
-var CUT=false,LIM=22000;
+var CUT=false,LIM=22000,BUD={},MAXT={};
+function budOf(id){if(BUD[id]===undefined)BUD[id]=prov(id)==="groq"?9000:70000;return BUD[id]}
+function maxOf(id){if(MAXT[id]===undefined)MAXT[id]=prov(id)==="groq"?3500:8000;return MAXT[id]}
 function looping(t){if(t.length<3000)return false;var k=t.slice(-400);return t.split(k).length-1>=3}
 async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
  if(!r.ok){var er=new Error("HTTP "+r.status),tx="";try{tx=await r.text();var jj=JSON.parse(tx);er.why=(jj.error&&jj.error.message||"")+(jj.tried&&jj.tried.length?" ["+jj.tried.join(", ")+"]":"")}catch(e4){er.why=String(tx).slice(0,160)}throw er}var full="",clean=function(){return full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"")};
@@ -84,21 +86,23 @@ async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GRO
   for(var i=0;i<ls.length;i++){if(ls[i].indexOf("data:")!==0)continue;try{var c=JSON.parse(ls[i].slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch(e){}}if(full.length>LIM||looping(full)){CUT=true;try{rd.cancel()}catch(e3){}break}}}
  if(!clean().trim())throw new Error("empty");return clean()}
 function nap(ms,signal){return new Promise(function(ok){var t=setTimeout(ok,ms);if(signal&&signal.addEventListener)signal.addEventListener("abort",function(){clearTimeout(t);ok()})})}
-async function ask(messages,onText,signal){await pickModels();var id=S.model||(ranked&&ranked[0])||CFG.CODE_MODEL||CFG.TEXT_MODEL,pv=prov(id),
- body={messages:messages,stream:true,temperature:0.3,max_tokens:8000,model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:S.effort||"medium",xmm_strict:true},waits=[3000,6000,10000,15000,20000],err;
- /* the model the user picked is the only one used: busy/503 errors are retried on the same model, never swapped */
- for(var k=0;k<=waits.length;k++){
-  try{return await stream(body,onText,signal)}catch(e){if(signal.aborted)throw e;err=e;var m=String(e&&e.message||e);if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k===waits.length)throw e;
-   var sec=Math.round(waits[k]/1000);onText("The selected model did not answer ("+m.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k],signal);if(signal.aborted)throw e}}
- throw err}
+function lim(){return Math.max(3000,Math.floor(budOf(S.model)*0.6))}
+async function ask(build,onText,signal){await pickModels();var id=S.model||(ranked&&ranked[0])||CFG.CODE_MODEL||CFG.TEXT_MODEL,pv=prov(id),waits=[3000,6000,10000,15000,20000],err,k=0,big=0;
+ /* the model the user picked is the only one used. 503/5xx/stalls are retried on the same model; 413 (request too big) shrinks the request and retries the same model */
+ for(;;){
+  var body={messages:build(budOf(id)),stream:true,temperature:0.3,max_tokens:maxOf(id),model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:S.effort||"medium",xmm_strict:true};
+  try{return await stream(body,onText,signal)}catch(e){if(signal.aborted)throw e;err=e;var m=String(e&&e.message||e),why=e&&e.why||"";
+   if(/\b413\b/.test(m+why)&&big<4&&(budOf(id)>3000||maxOf(id)>1500)){big++;BUD[id]=Math.max(3000,Math.floor(budOf(id)*0.55));MAXT[id]=Math.max(1500,Math.floor(maxOf(id)*0.7));onText("Request was too big for this model, sending less of the project ("+Math.round(budOf(id)/1000)+"k characters) and retrying the same model\u2026");await nap(400,signal);if(signal.aborted)throw e;continue}
+   if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k>=waits.length)throw e;
+   var sec=Math.round(waits[k]/1000);onText("The selected model did not answer ("+m.replace(/^HTTP /,"")+(why?" \u2014 "+why:"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k++],signal);if(signal.aborted)throw e}}}
 
 /* ---------- agent prompt + project context ---------- */
 var SYS="You are XMM Code, an autonomous senior software engineer inside the XMM AI coding workspace. You can see the whole project and change it.\n"+
 "RULES:\n- To create or change a file, output the COMPLETE new content in this exact format (never placeholders like '...rest of file'). For a small change inside a big or long file use the EDIT format instead of rewriting the file:\n<file path=\"relative/path.ext\">\ncontent\n</file>\n- To delete a file: <delete path=\"relative/path.ext\"/>\n- Do not wrap file blocks in markdown fences. Outside file blocks write brief plain text: what you did and why, plus how to run it.\n- Fix root causes. When given runtime errors, find the bug in the project files and fix it.\n- For web projects keep index.html as the entry point and link local css/js with relative paths so the live preview works. Make UIs polished and responsive.\n- Preserve existing code style and behaviour unless asked to change it. Only touch files that need to change.\n- Think about the whole project: imports, names, and file paths must stay consistent across files.\n- Files the user attached are listed first in the context: read them before anything else.\n- Before the first file block write ONE short sentence saying what you are about to do. After the last file block write one short line per file saying what changed and which part (function, section or line numbers). Never put explanations inside file blocks.\n- HARD LIMIT: your whole reply must stay under 6000 tokens. Big job: do the most important part first, use EDIT blocks instead of rewriting large files, split big files into smaller modules, never repeat yourself, never loop. Always close every block and finish with the short summary.\n- EDIT format (works on any file, any size, you may edit every file in the project):\n<edit path=\"relative/path.ext\">\n<<<<<<< SEARCH\nexact lines copied from the current file (enough lines to be unique)\n=======\nnew lines\n>>>>>>> REPLACE\n</edit>\nYou can put several SEARCH/REPLACE blocks in one edit. SEARCH must match the current file exactly. Use a full file block for new files.\n- If you need to see a file that is not shown or was cut, reply with only <read path=\"relative/path.ext\"/> and nothing else, then continue when its content arrives.";
-function ctx(){var pr=P(),F=pr.files,names=Object.keys(F).sort(),tot=0,att=[];(pr.att||[]).forEach(function(a){a.ps.forEach(function(q){if(F[q]!==undefined&&att.indexOf(q)<0)att.push(q)})});var out="PROJECT: "+pr.name+"\nFILES ("+names.length+"):\n"+names.join("\n")+"\n\n";
+function ctx(b){b=b||70000;var pr=P(),F=pr.files,names=Object.keys(F).sort(),tot=0,att=[];(pr.att||[]).forEach(function(a){a.ps.forEach(function(q){if(F[q]!==undefined&&att.indexOf(q)<0)att.push(q)})});var out="PROJECT: "+pr.name+"\nFILES ("+names.length+"):\n"+names.join("\n")+"\n\n";
  if(att.length)out+="FILES THE USER JUST ATTACHED (read these first, the request is about them):\n"+att.slice(0,40).join("\n")+"\n\n";
  if(S.errs.length)out+="PREVIEW ERRORS:\n"+S.errs.slice(-8).join("\n")+"\n\n";
- function rk(n){return att.indexOf(n)>=0?2:n===pr.active?1:0}names.slice().sort(function(a,b){return rk(b)-rk(a)}).forEach(function(n){var c=F[n],ia=att.indexOf(n)>=0;if(c.length>(ia?80000:40000)||BIN.test(n)){out+="--- "+n+(BIN.test(n)?" (binary, cannot be edited)":" (too large to show here, use <read path=\""+n+"\"/> before editing it)")+"\n";return}if(tot+c.length>70000&&!ia&&n!==pr.active){out+="--- "+n+" (omitted for size, use <read path=\""+n+"\"/> to see it)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
+ function rk(n){return att.indexOf(n)>=0?2:n===pr.active?1:0}names.slice().sort(function(a,b){return rk(b)-rk(a)}).forEach(function(n){var c=F[n],ia=att.indexOf(n)>=0;if(c.length>Math.min(ia?80000:40000,Math.floor(b*(ia?0.8:0.5)))||BIN.test(n)){out+="--- "+n+(BIN.test(n)?" (binary, cannot be edited)":" (too large to show here, use <read path=\""+n+"\"/> before editing it)")+"\n";return}if(tot+c.length>b&&!ia&&n!==pr.active){out+="--- "+n+" (omitted for size, use <read path=\""+n+"\"/> to see it)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
  return out}
 function parse(t){var ops=[],m,re=/<file path="([^"]+)">\r?\n?([\s\S]*?)(?:\r?\n)?<\/file>/g;while((m=re.exec(t))){var c=m[2].replace(/^```[\w-]*\r?\n/,"").replace(/\r?\n```\s*$/,"");ops.push({t:"w",p:norm(m[1]),c:c,i:m.index})}
  var r2=/<delete path="([^"]+)"\s*\/?>(?:<\/delete>)?/g;while((m=r2.exec(t)))ops.push({t:"d",p:norm(m[1]),i:m.index});
@@ -127,9 +131,9 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
  var pr=P(),th=T();S.busy=true;S.ctl=w.AbortController?new AbortController():{signal:{aborted:false},abort:function(){this.signal.aborted=true}};
  if(th.title==="New thread")th.title=text.replace(/\s+/g," ").slice(0,42);
  var um={r:"user",c:quiet>1?text.split("\n")[0]:text,sys:quiet?(quiet>1?quiet:1):0,att:quiet?[]:attNames(pr)};if(quiet>1)um.x=text;th.chat.push(um);var a={r:"assistant",c:"",ch:[]};th.chat.push(a);th.at=Date.now();drawLog();drawSide();btns();
- var msgs=[{role:"system",content:SYS+"\n\n"+ctx()}];th.chat.slice(0,-1).slice(-12).forEach(function(m){msgs.push({role:m.r,content:m.x?m.x.slice(0,90000):(m.c.length>6000?m.c.slice(0,6000):m.c)})});
+ function mk(b){var small=b<20000,ms=[{role:"system",content:SYS+"\n\n"+ctx(b)}];th.chat.slice(0,-1).slice(small?-4:-12).forEach(function(m){var cap=small?1500:6000;ms.push({role:m.r,content:m.x?m.x.slice(0,Math.max(3000,b)):(m.c.length>cap?m.c.slice(0,cap):m.c)})});return ms}
  var raf=0;CUT=false;if(!quiet){pr.att=[];drawAtt()}
- try{var full=await ask(msgs,function(t){a.c=t;if(!raf)raf=requestAnimationFrame(function(){raf=0;drawLive(a)})},S.ctl.signal);a.c=full;delete um.x;
+ try{var full=await ask(mk,function(t){a.c=t;if(!raf)raf=requestAnimationFrame(function(){raf=0;drawLive(a)})},S.ctl.signal);a.c=full;delete um.x;
   var ops=parse(full),fails=[],reads=[];
   ops.forEach(function(o){if(o.t==="r"){reads.push(o.p);return}
    if(o.t==="e"){var cur=pr.files[o.p],r;if(cur===undefined){r=o.h.length&&o.h.every(function(x){return x.a===""})?{c:o.h.map(function(x){return x.b}).join("\n")}:{err:"file does not exist (use a full file block to create it)"}}else r=applyEdit(cur,o.h);if(r.err){fails.push({p:o.p,why:r.err});return}o={t:"w",p:o.p,c:r.c}}
@@ -139,8 +143,8 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
   if(a.ch.length){var wr=a.ch.filter(function(p){return pr.files[p]!==undefined});if(wr.length)pr.active=wr[0];S.errs=[];S.panel=true;S.tab="changes"}
   save();
   var again=null,dp=(depth||0);
-  if(fails.length&&dp<3)again={k:2,m:"Some of your edits could not be applied:\n"+fails.map(function(f){return"- "+f.p+": "+f.why}).join("\n")+"\nThe current content of those files is below. Send each fix again: use a complete <file> block, or an <edit> whose SEARCH text is copied exactly from the current content.\n\n"+fails.map(function(f){var c=pr.files[f.p];return c===undefined?"":'<file path="'+f.p+'">\n'+c.slice(0,60000)+"\n</file>"}).join("\n")};
-  else if(reads.length&&dp<3)again={k:3,m:"Here are the files you asked to read:\n\n"+reads.slice(0,5).map(function(q){return pr.files[q]===undefined?"("+q+" does not exist)":'<file path="'+q+'">\n'+pr.files[q].slice(0,80000)+"\n</file>"}).join("\n")+"\n\nNow continue the task."};
+  if(fails.length&&dp<3)again={k:2,m:"Some of your edits could not be applied:\n"+fails.map(function(f){return"- "+f.p+": "+f.why}).join("\n")+"\nThe current content of those files is below. Send each fix again: use a complete <file> block, or an <edit> whose SEARCH text is copied exactly from the current content.\n\n"+fails.map(function(f){var c=pr.files[f.p];return c===undefined?"":'<file path="'+f.p+'">\n'+c.slice(0,lim())+"\n</file>"}).join("\n")};
+  else if(reads.length&&dp<3)again={k:3,m:"Here are the files you asked to read:\n\n"+reads.slice(0,5).map(function(q){return pr.files[q]===undefined?"("+q+" does not exist)":'<file path="'+q+'">\n'+pr.files[q].slice(0,lim())+"\n</file>"}).join("\n")+"\n\nNow continue the task."};
   if(CUT&&dp<3){var cn="Your last reply was stopped because it got too long or started repeating. Keep every reply under 6000 tokens: use <edit> blocks instead of rewriting big files, split big files into smaller ones, never repeat yourself. Send ONLY the work that is still missing, nothing that already succeeded.";if(again)again.m=cn+"\n\n"+again.m;else again={k:2,m:cn}}
   if(again){S.busy=false;drawAll();setTimeout(function(){if(!S.busy&&P()===pr)send(again.m,again.k,dp+1)},300);return}
   a.done=true;save();
