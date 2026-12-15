@@ -53,13 +53,14 @@ function pickOf(id, b) {
   if (typeof id !== "string") return null;
   if (Object.prototype.hasOwnProperty.call(PICKS, id)) return { id, ...PICKS[id] };
   if (!/^[A-Za-z0-9._\/:-]{2,100}$/.test(id)) return null;   // any other model from the full models list
+  if (/omni|banana|nano|image/i.test(id)) return null;   // image / omni models are not offered
   const prov = b && b.xmm_prov, clean = (v, n) => String(v || "").replace(/[^\w .&+\/-]/g, "").slice(0, n);
   const name = clean(b && b.xmm_name, 60) || id, co = clean(b && b.xmm_co, 40) || (prov === "gemini" ? "Google" : "its maker");
   if (prov === "gemini" && /^(gemini|gemma)-/.test(id)) return { id, name, company: co, provider: "gemini", vision: /^gemini/.test(id) };
   if (prov === "groq") return { id, name, company: co, provider: "groq", max: 16384 };
   return null;
 }
-const NOT_CHAT = /embed|whisper|tts|speech|audio|image|imagen|veo|lyria|guard|aqa|-live|robotics|computer-use|translate|orpheus|playai/i;
+const NOT_CHAT = /omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|veo|lyria|guard|aqa|-live|robotics|computer-use|translate|orpheus|playai/i;
 let CAT = { t: 0, v: null };
 /* live model lists for the site's full-screen "More models" page (cached 10 min) */
 async function modelsList(request, env) {

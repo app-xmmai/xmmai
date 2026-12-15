@@ -1147,6 +1147,35 @@
       </div>
     </section>
 
+    <section id="gemini-models">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Free Gemini access</div>
+            <h2>Every Gemini model. Free.</h2>
+            <p class="sec-desc">Use Google's Gemini models and more inside xllm at no cost: no account fees, no ads. Pick any of them from the model menu.</p>
+          </div>
+          <a class="btn btn-primary" href="https://xllm.xmm-ai.com/?skipinstall=1">Try Gemini free ↗</a>
+        </div>
+        <div class="meta-pills" id="gemList">
+          <span class="meta-pill">Gemini 3.8 Flash</span>
+          <span class="meta-pill">Gemini 2.5 Flash</span>
+          <span class="meta-pill">Gemini Flash Latest</span>
+        </div>
+      </div>
+    </section>
+    <script>
+    (function(){
+      var bad=/omni|banana|nano|image|imagen|veo|lyria|tts|audio|embed|live|aqa|robotics|computer-use|translate|guard/i;
+      fetch("https://xllm-api-2.xbm-bayat.workers.dev/models").then(function(r){return r.ok?r.json():null}).then(function(d){
+        var l=((d&&d.gemini)||[]).filter(function(m){return m&&m.id&&/^gemini-/.test(m.id)&&!bad.test(m.id)});
+        if(!l.length)return;var box=document.getElementById("gemList");box.innerHTML="";
+        l.forEach(function(m){var s=document.createElement("span");s.className="meta-pill";s.textContent=m.name||m.id;box.appendChild(s)});
+        var s=document.createElement("span");s.className="meta-pill";s.textContent="+ more";box.appendChild(s);
+      }).catch(function(){});
+    })();
+    </script>
+
     <section>
       <div class="container">
         <div class="sec-head">
