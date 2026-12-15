@@ -71,8 +71,13 @@ async function modelsList(request, env) {
       if (/^(gemini|gemma)-/.test(id) && !NOT_CHAT.test(id) && (m.supportedGenerationMethods || []).includes("generateContent")) out.gemini.push({ id, name: m.displayName || id }); } }).catch(() => {}));
   if (env.GROQ_API_KEY) jobs.push(fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + env.GROQ_API_KEY } })
     .then(r => r.ok ? r.json() : null).then(j => { for (const m of (j && j.data) || []) if (m.id && m.active !== false && !NOT_CHAT.test(m.id)) out.groq.push({ id: m.id, name: m.id.split("/").pop(), co: m.owned_by || "Groq" }); }).catch(() => {}));
+  out.community = [];
+  for (const [co, l, u] of [["LLM7", "https://api.llm7.io/v1/models", "https://api.llm7.io/v1/chat/completions"], ["Pollinations", "https://text.pollinations.ai/models", "https://text.pollinations.ai/openai"],
+    ["OVHcloud", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"], ["api.airforce", "https://api.airforce/v1/models", "https://api.airforce/v1/chat/completions"]])
+    jobs.push(fetch(l).then(r => r.ok ? r.json() : null).then(j => { const a = Array.isArray(j) ? j : j && (Array.isArray(j.data) ? j.data : j.models); if (!Array.isArray(a)) return;
+      for (const x of a) { const id = typeof x === "string" ? x : x && (x.id || x.name); if (id && !NOT_CHAT.test(String(id))) out.community.push({ id: String(id), co, url: u }); } }).catch(() => {}));
   await Promise.all(jobs);
-  if (out.gemini.length || out.groq.length) CAT = { t: Date.now(), v: out };
+  if (out.gemini.length || out.groq.length || out.community.length) CAT = { t: Date.now(), v: out };
   return json(request, 200, out);
 }
 const CODE_RE = /```|\b(code|coding|function|bug|debug|error|exception|traceback|stack ?trace|compile|script|regex|sql|html|css|javascript|typescript|python|java|c\+\+|c#|rust|golang|php|react|vue|node|npm|git|docker|refactor|algorithm|component|endpoint|json|class)\b/i;

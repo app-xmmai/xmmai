@@ -552,3 +552,4 @@ html[data-theme=light] #mcat{background:#fff;color:#000}
 #mcat .mcr span{flex:1;min-width:0}#mcat .mcr b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mcat .mcr small{display:block;font-size:12px;opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mcat .mcr em{font-style:normal;width:18px;text-align:center}
 #mcat .mce{padding:40px 8px;text-align:center;opacity:.6}
+#mcat .mcsum{margin-top:8px;font-size:12px;opacity:.55}#mcat .mcrt{all:unset;cursor:pointer;margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2,rgba(255,255,255,.2))}

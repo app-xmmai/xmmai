@@ -176,26 +176,38 @@ const NOCHAT=/embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|st
 const PORD={gemini:0,groq:1,community:2},PNAME={gemini:"Google Gemini",groq:"Groq",community:"Free community"};
 let catList=(ls.get("xmm.cat1",{})||{}).list||[];
 function jget(u){const c=window.AbortController?new AbortController():null,tm=setTimeout(()=>c&&c.abort(),9000);return fetch(u,{signal:c?c.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).catch(e=>{clearTimeout(tm);return null})}
-async function catLoad(){const out=[],w=String(CFG.LLM_API||"").replace(/\/+$/,""),jobs=[];
- if(w)jobs.push(jget(w+"/models").then(d=>{if(!d)return;(d.gemini||[]).forEach(m=>out.push({prov:"gemini",id:m.id,name:m.name||m.id,co:"Google"}));(d.groq||[]).forEach(m=>out.push({prov:"groq",id:m.id,name:m.name||m.id.split("/").pop(),co:m.co||"Groq"}))}));
- CAT_SRC.forEach(s=>jobs.push(jget(s[1]).then(d=>{if(!d)return;(Array.isArray(d)?d:(d.data||d.models||[])).forEach(x=>{const id=typeof x==="string"?x:(x&&(x.id||x.name));if(id)out.push({prov:"community",id:String(id),name:String(id).split("/").pop(),co:s[0],url:s[2]})})})));
- await Promise.all(jobs);const seen={},L=[];out.filter(m=>!NOCHAT.test(m.id)).forEach(m=>{const k=m.prov+"|"+(m.url||"")+"|"+m.id;if(!seen[k]){seen[k]=1;L.push(m)}});
- L.sort((a,b)=>PORD[a.prov]-PORD[b.prov]||a.name.localeCompare(b.name));if(L.length){catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L})}return catList}
+const FB_GEM=[["gemini-3.8-flash","Gemini 3.8 Flash"],["gemini-3.7-flash","Gemini 3.7 Flash"],["gemini-3.1-pro-preview","Gemini 3.1 Pro Preview"],["gemini-3.1-flash-lite-preview","Gemini 3.1 Flash-Lite Preview"],["gemini-3-flash-preview","Gemini 3 Flash Preview"],["gemini-3-pro-preview","Gemini 3 Pro Preview"],["gemini-2.5-pro","Gemini 2.5 Pro"],["gemini-2.5-flash","Gemini 2.5 Flash"],["gemini-2.5-flash-lite","Gemini 2.5 Flash-Lite"],["gemini-flash-latest","Gemini Flash (latest)"]];
+const FB_GROQ=[["openai/gpt-oss-120b","OpenAI"],["openai/gpt-oss-20b","OpenAI"],["llama-3.3-70b-versatile","Meta"],["llama-3.1-8b-instant","Meta"],["groq/compound","Groq"],["groq/compound-mini","Groq"],["qwen/qwen3.8-27b","Alibaba Cloud"],["meta-llama/llama-4-scout-17b-16e-instruct","Meta"]];
+let catStat="";
+async function catLoad(){const out=[],cnt={gemini:0,groq:0,community:0},bad=[],w=String(CFG.LLM_API||"").replace(/\/+$/,"");
+ const add=m=>{if(m&&m.id&&!NOCHAT.test(m.id)){out.push(m);cnt[m.prov]++}};
+ let wc=false;
+ if(w){const d=await jget(w+"/models");if(d){(d.gemini||[]).forEach(m=>add({prov:"gemini",id:m.id,name:m.name||m.id,co:"Google"}));(d.groq||[]).forEach(m=>add({prov:"groq",id:m.id,name:m.name||String(m.id).split("/").pop(),co:m.co||"Groq"}));
+  if(Array.isArray(d.community)&&d.community.length){wc=true;d.community.forEach(m=>add({prov:"community",id:String(m.id),name:String(m.id).split("/").pop(),co:m.co||"Free",url:m.url}))}}else bad.push("worker")}
+ if(!wc)await Promise.all(CAT_SRC.map(async s=>{let n=0;try{const d=await jget(s[1]);const a=Array.isArray(d)?d:(d&&(Array.isArray(d.data)?d.data:Array.isArray(d.models)?d.models:null));if(!a){bad.push(s[0]);return}
+  a.forEach(x=>{const id=typeof x==="string"?x:(x&&(x.id||x.name));if(id){add({prov:"community",id:String(id),name:String(id).split("/").pop(),co:s[0],url:s[2]});n++}})}catch(e){bad.push(s[0])}}));
+ /* built-in list so the page is never empty (works through the worker) */
+ if(!cnt.gemini)FB_GEM.forEach(m=>add({prov:"gemini",id:m[0],name:m[1],co:"Google"}));
+ if(!cnt.groq)FB_GROQ.forEach(m=>add({prov:"groq",id:m[0],name:m[0].split("/").pop(),co:m[1]}));
+ const seen={},L=[];out.forEach(m=>{const k=m.prov+"|"+(m.url||"")+"|"+m.id;if(!seen[k]){seen[k]=1;L.push(m)}});
+ L.sort((a,b)=>PORD[a.prov]-PORD[b.prov]||a.name.localeCompare(b.name));
+ catStat=PNAME.gemini+" "+L.filter(m=>m.prov==="gemini").length+" \u00b7 Groq "+L.filter(m=>m.prov==="groq").length+" \u00b7 Community "+L.filter(m=>m.prov==="community").length+(bad.length?" \u00b7 couldn\u2019t reach: "+bad.join(", "):"");
+ catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L});return catList}
 function catKey(m){return"c:"+m.prov+":"+(m.url||"")+":"+m.id}
 function openCatalog(){if($("#mcat"))return;const o=document.createElement("div");o.id="mcat";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button><button type="button" data-f="community">Free community</button></div></div><div class="mcl"></div>';
- document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),I=o.querySelector("input");
+ o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button><button type="button" data-f="community">Free community</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
+ document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
  const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]);
- function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":"Loading\u2026";
+ function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":"Loading\u2026";SM.textContent=catStat;
   let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>XMM AI</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
   list.forEach((m,i)=>{if(m.prov!==last){last=m.prov;h+=`<div class="mcg">${PNAME[m.prov]}</div>`}const k=catKey(m);
    h+=`<button type="button" class="mcr" data-i="${catList.indexOf(m)}"><i class="mi">${MICO[catIcon(m)]}</i><span><b>${esc(m.name)}</b><small>${esc(m.co)} \u00b7 ${esc(m.id)}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`});
-  L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":"Loading models\u2026")+"</div>"}
+  L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":'Couldn\u2019t load the list. <button type="button" class="mcrt">Try again</button>')+"</div>"}
  const close=()=>{o.remove();document.removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc_);
  o.querySelector(".mcb").onclick=close;I.oninput=()=>{q=I.value.trim().toLowerCase();draw()};
  o.querySelector(".mcf").onclick=e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.f;o.querySelectorAll(".mcf button").forEach(x=>x.classList.toggle("on",x===b));draw()};
- L.onclick=e=>{const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
- draw();catLoad().then(draw)}
+ L.onclick=e=>{if(e.target.closest(".mcrt")){catStat="";L.innerHTML='<div class="mce">Loading models\u2026</div>';catLoad().then(draw,draw);return}const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
+ draw();catLoad().then(draw,draw)}
 const IMG=/^\s*(\/image\s+|(please\s+)?(create|make|draw|generate)\s+(me\s+)?(an?\s+)?(image|picture|photo|drawing)\b|(یه|یک)?\s*(عکس|تصویر).*(بساز|بکش))/i;
 
 async function send(text,retry){if(busy)return;text=(text||"").trim();
@@ -412,7 +424,7 @@ const A={
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
  models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
   menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
- allmodels(){closePop();openCatalog()},
+ allmodels(){closePop();try{openCatalog()}catch(err){toast("Models list failed: "+(err&&err.message||err))}},
  model(v){prefs.model=v;if(String(v).indexOf("c:")!==0)prefs.pk=null;savePrefs();closePop();drawDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
