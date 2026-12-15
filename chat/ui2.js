@@ -320,8 +320,10 @@ const curFile=()=>{const l=files(cur);return l.find(x=>x.name===panel.name)||l[0
 
 /* ---------- menus and dialogs ---------- */
 let anchor=null,mTrig=null;
-function menu(el,html){anchor=el;const p=$("#pop");p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
- let x=d.documentElement.dir==="rtl"?r.right-w:r.left,y=r.bottom+4;if(y+h>innerHeight-8)y=r.top-h-4;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
+function menu(el,html){anchor=el;const p=$("#pop");p.style.maxHeight="";p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth;let h=p.offsetHeight;
+ const vh=(window.visualViewport?visualViewport.height:innerHeight),below=vh-r.bottom-12,above=r.top-12;let y;
+ if(h<=below)y=r.bottom+4;else if(h<=above)y=r.top-h-4;else{const up=above>below,room=Math.max(120,up?above:below);p.style.maxHeight=room+"px";h=p.offsetHeight;y=up?r.top-h-4:r.bottom+4}
+ let x=d.documentElement.dir==="rtl"?r.right-w:r.left;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
 const closePop=()=>{$("#pop").hidden=true};
 const modal=h=>{const m=$("#modal"),was=!m.hidden;m.innerHTML=`<div class="card${was?" still":""}" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
 const mclose=()=>{$("#modal").hidden=true};
@@ -347,7 +349,7 @@ function library(){const imgs=[],fl=[];chats.forEach(c=>{c.m.forEach(m=>{if(m.ro
 
 
 /* ---------- actions ---------- */
-const opt=(a,v,label,on,sub="")=>`<button class="it two" data-a="${a}" data-v="${v}">${a==="model"?mico(v):""}<span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
+const opt=(a,v,label,on,sub="")=>`<button class="it two${a==="model"?" mo":""}" data-a="${a}" data-v="${v}">${a==="model"?mico(v):""}<span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span><small>${on?"✓":""}</small></button>`;
 const A={
  new(){cur=null;atts=[];draft="";panel=null;d.body.classList.remove("open");setUrl();render();if(!phone())$("#ta").focus()},
  open(v){mclose();open(chats.find(c=>c.id===v))},
