@@ -122,7 +122,7 @@ function diff(a,b){a=a==null?[]:String(a).split("\n");b=b==null?[]:String(b).spl
 function stat(p){var pr=P(),c=pr.chg[p];if(!c||!c.ai)return null;var nw=pr.files[p]===undefined?null:pr.files[p];if(c.old===nw)return null;var df=diff(c.old,nw),ad=0,de=0;df.forEach(function(x){if(x[0]==="+")ad++;else if(x[0]==="-")de++});return{df:df,ad:ad,de:de,kind:c.old===null?"new":nw===null?"deleted":"edited"}}
 
 /* ---------- agent loop ---------- */
-async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.busy)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}if(S.skipCool)S.skipCool=false;else if(coolBlock())return;
+async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.busy)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}if(S.skipCool)S.skipCool=false;else if(coolBlock())return;if(S.autoCall)S.autoCall=false;else S.chain=0;
  var pr=P(),th=T();S.busy=true;S.ctl=w.AbortController?new AbortController():{signal:{aborted:false},abort:function(){this.signal.aborted=true}};
  if(th.title==="New thread")th.title=text.replace(/\s+/g," ").slice(0,42);
  var um={r:"user",c:quiet>1?text.split("\n")[0]:text,sys:quiet?(quiet>1?quiet:1):0,att:quiet?[]:attNames(pr)};if(quiet>1)um.x=text;th.chat.push(um);var a={r:"assistant",c:"",ch:[]};th.chat.push(a);th.at=Date.now();drawLog();drawSide();btns();
@@ -148,7 +148,8 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
   a.done=!a.next;save();
   if(false&&a.ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy&&P()===pr)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
  }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{a.rt=text;a.rq=quiet;var em=String(e&&e.message||e);a.err={code:(/HTTP (\d+)/.exec(em)||[])[1]||(em==="empty"?"empty":"network"),prov:(w.XMM_CHAT?w.XMM_CHAT.prov():prov(S.model))};a.c="Error "+a.err.code;if(0)a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") did not answer ("+em.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). I retried it several times and did not switch models. Try again in a few minutes or pick another model yourself."+(/\b429\b/.test(em+(e&&e.why||""))?" 429 means this model's rate limit or free quota is used up, so wait a few minutes or pick another model.":""):"Something went wrong ("+em+"). Try again in a moment."}}
- S.busy=false;delete um.x;save();if(!S.ctl.signal.aborted)startCool();drawAll()}
+ S.busy=false;delete um.x;save();if(!S.ctl.signal.aborted)startCool();drawAll();
+ if(a.next&&!a.err&&!S.ctl.signal.aborted&&S.autoCont!==false&&(S.chain||0)<3){S.chain=(S.chain||0)+1;var nx2=a.next;a.next=null;a.done=true;save();S.cool=0;try{LS.removeItem(COOLK)}catch(e6){}coolTick();drawAll();setTimeout(function(){if(!S.busy){S.autoCall=true;S.skipCool=true;send(nx2.m,nx2.k,0)}},400)}else if(!a.next)S.chain=0}
 function hasHtml(){return Object.keys(P().files).some(function(n){return/\.html?$/i.test(n)})}
 w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}var b=$("[data-t=preview] i");if(b)b.hidden=false});
 
