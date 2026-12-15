@@ -7,6 +7,13 @@
 <title>XMM AI — Free AIs</title>
 <meta name="description" content="Free AIs and real tools from XMM AI. XLLM, XMM Maps and SimpleLauncher.">
 <link rel="canonical" href="https://www.xmm-ai.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XMM AI">
+<meta property="og:title" content="XMM AI — Free AIs">
+<meta property="og:description" content="Free AIs and real tools from XMM AI. XLLM, XMM Maps and SimpleLauncher.">
+<meta property="og:url" content="https://www.xmm-ai.com/">
+<meta property="og:image" content="https://www.xmm-ai.com/img/bh-hero.jpg">
+<meta property="og:image:alt" content="A black hole with a glowing accretion disk">
 <link rel="icon" href="/favicon.ico?v=1030" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=1030">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=1030">
@@ -98,6 +105,17 @@ h1{font-size:clamp(40px,8vw,84px);font-weight:900;line-height:1.05;letter-spacin
 .gl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px auto 0;max-width:820px}
 .gl span{padding:9px 18px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:15px;font-weight:500}
 .gem .cta{margin-top:32px}
+/* slide screenshots */
+.slide figure{margin:0 auto 18px;max-width:560px}
+.slide figure img{width:100%;height:auto;max-height:260px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid #ffffff1f}
+/* what / about */
+.what{padding:72px 0 8px}
+.what .big{max-width:880px;margin:0 auto;padding:48px 30px;text-align:center;background:var(--card);border-radius:32px;box-shadow:var(--sh)}
+.what p{color:var(--m);font-size:18px;margin-top:14px;text-wrap:pretty}
+.about{padding:20px 0 88px}
+.about .big{max-width:880px;margin:0 auto;padding:48px 30px;text-align:center;background:var(--g);color:#fff;border-radius:32px;box-shadow:var(--sh)}
+.about p{color:#c9cfdb;font-size:18px;margin-top:14px;text-wrap:pretty}
+.about a{color:var(--y);text-decoration:underline}
 /* sections */
 .cream,.green{padding:88px 0}
 .sh{text-align:center;margin-bottom:36px}.sh p{color:var(--m);margin-top:6px;font-size:18px}
@@ -188,9 +206,9 @@ footer{padding-bottom:120px}
 <body>
 <header id="hd"><div class="nav">
 <a class="brand" href="/"><img src="/img/xmm-ring.png" alt="" width="42" height="42"><span>XMM AI</span></a>
-<nav class="dn"><a href="#top">Home</a><a href="#apps">Apps</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="https://support.xmm-ai.com">Support</a><a href="https://dev.xmm-ai.com">Developers</a></nav>
+<nav class="dn"><a href="#top">Home</a><a href="#what">What is xllm?</a><a href="#apps">Apps</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="https://support.xmm-ai.com">Support</a></nav>
 <div class="navr"><a class="pillbtn" href="https://xllm.xmm-ai.com">Go to XLLM</a><button id="burger" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div></div>
-<div id="menu" class="menu"><a href="#top">Home</a><a href="#apps">Apps</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="https://support.xmm-ai.com">Support</a><a href="https://dev.xmm-ai.com">Developers</a></div>
+<div id="menu" class="menu"><a href="#top">Home</a><a href="#what">What is xllm?</a><a href="#apps">Apps</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="https://support.xmm-ai.com">Support</a></div>
 </header>
 
 <main id="top">
@@ -214,14 +232,24 @@ footer{padding-bottom:120px}
 <button id="cprev" class="ar" aria-label="Previous">‹</button>
 <div class="slides">
 <p class="slide">Free AIs and real tools from XMM AI.<em>XMM AI</em></p>
+<!-- TODO(owner): Add real app screenshots here before publishing. Put chat.png and images.png in /assets/screenshots/ (the images hide themselves until the files exist). -->
+<div class="slide"><figure><img src="/assets/screenshots/chat.png" alt="xllm chat screenshot" loading="lazy" onerror="this.parentNode.remove()"></figure><p>Fast streaming answers in English or Persian, with voice mode and saved chats.</p><em>Chat</em></div>
+<div class="slide"><figure><img src="/assets/screenshots/images.png" alt="xllm image generation screenshot" loading="lazy" onerror="this.parentNode.remove()"></figure><p>Say “make image of …” to draw a picture, or share photos and files for visual context.</p><em>Images</em></div>
 <p class="slide">Fast AI chat, web search and deep research in your browser.<em>XLLM</em></p>
 <p class="slide">Explore together and find your way with XMM Maps.<em>XMM Maps</em></p>
 <p class="slide">Launch fast and play flawlessly with SimpleLauncher.<em>SimpleLauncher</em></p>
 </div>
 <button id="cnext" class="ar" aria-label="Next">›</button>
-<div class="dots"><button aria-label="1"></button><button aria-label="2"></button><button aria-label="3"></button><button aria-label="4"></button></div>
+<div class="dots"><button aria-label="1"></button><button aria-label="2"></button><button aria-label="3"></button><button aria-label="4"></button><button aria-label="5"></button><button aria-label="6"></button></div>
 </div>
 </div></section>
+
+<section class="what" id="what"><div class="wrap"><div class="big rv">
+<h2>What is xllm?</h2>
+<!-- TODO(owner): replace this paragraph with real technical details about xllm (base model, hosting, context window). Do not publish invented specs. -->
+<p>xllm is XMM AI's flagship assistant model. It handles chat, reasoning and creation in one place: ask questions, work through problems, write, draw and build, in English or Persian. It is free to use, with no ads.</p>
+<div class="cta" style="margin-top:24px"><a class="btn d" href="https://xllm.xmm-ai.com">Go to XLLM</a></div>
+</div></div></section>
 
 <div class="ybar"><div class="wrap"><span>Free AIs. Real tools. No ads.</span><a class="btn d sm" href="https://xllm.xmm-ai.com">Go to XLLM ›</a></div></div>
 
@@ -254,10 +282,17 @@ footer{padding-bottom:120px}
 
 <section id="faq" class="plain"><div class="wrap narrow">
 <div class="sh rv"><h2>Questions</h2></div>
-<details class="rv"><summary>Is it really free?</summary><p>Yes. XLLM costs nothing. No fees, no ads.</p></details>
+<details class="rv"><summary>Is it really free?</summary><p>Yes. XLLM costs nothing, with no fees and no ads. If you want to support the work, there is a voluntary Donate option in the app. Donations go toward server and infrastructure costs to keep xllm free and ad-free. <!-- TODO(owner): confirm exactly where donated funds go before publishing this claim. --></p></details>
 <details class="rv"><summary>Which models can I use?</summary><p>Pick any available model from the model menu in XLLM.</p></details>
 <details class="rv"><summary>Where do I use it?</summary><p>In your browser at xllm.xmm-ai.com. Nothing to install.</p></details>
 </div></section>
+
+<section class="about" id="about"><div class="wrap"><div class="big rv">
+<h2>About XMM AI</h2>
+<p>XMM AI is a small team building fast, private and free AI apps for everyone. Our mission is simple: useful tools that respect your privacy, with no ads and no tracking.</p>
+<p>XMM AI is led by CEO Mohammad Yasin Bayat.</p>
+<p>Questions? Email <a href="mailto:support@xmm-ai.com">support@xmm-ai.com</a></p>
+</div></div></section>
 
 <div class="fin"><div class="wrap"><span>Free AIs. Real tools.</span><a class="btn" href="https://xllm.xmm-ai.com">Go to XLLM</a></div></div>
 </main>
@@ -266,10 +301,10 @@ footer{padding-bottom:120px}
 <div class="fcols">
 <div><h5>XMM AI</h5><p>Free AIs and real tools from XMM AI.</p></div>
 <div><h5>Apps</h5><a href="https://xllm.xmm-ai.com">XLLM</a><a href="https://map.xmm-ai.com">XMM Maps</a><a href="https://simplelauncher.xmm-ai.com">SimpleLauncher</a><a href="/downloads/SpikeDash.html">SpikeDash</a></div>
-<div><h5>Resources</h5><a href="https://support.xmm-ai.com">Support</a><a href="https://dev.xmm-ai.com">Developers</a></div>
-<div><h5>Policies</h5><a href="/child-safety/">Community Guidelines</a><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a></div>
+<div><h5>Contact</h5><a href="mailto:support@xmm-ai.com">Contact us: support@xmm-ai.com</a><a href="https://support.xmm-ai.com">Support</a><a href="https://dev.xmm-ai.com">Developers</a></div>
+<div><h5>Policies</h5><a href="/child-safety/">Community Guidelines</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a></div>
 </div>
-<div class="fbot"><div>2026 &copy; XMM AI</div><div>Made by <b><a href="https://dev.xmm-ai.com">Mohammad Yasin Bayat</a></b></div></div>
+<div class="fbot"><div>&copy; 2026 XMM AI. All rights reserved.</div><div>Made by <b><a href="https://dev.xmm-ai.com">Mohammad Yasin Bayat</a></b></div></div>
 </div></footer>
 
 <div class="bar"><a class="y" href="https://xllm.xmm-ai.com">Go to XLLM</a><a href="https://map.xmm-ai.com">Maps</a><a href="https://simplelauncher.xmm-ai.com">Launcher</a></div>
