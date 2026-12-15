@@ -499,21 +499,6 @@ a{color:var(--link)}
 /* keyboard open on phones: input sits right on top of the keyboard, no extra bottom gap */
 @media(max-width:760px){html.kbd #dock{padding-bottom:6px!important}html.kbd .home{padding-bottom:10px!important}}
 
-/* v1029 phones: one-row pill input with the Model button inside */
-@media(max-width:760px){
- html body .comp,html body .comp.slim{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;border-radius:28px!important;padding:6px 8px!important;min-height:52px;box-sizing:border-box}
- html body .comp .atts{order:-1;flex:0 0 100%;padding:2px 4px 4px}
- html body .comp .bar{display:contents!important}
- html body .comp #plus{order:0;flex:none}
- html body .comp textarea{order:1;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:0!important;max-height:140px;line-height:24px!important;padding:8px 4px!important;margin:0!important;border:0!important;background:transparent!important;align-self:center}
- html body .comp .bar>*:not(#plus):not(.sp){order:2;flex:none}
- html body .comp .bar>.sp{display:none!important}
- html body .comp #go{order:3;display:contents}
- html body .comp .mdl{font-size:13px!important;padding:6px 11px!important;border-radius:999px!important;white-space:nowrap;max-width:none}
- html body .comp .mdl span{display:none!important}
-}
-@media(max-width:760px){html body .comp #go .ib,html body .comp #go button{order:3;flex:none}}
-
 /* model icons: one row at the top of the picker + one beside every name */
 #pop .mstrip{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 8px;border-bottom:1px solid var(--line2);margin-bottom:6px}
 #pop .mchip{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--tx);cursor:pointer}
@@ -553,3 +538,14 @@ html[data-theme=light] #mcat{background:#fff;color:#000}
 #mcat .mcr small{display:block;font-size:12px;opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mcat .mcr em{font-style:normal;width:18px;text-align:center}
 #mcat .mce{padding:40px 8px;text-align:center;opacity:.6}
 #mcat .mcsum{margin-top:8px;font-size:12px;opacity:.55}#mcat .mcrt{all:unset;cursor:pointer;margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2,rgba(255,255,255,.2))}
+
+/* v1038: same chat input on phone and PC, fixed form (never changes), greeting + icon higher on phone */
+html body .comp{display:block!important;flex-wrap:nowrap!important;min-height:0!important}
+html body .comp .bar{display:flex!important}
+html body .comp .bar .sp{display:block!important;flex:1}
+html body .comp textarea{height:auto!important;max-height:none!important;overflow-y:auto!important;resize:none}
+@media(max-width:760px){
+ html body .comp .chev{display:inline-grid!important}
+ html body .home{justify-content:flex-end!important}
+ html body .home .hi{margin:0 0 auto!important;padding-top:3vh}
+}
