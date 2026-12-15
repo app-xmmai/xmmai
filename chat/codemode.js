@@ -25,13 +25,20 @@ function hl(code,l){if(l==="txt")return esc(code);var re=RX[l],out="",last=0,m;r
 /* ---------- model: strongest Gemini the XMM worker exposes ---------- */
 var NOCHAT=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|veo|video|lyria|rerank|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use|lite|learnlm|gemma/i;
 function score(id){var v=(/gemini-(\d+(?:\.\d+)?)/.exec(id)||[0,0])[1]*1,s=v*100;if(/pro/.test(id))s+=1000;else if(/flash/.test(id))s+=300;if(/latest/.test(id))s+=50;if(/preview|exp/.test(id))s-=10;return s}
-var ranked=null;
+var ranked=null,MODELS=[];
+var PREF=/carbon|gemini-?4/i;
 function pickModels(){if(ranked)return Promise.resolve(ranked);var u=String(CFG.LLM_API||"").replace(/\/+$/,"");
- var cached=[];try{cached=((JSON.parse(LS.getItem("xmm.cat1")||"null")||{}).list||[]).filter(function(m){return m.prov==="gemini"}).map(function(m){return m.id})}catch(e){}
- function fin(ids){ids=ids.filter(function(i){return i&&!NOCHAT.test(i)});ids.sort(function(a,b){return score(b)-score(a)});ranked=ids.slice(0,3);S.model=ranked[0]||"";return ranked}
+ var cached=[];try{cached=((JSON.parse(LS.getItem("xmm.cat1")||"null")||{}).list||[]).filter(function(m){return m.prov==="gemini"||m.prov==="groq"})}catch(e){}
+ function fin(list){var seen={},L=[];list.forEach(function(m){if(!m||!m.id||NOCHAT.test(m.id)||seen[m.id])return;seen[m.id]=1;L.push({id:m.id,name:m.name||m.id,prov:m.prov})});
+  L.sort(function(a,b){var ag=a.prov==="gemini"?1:0,bg=b.prov==="gemini"?1:0;if(ag!==bg)return bg-ag;var ap=PREF.test(a.id+" "+a.name)?1:0,bp=PREF.test(b.id+" "+b.name)?1:0;if(ap!==bp)return bp-ap;return score(b.id)-score(a.id)});
+  MODELS=L;var saved="";try{saved=LS.getItem("xmm.codemode.model")||""}catch(e){}
+  var pick=L.filter(function(m){return m.id===saved})[0]||L.filter(function(m){return PREF.test(m.id+" "+m.name)})[0]||L[0];
+  ranked=L.map(function(m){return m.id});if(pick){ranked=[pick.id].concat(ranked.filter(function(i){return i!==pick.id}))}S.model=ranked[0]||"";return ranked}
  if(!u)return Promise.resolve(fin(cached));
  var c=w.AbortController?new AbortController():null,tm=setTimeout(function(){c&&c.abort()},8000);
- return fetch(u+"/models",{signal:c?c.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(j){return fin((j.gemini||[]).map(function(m){return m.id||m}).concat(cached))}).catch(function(){clearTimeout(tm);return fin(cached)})}
+ return fetch(u+"/models",{signal:c?c.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(j){return fin((j.gemini||[]).map(function(m){return{id:m.id||m,name:m.name,prov:"gemini"}}).concat((j.groq||[]).map(function(m){return{id:m.id||m,name:m.name,prov:"groq"}})))}).catch(function(){clearTimeout(tm);return fin(cached)})}
+function prov(id){var m=MODELS.filter(function(x){return x.id===id})[0];return m?m.prov:"gemini"}
+function setModel(id){if(!id)return;ranked=[id].concat((ranked||[]).filter(function(i){return i!==id}));S.model=id;try{LS.setItem("xmm.codemode.model",id)}catch(e){}hdr();toast("Model: "+((MODELS.filter(function(x){return x.id===id})[0]||{}).name||id))}
 
 /* ---------- streaming through the existing XMM API ---------- */
 async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
@@ -40,8 +47,10 @@ async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GRO
  else{var rd=r.body.getReader(),dec=new TextDecoder(),buf="";for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
   for(var i=0;i<ls.length;i++){if(ls[i].indexOf("data:")!==0)continue;try{var c=JSON.parse(ls[i].slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch(e){}}}}
  if(!clean().trim())throw new Error("empty");return clean()}
-async function ask(messages,onText,signal){var ids=await pickModels(),base={messages:messages,stream:true,temperature:0.3,max_tokens:16000},err;
- for(var i=0;i<ids.length;i++){S.model=ids[i];hdr();try{return await stream(Object.assign({},base,{model:ids[i],xmm_pick:ids[i],xmm_prov:"gemini",xmm_name:ids[i],xmm_co:"Google",reasoning_effort:"high"}),onText,signal)}catch(e){if(signal.aborted)throw e;err=e}}
+async function ask(messages,onText,signal){var ids=(await pickModels()).slice(0,3),base={messages:messages,stream:true,temperature:0.3,max_tokens:16000},err;
+ for(var i=0;i<ids.length;i++){var pv=prov(ids[i]),extra={model:ids[i],xmm_pick:ids[i],xmm_prov:pv,xmm_name:ids[i],xmm_co:pv==="gemini"?"Google":"",reasoning_effort:"high"};
+  if(i>0){S.model=ids[i];hdr()}
+  try{return await stream(Object.assign({},base,extra),onText,signal)}catch(e){if(signal.aborted)throw e;err=e}}
  S.model=CFG.CODE_MODEL||"";hdr();try{return await stream(Object.assign({},base,{model:CFG.CODE_MODEL||CFG.TEXT_MODEL}),onText,signal)}catch(e){throw e||err}}
 
 /* ---------- agent prompt + project context ---------- */
@@ -108,7 +117,7 @@ function tree(){var names=Object.keys(S.files).sort(),dirs={},out="",ex=S.sel;
  var all=names.concat(Object.keys(dirs)).sort(function(a,b){var A=a.split("/"),B=b.split("/");for(var i=0;i<Math.min(A.length,B.length);i++){if(A[i]!==B[i]){var ad=(i<A.length-1)||dirs[a],bd=(i<B.length-1)||dirs[b];if(ad!==bd)return ad?-1:1;return A[i]<B[i]?-1:1}}return A.length-B.length});
  all.forEach(function(p){var dir=!!dirs[p]&&S.files[p]===undefined,depth=p.split("/").length-1,nm=p.split("/").pop();
   out+='<div class="fi '+(dir?"dir":"")+(p===S.active?" on":"")+'" style="padding-left:'+(8+depth*14)+'px" data-f="'+esc(p)+'" data-dir="'+(dir?1:0)+'"><span class="ic">'+(dir?"\u25BE":ico(nm))+"</span><span>"+esc(nm)+"</span>"+(dir?"":'<span class="x" data-del="'+esc(p)+'" title="Delete">\u2715</span>')+"</div>"});return out}
-function hdr(){if(!root)return;var m=$(".mdl");if(m)m.textContent=S.model||"Gemini"}
+function hdr(){if(!root)return;var m=$("#cm-mdl");if(!m)return;var L=MODELS.length?MODELS:[{id:S.model||"gemini",name:S.model||"Gemini"}];m.innerHTML=L.map(function(x){return'<option value="'+esc(x.id)+'"'+(x.id===S.model?" selected":"")+">"+esc(x.name)+(x.prov==="groq"?" (Groq)":"")+"</option>"}).join("")}
 function drawChat(){var l=$(".log");if(!l)return;var h="";S.chat.forEach(function(m){if(m.sys){h+='<div class="msg u" style="opacity:.7">\u21BB Auto-fixing preview errors\u2026</div>';return}h+='<div class="msg '+(m.r==="user"?"u":"a")+'">'+(m.r==="user"?esc(m.c):(pretty(m.c)||'<span style="color:var(--mut)">Thinking\u2026</span>'))+"</div>"});
  if(!S.chat.length)h='<div class="msg a">Hi, I\u2019m <b>XMM Code</b>. I can read your whole project, write and edit files, debug and fix errors, and preview the result live. Upload a project or tell me what to build.</div>';
  l.innerHTML=h;l.scrollTop=1e9}
@@ -127,14 +136,14 @@ function drawAll(){if(!root)return;$(".tree").innerHTML=tree();drawTabs();drawEd
 function openFile(p){if(S.files[p]===undefined)return;S.active=p;if(S.open.indexOf(p)<0)S.open.push(p);S.view="ed";save();drawAll()}
 function open(){if(root)return;load();if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}
  root=d.createElement("div");root.id="cm";root.setAttribute("data-v","ed");
- root.innerHTML='<div class="tb"><button class="bt" data-do="exit" title="Back to chat">\u2190 <span class="hd">Chat</span></button><b>XMM Code</b><span class="mdl">Gemini</span><span class="sp"></span><span class="hd" style="color:var(--mut)" id="cm-name"></span><button class="bt" data-do="up">Upload</button><button class="bt" data-do="pv">\u25B6 Preview</button><button class="bt" data-do="dl">\u2B07 ZIP</button></div>'+
+ root.innerHTML='<div class="tb"><button class="bt" data-do="exit" title="Back to chat">\u2190 <span class="hd">Chat</span></button><b>XMM Code</b><select class="mdl" id="cm-mdl" title="Switch model" aria-label="Model"></select><span class="sp"></span><span class="hd" style="color:var(--mut)" id="cm-name"></span><button class="bt" data-do="up">Upload</button><button class="bt" data-do="pv">\u25B6 Preview</button><button class="bt" data-do="dl">\u2B07 ZIP</button></div>'+
  '<div class="body"><div class="pn ex"><div class="ph">Explorer<span class="sp"></span><button data-do="newf" title="New file">+ File</button><button data-do="clear" title="Clear project">\u21BA</button></div><div class="tree"></div></div>'+
  '<div class="pn ed"><div class="tabs"></div><div class="split"><div class="eb"></div><div class="pv" style="display:none"><div class="ph" style="color:#8b95a5">Live preview<span class="sp"></span><button data-do="reload">Reload</button><button data-do="pv">Close</button></div><iframe sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin" title="preview"></iframe><div class="con"></div></div></div></div>'+
  '<div class="pn ch"><div class="ph">Coding agent<span class="sp"></span><label style="text-transform:none;letter-spacing:0"><input type="checkbox" id="cm-auto"> auto-fix</label><button data-do="newc" title="New conversation">New</button></div><div class="log"></div><div class="sug"><button data-q="Explain this project and how it is structured">Explain project</button><button data-q="Find and fix any bugs or errors in this project">Fix bugs</button><button data-q="Improve the design and make it responsive">Polish UI</button></div><div class="inp"><textarea id="cm-in" rows="2"></textarea><div class="r"><button class="bt" data-do="fix" title="Send preview errors to the AI">Fix errors</button><span class="sp"></span><button class="bt pr" id="cm-send" data-do="send">Send</button></div></div></div></div>'+
  '<div class="nav"><button data-v="ex">Files</button><button data-v="ed">Editor</button><button data-v="ch">Chat</button></div><input type="file" id="cm-file" multiple hidden><input type="file" id="cm-dir" webkitdirectory hidden>';
  d.body.appendChild(root);root.addEventListener("click",onClick);
  $("#cm-file").onchange=function(e){ingest(e.target.files);e.target.value=""};$("#cm-dir").onchange=function(e){ingest(e.target.files);e.target.value=""};
- $("#cm-auto").onchange=function(e){S.auto=e.target.checked;save()};
+ $("#cm-mdl").onchange=function(e){setModel(e.target.value)};$("#cm-auto").onchange=function(e){S.auto=e.target.checked;save()};
  var ta=$("#cm-in");ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();go()}});
  root.addEventListener("dragover",function(e){e.preventDefault()});root.addEventListener("drop",function(e){e.preventDefault();if(e.dataTransfer.files.length)ingest(e.dataTransfer.files)});
  if(!S.active&&Object.keys(S.files).length){S.active=S.files["index.html"]?"index.html":Object.keys(S.files).sort()[0];S.open=[S.active]}
