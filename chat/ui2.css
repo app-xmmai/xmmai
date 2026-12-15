@@ -550,3 +550,9 @@ html body .comp textarea{height:auto!important;max-height:none!important;overflo
 }
 
 html body .comp .chev{display:none!important}
+
+/* v1059 error card */
+.ecard{border:1px solid var(--line2);background:var(--box);border-radius:14px;padding:14px 16px;max-width:420px;font:14px/1.5 var(--sans,system-ui,sans-serif)}
+.ecard .ech{margin-bottom:6px}.ecard .ecn{display:inline-block;font-weight:700;color:var(--red);font-size:15px}
+.ecard .ect{color:var(--tx);opacity:.9}.ecard .ect+.ect{margin-top:4px;color:var(--mut)}
+.ecard .ecbtn{margin-top:12px;border:0;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;background:var(--tx);color:var(--bg);cursor:pointer}

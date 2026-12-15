@@ -151,15 +151,16 @@ const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Reply in the language the user writes in; if unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+EFF[prefs.effort].sys;
-function history_(c){const list=c.m.filter(m=>m.content||m.imgs).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
+function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
-async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok)throw new Error("HTTP "+r.status);
+async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok){const er=new Error("HTTP "+r.status);er.code=r.status;throw er}
  let full="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
  if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||""}
  else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split("\n");buf=l.pop();
   for(const x of l){if(!x.startsWith("data:"))continue;try{const c=JSON.parse(x.slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch{}}}}
  if(!clean())throw new Error("empty");return clean()}
-async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,base={messages,stream:true,temperature:0.6,max_tokens:EFF[e].max};
+let errFirst=null;
+async function ask(c,onText,signal){errFirst=null;const messages=history_(c),e=prefs.effort,base={messages,stream:true,temperature:0.6,max_tokens:EFF[e].max};
  const vision=Array.isArray(messages[messages.length-1].content);
  const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},base),onText,signal);
  const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},base),onText,signal);
@@ -167,7 +168,7 @@ async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,ba
  const pm=MODELS[prefs.model]||[],pk=pm[4],pu=pm[5];
  if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});
   if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[0];o.xmm_co=pm[6]||"";if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
-  try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err}}
+  try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err;errFirst=err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
 const NOCHAT=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
@@ -218,7 +219,7 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
  try{const q=c.m[c.m.length-2].content;
   if(IMG.test(q)){const r=await fetch(CFG.GROQ_PROXY+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:q.replace(/^\s*\/image\s+/,"")}),signal:ac.signal});const j=await r.json();if(!j.image)throw new Error(j.error);a.img=j.image;a.content=""}
   else a.content=await ask(c,paint,ac.signal)}
- catch(e){if(!a.content&&!ac.signal.aborted)a.content=t("failed")}
+ catch(e){if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;if(!a.content&&!a.img)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c){if(a.content)vspeak(a.content);else vlisten()}}
@@ -333,8 +334,9 @@ function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelect
 addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});setTimeout(fitMdl,300);
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
+function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${g?"You're on Gemini. Switch to Groq and try again.":"If you're on Gemini, switch to Groq and try again."}</div>${btn||""}</div>`}
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");

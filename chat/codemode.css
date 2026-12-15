@@ -164,3 +164,11 @@ body.sbc #cmbtn span,body.sbc #cmbtn i{display:none}
 #cm .fc.bad{border-color:#7a3b3b;background:rgba(229,72,77,.08);cursor:default}#cm .fc.bad b{color:#f87171}
 #cm .dn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 11px;border-radius:20px;background:rgba(74,222,128,.12);color:var(--ad);font:600 12px system-ui}
 #cm .au{display:none}#cm .nx{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--mut);font-size:12.5px}
+
+/* v1059 error card + cooldown */
+#cm .ec{border:1px solid var(--bd);background:var(--bg2);border-left:3px solid var(--de);border-radius:10px;padding:11px 13px;max-width:440px}
+#cm .ec .ech{font-weight:700;color:var(--de);font-size:14px;margin-bottom:4px}
+#cm .ec .ect{font-size:13px;color:var(--tx)}#cm .ec .ect+.ect{margin-top:3px;color:var(--mut)}
+#cm .cool{padding:8px 12px;margin-bottom:6px;border:1px solid var(--bd);border-radius:10px;background:var(--bg3);font-size:12.5px;color:var(--mut)}
+#cm .cool[hidden]{display:none}#cm .cool b{color:var(--tx);margin-right:6px}
+#cm textarea:disabled,#cm .send:disabled{opacity:.5;cursor:not-allowed}
