@@ -143,7 +143,7 @@ MICO.gen='<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-w
 /* a model picked from the full list is remembered and put back on start: [label,"",icon,desc,id,direct url,company,provider] */
 function catIcon(m){return m.prov==="gemini"||/^gemini/.test(m.id)?"gemini":/gpt|openai/i.test(m.id)?"openai":/qwen/i.test(m.id)?"qwen":/llama/i.test(m.id)?"meta":"gen"}
 function catReg(m,key){MODELS[key]=[m.name,"",catIcon(m),(m.co||"")+" · free",m.id,m.url||"",m.co||"",m.prov||""]}
-if(prefs.pk&&prefs.pk.key&&String(prefs.model).indexOf("c:")===0)catReg(prefs.pk,prefs.pk.key);else if(String(prefs.model).indexOf("c:")===0)prefs.model="auto";
+if(prefs.pk&&prefs.pk.key&&!prefs.pk.url&&String(prefs.model).indexOf("c:")===0)catReg(prefs.pk,prefs.pk.key);else if(String(prefs.model).indexOf("c:")===0)prefs.model="auto";
 const CO={gemini:"Google",openai:"OpenAI",qwen:"Alibaba Cloud",meta:"Meta"};
 const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[6]||CO[m[2]]||"its maker";return"You are "+m[0]+" from "+c+", running inside the app xLLM, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
@@ -170,39 +170,31 @@ async function ask(c,onText,signal){const messages=history_(c),e=prefs.effort,ba
   try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
-const CAT_SRC=[["LLM7","https://api.llm7.io/v1/models","https://api.llm7.io/v1/chat/completions"],["Pollinations","https://text.pollinations.ai/models","https://text.pollinations.ai/openai"],
- ["OVHcloud","https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models","https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"],["api.airforce","https://api.airforce/v1/models","https://api.airforce/v1/chat/completions"]];
 const NOCHAT=/embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
 const PORD={gemini:0,groq:1,community:2},PNAME={gemini:"Google Gemini",groq:"Groq",community:"Free community"};
-let catList=(ls.get("xmm.cat1",{})||{}).list||[];
+let catList=((ls.get("xmm.cat1",{})||{}).list||[]).filter(m=>m.prov!=="community");
 function jget(u){const c=window.AbortController?new AbortController():null,tm=setTimeout(()=>c&&c.abort(),9000);return fetch(u,{signal:c?c.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).catch(e=>{clearTimeout(tm);return null})}
-const FB_GEM=[["gemini-3.8-flash","Gemini 3.8 Flash"],["gemini-3.7-flash","Gemini 3.7 Flash"],["gemini-3.1-pro-preview","Gemini 3.1 Pro Preview"],["gemini-3.1-flash-lite-preview","Gemini 3.1 Flash-Lite Preview"],["gemini-3-flash-preview","Gemini 3 Flash Preview"],["gemini-3-pro-preview","Gemini 3 Pro Preview"],["gemini-2.5-pro","Gemini 2.5 Pro"],["gemini-2.5-flash","Gemini 2.5 Flash"],["gemini-2.5-flash-lite","Gemini 2.5 Flash-Lite"],["gemini-flash-latest","Gemini Flash (latest)"]];
-const FB_GROQ=[["openai/gpt-oss-120b","OpenAI"],["openai/gpt-oss-20b","OpenAI"],["llama-3.3-70b-versatile","Meta"],["llama-3.1-8b-instant","Meta"],["groq/compound","Groq"],["groq/compound-mini","Groq"],["qwen/qwen3.8-27b","Alibaba Cloud"],["meta-llama/llama-4-scout-17b-16e-instruct","Meta"]];
 let catStat="";
-async function catLoad(){const out=[],cnt={gemini:0,groq:0,community:0},bad=[],w=String(CFG.LLM_API||"").replace(/\/+$/,"");
- const add=m=>{if(m&&m.id&&!NOCHAT.test(m.id)){out.push(m);cnt[m.prov]++}};
- let wc=false;
- if(w){const d=await jget(w+"/models");if(d){(d.gemini||[]).forEach(m=>add({prov:"gemini",id:m.id,name:m.name||m.id,co:"Google"}));(d.groq||[]).forEach(m=>add({prov:"groq",id:m.id,name:m.name||String(m.id).split("/").pop(),co:m.co||"Groq"}));
-  if(Array.isArray(d.community)&&d.community.length){wc=true;d.community.forEach(m=>add({prov:"community",id:String(m.id),name:String(m.id).split("/").pop(),co:m.co||"Free",url:m.url}))}}else bad.push("worker")}
- if(!wc)await Promise.all(CAT_SRC.map(async s=>{let n=0;try{const d=await jget(s[1]);const a=Array.isArray(d)?d:(d&&(Array.isArray(d.data)?d.data:Array.isArray(d.models)?d.models:null));if(!a){bad.push(s[0]);return}
-  a.forEach(x=>{const id=typeof x==="string"?x:(x&&(x.id||x.name));if(id){add({prov:"community",id:String(id),name:String(id).split("/").pop(),co:s[0],url:s[2]});n++}})}catch(e){bad.push(s[0])}}));
- /* built-in list so the page is never empty (works through the worker) */
- if(!cnt.gemini)FB_GEM.forEach(m=>add({prov:"gemini",id:m[0],name:m[1],co:"Google"}));
- if(!cnt.groq)FB_GROQ.forEach(m=>add({prov:"groq",id:m[0],name:m[0].split("/").pop(),co:m[1]}));
- const seen={},L=[];out.forEach(m=>{const k=m.prov+"|"+(m.url||"")+"|"+m.id;if(!seen[k]){seen[k]=1;L.push(m)}});
+/* only your own APIs: the worker lists the models your Gemini and Groq keys can use */
+async function catLoad(){const w=String(CFG.LLM_API||"").replace(/\/+$/,""),out=[];let bad="";
+ if(!w)bad="no worker set (LLM_API)";else{const d=await jget(w+"/models");
+  if(!d)bad="couldn\u2019t reach your worker";else{(d.gemini||[]).forEach(m=>{if(m&&m.id&&!NOCHAT.test(m.id))out.push({prov:"gemini",id:m.id,name:m.name||m.id,co:"Google"})});
+   (d.groq||[]).forEach(m=>{if(m&&m.id&&!NOCHAT.test(m.id))out.push({prov:"groq",id:m.id,name:m.name||String(m.id).split("/").pop(),co:m.co||"Groq"})});
+   if(!out.length)bad="worker returned no models (update it with WORKER-LLM3.js and check GEMINI_API_KEY / GROQ_API_KEY)"}}
+ const seen={},L=[];out.forEach(m=>{const k=m.prov+"|"+m.id;if(!seen[k]){seen[k]=1;L.push(m)}});
  L.sort((a,b)=>PORD[a.prov]-PORD[b.prov]||a.name.localeCompare(b.name));
- catStat=PNAME.gemini+" "+L.filter(m=>m.prov==="gemini").length+" \u00b7 Groq "+L.filter(m=>m.prov==="groq").length+" \u00b7 Community "+L.filter(m=>m.prov==="community").length+(bad.length?" \u00b7 couldn\u2019t reach: "+bad.join(", "):"");
- catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L});return catList}
+ catStat=L.length?"Google Gemini "+L.filter(m=>m.prov==="gemini").length+" \u00b7 Groq "+L.filter(m=>m.prov==="groq").length:bad;
+ if(L.length){catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L})}return catList}
 function catKey(m){return"c:"+m.prov+":"+(m.url||"")+":"+m.id}
 function openCatalog(){if($("#mcat"))return;const o=document.createElement("div");o.id="mcat";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button><button type="button" data-f="community">Free community</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
+ o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
  document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
  const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]);
- function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":"Loading\u2026";SM.textContent=catStat;
+ function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":(catStat?"0 models":"Loading\u2026");SM.textContent=catStat;
   let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>XMM AI</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
   list.forEach((m,i)=>{if(m.prov!==last){last=m.prov;h+=`<div class="mcg">${PNAME[m.prov]}</div>`}const k=catKey(m);
    h+=`<button type="button" class="mcr" data-i="${catList.indexOf(m)}"><i class="mi">${MICO[catIcon(m)]}</i><span><b>${esc(m.name)}</b><small>${esc(m.co)} \u00b7 ${esc(m.id)}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`});
-  L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":'Couldn\u2019t load the list. <button type="button" class="mcrt">Try again</button>')+"</div>"}
+  L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":'Couldn\u2019t load the list. <span class="mcwhy"></span><button type="button" class="mcrt">Try again</button>')+"</div>"}
  const close=()=>{o.remove();document.removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc_);
  o.querySelector(".mcb").onclick=close;I.oninput=()=>{q=I.value.trim().toLowerCase();draw()};
  o.querySelector(".mcf").onclick=e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.f;o.querySelectorAll(".mcf button").forEach(x=>x.classList.toggle("on",x===b));draw()};
