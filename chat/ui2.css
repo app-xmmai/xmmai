@@ -524,3 +524,9 @@ a{color:var(--link)}
 #pop .it.two{display:flex;align-items:center}#pop .it.two>span{flex:1;min-width:0}
 .mdl .mi{width:18px;height:18px}.mdl .mi svg,.mdl .mi img{width:16px;height:16px}
 .mdl{align-items:center}
+
+/* model picker: compact rows so the whole list fits on screen */
+#pop .it.mo{min-height:38px;padding:4px 8px;font-size:14px}
+#pop .it.mo small{font-size:11px;line-height:1.25}
+#pop .it.mo .mi{margin-inline-end:8px}
+#pop .mstrip{gap:4px;padding:2px 2px 6px}#pop .mchip{width:32px;height:32px}
