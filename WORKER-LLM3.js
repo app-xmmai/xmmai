@@ -120,6 +120,7 @@ export default {
     const extra = (pick ? pickIdentity(pick) : IDENTITY) + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
     const messages = addSystem(body.messages, extra);
     const tried = [];
+    const strict = body.xmm_strict === true;   // Code Mode: use ONLY the picked model, never fall back to another one
 
     // ---- auto web search (Gemini grounding), streamed
     const wantsSearch = body.xmm_search !== false && body.stream && !hasImage && env.GEMINI_API_KEY && !codeBtn && (!pick || pick.provider === "gemini") &&
@@ -131,8 +132,9 @@ export default {
 
     // ---- PICKED MODEL (from the site's switcher): tried first and alone. If it fails, the normal chain below answers.
     if (pick) {
-      const won = await race([signal => callPick(request, env, body, messages, pick, tried, signal)], 1000, body.stream ? 25000 : 60000);
+      const won = await race([signal => callPick(request, env, body, messages, pick, tried, signal), ...(strict ? [signal => callPick(request, env, body, messages, pick, tried, signal)] : [])], strict ? 4000 : 1000, strict ? 70000 : (body.stream ? 25000 : 60000));
       if (won) return won;
+      if (strict) return json(request, 503, { ...err("The model you picked did not answer"), tried });
     }
 
     // ---- FAST: no hidden thinking, and a slow model never blocks the answer. The next one starts after HEDGE_MS
@@ -161,7 +163,7 @@ export default {
     if (env.GROQ_API_KEY) {
       for (const model of hasImage ? [GROQ_VISION] : list(env.GROQ_MODELS, DEF_GROQ)) {
         const gb = { ...body, messages, model };
-        delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co;
+        delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co; delete gb.xmm_strict;
         if (coding) gb.max_tokens = maxR;
         if (/gpt-oss/i.test(model)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
         grq.push(async signal => {
@@ -179,7 +181,7 @@ export default {
     if (win) return win;
 
     // ---- 3) both failed
-    return json(request, 503, err("Server overloaded. Try again in a minute."));
+    return json(request, 503, { ...err("Server overloaded. Try again in a minute."), tried });
   }
 };
 
@@ -272,7 +274,7 @@ async function callPick(request, env, body, messages, pick, tried, signal) {
   }
   if (!env.GROQ_API_KEY) { tried.push("pick/groq:no key"); return null; }
   const gb = { ...body, messages, model: pick.id };
-  delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co; delete gb.max_completion_tokens;
+  delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co; delete gb.xmm_strict; delete gb.max_completion_tokens;
   gb.max_tokens = Math.min(want, pick.max || 8192);
   if (/gpt-oss/i.test(pick.id) && ["low", "medium", "high"].includes(gb.reasoning_effort)) { /* keep */ } else if (/gpt-oss/i.test(pick.id)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
   const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, signal);

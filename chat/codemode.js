@@ -1,7 +1,7 @@
 /* v1044 Code Mode: Codex-style AI coding workspace. Projects with their own files + threads, chat-first layout, Changes/Files/Preview panel, Gemini via the XMM worker. */
 (function(){"use strict";
 var d=document,w=window,CFG=w.XMM_CONFIG||{},LS;try{LS=w.localStorage}catch(e){}
-var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,errs:[],auto:true,effort:"high",side:false,panel:false,tab:"changes",pid:"",dirty:{},collapsed:{}},DB=[],root,pend=0,orig={};
+var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,errs:[],auto:true,effort:"medium",side:false,panel:false,tab:"changes",pid:"",dirty:{},collapsed:{}},DB=[],root,pend=0,orig={};
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function ea(s){return esc(s).replace(/"/g,"&quot;")}
 function $(s,r){return(r||root).querySelector(s)}
@@ -40,7 +40,7 @@ async function pull(A){var rows=await A.rest("xmm_projects?select=id,t:data->t&l
 function sync(full){var A=acc();if(!A||SYNC.off)return Promise.resolve();if(SYNC.running)return SYNC.running.then(function(){return sync(full)});
  setStatus("Syncing\u2026");
  SYNC.running=(async function(){try{if(full)await pull(A);await push(A);persist();setStatus("Synced")}catch(e){if(e&&(e.status===404||e.status===400)){SYNC.off=true;setStatus("Sync not set up")}else setStatus("Offline, will retry")}})().finally(function(){SYNC.running=null});return SYNC.running}
-function load(){var A0=acc();try{var ow=LS.getItem(OWN);if(A0&&A0.uid){if(ow&&ow!==A0.uid){LS.removeItem(KEY);LS.removeItem(SKEY)}LS.setItem(OWN,A0.uid)}var sm=JSON.parse(LS.getItem(SKEY)||"null");if(sm){SYNC.pushed=sm.pushed||{};SYNC.dead=sm.dead||[]}}catch(e){}try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"high"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(!v)p.fresh=true;if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id;DB.forEach(function(p){p.threads.forEach(function(t){if(!/^[A-Za-z0-9]{10}$/.test(t.id)){var n=uid();if(p.tid===t.id)p.tid=n;t.id=n}})})}
+function load(){var A0=acc();try{var ow=LS.getItem(OWN);if(A0&&A0.uid){if(ow&&ow!==A0.uid){LS.removeItem(KEY);LS.removeItem(SKEY)}LS.setItem(OWN,A0.uid)}var sm=JSON.parse(LS.getItem(SKEY)||"null");if(sm){SYNC.pushed=sm.pushed||{};SYNC.dead=sm.dead||[]}}catch(e){}try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"medium"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(!v)p.fresh=true;if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id;DB.forEach(function(p){p.threads.forEach(function(t){if(!/^[A-Za-z0-9]{10}$/.test(t.id)){var n=uid();if(p.tid===t.id)p.tid=n;t.id=n}})})}
 function signedIn(){return !w.XMMACC||w.XMMACC.signedIn||!!(function(){try{return JSON.parse(LS.getItem("xmm5.auth")||"null")}catch(e){return null}})()}
 
 /* ---------- syntax highlighting (no dependencies) ---------- */
@@ -78,18 +78,18 @@ function setModel(id){if(!id)return;ranked=[id].concat((ranked||[]).filter(funct
 var CUT=false,LIM=22000;
 function looping(t){if(t.length<3000)return false;var k=t.slice(-400);return t.split(k).length-1>=3}
 async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
- if(!r.ok)throw new Error("HTTP "+r.status);var full="",clean=function(){return full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"")};
+ if(!r.ok){var er=new Error("HTTP "+r.status),tx="";try{tx=await r.text();var jj=JSON.parse(tx);er.why=(jj.error&&jj.error.message||"")+(jj.tried&&jj.tried.length?" ["+jj.tried.join(", ")+"]":"")}catch(e4){er.why=String(tx).slice(0,160)}throw er}var full="",clean=function(){return full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"")};
  if(!(r.headers.get("content-type")||"").includes("event-stream")){var j=await r.json();full=j.choices[0].message.content||""}
  else{var rd=r.body.getReader(),dec=new TextDecoder(),buf="";var idle;for(;;){var x;try{x=await Promise.race([rd.read(),new Promise(function(_,no){idle=setTimeout(function(){no(new Error("stalled"))},45000)})])}catch(e2){clearTimeout(idle);if(full.trim()){CUT=true;try{rd.cancel()}catch(e3){}break}throw e2}clearTimeout(idle);if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
   for(var i=0;i<ls.length;i++){if(ls[i].indexOf("data:")!==0)continue;try{var c=JSON.parse(ls[i].slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch(e){}}if(full.length>LIM||looping(full)){CUT=true;try{rd.cancel()}catch(e3){}break}}}
  if(!clean().trim())throw new Error("empty");return clean()}
 function nap(ms,signal){return new Promise(function(ok){var t=setTimeout(ok,ms);if(signal&&signal.addEventListener)signal.addEventListener("abort",function(){clearTimeout(t);ok()})})}
 async function ask(messages,onText,signal){await pickModels();var id=S.model||(ranked&&ranked[0])||CFG.CODE_MODEL||CFG.TEXT_MODEL,pv=prov(id),
- body={messages:messages,stream:true,temperature:0.3,max_tokens:8000,model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:"high"},waits=[3000,6000,10000,15000,20000],err;
+ body={messages:messages,stream:true,temperature:0.3,max_tokens:8000,model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:S.effort||"medium",xmm_strict:true},waits=[3000,6000,10000,15000,20000],err;
  /* the model the user picked is the only one used: busy/503 errors are retried on the same model, never swapped */
  for(var k=0;k<=waits.length;k++){
   try{return await stream(body,onText,signal)}catch(e){if(signal.aborted)throw e;err=e;var m=String(e&&e.message||e);if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k===waits.length)throw e;
-   var sec=Math.round(waits[k]/1000);onText("The selected model is busy ("+m.replace(/^HTTP /,"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k],signal);if(signal.aborted)throw e}}
+   var sec=Math.round(waits[k]/1000);onText("The selected model did not answer ("+m.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k],signal);if(signal.aborted)throw e}}
  throw err}
 
 /* ---------- agent prompt + project context ---------- */
@@ -98,7 +98,7 @@ var SYS="You are XMM Code, an autonomous senior software engineer inside the XMM
 function ctx(){var pr=P(),F=pr.files,names=Object.keys(F).sort(),tot=0,att=[];(pr.att||[]).forEach(function(a){a.ps.forEach(function(q){if(F[q]!==undefined&&att.indexOf(q)<0)att.push(q)})});var out="PROJECT: "+pr.name+"\nFILES ("+names.length+"):\n"+names.join("\n")+"\n\n";
  if(att.length)out+="FILES THE USER JUST ATTACHED (read these first, the request is about them):\n"+att.slice(0,40).join("\n")+"\n\n";
  if(S.errs.length)out+="PREVIEW ERRORS:\n"+S.errs.slice(-8).join("\n")+"\n\n";
- function rk(n){return att.indexOf(n)>=0?2:n===pr.active?1:0}names.slice().sort(function(a,b){return rk(b)-rk(a)}).forEach(function(n){var c=F[n],ia=att.indexOf(n)>=0;if(c.length>(ia?80000:40000)||BIN.test(n)){out+="--- "+n+(BIN.test(n)?" (binary, cannot be edited)":" (too large to show here, use <read path=\""+n+"\"/> before editing it)")+"\n";return}if(tot+c.length>120000&&!ia&&n!==pr.active){out+="--- "+n+" (omitted for size, use <read path=\""+n+"\"/> to see it)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
+ function rk(n){return att.indexOf(n)>=0?2:n===pr.active?1:0}names.slice().sort(function(a,b){return rk(b)-rk(a)}).forEach(function(n){var c=F[n],ia=att.indexOf(n)>=0;if(c.length>(ia?80000:40000)||BIN.test(n)){out+="--- "+n+(BIN.test(n)?" (binary, cannot be edited)":" (too large to show here, use <read path=\""+n+"\"/> before editing it)")+"\n";return}if(tot+c.length>70000&&!ia&&n!==pr.active){out+="--- "+n+" (omitted for size, use <read path=\""+n+"\"/> to see it)\n";return}tot+=c.length;out+='<file path="'+n+'">\n'+c+"\n</file>\n"});
  return out}
 function parse(t){var ops=[],m,re=/<file path="([^"]+)">\r?\n?([\s\S]*?)(?:\r?\n)?<\/file>/g;while((m=re.exec(t))){var c=m[2].replace(/^```[\w-]*\r?\n/,"").replace(/\r?\n```\s*$/,"");ops.push({t:"w",p:norm(m[1]),c:c,i:m.index})}
  var r2=/<delete path="([^"]+)"\s*\/?>(?:<\/delete>)?/g;while((m=r2.exec(t)))ops.push({t:"d",p:norm(m[1]),i:m.index});
@@ -145,7 +145,7 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
   if(again){S.busy=false;drawAll();setTimeout(function(){if(!S.busy&&P()===pr)send(again.m,again.k,dp+1)},300);return}
   a.done=true;save();
   if(a.ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy&&P()===pr)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
- }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{var em=String(e&&e.message||e);a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") is overloaded ("+em.replace(/^HTTP /,"")+"). I retried it several times and did not switch models. Try again in a minute, or pick another model yourself.":"Something went wrong ("+em+"). Try again in a moment."}}
+ }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{var em=String(e&&e.message||e);a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") did not answer ("+em.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). I retried it several times and did not switch models. Try again, lower the effort, or pick another model yourself.":"Something went wrong ("+em+"). Try again in a moment."}}
  S.busy=false;delete um.x;save();drawAll()}
 function hasHtml(){return Object.keys(P().files).some(function(n){return/\.html?$/i.test(n)})}
 w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}var b=$("[data-t=preview] i");if(b)b.hidden=false});
