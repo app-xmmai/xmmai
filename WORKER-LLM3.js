@@ -37,14 +37,18 @@ const DEF_GROQ = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
 const GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
 // models the site's switcher may pick (id -> provider, max output tokens, can it read pictures)
 const PICKS = {
-  "gemini-3.8-flash":             { provider: "gemini", vision: true },
-  "openai/gpt-oss-120b":          { provider: "groq", max: 65536 },
-  "openai/gpt-oss-20b":           { provider: "groq", max: 65536 },
-  "openai/gpt-oss-safeguard-20b": { provider: "groq", max: 65536 },
-  "qwen/qwen3.8-27b":             { provider: "groq", max: 16384, vision: true },
-  "llama-3.3-70b-versatile":      { provider: "groq", max: 32768 },
-  "llama-3.1-8b-instant":         { provider: "groq", max: 131072 }
+  "gemini-3.8-flash":             { name: "Gemini 3.8 Flash", company: "Google", provider: "gemini", vision: true },
+  "openai/gpt-oss-120b":          { name: "GPT-OSS 120B", company: "OpenAI", provider: "groq", max: 65536 },
+  "openai/gpt-oss-20b":           { name: "GPT-OSS 20B", company: "OpenAI", provider: "groq", max: 65536 },
+  "openai/gpt-oss-safeguard-20b": { name: "GPT-OSS Safeguard 20B", company: "OpenAI", provider: "groq", max: 65536 },
+  "qwen/qwen3.8-27b":             { name: "Qwen 3.8 27B", company: "Alibaba Cloud", provider: "groq", max: 16384, vision: true },
+  "llama-3.3-70b-versatile":      { name: "Llama 3.3 70B", company: "Meta", provider: "groq", max: 32768 },
+  "llama-3.1-8b-instant":         { name: "Llama 3.1 8B", company: "Meta", provider: "groq", max: 131072 }
 };
+function pickIdentity(p) {
+  return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app xLLM, made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. " +
+    "When asked who or what you are, or which model you are, answer in this form: \"I'm " + p.name + " from " + p.company + ", and I'm in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model.";
+}
 function pickOf(id) {
   return typeof id === "string" && Object.prototype.hasOwnProperty.call(PICKS, id) ? { id, ...PICKS[id] } : null;
 }
@@ -88,7 +92,7 @@ export default {
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
     let pick = pickOf(body.xmm_pick);
     if (pick && hasImage && !pick.vision) pick = null;   // that model can't read pictures: normal chain
-    const extra = IDENTITY + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
+    const extra = (pick ? pickIdentity(pick) : IDENTITY) + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
     const messages = addSystem(body.messages, extra);
     const tried = [];
 
