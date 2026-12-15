@@ -83,11 +83,14 @@ async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GRO
  else{var rd=r.body.getReader(),dec=new TextDecoder(),buf="";var idle;for(;;){var x;try{x=await Promise.race([rd.read(),new Promise(function(_,no){idle=setTimeout(function(){no(new Error("stalled"))},45000)})])}catch(e2){clearTimeout(idle);if(full.trim()){CUT=true;try{rd.cancel()}catch(e3){}break}throw e2}clearTimeout(idle);if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
   for(var i=0;i<ls.length;i++){if(ls[i].indexOf("data:")!==0)continue;try{var c=JSON.parse(ls[i].slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch(e){}}if(full.length>LIM||looping(full)){CUT=true;try{rd.cancel()}catch(e3){}break}}}
  if(!clean().trim())throw new Error("empty");return clean()}
-async function ask(messages,onText,signal){var ids=(await pickModels()).slice(0,3),base={messages:messages,stream:true,temperature:0.3,max_tokens:8000},err;
- for(var i=0;i<ids.length;i++){var pv=prov(ids[i]),extra={model:ids[i],xmm_pick:ids[i],xmm_prov:pv,xmm_name:ids[i],xmm_co:pv==="gemini"?"Google":"",reasoning_effort:"high"};
-  if(i>0){S.model=ids[i];hdr()}
-  try{return await stream(Object.assign({},base,extra),onText,signal)}catch(e){if(signal.aborted)throw e;err=e}}
- S.model=CFG.CODE_MODEL||"";hdr();try{return await stream(Object.assign({},base,{model:CFG.CODE_MODEL||CFG.TEXT_MODEL}),onText,signal)}catch(e){throw e||err}}
+function nap(ms,signal){return new Promise(function(ok){var t=setTimeout(ok,ms);if(signal&&signal.addEventListener)signal.addEventListener("abort",function(){clearTimeout(t);ok()})})}
+async function ask(messages,onText,signal){await pickModels();var id=S.model||(ranked&&ranked[0])||CFG.CODE_MODEL||CFG.TEXT_MODEL,pv=prov(id),
+ body={messages:messages,stream:true,temperature:0.3,max_tokens:8000,model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:"high"},waits=[3000,6000,10000,15000,20000],err;
+ /* the model the user picked is the only one used: busy/503 errors are retried on the same model, never swapped */
+ for(var k=0;k<=waits.length;k++){
+  try{return await stream(body,onText,signal)}catch(e){if(signal.aborted)throw e;err=e;var m=String(e&&e.message||e);if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k===waits.length)throw e;
+   var sec=Math.round(waits[k]/1000);onText("The selected model is busy ("+m.replace(/^HTTP /,"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k],signal);if(signal.aborted)throw e}}
+ throw err}
 
 /* ---------- agent prompt + project context ---------- */
 var SYS="You are XMM Code, an autonomous senior software engineer inside the XMM AI coding workspace. You can see the whole project and change it.\n"+
@@ -142,7 +145,7 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
   if(again){S.busy=false;drawAll();setTimeout(function(){if(!S.busy&&P()===pr)send(again.m,again.k,dp+1)},300);return}
   a.done=true;save();
   if(a.ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy&&P()===pr)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
- }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else a.c="Something went wrong ("+(e&&e.message||e)+"). Try again in a moment."}
+ }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{var em=String(e&&e.message||e);a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") is overloaded ("+em.replace(/^HTTP /,"")+"). I retried it several times and did not switch models. Try again in a minute, or pick another model yourself.":"Something went wrong ("+em+"). Try again in a moment."}}
  S.busy=false;delete um.x;save();drawAll()}
 function hasHtml(){return Object.keys(P().files).some(function(n){return/\.html?$/i.test(n)})}
 w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}var b=$("[data-t=preview] i");if(b)b.hidden=false});
