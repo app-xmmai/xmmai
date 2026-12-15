@@ -49,8 +49,31 @@ function pickIdentity(p) {
   return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app xLLM, made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. " +
     "When asked who or what you are, or which model you are, answer in this form: \"I'm " + p.name + " from " + p.company + ", and I'm in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model.";
 }
-function pickOf(id) {
-  return typeof id === "string" && Object.prototype.hasOwnProperty.call(PICKS, id) ? { id, ...PICKS[id] } : null;
+function pickOf(id, b) {
+  if (typeof id !== "string") return null;
+  if (Object.prototype.hasOwnProperty.call(PICKS, id)) return { id, ...PICKS[id] };
+  if (!/^[A-Za-z0-9._\/:-]{2,100}$/.test(id)) return null;   // any other model from the full models list
+  const prov = b && b.xmm_prov, clean = (v, n) => String(v || "").replace(/[^\w .&+\/-]/g, "").slice(0, n);
+  const name = clean(b && b.xmm_name, 60) || id, co = clean(b && b.xmm_co, 40) || (prov === "gemini" ? "Google" : "its maker");
+  if (prov === "gemini" && /^(gemini|gemma)-/.test(id)) return { id, name, company: co, provider: "gemini", vision: /^gemini/.test(id) };
+  if (prov === "groq") return { id, name, company: co, provider: "groq", max: 16384 };
+  return null;
+}
+const NOT_CHAT = /embed|whisper|tts|speech|audio|image|imagen|veo|lyria|guard|aqa|-live|robotics|computer-use|translate|orpheus|playai/i;
+let CAT = { t: 0, v: null };
+/* live model lists for the site's full-screen "More models" page (cached 10 min) */
+async function modelsList(request, env) {
+  if (CAT.v && Date.now() - CAT.t < 600000) return json(request, 200, CAT.v);
+  const out = { ok: true, gemini: [], groq: [] };
+  const jobs = [];
+  if (env.GEMINI_API_KEY) jobs.push(fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": env.GEMINI_API_KEY } })
+    .then(r => r.ok ? r.json() : null).then(j => { for (const m of (j && j.models) || []) { const id = String(m.name || "").replace(/^models\//, "");
+      if (/^(gemini|gemma)-/.test(id) && !NOT_CHAT.test(id) && (m.supportedGenerationMethods || []).includes("generateContent")) out.gemini.push({ id, name: m.displayName || id }); } }).catch(() => {}));
+  if (env.GROQ_API_KEY) jobs.push(fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + env.GROQ_API_KEY } })
+    .then(r => r.ok ? r.json() : null).then(j => { for (const m of (j && j.data) || []) if (m.id && m.active !== false && !NOT_CHAT.test(m.id)) out.groq.push({ id: m.id, name: m.id.split("/").pop(), co: m.owned_by || "Groq" }); }).catch(() => {}));
+  await Promise.all(jobs);
+  if (out.gemini.length || out.groq.length) CAT = { t: Date.now(), v: out };
+  return json(request, 200, out);
 }
 const CODE_RE = /```|\b(code|coding|function|bug|debug|error|exception|traceback|stack ?trace|compile|script|regex|sql|html|css|javascript|typescript|python|java|c\+\+|c#|rust|golang|php|react|vue|node|npm|git|docker|refactor|algorithm|component|endpoint|json|class)\b/i;
 const URL_RE = /https?:\/\/\S+/i;
@@ -66,6 +89,7 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
     if (request.method === "GET") {
+      if (new URL(request.url).pathname.replace(/\/+$/, "") === "/models") return modelsList(request, env);
       return json(request, 200, { ok: true, name: "xllm-api-2", gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY,
         gemini_models: list(env.GEMINI_MODELS, DEF_GEMINI), groq_models: list(env.GROQ_MODELS, DEF_GROQ), pick_models: Object.keys(PICKS) });
     }
@@ -90,7 +114,7 @@ export default {
     const codeBtn = body.xmm_mode === "code";
     const coding = codeBtn || CODE_RE.test(lastText.slice(0, 4000));
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
-    let pick = pickOf(body.xmm_pick);
+    let pick = pickOf(body.xmm_pick, body);
     if (pick && hasImage && !pick.vision) pick = null;   // that model can't read pictures: normal chain
     const extra = (pick ? pickIdentity(pick) : IDENTITY) + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
     const messages = addSystem(body.messages, extra);
@@ -136,7 +160,7 @@ export default {
     if (env.GROQ_API_KEY) {
       for (const model of hasImage ? [GROQ_VISION] : list(env.GROQ_MODELS, DEF_GROQ)) {
         const gb = { ...body, messages, model };
-        delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick;
+        delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co;
         if (coding) gb.max_tokens = maxR;
         if (/gpt-oss/i.test(model)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
         grq.push(async signal => {
@@ -247,7 +271,7 @@ async function callPick(request, env, body, messages, pick, tried, signal) {
   }
   if (!env.GROQ_API_KEY) { tried.push("pick/groq:no key"); return null; }
   const gb = { ...body, messages, model: pick.id };
-  delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.max_completion_tokens;
+  delete gb.xmm_mode; delete gb.xmm_search; delete gb.xmm_pick; delete gb.xmm_prov; delete gb.xmm_name; delete gb.xmm_co; delete gb.max_completion_tokens;
   gb.max_tokens = Math.min(want, pick.max || 8192);
   if (/gpt-oss/i.test(pick.id) && ["low", "medium", "high"].includes(gb.reasoning_effort)) { /* keep */ } else if (/gpt-oss/i.test(pick.id)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
   const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, signal);
