@@ -132,7 +132,7 @@ export default {
 
     // ---- PICKED MODEL (from the site's switcher): tried first and alone. If it fails, the normal chain below answers.
     if (pick) {
-      const won = await race([signal => callPick(request, env, body, messages, pick, tried, signal), ...(strict ? [signal => callPick(request, env, body, messages, pick, tried, signal)] : [])], strict ? 4000 : 1000, strict ? 70000 : (body.stream ? 25000 : 60000));
+      const won = await race([signal => callPick(request, env, body, messages, pick, tried, signal)], 1000, strict ? 70000 : (body.stream ? 25000 : 60000));
       if (won) return won;
       if (strict) return json(request, 503, { ...err("The model you picked did not answer"), tried });
     }

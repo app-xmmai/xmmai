@@ -1,7 +1,7 @@
 /* v1044 Code Mode: Codex-style AI coding workspace. Projects with their own files + threads, chat-first layout, Changes/Files/Preview panel, Gemini via the XMM worker. */
 (function(){"use strict";
 var d=document,w=window,CFG=w.XMM_CONFIG||{},LS;try{LS=w.localStorage}catch(e){}
-var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,errs:[],auto:true,effort:"medium",side:false,panel:false,tab:"changes",pid:"",dirty:{},collapsed:{}},DB=[],root,pend=0,orig={};
+var KEY="xmm.codemode.v2",OLD="xmm.codemode.v1",S={model:"",busy:false,ctl:null,errs:[],auto:true,effort:"low",side:false,panel:false,tab:"changes",pid:"",dirty:{},collapsed:{}},DB=[],root,pend=0,orig={};
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function ea(s){return esc(s).replace(/"/g,"&quot;")}
 function $(s,r){return(r||root).querySelector(s)}
@@ -16,7 +16,7 @@ var SYNC={off:false,dead:[],pushed:{},status:"",timer:0,running:null,iv:0,warned
 function acc(){return w.XMMACC&&w.XMMACC.signedIn&&w.XMMACC.rest?w.XMMACC:null}
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+":"+s.length}
 function sig(p){return hash(JSON.stringify([p.name,p.files,p.open,p.active,p.tid,p.threads]))}
-function persist(){try{LS.setItem(KEY,JSON.stringify({DB:DB,pid:S.pid,auto:S.auto,effort:S.effort}));LS.setItem(SKEY,JSON.stringify({pushed:SYNC.pushed,dead:SYNC.dead}))}catch(e){toast("Storage is full. Download your project as a ZIP.")}}
+function persist(){try{LS.setItem(KEY,JSON.stringify({DB:DB,pid:S.pid,auto:S.auto,effort:S.effort,v57:1}));LS.setItem(SKEY,JSON.stringify({pushed:SYNC.pushed,dead:SYNC.dead}))}catch(e){toast("Storage is full. Download your project as a ZIP.")}}
 function save(){var pr=P();if(pr){pr.threads.forEach(function(t){if(t.chat.length>60)t.chat=t.chat.slice(-60)});var h=sig(pr);if(pr.hh===undefined){pr.hh=h;pr.t=pr.t||Date.now()}else if(pr.hh!==h){pr.hh=h;pr.t=Date.now();delete pr.fresh}}persist();if(acc()&&!SYNC.off){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(function(){sync(false)},2500)}}
 function setStatus(t){SYNC.status=t;var e=root&&$(".syn");if(e)e.textContent=t}
 function payload(p){var q={id:p.id,name:p.name,files:p.files,open:p.open,active:p.active,tid:p.tid,t:p.t||Date.now(),threads:p.threads.map(function(t){return{id:t.id,title:t.title,at:t.at,chat:t.chat.slice(-40)}})};var s=JSON.stringify(q);if(s.length>1400000){q.threads.forEach(function(t){t.chat=t.chat.slice(-6)});s=JSON.stringify(q)}return s.length>1400000?null:q}
@@ -40,7 +40,7 @@ async function pull(A){var rows=await A.rest("xmm_projects?select=id,t:data->t&l
 function sync(full){var A=acc();if(!A||SYNC.off)return Promise.resolve();if(SYNC.running)return SYNC.running.then(function(){return sync(full)});
  setStatus("Syncing\u2026");
  SYNC.running=(async function(){try{if(full)await pull(A);await push(A);persist();setStatus("Synced")}catch(e){if(e&&(e.status===404||e.status===400)){SYNC.off=true;setStatus("Sync not set up")}else setStatus("Offline, will retry")}})().finally(function(){SYNC.running=null});return SYNC.running}
-function load(){var A0=acc();try{var ow=LS.getItem(OWN);if(A0&&A0.uid){if(ow&&ow!==A0.uid){LS.removeItem(KEY);LS.removeItem(SKEY)}LS.setItem(OWN,A0.uid)}var sm=JSON.parse(LS.getItem(SKEY)||"null");if(sm){SYNC.pushed=sm.pushed||{};SYNC.dead=sm.dead||[]}}catch(e){}try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.effort||"medium"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(!v)p.fresh=true;if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id;DB.forEach(function(p){p.threads.forEach(function(t){if(!/^[A-Za-z0-9]{10}$/.test(t.id)){var n=uid();if(p.tid===t.id)p.tid=n;t.id=n}})})}
+function load(){var A0=acc();try{var ow=LS.getItem(OWN);if(A0&&A0.uid){if(ow&&ow!==A0.uid){LS.removeItem(KEY);LS.removeItem(SKEY)}LS.setItem(OWN,A0.uid)}var sm=JSON.parse(LS.getItem(SKEY)||"null");if(sm){SYNC.pushed=sm.pushed||{};SYNC.dead=sm.dead||[]}}catch(e){}try{var o=JSON.parse(LS.getItem(KEY)||"null");if(o&&o.DB&&o.DB.length){DB=o.DB;S.pid=o.pid;S.auto=o.auto!==false;S.effort=o.v57?(o.effort||"low"):"low"}else{var v=JSON.parse(LS.getItem(OLD)||"null");var p=newProject(v&&v.name||"Project 1");if(!v)p.fresh=true;if(v){p.files=v.files||{};p.open=v.open||[];p.active=v.active||"";if(v.chat&&v.chat.length){p.threads[0].chat=v.chat;p.threads[0].title="Earlier chat"}}}}catch(e){DB=[];newProject("Project 1")}if(!DB.length)newProject("Project 1");if(!P())S.pid=DB[0].id;DB.forEach(function(p){p.threads.forEach(function(t){if(!/^[A-Za-z0-9]{10}$/.test(t.id)){var n=uid();if(p.tid===t.id)p.tid=n;t.id=n}})})}
 function signedIn(){return !w.XMMACC||w.XMMACC.signedIn||!!(function(){try{return JSON.parse(LS.getItem("xmm5.auth")||"null")}catch(e){return null}})()}
 
 /* ---------- syntax highlighting (no dependencies) ---------- */
@@ -76,8 +76,8 @@ function setModel(id){if(!id)return;ranked=[id].concat((ranked||[]).filter(funct
 
 /* ---------- streaming through the existing XMM API ---------- */
 var CUT=false,LIM=22000,BUD={},MAXT={};
-function budOf(id){if(BUD[id]===undefined)BUD[id]=prov(id)==="groq"?9000:70000;return BUD[id]}
-function maxOf(id){if(MAXT[id]===undefined)MAXT[id]=prov(id)==="groq"?3500:8000;return MAXT[id]}
+function budOf(id){if(BUD[id]===undefined)BUD[id]=prov(id)==="groq"?9000:16000;return BUD[id]}
+function maxOf(id){if(MAXT[id]===undefined)MAXT[id]=prov(id)==="groq"?3500:4000;return MAXT[id]}
 function looping(t){if(t.length<3000)return false;var k=t.slice(-400);return t.split(k).length-1>=3}
 async function stream(body,onText,signal){var r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:signal});
  if(!r.ok){var er=new Error("HTTP "+r.status),tx="";try{tx=await r.text();var jj=JSON.parse(tx);er.why=(jj.error&&jj.error.message||"")+(jj.tried&&jj.tried.length?" ["+jj.tried.join(", ")+"]":"")}catch(e4){er.why=String(tx).slice(0,160)}throw er}var full="",clean=function(){return full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"")};
@@ -90,11 +90,11 @@ function lim(){return Math.max(3000,Math.floor(budOf(S.model)*0.6))}
 async function ask(build,onText,signal){await pickModels();var id=S.model||(ranked&&ranked[0])||CFG.CODE_MODEL||CFG.TEXT_MODEL,pv=prov(id),waits=[3000,6000,10000,15000,20000],err,k=0,big=0;
  /* the model the user picked is the only one used. 503/5xx/stalls are retried on the same model; 413 (request too big) shrinks the request and retries the same model */
  for(;;){
-  var body={messages:build(budOf(id)),stream:true,temperature:0.3,max_tokens:maxOf(id),model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:S.effort||"medium",xmm_strict:true};
+  var body={messages:build(budOf(id)),stream:true,temperature:0.3,max_tokens:maxOf(id),model:id,xmm_pick:id,xmm_prov:pv,xmm_name:id,xmm_co:pv==="gemini"?"Google":"",reasoning_effort:S.effort||"medium",xmm_strict:true,xmm_search:false};
   try{return await stream(body,onText,signal)}catch(e){if(signal.aborted)throw e;err=e;var m=String(e&&e.message||e),why=e&&e.why||"";
    if(/\b413\b/.test(m+why)&&big<4&&(budOf(id)>3000||maxOf(id)>1500)){big++;BUD[id]=Math.max(3000,Math.floor(budOf(id)*0.55));MAXT[id]=Math.max(1500,Math.floor(maxOf(id)*0.7));onText("Request was too big for this model, sending less of the project ("+Math.round(budOf(id)/1000)+"k characters) and retrying the same model\u2026");await nap(400,signal);if(signal.aborted)throw e;continue}
-   if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k>=waits.length)throw e;
-   var sec=Math.round(waits[k]/1000);onText("The selected model did not answer ("+m.replace(/^HTTP /,"")+(why?" \u2014 "+why:"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(waits.length+1)+"\u2026");await nap(waits[k++],signal);if(signal.aborted)throw e}}}
+   var W=/\b429\b/.test(m+why)?[20000,45000,75000]:waits;if(!/HTTP (5\d\d|429)|stalled|empty|Failed to fetch|NetworkError|network/i.test(m)||k>=W.length)throw e;
+   var sec=Math.round(W[k]/1000);onText("The selected model did not answer ("+m.replace(/^HTTP /,"")+(why?" \u2014 "+why:"")+"). Retrying the same model in "+sec+"s \u00B7 attempt "+(k+2)+" of "+(W.length+1)+"\u2026");await nap(W[k++],signal);if(signal.aborted)throw e}}}
 
 /* ---------- agent prompt + project context ---------- */
 var SYS="You are XMM Code, an autonomous senior software engineer inside the XMM AI coding workspace. You see the project's file list and can read and change any file in it.\n"+
@@ -152,7 +152,7 @@ async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.b
   if(again){S.busy=false;drawAll();setTimeout(function(){if(!S.busy&&P()===pr)send(again.m,again.k,dp+1)},300);return}
   a.done=true;save();
   if(a.ch.length&&S.auto&&hasHtml()&&(depth||0)<2){S.busy=false;drawAll();setTimeout(function(){var e=S.errs.slice();if(e.length&&!S.busy&&P()===pr)send("The preview reports these errors. Fix them:\n"+e.slice(0,6).join("\n"),true,(depth||0)+1)},1800);return}
- }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{var em=String(e&&e.message||e);a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") did not answer ("+em.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). I retried it several times and did not switch models. Try again, lower the effort, or pick another model yourself.":"Something went wrong ("+em+"). Try again in a moment."}}
+ }catch(e){if(S.ctl.signal.aborted){a.c=(a.c||"")+"\n\n(stopped)"}else{var em=String(e&&e.message||e);a.c=/HTTP (5\d\d|429)/.test(em)?"The model you picked ("+S.model+") did not answer ("+em.replace(/^HTTP /,"")+(e&&e.why?" \u2014 "+e.why:"")+"). I retried it several times and did not switch models. Try again in a few minutes or pick another model yourself."+(/\b429\b/.test(em+(e&&e.why||""))?" 429 means this model's rate limit or free quota is used up, so wait a few minutes or pick another model.":""):"Something went wrong ("+em+"). Try again in a moment."}}
  S.busy=false;delete um.x;save();drawAll()}
 function hasHtml(){return Object.keys(P().files).some(function(n){return/\.html?$/i.test(n)})}
 w.addEventListener("message",function(e){if(!e.data||!e.data.xmmcm||!root)return;S.errs.push(e.data.m);var c=$(".con");if(c){c.insertAdjacentHTML("beforeend",'<div class="er">\u2716 '+esc(e.data.m)+"</div>");c.scrollTop=1e9}var b=$("[data-t=preview] i");if(b)b.hidden=false});
