@@ -37,6 +37,7 @@ body.sbc #cmbtn span,body.sbc #cmbtn i{display:none}
 #cm .th u{text-decoration:none;opacity:0;color:var(--mut);padding:0 4px}
 #cm .th:hover{background:var(--bg3);color:#fff}#cm .th:hover u{opacity:1}#cm .th u:hover{color:var(--de)}
 #cm .th.on{background:var(--bg3);color:#fff}
+#cm .syn{font-size:11px;color:var(--mut);padding:4px 10px 6px}
 #cm .sf{border-top:1px solid var(--bd);padding-top:6px;margin-top:6px}
 /* main */
 #cm .mn{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
