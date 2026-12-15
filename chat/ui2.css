@@ -530,3 +530,7 @@ a{color:var(--link)}
 #pop .it.mo small{font-size:11px;line-height:1.25}
 #pop .it.mo .mi{margin-inline-end:8px}
 #pop .mstrip{gap:4px;padding:2px 2px 6px}#pop .mchip{width:32px;height:32px}
+
+/* Model button: exactly as tall as the round icon buttons, text and icon centred, so it lines up with the mic */
+html body .comp .mdl{display:inline-flex!important;align-items:center!important;box-sizing:border-box;min-height:0!important;height:36px;padding-top:0!important;padding-bottom:0!important;line-height:1!important;align-self:flex-end;margin:0}
+html body .comp .mdl .mi{align-self:center}

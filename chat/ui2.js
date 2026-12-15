@@ -291,7 +291,9 @@ function composer(home){return`<div class="comp ${home?"":"slim"}">${attsHtml()}
  <span id="go"></span></div></div>`}
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
  g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("send2")}</button>`:""}
-function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+``}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span></div>`;const ta=$("#ta");if(ta)grow(ta);drawSend()}
+function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+``}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span></div>`;const ta=$("#ta");if(ta)grow(ta);drawSend();fitMdl()}
+function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelector("#plus"),mb=c.querySelector(".mdl");if(pl&&mb){const h=pl.offsetHeight;if(h)mb.style.height=h+"px"}})}
+addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});setTimeout(fitMdl,300);
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
  return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
