@@ -1,6 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/code/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?xmm-ai\\.com$"
+        }
+      ],
+      "destination": "https://xllm.xmm-ai.com/code/:path*",
+      "permanent": false
+    },
+    {
       "source": "/chat/classic.html",
       "destination": "/chat/index.html",
       "permanent": false
@@ -355,6 +366,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/code/chat/:slug([^/.]+-[A-Za-z0-9]{10})",
+      "destination": "/chat/index.html"
+    },
+    {
+      "source": "/code",
+      "destination": "/chat/index.html"
+    },
+    {
+      "source": "/code/",
+      "destination": "/chat/index.html"
+    },
     {
       "source": "/chat/:slug([^/.]+-[A-Za-z0-9]{10})",
       "destination": "/chat/index.html"
