@@ -122,7 +122,7 @@ function diff(a,b){a=a==null?[]:String(a).split("\n");b=b==null?[]:String(b).spl
 function stat(p){var pr=P(),c=pr.chg[p];if(!c||!c.ai)return null;var nw=pr.files[p]===undefined?null:pr.files[p];if(c.old===nw)return null;var df=diff(c.old,nw),ad=0,de=0;df.forEach(function(x){if(x[0]==="+")ad++;else if(x[0]==="-")de++});return{df:df,ad:ad,de:de,kind:c.old===null?"new":nw===null?"deleted":"edited"}}
 
 /* ---------- agent loop ---------- */
-async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.busy)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}if(coolBlock())return;
+async function send(text,quiet,depth){text=String(text||"").trim();if(!text||S.busy)return;if(!signedIn()){toast("Please sign in to XMM AI to use Code Mode");return}if(S.skipCool)S.skipCool=false;else if(coolBlock())return;
  var pr=P(),th=T();S.busy=true;S.ctl=w.AbortController?new AbortController():{signal:{aborted:false},abort:function(){this.signal.aborted=true}};
  if(th.title==="New thread")th.title=text.replace(/\s+/g," ").slice(0,42);
  var um={r:"user",c:quiet>1?text.split("\n")[0]:text,sys:quiet?(quiet>1?quiet:1):0,att:quiet?[]:attNames(pr)};if(quiet>1)um.x=text;th.chat.push(um);var a={r:"assistant",c:"",ch:[]};th.chat.push(a);th.at=Date.now();drawLog();drawSide();btns();
@@ -275,7 +275,7 @@ function open(tid){if(root)return;if(!signedIn()){toast("Please sign in to XMM A
  S.tab="files";pickModels().then(hdr);drawAll();sync(true);clearInterval(SYNC.iv);SYNC.iv=setInterval(function(){if(root&&!S.busy&&!d.hidden)sync(true)},45000)}
 function go(){var t=$("#cm-in");if(S.busy){S.ctl&&S.ctl.abort();return}var v=t.value;if(!v.trim()&&(P().att||[]).length)v="Look at the attached files, tell me what they contain and fix anything that is broken.";t.value="";t.style.height="auto";send(v)}
 function onClick(e){var t=e.target,el,pr=P();
- if(t.closest("[data-cont]")){var lc=T().chat[T().chat.length-1];if(lc&&lc.next&&!S.busy&&!coolBlock()){var nx=lc.next;lc.next=null;send(nx.m,nx.k,0)}return}
+ if(t.closest("[data-cont]")){var lc=T().chat[T().chat.length-1];if(lc&&lc.next&&!S.busy){var nx=lc.next;lc.next=null;S.skipCool=true;send(nx.m,nx.k,0)}return}
  if(t.closest("[data-retry]")){var ch=T().chat,la=ch[ch.length-1];if(la&&la.rt!==undefined&&!S.busy&&!coolBlock()){var rt=la.rt,rq=la.rq;ch.pop();if(ch.length)ch.pop();send(rt,rq,0)}return}
  if((el=t.closest("[data-adel]"))){var ai=+el.getAttribute("data-adel"),ax=(pr.att||[])[ai];e.stopPropagation();if(ax){ax.ps.forEach(function(q){delete pr.files[q];delete pr.chg[q];pr.open=pr.open.filter(function(y){return y!==q})});if(pr.files[pr.active]===undefined)pr.active=pr.open[0]||"";pr.att.splice(ai,1);save();drawAll()}return}
  if((el=t.closest("[data-tdel]"))){var id=el.getAttribute("data-tdel"),p=DB.filter(function(x){return x.id===el.getAttribute("data-proj")})[0];e.stopPropagation();if(p)ask1("Delete this thread?","","Delete").then(function(y){if(!y)return;p.threads=p.threads.filter(function(x){return x.id!==id});if(!p.threads.length)newThread(p);else if(p.tid===id)p.tid=p.threads[0].id;save();drawAll()});return}
