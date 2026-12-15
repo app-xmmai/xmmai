@@ -160,7 +160,8 @@ async function stream(url,body,onText,signal){const r=await fetch(url,{method:"P
   for(const x of l){if(!x.startsWith("data:"))continue;try{const c=JSON.parse(x.slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch{}}}}
  if(!clean())throw new Error("empty");return clean()}
 let errFirst=null;
-async function ask(c,onText,signal){errFirst=null;const messages=history_(c),e=prefs.effort,base={messages,stream:true,temperature:0.6,max_tokens:EFF[e].max};
+async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
+async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
  const vision=Array.isArray(messages[messages.length-1].content);
  const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},base),onText,signal);
  const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},base),onText,signal);
@@ -337,6 +338,7 @@ function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${es
  return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${g?"You're on Gemini. Switch to Groq and try again.":"If you're on Gemini, switch to Groq and try again."}</div>${btn||""}</div>`}
+window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){const pm=MODELS[prefs.model]||[];return pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""))}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");
