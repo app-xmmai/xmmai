@@ -185,7 +185,7 @@ function screen(kind,note){
    '<div class="xk-or">OR</div><button type="button" class="xk-gg gg"><i class="sp"></i>'+GG+'<span>Continue with Google</span></button><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
-  '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats are deleted after 7 days.</span></label></div></div>';
+  '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API and Groq API.</span></label></div></div>';
  var o=shell(inner);o.classList.add("xc");
  var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),ag=o.querySelector(".ag"),agl=o.querySelector(".xk-ag"),eye=o.querySelector(".eye");
  xkArt(o.querySelector("canvas"));
