@@ -1,0 +1,16 @@
+/* Claude-style layers: the sidebar sits on the back surface, the chat (and right panel) are raised rounded layers on top. Loaded last in chat/index.html. */
+html body{background:#141413!important}
+html body #main::before,html body #main::after{display:none!important}
+html body #app #side .it{background:none!important;border:0!important;box-shadow:none!important;border-radius:10px!important;min-height:38px!important;padding:6px 10px!important;margin:0 0 2px!important;font-size:15px!important;transform:none!important}
+html body #app #side .it:hover{background:#ffffff10!important}
+html body #app #side .it.on{background:#ffffff17!important}
+html body #app #top{background:transparent!important;border:0!important;box-shadow:none!important}
+@media (min-width:761px){
+html body #app{padding:8px!important;gap:0!important;box-sizing:border-box!important;background:#141413!important}
+html body #app #side{background:none!important;border:0!important;box-shadow:none!important;padding:4px 8px!important}
+html body #app #main,html body #app #panel:not([hidden]){background:#1f1f1e!important;border:1px solid #ffffff17!important;border-radius:16px!important;box-shadow:0 10px 36px #0007,inset 0 1px 0 #ffffff0d!important;overflow:hidden;isolation:isolate}
+html body #app #panel:not([hidden]){margin-inline-start:8px!important}
+}
+@media (max-width:760px){
+html body #app #side{background:#1f1f1e!important}
+}
