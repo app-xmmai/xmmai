@@ -150,7 +150,7 @@ const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
-const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Reply in the language the user writes in; if unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+EFF[prefs.effort].sys;
+const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Reply in the language the user writes in; if unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+EFF[prefs.effort].sys;
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok){const er=new Error("HTTP "+r.status);er.code=r.status;throw er}
@@ -315,6 +315,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
  $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1021" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
  ${item("new","plus2",t("new"),cur?"":"on")}
+ ${item("codemode","file","Code")}
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
  <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
  <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
@@ -352,7 +353,7 @@ function previewDoc(list){const f=list.find(x=>/\.(html?|svg|md)$/i.test(x.name)
  const get=n=>list.find(x=>x.name===n.replace(/^\.?\//,""));
  return f.body.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(a,n)=>get(n)?`<style>${get(n).body}</style>`:a).replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,(a,n)=>get(n)?`<script>${get(n).body.replace(/<\/script/gi,"<\\/script")}<\/script>`:a)}
 let shownKey="";
-function drawPanel(){const p=$("#panel");if(!panel||!cur){p.hidden=true;shownKey="";return}p.hidden=false;
+function drawPanel(){const p=$("#panel");d.body.classList.toggle("pnl",!!(panel&&cur));if(!panel||!cur){p.hidden=true;shownKey="";return}p.hidden=false;
  const list=files(cur),f=list.find(x=>x.name===panel.name)||list[0],doc=panel.mode==="preview"?previewDoc(list):null,key=JSON.stringify([panel,lang,list.map(x=>x.name),f&&f.body,doc]);if(key===shownKey)return;shownKey=key;
  p.innerHTML=`<div class="ph"><button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="ib" data-a="docs" title="${t("files")}" aria-label="${t("files")}">${ic("file")}</button>
  <div class="tabs">${panel.mode==="files"?list.map(x=>`<button class="${x===f?"on":""}" data-a="file" data-v="${esc(x.name)}">${esc(x.name)}${x.v>1?" v"+x.v:""}</button>`).join(""):""}</div>
@@ -443,6 +444,7 @@ const A={
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
+ codemode(){if(phone()||matchMedia("(hover:none)").matches)toast("Code mode is available for PC only for now");else window.open(/\.xmm-ai\.com$/.test(location.hostname)?"https://code.xmm-ai.com/":"/code-app/","_blank","noopener")},
  preview(){panel={mode:"preview"};drawPanel()},docs(){panel=panel&&panel.mode==="files"?null:{mode:"files"};drawPanel()},
  file(v){panel={mode:"files",name:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},

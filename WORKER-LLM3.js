@@ -117,7 +117,7 @@ export default {
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
     let pick = pickOf(body.xmm_pick, body);
     if (pick && hasImage && !pick.vision) pick = null;   // that model can't read pictures: normal chain
-    const extra = (pick ? pickIdentity(pick) : IDENTITY) + " LENGTH: no word limit, be as long as the request needs, never pad." + (coding ? "\n\n" + CODE_PROMPT : "");
+    const extra = (pick ? pickIdentity(pick) : IDENTITY) + " LENGTH: no word limit, be as long as the request needs, never pad. NO GREETING: never start with a greeting and never say 'how can I help you' or similar; answer the request directly." + (coding ? "\n\n" + CODE_PROMPT : "");
     const messages = addSystem(body.messages, extra);
     const tried = [];
     const strict = body.xmm_strict === true;   // Code Mode: use ONLY the picked model, never fall back to another one

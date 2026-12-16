@@ -556,3 +556,6 @@ html body .comp .chev{display:none!important}
 .ecard .ech{margin-bottom:6px}.ecard .ecn{display:inline-block;font-weight:700;color:var(--red);font-size:15px}
 .ecard .ect{color:var(--tx);opacity:.9}.ecard .ect+.ect{margin-top:4px;color:var(--mut)}
 .ecard .ecbtn{margin-top:12px;border:0;border-radius:10px;padding:8px 16px;font-size:13px;font-weight:600;background:var(--tx);color:var(--bg);cursor:pointer}
+
+/* v1067: the top bar Preview button is hidden while the side panel (which has its own) is open */
+body.pnl button[data-a="preview"]:not(#panel *){display:none}

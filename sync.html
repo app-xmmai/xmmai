@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>XMM sync</title>
+<script>
+/* Login bridge: lets code.xmm-ai.com reuse the xllm login (no second login). It only ever hands out the short-lived access token, never the refresh token. */
+(function(){
+var URL_="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",SK="xmm.session";
+var DEV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function ok(o){return o==="https://code.xmm-ai.com"||(DEV&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))}
+function get(){try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}}
+async function fresh(){var S=get();if(!S)return null;if(S.expires_at*1000-Date.now()>120000)return S;
+ var r;try{r=await fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({refresh_token:S.refresh_token})})}catch(e){return S}
+ if(!r.ok)return(r.status>=400&&r.status<500&&r.status!==429)?null:S;
+ var cur=get();if(cur&&cur.expires_at*1000-Date.now()>120000)return cur;   /* another tab already refreshed */
+ var j=await r.json();S=Object.assign({},S,{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at});
+ try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}return S}
+addEventListener("message",async function(e){var d=e.data;if(!ok(e.origin)||!d||d.t!=="xmm-get")return;
+ var S=await fresh();e.source.postMessage({t:"xmm-session",id:d.id,s:S?{access_token:S.access_token,expires_at:S.expires_at}:null},e.origin)});
+})();
+</script>
