@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XMM Code</title><meta name="description" content="XMM Code: a coding workspace by XMM AI. Same account as xllm.">
-<link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/code-app/app.css?v=1"></head>
+<link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/code-app/app.css?v=2"></head>
 <body>
 <div id="boot"><div class="bx"><img src="/icon-192.png" alt=""><h1>Syncing your workspace</h1><p>This may take a moment</p><div class="bar"><i></i></div></div></div>
 <div id="mob" hidden><div class="bx"><img src="/icon-192.png" alt=""><h1>Code mode is for PC</h1><p>Code mode is available for PC only for now.</p><a class="btn" href="https://xllm.xmm-ai.com/">Back to xllm</a></div></div>
 <div id="login" hidden><div class="bx"><img src="/icon-192.png" alt=""><h1>Sign in to continue</h1><p>XMM Code uses your XMM AI account. Sign in on xllm, then come back. It syncs by itself.</p><button class="btn" id="lgo" type="button">Open xllm to sign in</button><small id="lmsg"></small></div></div>
 <div id="app" hidden>
- <nav id="rail"><img class="lg" src="/icon-192.png" alt=""><button data-a="new" title="New chat" aria-label="New chat">＋</button><button data-a="find" title="Search chats" aria-label="Search chats">⌕</button><span class="gr"></span><button id="me" title="Account" aria-label="Account"></button></nav>
- <aside id="side"><div class="sh"><b>Code</b><span>XMM</span></div><button class="nc" data-a="new">＋ New chat</button><input id="q" type="search" placeholder="Search chats" aria-label="Search chats" hidden><div class="lbl">Recents</div><div id="list"></div><div id="sst">Synced</div></aside>
- <main id="main"><header id="top"><span id="ttl"></span><button data-a="panel" id="ptb" title="Files" aria-label="Files" hidden>▤</button></header>
-  <div id="stage"><div id="empty"><div class="ring">&lt;/&gt;</div><h2>Let’s build</h2><button class="chip" type="button">XMM Workspace ▾</button></div><div id="msgs" hidden></div></div>
-  <form id="comp" autocomplete="off"><textarea id="in" rows="1" placeholder="Describe what to build" aria-label="Message"></textarea><div class="cr"><span class="mdl">XMM Code</span><button id="go" type="submit" aria-label="Send">↑</button></div></form></main>
+ <nav id="rail"><img class="lg" src="/icon-192.png" alt=""><button data-a="new" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="gr"></span><span id="me" aria-hidden="true"></span></nav>
+ <aside id="side"><div class="sh"><b>Code</b><span>XMM</span></div><button class="nc" data-a="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat</button><input id="q" type="search" placeholder="Search chats" aria-label="Search chats"><div class="lbl">Recents</div><div id="list"></div><div id="sst">Synced</div></aside>
+ <main id="main"><header id="top"><span id="ttl"></span><button data-a="panel" id="ptb" title="Files" aria-label="Files" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button></header>
+  <div id="stage"><div id="empty"><div class="ring">&lt;/&gt;</div><h2>Let’s build</h2></div><div id="msgs" hidden></div></div>
+  <form id="comp" autocomplete="off"><div id="atts"></div><textarea id="in" rows="1" placeholder="Describe what to build" aria-label="Message"></textarea><div class="cr"><button type="button" id="att" title="Upload files or images" aria-label="Upload files or images"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="gr"></span><button type="button" id="mb" title="Switch model" aria-label="Switch model"><b>Auto</b><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button><button id="go" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><input type="file" id="file" multiple hidden></form><div id="mp" hidden></div></main>
  <section id="panel" aria-label="Files"><div class="pt"><div class="tabs"><button data-t="code" class="on">Code</button><button data-t="preview">Preview</button></div><span class="gr"></span><button data-a="copy">Copy</button><button data-a="dl">Download</button><button data-a="panel" aria-label="Close">✕</button></div><div class="pm"><div id="view"></div><div id="tree"></div></div></section>
 </div>
-<script src="/code-app/app.js?v=1"></script></body></html>
+<script src="/code-app/app.js?v=2"></script></body></html>
