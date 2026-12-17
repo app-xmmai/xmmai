@@ -54,7 +54,7 @@ function build(instant){
  if(S.root)return S.root;
  var st=d.createElement("style");st.id="xmap889css";st.textContent=CSS;(d.head||H).appendChild(st);
  var r=el("");r.id="xmap889";r.setAttribute("aria-busy","true");
- r.innerHTML='<img class="ic" src="/map/icon-512.png?v=1021" alt="" draggable="false">'+
+ r.innerHTML='<img class="ic" src="/map/icon-512.png?v=1082" alt="" draggable="false">'+
   '<div class="tx"><div class="t1"><small>A product by</small><b>XMM AI</b></div><div class="t2"><b>XMM Maps</b></div></div>'+
   '<div class="up" role="dialog" aria-modal="true"></div>'+
   '<div class="ft"><div class="ld" aria-live="polite">Loading\u2026</div><div class="bar"><i></i></div><div class="vr">Version '+esc(VERSION)+'</div></div>';

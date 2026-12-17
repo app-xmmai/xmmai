@@ -69,7 +69,7 @@ function build(instant){
  if(S.root)return S.root;
  var st=d.createElement("style");st.id="x886css";st.textContent=CSS;(d.head||H).appendChild(st);
  var r=el("");r.id="x886";r.setAttribute("aria-busy","true");
- r.innerHTML='<img class="ic" src="/chat/planet897.png?v=1021" alt="" draggable="false">'+
+ r.innerHTML='<img class="ic" src="/chat/pwa-512.png?v=1082" alt="" draggable="false">'+
   '<div class="tx"><div class="t1"><small>A product by</small><b>XMM AI</b></div><div class="t2"><b>xllm</b></div></div>'+
   '<div class="up" role="dialog" aria-modal="true"></div>'+
   '<div class="ft"><div class="ld" aria-live="polite">Loading\u2026</div><div class="bar"><i></i></div><div class="vr">Commit '+esc(COMMIT)+'</div></div>';
