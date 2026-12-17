@@ -45,14 +45,14 @@ async function push(){
  var A=window.XMM_SYNC;if(!A||!S)return;
  var dead=get(DK,[]);
  for(var i=0;i<dead.length;i++){await rest("xmm_chats?id=eq."+encodeURIComponent(dead[i]),{method:"DELETE"});put(DK,get(DK,[]).filter(function(x){return x!==dead[i]}));var p0=get(PK,{});delete p0[dead[i]];put(PK,p0)}
- var list=A.get().slice(),failed=0;
+ var list=A.get().slice(),failed=0,lastE=null;
  for(var k=0;k<list.length;k++){var c=list[k],done=get(PK,{});
   if(!c.m||!c.m.length||old(c)||done[c.id]===c.t||get(DK,[]).indexOf(c.id)>=0)continue;
   var at=c.t;
   try{await rest("xmm_chats?on_conflict=user_id,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
    body:JSON.stringify({user_id:S.user.id,id:c.id,data:payload(c),created_at:new Date(born(c)).toISOString()})});
-   done=get(PK,{});done[c.id]=at;put(PK,done)}catch(e){failed++}}
- if(failed)throw new Error("some chats not saved")}
+   done=get(PK,{});done[c.id]=at;put(PK,done)}catch(e){failed++;lastE=e}}
+ if(failed){var fe=new Error("some chats not saved");fe.status=lastE&&lastE.status;throw fe}}
 async function pull(){
  var A=window.XMM_SYNC;if(!A||!S)return;
  var rows=await rest("xmm_chats?select=id,t:data->t&order=updated_at.desc&limit=200");
@@ -69,8 +69,17 @@ async function pull(){
 function sync(full){
  if(!S||leaving)return Promise.resolve();
  if(running)return running.then(function(){return sync(full)});
- running=(async function(){if(full)await pull();await push()})().finally(function(){running=null});
+ running=(async function(){if(full)await pull();await push()})().then(function(){flag(null)},function(e){flag(e);throw e}).finally(function(){running=null});
  return running}
+/* visible sync status: a small pill appears when chats could not be saved/loaded, tap to retry */
+function flag(e){
+ var el=d.getElementById("xsync");
+ if(!e){if(el)el.remove();return}
+ if(!S||!d.body)return;
+ if(!el){el=d.createElement("button");el.id="xsync";el.type="button";
+  el.style.cssText="position:fixed;right:12px;bottom:12px;z-index:2147481000;padding:8px 14px;border-radius:99px;border:1px solid #ffffff33;background:#1f1f1e;color:#ffb4a8;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px #0008";
+  el.onclick=function(){el.textContent="Syncing…";sync(true).catch(quiet)};d.body.appendChild(el)}
+ el.textContent="Chats not synced ("+(e.status?"error "+e.status:"offline?")+") - tap to retry"}
 var quiet=function(){};
 function dirty(){clearTimeout(timer);timer=setTimeout(function(){sync(false).catch(quiet)},1500)}
 function removed(id){var x=get(DK,[]);if(x.indexOf(id)<0)x.push(id);put(DK,x);dirty()}
