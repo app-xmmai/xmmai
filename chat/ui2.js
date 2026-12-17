@@ -60,7 +60,7 @@ window.XMM_SYNC={get:()=>chats,
   chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
  async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
 const title=c=>c.name||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
-const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"XMM User";
+const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"Account";
 
 /* ---------- routing: /chat/NAME-ID on the web only ---------- */
 const APP=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -479,6 +479,6 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1002";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1072";s.onload=s.onerror=r;d.body.appendChild(s)});
  await route();if(cur&&cur.m.length)setUrl(true);drawSide()})();
 })();

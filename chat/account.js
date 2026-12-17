@@ -9,6 +9,7 @@ function get(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.pars
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function drop(k){try{localStorage.removeItem(k)}catch(e){}}
 var S=get(SK,null),leaving=false,timer=0,running=null;
+if(S)document.documentElement.classList.add("xok"); /* the app stays hidden (see index.html) until a login session exists */
 
 /* ---------- server ---------- */
 async function authCall(body,token){
@@ -149,7 +150,7 @@ function xcCss(){
  ".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
  "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}"+
  /* v840: the login card is a popup dialog, centered over a dimmed page */
- "#xl.xc{background:rgba(0,0,0,.6)!important;align-items:center!important;justify-content:center!important}"+
+ "#xl.xc{background:#0b0b0b!important;align-items:center!important;justify-content:center!important}"+
  "#xl.xc .xk-art{display:none!important}"+
  "#xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.65)!important;animation:xkpop .22s cubic-bezier(.2,.9,.3,1.15) both}@keyframes xkpop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}"+
  "#xl.xc .xk-form{padding:30px 26px 22px!important}"+
@@ -270,7 +271,7 @@ function start(){
  var ret=oauthReturn();
  if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
- if(!S){screen("login");return}
+ if(!S){screen("login");try{new MutationObserver(function(){if(!S&&!d.getElementById("xl"))screen("login")}).observe(d.body,{childList:true})}catch(e){}return}
  sync(true).catch(quiet);
  setInterval(function(){if(!d.hidden)sync(true).catch(quiet)},60000);
  d.addEventListener("visibilitychange",function(){sync(!d.hidden).catch(quiet)})}

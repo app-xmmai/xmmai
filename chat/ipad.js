@@ -307,7 +307,7 @@ function hapOn(){return ld("xmm.cl.hap",true)!==false}
 function R(icon,t,sub,val,go,cls){return'<button class="ip-row '+(cls||"")+'" data-g="'+go+'" type="button">'+icon+'<span class="t">'+t+(sub?'<small>'+sub+'</small>':"")+'</span>'+(val?'<span class="v">'+val+'</span>':"")+(cls==="dg"?"":IC.chev.replace("<svg",'<svg class="ch"'))+'</button>'}
 function SW(icon,t,sub,key,on){return'<div class="ip-row" style="cursor:default">'+icon+'<span class="t">'+t+(sub?'<small>'+sub+'</small>':"")+'</span><button class="ip-sw'+(on?" on":"")+'" data-sw="'+key+'" type="button" aria-label="'+t+'"></button></div>'}
 var SP={
- root:function(){var n=String(ld("xmm.name","")||"").trim()||"XMM User";
+ root:function(){var n=String(ld("xmm.name","")||"").trim()||"Account";
   return'<div class="ip-grp"><button class="ip-row" data-g="account" type="button"><span class="ip-av">'+esc(n.charAt(0).toUpperCase())+'</span><span class="t">'+esc(n)+'<small>Account</small></span>'+IC.chev.replace("<svg",'<svg class="ch"')+'</button></div>'+
   '<div class="ip-grp"><button class="ip-row" data-g="customize" type="button">'+IC.cust+'<span class="t">Customize xllm<small>Personality, memory, plugins and more</small></span>'+IC.chev.replace("<svg",'<svg class="ch"')+'</button></div>'+
   '<div class="ip-grp">'+R(IC.cust,"General","","","general")+R(IC.globe,"Voice","","","voice")+R(IC.shield,"Privacy and security","","","privacy")+R(IC.files,"Storage","","","storage")+R(IC.dl,"Data controls","","","data")+'</div>'+

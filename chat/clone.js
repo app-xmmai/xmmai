@@ -410,7 +410,7 @@ function langSel(){return'<select data-lang>'+LANGS.map(function(l){return'<opti
 function langName(){var f=LANGS.filter(function(l){return l[0]===curLang()})[0];return f?f[1]:"English"}
 function row(icon,label,opts){opts=opts||{};return'<button class="cl-row'+(opts.cls?" "+opts.cls:"")+'" type="button" data-go="'+(opts.go||"")+'" '+(opts.act?'data-do="'+opts.act+'"':"")+'>'+(icon||"")+'<span class="rt">'+label+(opts.sub?'<small>'+opts.sub+'</small>':"")+'</span>'+(opts.val!=null?'<span class="rv">'+opts.val+'</span>':"")+(opts.chev===false?"":(opts.val!=null?"":IC.chev.replace('<svg','<svg class="ch"')))+(opts.extra||"")+'</button>'}
 function pageRoot(){
- var n=uname()||"XMM User",l=(uname()||"X").charAt(0).toUpperCase(),th=themePref();
+ var n=uname()||"Account",l=(uname()||"X").charAt(0).toUpperCase(),th=themePref();
  return'<div class="cl-prof"><div class="a">'+esc(l)+'</div><div><b>'+esc(n)+'</b><span>xllm</span></div></div>'+
  '<div class="cl-lbl" style="padding-top:6px">Account</div><div class="cl-grp">'+
   row(IC.person,"Profile",{go:"profile"})+row(IC.bell,"Notifications",{go:"notif"})+row(IC.shield,"Privacy",{go:"privacy"})+'</div>'+

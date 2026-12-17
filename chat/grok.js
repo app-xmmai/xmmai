@@ -26,7 +26,7 @@ function prefill(t){
  var a=api();if(a.newChat)a.newChat();var m=$("#msg");if(!m)return;
  var sc=$("#scrim");if(sc&&sc.classList.contains("on"))sc.click();
  m.value=t;m.dispatchEvent(new Event("input",{bubbles:true}));m.focus();try{m.setSelectionRange(t.length,t.length)}catch(e){}}
-function uname(){try{var n=String(JSON.parse(localStorage.getItem("xmm.name")||'""')||"").trim();return n||"XMM User"}catch(e){return"XMM User"}}
+function uname(){try{var n=String(JSON.parse(localStorage.getItem("xmm.name")||'""')||"").trim();return n||"Account"}catch(e){return"Account"}}
 function closeSide(){var sc=$("#scrim");if(sc&&sc.classList.contains("on"))sc.click()}
 function goBuild(){var vc=$("#viewChat");if(vc&&vc.hidden){var n=$('#chatNav [data-k="newchat"]');if(n)n.click()}var b=$('.vseg button[data-v="build"]')||$('#seg [data-m="code"]');if(b)b.click();closeSide();var m=$("#msg");if(m)setTimeout(function(){try{m.focus()}catch(e){}},350)}
 function fabs(){if($("#gFabM"))return;
