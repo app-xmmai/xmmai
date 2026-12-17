@@ -113,13 +113,13 @@ a{color:var(--link)}
  #top .ttl{flex:0 1 auto;min-width:0;max-width:none;padding:0 4px}#top .sp{flex:1 0 4px}
  .row>.more{opacity:1;top:8px}
  .col{padding:12px 16px}
- .home{justify-content:flex-end;padding:12px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+ .home{justify-content:flex-end;padding:12px 12px max(6px,calc(env(safe-area-inset-bottom,0px) - 24px))}
  .hi{flex-direction:column;margin:auto 0;font-size:28px}
  .comp textarea,.card input,.card select{font-size:16px}
  .comp{border-radius:18px;padding:8px}.comp.slim{padding:4px 6px}
  .comp .ib{width:40px;height:40px}.chev{display:none}
  .mdl{min-height:40px;align-items:center}
- #dock{padding:0 8px calc(6px + env(safe-area-inset-bottom,0px))}#dock:empty{display:none}
+ #dock{padding:0 8px max(6px,calc(env(safe-area-inset-bottom,0px) - 24px))}#dock:empty{display:none}
  .foot{margin-top:2px;font-size:11px}.foot>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}.foot .mdl{flex:none;font-size:13px;min-height:32px}
  .msg.u .b{max-width:90%}.acts .ib{width:36px;height:36px}.acts svg{width:16px;height:16px}
  #pop .it{min-height:42px}
