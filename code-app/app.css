@@ -52,3 +52,4 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #inst .bx{text-align:center;max-width:360px;animation:ipop .25s ease both}
 #inst img{width:64px;border-radius:16px}
 @keyframes ipop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+#inst{overflow:auto;padding:20px}#inst .bx{margin:auto}#inst .btn{margin:6px 0 10px}
