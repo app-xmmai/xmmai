@@ -14,7 +14,7 @@ var t=d.createElement("div");t.textContent="XLLM could not start.";t.style.cssTe
 var p=d.createElement("pre");p.style.cssText="max-width:min(640px,90vw);white-space:pre-wrap;color:#ffb4a8;font:12px ui-monospace,monospace;margin:0";p.textContent=E.length?E.join("\n"):"(no script error was reported)";o.appendChild(p);
 var b=d.createElement("button");b.textContent="Clear cache and reload";b.style.cssText="padding:10px 22px;border-radius:99px;border:0;background:#ffc94d;color:#2b1d00;font:700 15px system-ui;cursor:pointer";
 b.onclick=function(){var go=function(){location.reload()};try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(go,go)}catch(e){go()}};o.appendChild(b);d.body.appendChild(o)},8000)})();</script>
-<script src="/chat/splash886.js?v=1035"></script>
+<script src="/chat/splash886.js?v=1075"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>XMM AI</title>
 <meta name="description" content="xllm by XMM AI, your free AI assistant.">

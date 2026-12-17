@@ -1,6 +1,6 @@
 /* XMM AI v489: Pixel / Gemini-style startup animation. G logo -> sparkle star -> screen-edge glow -> "XMM Intelligence". */
-html body #xl{background:#000!important;color:#fff;overflow:hidden}
-html body #xl #xlc,html body #xl .xlb,html body #xl .gb{display:none!important}
+html body #xl:not(.xc){background:#000!important;color:#fff;overflow:hidden}
+html body #xl:not(.xc) #xlc,html body #xl:not(.xc) .xlb,html body #xl:not(.xc) .gb{display:none!important}
 #xl .gx{position:absolute;inset:0;font-family:"Google Sans",-apple-system,"Segoe UI",system-ui,sans-serif}
 #xl .gx>*{position:absolute;pointer-events:none}
 /* 1) App icon */

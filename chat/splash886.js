@@ -11,7 +11,7 @@ w.XMM_VERSION=VERSION;
 /* PC: no loading screen and no update screen. Updates are applied silently by itself (not while you are typing). */
 var PC=false;try{PC=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches||/XMMAI-Desktop/.test(navigator.userAgent)}catch(e){}
 w.XMM_PC=PC;
-if(PC){var pst=d.createElement("style");pst.textContent="#xl,#x886{display:none!important}";(d.head||H).appendChild(pst);var pb=0;
+if(PC){var pst=d.createElement("style");pst.textContent="#xl:not(.xc),#x886{display:none!important}";(d.head||H).appendChild(pst);var pb=0;
  w.XMM_SCREEN={update:function(c,apply){if(pb)return;pb=1;var go=function(){var t=d.querySelector("textarea");if(d.hidden||!t||!String(t.value).trim()){try{apply()}catch(e){location.reload()}}else setTimeout(go,15000)};go()},checked:function(){},version:VERSION};return}
 var PWA=(function(){try{return navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches}catch(e){return false}})();
 
