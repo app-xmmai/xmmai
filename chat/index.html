@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <style>html:not(.xok) #app,html:not(.xok) #scrim{visibility:hidden!important}</style>
-<script>setTimeout(function(){var d=document;if(d.documentElement.classList.contains("xok")||d.getElementById("xl"))return;var o=d.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#0b0b0b;color:#eee;font:16px system-ui,sans-serif";o.innerHTML='<div>XLLM could not load the login.</div><button style="padding:10px 22px;border-radius:99px;border:0;background:#ffc94d;color:#2b1d00;font:700 15px system-ui;cursor:pointer" onclick="location.reload()">Reload</button>';d.body.appendChild(o)},7000)</script>
+<script>/* load watchdog: if the app has not started after 8s, show what went wrong instead of a blank page */
+(function(){var E=[];function add(m){if(E.length<5)E.push(String(m).slice(0,220))}
+addEventListener("error",function(e){add((e.message||"error")+(e.filename?" @ "+e.filename.split("/").pop()+":"+e.lineno:""))},true);
+addEventListener("unhandledrejection",function(e){add("promise: "+((e.reason&&e.reason.message)||e.reason))});
+setTimeout(function(){var d=document;if(d.getElementById("xl")||(d.documentElement.classList.contains("xok")&&d.querySelector("#side .it")))return;
+var o=d.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b0b0b;color:#eee;font:15px system-ui,sans-serif";
+var t=d.createElement("div");t.textContent="XLLM could not start.";t.style.cssText="font-size:18px;font-weight:700";o.appendChild(t);
+var p=d.createElement("pre");p.style.cssText="max-width:min(640px,90vw);white-space:pre-wrap;color:#ffb4a8;font:12px ui-monospace,monospace;margin:0";p.textContent=E.length?E.join("\n"):"(no script error was reported)";o.appendChild(p);
+var b=d.createElement("button");b.textContent="Clear cache and reload";b.style.cssText="padding:10px 22px;border-radius:99px;border:0;background:#ffc94d;color:#2b1d00;font:700 15px system-ui;cursor:pointer";
+b.onclick=function(){var go=function(){location.reload()};try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(go,go)}catch(e){go()}};o.appendChild(b);d.body.appendChild(o)},8000)})();</script>
 <script src="/chat/splash886.js?v=1035"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>XMM AI</title>
