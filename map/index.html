@@ -15,6 +15,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <link rel="stylesheet" href="/map/m870.css?v=877"><link rel="stylesheet" href="/map/m877.css?v=877"><link rel="stylesheet" href="/map/m889.css?v=889">
 <script src="/map/splash.js?v=1082"></script>
+<style>/* iPhone home-screen app: fixed full-screen layers stop short of the bottom; size them with 100vh instead */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
+html{height:100vh}
+html body #map,html body #xmap889,html body #nv,html body #xl{bottom:auto!important;height:100vh!important;max-height:none!important;box-sizing:border-box!important}
+html body #panel{bottom:calc(100% - 100vh + max(8px,env(safe-area-inset-bottom,0px) - 24px))!important}
+html body .maplibregl-ctrl-bottom-right{bottom:calc(100% - 100vh + env(safe-area-inset-bottom,0px))!important}
+}}</style>
 </head>
 <body>
 <div id="map"></div>

@@ -19,13 +19,19 @@ b.onclick=function(){var go=function(){location.reload()};try{Promise.all([windo
 <title>XMM AI</title>
 <meta name="description" content="xllm by XMM AI, your free AI assistant.">
 <meta name="theme-color" content="#1a1a1a">
-<link rel="manifest" href="/chat/manifest.webmanifest?v=1080">
+<link rel="manifest" href="/chat/manifest.webmanifest?v=1084">
 <link rel="icon" href="/chat/favicon.ico?v=1080">
 <link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1080">
 <link rel="stylesheet" href="/chat/ui2.css?v=1083">
 <link rel="stylesheet" href="/chat/dropglow.css?v=1058">
 <link rel="stylesheet" href="/chat/layer.css?v=1069">
-<meta name="apple-mobile-web-app-title" content="XMM AI XLLM">
+<meta name="apple-mobile-web-app-title" content="xllm">
+<style>/* iPhone home-screen app: fixed full-screen layers stop short of the bottom; size them with 100vh instead */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
+html{height:100vh}
+html body #x886,html body #side,html body #app #side,html body #scrim,html body #panel,html body #modal,html body #xl,html body #mcat,html body #vo{bottom:auto!important;height:100vh!important;max-height:none!important;box-sizing:border-box!important}
+html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 24px))!important}
+}}</style>
 </head>
 <body>
 <div id="app">
