@@ -7,7 +7,7 @@ var $=function(s,r){return(r||d).querySelector(s)},esc=function(s){return String
 function ls(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.parse(v)}catch(e){return df}}
 var NOI=function(k,v){return k==="i"?undefined:v};
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v,NOI))}catch(e){}}
-function show(id){["boot","mob","login","app"].forEach(function(x){$("#"+x).hidden=x!==id})}
+function show(id){["boot","mob","inst","login","app"].forEach(function(x){$("#"+x).hidden=x!==id})}
 var PC=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches;
 /* ---------- login bridge ---------- */
 var fr,frP,tok=null,pend={};
@@ -139,5 +139,8 @@ function enter(){show("app");$("#me").textContent=(who()[0]||"X").toUpperCase();
 function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(first||!chats.length){show("boot");bar.style.width="14%"}else enter();
  session().then(function(s){if(!s){signedOut();return}tok=s;bar.style.width="50%";stat("Syncing…");
   return pull().catch(function(){stat("Sync paused")}).then(function(){bar.style.width="92%";return new Promise(function(r){setTimeout(r,first?Math.max(0,1500-(Date.now()-t0)):0)})}).then(function(){put(FIRST,1);bar.style.width="100%";setTimeout(enter,first?250:0)})})}
-if(!PC)show("mob");else boot();
+var STD=matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
+if(!PC)show("mob");else if(!STD){show("inst");var b=$("#instbtn");b.onclick=function(){if(dip){dip.prompt()}else $("#insthint").textContent="Use your browser menu: Install XMM Code."};addEventListener("appinstalled",function(){$("#insthint").textContent="Installed. Open it from your apps."})}else boot();
 })();
