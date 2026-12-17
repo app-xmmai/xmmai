@@ -114,8 +114,13 @@ function css(){
  s.textContent=".xl-b{display:flex;align-items:center;justify-content:center;gap:8px}.xl-b .sp{display:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:xlsp .7s linear infinite}.xl-b.ld .sp{display:inline-block}.xl-b:disabled{opacity:.65;cursor:default}.xl-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}.xl-box .xl-sw+.xl-or{margin:14px 0}.xl-box .gh{margin-bottom:10px}.xl-wait{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;color:#a1a1aa}.xl-wait .sp{display:inline-block;width:22px;height:22px;border:3px solid #f4f4f5;border-right-color:transparent;border-radius:50%;animation:xlsp .7s linear infinite}@keyframes xlsp{to{transform:rotate(360deg)}}";
  d.head.appendChild(s)}
 function shell(inner){
- css();if(gateEl)gateEl.remove();var o=d.createElement("div");o.id="xl";gateEl=o;o.innerHTML=inner;
- o.addEventListener("keydown",function(e){e.stopPropagation()});d.body.appendChild(o);
+ css();if(gateEl)gateEl.remove();var o=d.createElement("div");o.id="xl";o.innerHTML=inner;
+ o.addEventListener("keydown",function(e){e.stopPropagation()});
+ /* top layer: a modal <dialog> renders above everything on the page, whatever its z-index, and makes the rest inert */
+ if(!d.getElementById("xlTopCss")){var tc=d.createElement("style");tc.id="xlTopCss";tc.textContent="dialog#xlTop{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;overflow:auto}dialog#xlTop::backdrop{background:#0b0b0b}";d.head.appendChild(tc)}
+ var dlg=null;try{dlg=d.createElement("dialog");if(typeof dlg.showModal!=="function")dlg=null}catch(e){dlg=null}
+ if(dlg){dlg.id="xlTop";dlg.appendChild(o);dlg.addEventListener("cancel",function(e){e.preventDefault()});d.body.appendChild(dlg);try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}gateEl=dlg}
+ else{d.body.appendChild(o);gateEl=o}
  requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add("in")})});return o}
 function wait(msg){shell('<div class="xl-wait"><i class="sp"></i><span>'+msg+'</span></div>')}
 function xcCss(){
