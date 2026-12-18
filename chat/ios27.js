@@ -41,7 +41,7 @@ function queue(){if(!raf)raf=requestAnimationFrame(sync)}
 function back(){compose=false;fire("new")}
 /* any "new chat" button of the app (drawer, etc.) means: show the input. Only the back chevron and cards go to the grid. */
 d.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
- var bb=t.closest("#top #burger");if(bb&&chats().length&&matchMedia("(min-width:700px)").matches){e.preventDefault();e.stopPropagation();back();return}
+ var bb=t.closest("#top #burger");if(bb&&chats().length){e.preventDefault();e.stopPropagation();back();return}
  var n=t.closest('[data-a="new"]');if(n&&!n.getAttribute("data-ios"))compose=true},true);
 d.addEventListener("input",function(e){if(e.target&&e.target.id==="ta")fit()});
 fabs();
