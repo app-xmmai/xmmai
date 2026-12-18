@@ -198,7 +198,7 @@ async function catLoad(){const w=String(CFG.LLM_API||"").replace(/\/+$/,""),out=
  if(L.length){catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L})}return catList}
 function catKey(m){return"c:"+m.prov+":"+(m.url||"")+":"+m.id}
 function openCatalog(){if($("#mcat"))return;const o=document.createElement("div");o.id="mcat";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="xnote" style="padding:8px 16px">Some models are not the model they are named after.</div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
+ o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
  document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
  const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);
  function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":(catStat?"0 models":"Loading\u2026");SM.textContent=catStat;
@@ -435,7 +435,7 @@ const A={
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
  models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
-  menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><div class="xnote">Some models are not the model they are named after.</div><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
+  menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
  allmodels(){closePop();try{openCatalog()}catch(err){toast("Models list failed: "+(err&&err.message||err))}},
  model(v){prefs.model=v;if(String(v).indexOf("c:")!==0)prefs.pk=null;savePrefs();closePop();drawDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
