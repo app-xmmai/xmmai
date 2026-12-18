@@ -80,3 +80,10 @@ html body .comp .mdl:hover{background:rgba(120,120,128,.42)!important}
 html body .comp .mdl:active{transform:scale(.96)}
 html body .comp .mdl:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
 @media (max-width:600px){html body #app .comp .mdl{order:-1;align-self:flex-start;flex:none!important;margin:0 0 6px!important}}
+
+/* v1123: the + button opens a dialog (Switch model / Upload file / Plugins & MCP) and turns into an X while it is open */
+html body #plus svg{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+html body #plus.x svg{transform:rotate(45deg)}
+html body #plus.x{background:rgba(120,120,128,.42)!important}
+html body #pop .it{min-height:46px;gap:12px}
+@media (prefers-reduced-motion:reduce){html body #plus svg{transition:none}}
