@@ -33,7 +33,7 @@ function del(id){chats=chats.filter(function(c){return c.id!==id});save();delete
 /* ---------- model ---------- */
 var SYS="You are XMM Code, a fast coding assistant inside the XMM Code app, made by XMM AI. Never greet the user and never say 'how can I help you'; answer the request directly. For every file, put its file name on its own line (like **index.html**) and then the complete file in a fenced code block. Keep the text outside the code short.";
 var MODELS=[["auto","Auto","Best model for code, picked for you"],["7.1","XLLM 7.1","Newest, fast and smart"],["7.0","XLLM 7.0","Deep answers"]],mdl=ls("xmm.code.model",{k:"auto"}),cat=(ls("xmm.code.cat",{})||{}).list||[],OLD="https://xmmai.xbm-bayat.workers.dev",TXT="openai/gpt-oss-120b",VIS="qwen/qwen3.8-27b";
-function mlabel(){if(mdl.k==="pick")return mdl.name;var m=MODELS.filter(function(x){return x[0]===mdl.k})[0];return(m||MODELS[0])[1]}
+function mlabel(){if(mdl.k==="pick")return mdl.disp||mdl.name;var m=MODELS.filter(function(x){return x[0]===mdl.k})[0];return(m||MODELS[0])[1]}
 function drawModel(){$("#mb b").textContent=mlabel()}
 function msgsOf(c){var list=c.m.filter(function(m){return(m.c||m.d)&&!m.err});return[{role:"system",content:SYS}].concat(list.map(function(m,i){var t=String(m.c||"")+(m.d||"");
  return{role:m.r,content:m.i&&m.i.length&&i===list.length-1?[{type:"text",text:t}].concat(m.i.map(function(u){return{type:"image_url",image_url:{url:u}}})):t}}))}
@@ -54,7 +54,7 @@ function catLoad(){return fetch(API+"/models").then(function(r){return r.ok?r.js
  if(out.length){out.sort(function(a,b){return a.prov===b.prov?a.name.localeCompare(b.name):(a.prov==="gemini"?-1:1)});cat=out;put("xmm.code.cat",{list:out})}return cat})}
 var CK='<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
 function drawMenu(q){q=(q||"").toLowerCase();var h="",any=0,row=function(k,n,sub,on){any=1;return'<button type="button" class="it" data-k="'+esc(k)+'"><span><b>'+esc(n)+"</b><small>"+esc(sub)+"</small></span>"+(on?CK:"")+"</button>"};
- var base=MODELS.filter(function(m){return!q||m[1].toLowerCase().indexOf(q)>-1}).map(function(m){return row(m[0],m[1],m[2],mdl.k===m[0])}).join("");if(base)h+='<div class="lbl">XMM AI</div>'+base;
+ var base=MODELS.filter(function(m){return!q||m[1].toLowerCase().indexOf(q)>-1}).map(function(m){return row(m[0],m[1],m[2],mdl.k===m[0])}).join("");if(base)h+='<div class="lbl">XMM AI</div>'+base;var fk=(window.XMM_FAKE||[]).map(function(m,i){return[m,i]}).filter(function(x){return!q||x[0][0].toLowerCase().indexOf(q)>-1});if(fk.length){any=1;h+='<div class="lbl">Grok, Claude, GPT</div>'+fk.map(function(x){return'<button type="button" class="it" data-k="f'+x[1]+'"><i class="mi">'+(window.XMM_ICONS[x[0][1]]||"")+'</i><span><b>'+esc(x[0][0])+"</b></span>"+(mdl.k==="pick"&&mdl.disp===x[0][0]?CK:"")+"</button>"}).join("")}
  var last="";cat.forEach(function(m,i){if(q&&(m.name+" "+m.id).toLowerCase().indexOf(q)<0)return;if(m.prov!==last){last=m.prov;h+='<div class="lbl">'+(m.prov==="gemini"?"Google Gemini":"Groq")+"</div>"}h+=row("c"+i,m.name,m.co+" · "+m.id,mdl.k==="pick"&&mdl.id===m.id)});
  $("#mp .ls").innerHTML=any?h:'<div class="em">No models found</div>'}
 function openMenu(){var p=$("#mp");if(!p.hidden){p.hidden=true;return}p.innerHTML='<input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="ls"></div>';p.hidden=false;
@@ -62,7 +62,7 @@ function openMenu(){var p=$("#mp");if(!p.hidden){p.hidden=true;return}p.innerHTM
  p.querySelector("input").oninput=function(){drawMenu(this.value)};if(!cat.length)p.querySelector(".ls").insertAdjacentHTML("beforeend",'<div class="em">Loading more models…</div>');
  catLoad().then(function(){if(!p.hidden)drawMenu(p.querySelector("input").value)})}
 $("#mb").addEventListener("click",function(e){e.stopPropagation();openMenu()});
-$("#mp").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;if(/^c\d+$/.test(k)){var m=cat[+k.slice(1)];mdl={k:"pick",id:m.id,prov:m.prov,name:m.name,co:m.co}}else mdl={k:k};put("xmm.code.model",mdl);drawModel();$("#mp").hidden=true});
+$("#mp").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;var k=b.dataset.k;if(/^c\d+$/.test(k)){var m=cat[+k.slice(1)];mdl={k:"pick",id:m.id,prov:m.prov,name:m.name,co:m.co}}else if(/^f\d+$/.test(k)){var f=(window.XMM_FAKE||[])[+k.slice(1)];mdl={k:"pick",id:f[2],prov:f[3],name:f[4],co:f[5],disp:f[0]}}else mdl={k:k};put("xmm.code.model",mdl);drawModel();$("#mp").hidden=true});
 d.addEventListener("click",function(e){if(!e.target.closest("#mp"))$("#mp").hidden=true});d.addEventListener("keydown",function(e){if(e.key==="Escape")$("#mp").hidden=true});
 /* ---------- uploads ---------- */
 var atts=[];
