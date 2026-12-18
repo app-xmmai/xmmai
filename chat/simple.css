@@ -57,3 +57,15 @@ html body #ios-fab .f-top .f-u .av{width:100%;height:100%;font-size:19px;font-st
 html body #ios-fab .f-top svg{width:22px;height:22px}
 html body #ios-fab .f-top .f-h{color:#ff6b8a}
 @media (min-width:700px){html body #ios-fab .f-top{left:92px}}
+
+/* settings sheet: tidy grouped rows (the global "everything round" rule made them pills) */
+html body .set .gp{border-radius:20px!important;overflow:hidden;background:#2c2c2e!important}
+html body .set .r{border-radius:0!important;background:transparent!important;border-left:0;border-right:0;min-height:50px}
+html body .set .r:active{background:#3a3a3c!important}
+html body .set .r+.r{border-top:1px solid rgba(255,255,255,.08)!important}
+html body .set .hd .ib{border-radius:50%!important}
+/* bottom row on the chat-card screen: all circles the same size */
+html body #ios-fab .f-s,html body #ios-fab .f-c{width:52px;height:52px}
+html body #ios-fab .f-top{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:84px;gap:10px}
+html body #ios-fab .f-top button{width:52px;height:52px}
+@media (min-width:700px){html body #ios-fab .f-top{left:88px}}
