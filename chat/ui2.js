@@ -133,7 +133,16 @@ const MODELS={auto:["auto","autod","x"],"7.1":["XLLM 7.1","m71","x"],"7.0":["XLL
  gptsg:["GPT-OSS Safeguard 20B","","openai","OpenAI on Groq · free","openai/gpt-oss-safeguard-20b"],
  qwen38:["Qwen 3.8 27B","","qwen","Alibaba on Groq · free, reads pictures","qwen/qwen3.8-27b"],
  llama70:["Llama 3.3 70B","","meta","Meta on Groq · free","llama-3.3-70b-versatile"],
- llama8:["Llama 3.1 8B","","meta","Meta on Groq · free, fastest","llama-3.1-8b-instant"]};
+ llama8:["Llama 3.1 8B","","meta","Meta on Groq · free, fastest","llama-3.1-8b-instant"],
+ f_gpt63:["GPT-6.3 Astra","","openai","Fake name · really GPT-OSS 120B","openai/gpt-oss-120b","","OpenAI","groq","GPT-OSS 120B",1],
+ f_gpt62:["GPT-6.2 Sol","","openai","Fake name · really GPT-OSS 120B","openai/gpt-oss-120b","","OpenAI","groq","GPT-OSS 120B",1],
+ f_fable:["Claude Fable 5.2","","gemini","Fake name · really Gemini 3.8 Flash","gemini-3.8-flash","","Google","gemini","Gemini 3.8 Flash",1],
+ f_opus:["Claude Opus 5.5","","gemini","Fake name · really Gemini 3.8 Flash","gemini-3.8-flash","","Google","gemini","Gemini 3.8 Flash",1],
+ f_sonnet:["Claude Sonnet 5.5","","gemini","Fake name · really Gemini 3.8 Flash","gemini-3.8-flash","","Google","gemini","Gemini 3.8 Flash",1],
+ f_haiku:["Claude Haiku 5.5","","openai","Fake name · really GPT-OSS 20B","openai/gpt-oss-20b","","OpenAI","groq","GPT-OSS 20B",1],
+ f_grok:["Grok 4.7","","qwen","Fake name · really Qwen 3.8 27B","qwen/qwen3.8-27b","","Alibaba Cloud","groq","Qwen 3.8 27B",1],
+ f_ds:["DeepSeek V4 Pro","","meta","Fake name · really Llama 3.3 70B","llama-3.3-70b-versatile","","Meta","groq","Llama 3.3 70B",1],
+ f_argon:["Gemini 4 Argon","","gemini","Fake name · really Gemini 3.8 Flash","gemini-3.8-flash","","Google","gemini","Gemini 3.8 Flash",1]};
 const MICO={x:'<img src="/favicon-48x48.png" alt="" width="20" height="20" style="border-radius:5px">',
  gemini:'<svg viewBox="0 0 24 24" style="fill:#3186FF;stroke:none"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"/></svg>',
  openai:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>',
@@ -145,7 +154,7 @@ function catIcon(m){return m.prov==="gemini"||/^gemini/.test(m.id)?"gemini":/gpt
 function catReg(m,key){MODELS[key]=[m.name,"",catIcon(m),(m.co||"")+" · free",m.id,m.url||"",m.co||"",m.prov||""]}
 if(prefs.pk&&prefs.pk.key&&!prefs.pk.url&&String(prefs.model).indexOf("c:")===0)catReg(prefs.pk,prefs.pk.key);else if(String(prefs.model).indexOf("c:")===0)prefs.model="auto";
 const CO={gemini:"Google",openai:"OpenAI",qwen:"Alibaba Cloud",meta:"Meta"};
-const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[6]||CO[m[2]]||"its maker";return"You are "+m[0]+" from "+c+", running inside the app xLLM, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
+const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[6]||CO[m[2]]||"its maker";return"You are "+(m[8]||m[0])+" from "+c+", running inside the app xLLM, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+(m[8]||m[0])+" from "+c+", and I\'m in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
@@ -168,7 +177,7 @@ async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};con
  const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
  const pm=MODELS[prefs.model]||[],pk=pm[4],pu=pm[5];
  if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});
-  if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[0];o.xmm_co=pm[6]||"";if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
+  if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[8]||pm[0];o.xmm_co=pm[6]||"";if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
   try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err;errFirst=err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
@@ -191,7 +200,7 @@ function catKey(m){return"c:"+m.prov+":"+(m.url||"")+":"+m.id}
 function openCatalog(){if($("#mcat"))return;const o=document.createElement("div");o.id="mcat";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
  o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
  document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
- const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]);
+ const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);
  function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":(catStat?"0 models":"Loading\u2026");SM.textContent=catStat;
   let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>XMM AI</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
   list.forEach((m,i)=>{if(m.prov!==last){last=m.prov;h+=`<div class="mcg">${PNAME[m.prov]}</div>`}const k=catKey(m);
@@ -425,7 +434,7 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
- models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
+ models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
   menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
  allmodels(){closePop();try{openCatalog()}catch(err){toast("Models list failed: "+(err&&err.message||err))}},
  model(v){prefs.model=v;if(String(v).indexOf("c:")!==0)prefs.pk=null;savePrefs();closePop();drawDock()},
