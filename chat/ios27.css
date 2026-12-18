@@ -1,0 +1,117 @@
+/* v1101: iOS 27 Siri-style redesign, dark. UI, layout and styling only: no markup, ids, handlers or logic of the app are changed.
+   Home = masonry grid of chat cards (built by ios27.js from the existing chat list). Chat = frosted header, pill messages, floating glass input. */
+html:root{color-scheme:dark;--bg:#000!important;--side:#0b0b0d!important;--box:#1c1c1e!important;--pop:#1c1c1e!important;--hov:#2c2c2e!important;--sel:#2c2c2e!important;
+ --line:rgba(255,255,255,.08)!important;--line2:rgba(255,255,255,.12)!important;--tx:#fff!important;--mut:#8e8e93!important;--acc:#0a84ff!important;--link:#64a8ff!important;
+ --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif!important;--serif:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif!important}
+html,html body{background:#000!important;color:#fff;font-family:var(--ui)!important;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+/* ---- centered mobile-style frame, on phone and PC ---- */
+html body #app{max-width:672px;margin-inline:auto;width:100%;height:100dvh;position:relative;background:#000;overflow:hidden}
+@media (min-width:700px){html body #app{box-shadow:0 0 0 1px rgba(255,255,255,.06)}}
+html body #main{background:#000}
+/* ---- history drawer: same slide-in drawer on every screen size ---- */
+html body #side,html body.sbc #side,html body .mini #side{position:fixed!important;inset-block:0;inset-inline-start:0;width:min(332px,86vw)!important;z-index:25;display:flex!important;flex-direction:column;
+ transform:translateX(-104%);visibility:hidden;opacity:1!important;background:#0b0b0d!important;border:0!important;
+ padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;box-shadow:none;transition:transform .36s cubic-bezier(.2,.8,.2,1),visibility 0s linear .36s}
+html body.open #side{transform:none;visibility:visible;box-shadow:0 0 70px #000c;transition:transform .36s cubic-bezier(.2,.8,.2,1),visibility 0s}
+html body.open #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:24;opacity:1;pointer-events:auto}
+html body #pill{display:none!important}
+html body #burger{display:inline-grid!important}
+/* ---- frosted sticky header ---- */
+html body #top{position:sticky;top:0;z-index:10;height:auto!important;min-height:calc(58px + env(safe-area-inset-top,0px))!important;padding:env(safe-area-inset-top,0px) 14px 0!important;display:flex;align-items:center;gap:8px;
+ background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border-bottom:1px solid rgba(255,255,255,.07)}
+html body #top:not(.line){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
+html body #top .ib,html body #top .share{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:rgba(120,120,128,.26);display:inline-grid;place-items:center;flex:none;color:#fff;gap:0}
+html body #top .share b{display:none}
+html body #top .sp,html body #top .mob{display:none!important}
+html body #top .ttl{position:absolute;left:50%;transform:translateX(-50%);max-width:46%!important;padding:0!important;font-weight:700;font-size:17px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+html body #top #burger{order:0;margin-inline-end:auto}
+html body #top [data-a=preview]{order:3}html body #top .share{order:4}html body #top [data-a=cmenu]{order:5}
+/* left circle = back to your chats (ios27.js); draw a chevron instead of the sidebar icon when chats exist */
+html body.ios-has #top #burger svg{display:none}
+html body.ios-has #top #burger::before{content:"";width:11px;height:11px;border-inline-start:2.6px solid #fff;border-bottom:2.6px solid #fff;transform:rotate(45deg);margin-inline-start:4px}
+[dir=rtl] html body.ios-has #top #burger::before{transform:rotate(-135deg)}
+/* ---- messages ---- */
+html body .col{max-width:672px!important;padding:14px 16px 170px!important}
+html body .msg{margin-bottom:22px}
+html body .msg.u{display:flex;flex-direction:column;align-items:flex-end}
+html body .msg.u .b{background:#1c1c1e!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px!important;max-width:80%!important;padding:10px 16px!important;font-size:17px!important;line-height:1.4}
+html body .msg:not(.u){width:100%;font-size:17px;line-height:1.5}
+html body .msg:not(.u) .md{background:none;border:0;padding:0}
+html body .md p{margin:.55em 0}
+html body .md h2,html body .md h3,html body .md h4{letter-spacing:-.02em}
+html body .fcard,html body .ecard,html body .xf,html body .md pre,html body .md table,html body .att{background:#1c1c1e!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:24px!important}
+html body .md pre{padding:14px 16px;overflow:auto}
+html body .acts .ib{background:none}
+/* ---- floating bottom glass input pill (chat and new-chat screens) ---- */
+html body #dock,html body #homec{position:absolute!important;left:0;right:0;bottom:0;z-index:12;padding:0 16px calc(36px + env(safe-area-inset-bottom,0px))!important;background:none!important;pointer-events:none;max-width:none}
+html body #dock>*,html body #homec>*{pointer-events:auto}
+html body #app .comp,html body #app .comp.slim{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto!important;min-height:58px;padding:7px 8px!important;
+ background:rgba(28,28,30,.74)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9)!important;backdrop-filter:blur(30px) saturate(1.9)!important;border:1px solid rgba(255,255,255,.15)!important;
+ box-shadow:0 12px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important;border-radius:999px!important}
+html body #app .comp:focus-within{border-color:rgba(255,255,255,.28)!important}
+html body #app .comp .bar{display:contents!important;margin:0}
+html body #app .comp .bar .sp{display:none}
+html body #app .comp .atts{order:-1;flex:0 0 100%;padding:6px 8px 2px;display:flex;flex-wrap:wrap;gap:8px}
+html body #app .comp #plus{order:0;width:42px!important;height:42px!important;background:rgba(120,120,128,.3)}
+html body #app .comp #plus svg circle{display:none}
+html body #app .comp #plus svg{width:24px;height:24px;stroke-width:2.2}
+html body #app .comp textarea{order:1;flex:1 1 120px;min-width:0;width:auto!important;height:24px;max-height:140px;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;resize:none;
+ padding:10px 4px!important;font-size:17px!important;line-height:1.35!important;color:#fff;border-radius:0!important}
+html body #app .comp textarea::placeholder{color:#8e8e93}
+html body #app .comp .mdl{order:2;height:34px!important;min-height:0!important;padding:0 12px!important;font-size:13px!important;background:rgba(120,120,128,.26);color:#e5e5ea;align-self:center}
+html body #app .comp [data-a=voice]{order:3}
+html body #app .comp #go{order:4;display:contents}
+html body #app .comp .ib{width:42px!important;height:42px!important;flex:none;color:#fff}
+html body #app .comp [data-a=voice],html body #app .comp [data-a=attach]{background:rgba(120,120,128,.3)}
+/* glowing iridescent orb: the send / stop button, and the voice button while the box is empty */
+html body #app .comp .send,html body #app .comp:has(#go:empty) [data-a=voice]{position:relative;overflow:hidden;border:0;color:#fff;background:#14102a!important;
+ box-shadow:0 0 16px rgba(130,90,255,.75),0 0 34px rgba(255,70,160,.35),inset 0 0 10px rgba(255,255,255,.45)}
+html body #app .comp .send::before,html body #app .comp:has(#go:empty) [data-a=voice]::before{content:"";position:absolute;inset:-35%;background:conic-gradient(from 0deg,#ff5f9e,#bf5af2,#5e5ce6,#0a84ff,#30d5ff,#34e8b4,#ffd60a,#ff9f0a,#ff5f9e);filter:blur(3px);animation:ios-spin 5s linear infinite}
+html body #app .comp .send::after,html body #app .comp:has(#go:empty) [data-a=voice]::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.7),rgba(255,255,255,0) 58%)}
+html body #app .comp .send svg,html body #app .comp:has(#go:empty) [data-a=voice] svg{position:relative;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+@keyframes ios-spin{to{transform:rotate(360deg)}}
+html body #dock .foot{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;justify-content:center;text-align:center;font-size:11px;color:#6c6c70;pointer-events:none}
+html body #dock .foot .d-desk{max-width:92%}
+/* new-chat screen: greeting centred, input floats at the bottom */
+html body .home{justify-content:center!important;padding:12px 16px 190px!important}
+html body .hi{font-weight:700;font-size:clamp(28px,6vw,38px);letter-spacing:-.03em}
+/* ---- menus, dialogs, panel: Apple glass ---- */
+html body #pop{background:rgba(44,44,46,.84)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+html body .card{background:#1c1c1e!important;border:1px solid rgba(255,255,255,.1)!important}
+html body #modal{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html body #panel{position:fixed!important;top:12px;right:12px;bottom:12px;left:auto;width:min(560px,calc(100vw - 24px))!important;z-index:28;border:1px solid rgba(255,255,255,.1)!important;background:#0b0b0d!important;border-radius:28px!important;overflow:hidden}
+@media (max-width:760px){html body #panel{inset:0!important;width:100%!important;border-radius:0!important;border:0!important}}
+html body #toast{background:rgba(44,44,46,.9)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1)}
+/* ================= home: masonry grid of chat cards ================= */
+html body.ios-grid #top,html body.ios-grid .col.home,html body.ios-grid #dock,html body.ios-grid #homec{display:none!important}
+html body #ios-grid{display:none}
+html body.ios-grid #ios-grid{display:flex;gap:12px;max-width:672px;margin:0 auto;padding:calc(76px + env(safe-area-inset-top,0px)) 12px 170px;align-items:flex-start}
+html body #ios-grid .ig-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
+html body #ios-grid .ig-col:nth-child(2){margin-top:18px}
+html body #ios-grid .ig-card{position:relative;display:block;width:100%;text-align:start;background:#1c1c1e;color:#fff;border:0;border-radius:30px!important;padding:18px 18px 20px;overflow:hidden;font:inherit;cursor:pointer;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);transition:transform .22s cubic-bezier(.22,.9,.28,1)}
+html body #ios-grid .ig-card:active{transform:scale(.965)}
+html body #ios-grid .ig-when{display:block;font-size:11.5px;font-weight:600;color:#8e8e93;margin-bottom:6px;letter-spacing:0}
+html body #ios-grid .ig-t{display:block;font-size:19px;line-height:1.17;font-weight:700;letter-spacing:-.025em;margin-bottom:9px;overflow-wrap:anywhere;unicode-bidi:plaintext}
+html body #ios-grid .ig-p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--cl,6);overflow:hidden;font-size:13.5px;line-height:1.42;color:#8e8e93;unicode-bidi:plaintext}
+html body #ios-grid .ig-card img{display:block;width:calc(100% + 36px);margin:14px -18px -20px;aspect-ratio:1/1;object-fit:cover;border-radius:0!important}
+html body #ios-grid .ig-full{padding:0;min-height:230px;background:#101012}
+html body #ios-grid .ig-full img{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto}
+html body #ios-grid .ig-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
+html body #ios-grid .ig-full .ig-body{position:absolute;inset-inline:18px;bottom:16px;z-index:2}
+html body #ios-grid .ig-full .ig-when{color:#d1d1d6}
+html body #ios-grid .ig-full .ig-t{margin-bottom:0;font-size:20px}
+html body #ios-grid .ig-full .ig-p{display:none}
+/* floating glass circles: search (left), compose (right), menu (top right) */
+html body #ios-fab{display:none}
+html body.ios-grid #ios-fab{display:block}
+html body #ios-fab::before{content:"";position:fixed;left:0;right:0;bottom:0;height:150px;background:linear-gradient(0deg,#000 15%,rgba(0,0,0,0));pointer-events:none;z-index:14}
+html body #ios-fab button{position:fixed;z-index:15;display:grid;place-items:center;border-radius:50%!important;padding:0;color:#fff;background:rgba(44,44,46,.74);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+ border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 34px rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.22,.9,.28,1)}
+html body #ios-fab button:active{transform:scale(.9)}
+html body #ios-fab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #ios-fab .f-s,html body #ios-fab .f-c{bottom:calc(24px + env(safe-area-inset-bottom,0px));width:58px;height:58px}
+html body #ios-fab .f-s{left:calc(max(0px,(100vw - 672px)/2) + 20px)}
+html body #ios-fab .f-c{right:calc(max(0px,(100vw - 672px)/2) + 20px);color:#0a84ff}
+html body #ios-fab .f-m{top:calc(14px + env(safe-area-inset-top,0px));right:calc(max(0px,(100vw - 672px)/2) + 16px);width:46px;height:46px}
+html body #ios-fab .f-m svg{width:22px;height:22px}
