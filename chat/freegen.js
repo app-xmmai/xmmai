@@ -15,8 +15,8 @@ function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+enc
 /* watermark: app icon + "XMM AI" in the bottom-right corner, drawn into the picture itself */
 function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("img"))};i.src=src})}
 function rr(x,X,Y,Wd,Hh,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+Wd,Y,X+Wd,Y+Hh,r);x.arcTo(X+Wd,Y+Hh,X,Y+Hh,r);x.arcTo(X,Y+Hh,X,Y,r);x.arcTo(X,Y,X+Wd,Y,r);x.closePath()}
-async function mark(blob){var raw=await toData(blob);
- try{var im=await loadImg(raw),W=im.naturalWidth,H=im.naturalHeight;if(W<64||H<64)return raw;
+async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob.type);
+ try{var im=await loadImg(raw),W=isSvg?sw:im.naturalWidth,H=isSvg?sh:im.naturalHeight;if(W<64||H<64)return raw;
   var ic=null;try{ic=await loadImg("/chat/icon-192.png?v=1113")}catch(e){}
   var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
   var k=Math.max(W,H)/1024,bh=Math.round(56*k),fs=Math.round(26*k),m=Math.round(20*k),is=Math.round(bh*.68),pad=Math.round(14*k);
@@ -24,7 +24,26 @@ async function mark(blob){var raw=await toData(blob);
   x.fillStyle="rgba(0,0,0,.6)";x.beginPath();x.moveTo(bx+r,by);x.lineTo(W,by);x.lineTo(W,H);x.lineTo(bx,H);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();x.fill();
   if(ic){x.save();rr(x,bx+pad,by+(bh-is)/2,is,is,is*.24);x.clip();x.drawImage(ic,bx+pad,by+(bh-is)/2,is,is);x.restore()}
   x.fillStyle="#fff";x.textBaseline="middle";x.fillText("XMM AI",bx+pad+is+10*k,by+bh/2+1);
-  return c.toDataURL("image/jpeg",.92)}catch(e){return raw}}
+  return c.toDataURL("image/jpeg",.92)}catch(e){return isSvg?(function(){throw new Error("raster")})():raw}}
+/* fallback: when the picture servers are busy, a Gemini model draws it as SVG (then it is turned into a picture + watermark) */
+var SVG_MODELS=["gemini-4-carbon","gemini-3.8-flash"];
+var SVG_SYS="You are a world-class vector illustrator. Reply with ONE complete SVG file and nothing else (no markdown, no explanation). Rules: viewBox=\"0 0 {W} {H}\" with width and height set to the same numbers; fill the whole canvas with a rich background (gradient or scene), never leave it empty or transparent; build the subject from many layered shapes with smooth bezier paths, linearGradient/radialGradient fills, soft shadows (feGaussianBlur), highlights, depth and a clear focal point; cinematic lighting and a harmonious color palette; clean, polished, detailed, professional quality like a premium illustration; no external images or fonts; no <script>; add text only if the user asked for text.";
+function cleanSvg(t,W,H){var m=String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"").match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;var v=m[0];
+ v=v.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(xlink:)?href\s*=\s*("|')\s*(https?:|data:text|javascript:)[^"']*\2/gi,"");
+ var head=v.match(/<svg[^>]*>/i)[0],nh=head;if(!/xmlns=/.test(nh))nh=nh.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+ nh=nh.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi,"");if(!/viewBox=/i.test(nh))nh=nh.replace("<svg",'<svg viewBox="0 0 '+W+' '+H+'"');
+ nh=nh.replace("<svg",'<svg width="'+W+'" height="'+H+'"');return v.replace(head,nh)}
+async function svgArt(prompt,W,H,o){var cfg=w.XMM_CONFIG||{},url=cfg.LLM_API||cfg.GROQ_PROXY;if(!url)throw new Error("no api");
+ var sys=SVG_SYS.replace(/\{W\}/g,W).replace(/\{H\}/g,H),lastErr=null;
+ for(var i=0;i<SVG_MODELS.length+1;i++){var model=SVG_MODELS[i]||cfg.TEXT_MODEL,isG=/^gemini/.test(model);
+  try{var body={model:model,messages:[{role:"system",content:sys},{role:"user",content:"Draw: "+prompt}],max_tokens:9000,temperature:.8};
+   if(isG){body.xmm_pick=model;body.xmm_prov="gemini";body.xmm_name=model;body.reasoning_effort="low"}
+   var r=await xfetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)},120000,o.signal);
+   if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json(),txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+   var v=cleanSvg(txt,W,H);if(!v||v.length<600)throw new Error("no svg");
+   return await mark(new Blob([v],{type:"image/svg+xml"}),W,H)}
+  catch(e){if(o.signal&&o.signal.aborted)throw e;lastErr=e}}
+ throw lastErr||new Error("svg failed")}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
  var W=o.width||1024,H=o.height||1024,first=o.model||(function(){try{var m=JSON.parse(localStorage.getItem("xmm.img.model"));return m==="turbo"?"turbo":"flux"}catch(e){return"flux"}})(),order=[first,first==="flux"?"turbo":"flux",first],errs=[];
  for(var i=0;i<order.length;i++){
@@ -37,7 +56,8 @@ async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(
    var b=await r.blob();if(b.size<4000)throw new Error("empty image");
    return mark(b)}
   catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push(e&&e.message||String(e));if(i<order.length-1)await sleep(1500,o.signal)}}
- var err=new Error("Pollinations is busy right now. Try again in a minute.");err.code="busy";err.details=errs;throw err}
+ try{say(o,"Servers are busy, drawing it as high-quality vector art\u2026");return await svgArt(full,W,H,o)}catch(e2){if(o.signal&&o.signal.aborted)throw e2;errs.push("svg: "+(e2&&e2.message||e2))}
+ var err=new Error("Couldn't draw that right now. Please try again in a minute.");err.code="busy";err.details=errs;throw err}
 
 /* generating animation (used by the chat while a picture is being made) */
 (function(){var st=document.createElement("style");st.textContent=".gload{position:relative;width:min(420px,100%);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#1a1a1a;border:1px solid #ffffff14;margin:4px 0 8px}.gload.video{aspect-ratio:16/9}"+
