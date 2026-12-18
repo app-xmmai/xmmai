@@ -1,6 +1,6 @@
-/* XMM free image generation: image.pollinations.ai (free, no key).
-   window.XMM_GEN.image(prompt,{signal,status,width,height,model,seed}) -> data URL of the picture.
-   Tries flux, then turbo, then flux again with a new seed. A busy/rate-limited answer waits a moment and retries. */
+/* XMM image generation: always SVG code (Gemini, then Groq) turned into a picture with the XMM AI watermark.
+   window.XMM_GEN.image(prompt,{signal,status,width,height}) -> data URL of the picture, always drawn as SVG code by Gemini/Groq (no picture servers).
+   Retries once if both fail. */
 (function(){"use strict";
 var w=window;
 function abortErr(){var e=new Error("aborted");e.name="AbortError";return e}
@@ -10,8 +10,7 @@ function xfetch(url,o,ms,sig){o=o||{};var c=new AbortController(),t=setTimeout(f
  return fetch(url,Object.assign({},o,{signal:c.signal})).finally(function(){clearTimeout(t);if(sig)sig.removeEventListener("abort",ab)})}
 function toData(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error("read"))};r.readAsDataURL(blob)})}
 function say(o,t){try{o&&o.status&&o.status(t)}catch(e){}}
-var MODELS=[{id:"flux",name:"Flux",desc:"Best quality, detailed pictures"},{id:"turbo",name:"Turbo",desc:"Fast drafts"},{id:"svg",name:"SVG",desc:"Drawn as SVG code"}];
-function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&private=true&negative_prompt="+encodeURIComponent("people, human, person, face, portrait, body, hands, humanoid")+"&model="+encodeURIComponent(model)}
+var MODELS=[{id:"svg",name:"SVG",desc:"Drawn as SVG code"}];
 /* SAFETY: the AI never draws people or human-like figures. 1) the prompt is checked, 2) a "no humans" instruction is added, 3) the finished picture is scanned for faces where the browser supports it. */
 var HUMAN=/\b(humans?|humanoids?|people|persons?|peoples?|m[ae]n|wom[ae]n|boys?|girls?|kids?|child|children|babys?|babies|infants?|toddlers?|teens?|teenagers?|guys?|gals?|ladies|gentlem[ae]n|couples?|famil(?:y|ies)|crowds?|portraits?|selfies?|headshots?|faces?|celebrit(?:y|ies)|actors?|actress(?:es)?|astronauts?|soldiers?|warriors?|knights?|wizards?|witch(?:es)?|elf|elves|cowboys?|police(?:man|woman)?|doctors?|nurses?|chefs?|students?|teachers?|dancers?|athletes?|boxers?|models?\s+(?:posing|walking|wearing)|lookalikes?|look-?alikes?|myself|yourself|someone|somebody|anime\s+(?:girl|boy|character)|cartoon\s+(?:girl|boy|person|character)|avatars?|nsfw|nude|naked)\b/i;
 var NOHUMAN_NOTE="no people, no humans, no human faces, no human body, no human-like figures, no characters that look like humans";
@@ -59,20 +58,13 @@ async function svgArt(prompt,W,H,o){o=o||{};var cfg=w.XMM_CONFIG||{},url=cfg.LLM
   catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;lastErr=e}}
  throw lastErr||new Error("svg failed")}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
- if(HUMAN.test(full))throw humanErr();full=full+", "+NOHUMAN_NOTE;
- if(o.model==="svg"||/\b(svg|vector)\b/i.test(full)){var sv=full.replace(/\b(an?\s+)?(svg|vector)\s*(image|picture|art|graphic|file)?\b/ig," ").trim()||full;try{return await svgArt(sv,o.width||1024,o.height||1024,o)}catch(es){if(o.signal&&o.signal.aborted)throw es;if(es&&es.name==="SafetyBlock")throw es;/* else fall through to the normal picture servers */}}
- var W=o.width||1024,H=o.height||1024,first=o.model||(function(){try{var m=JSON.parse(localStorage.getItem("xmm.img.model"));return m==="turbo"?"turbo":"flux"}catch(e){return"flux"}})(),order=[first,first==="flux"?"turbo":"flux",first],errs=[];
- for(var i=0;i<order.length;i++){
-  try{say(o,"Drawing your picture…");
-   var seed=(o.seed&&i===0)?o.seed:Math.floor(Math.random()*1e9);
-   var r=await xfetch(url(full,order[i],W,H,seed),{referrerPolicy:"no-referrer"},90000,o.signal);
-   if(r.status===429||r.status===503||r.status===502){errs.push("busy "+r.status);await sleep(3500,o.signal);continue}
-   if(!r.ok)throw new Error("HTTP "+r.status);
-   var ct=r.headers.get("content-type")||"";if(ct.indexOf("image")<0)throw new Error("not an image");
-   var b=await r.blob();if(b.size<4000)throw new Error("empty image");
-   return mark(b)}
-  catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push(e&&e.message||String(e));if(i<order.length-1)await sleep(1500,o.signal)}}
- try{say(o,"Servers are busy, drawing it as high-quality vector art\u2026");return await svgArt(full,W,H,o)}catch(e2){if(o.signal&&o.signal.aborted)throw e2;errs.push("svg: "+(e2&&e2.message||e2))}
+ if(HUMAN.test(full))throw humanErr();
+ /* images are ALWAYS drawn as SVG code (no picture servers): strip "svg/vector" words, add the no-humans note */
+ var sv=full.replace(/\b(an?\s+)?(svg|vector)\s*(image|picture|art|graphic|file)?\b/ig," ").replace(/\s+/g," ").trim()||full;sv=sv+", "+NOHUMAN_NOTE;
+ var W=o.width||1024,H=o.height||1024,errs=[];
+ for(var t=0;t<2;t++){
+  try{return await svgArt(sv,W,H,o)}
+  catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;errs.push(e&&e.message||String(e));if(t===0)await sleep(1500,o.signal)}}
  var err=new Error("Couldn't draw that right now. Please try again in a minute.");err.code="busy";err.details=errs;throw err}
 
 /* generating animation (used by the chat while a picture is being made) */
