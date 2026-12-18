@@ -1,6 +1,6 @@
 /* Adds a visible "Fake" tag next to the name of every model that is not the real thing. */
 (function(){
-var NAMES=["Grok 4.7", "Grok 4.6", "Grok 4.5", "Grok 4.3", "Grok 4.20", "Grok 4.1", "Grok 4", "Grok Code Fast 1", "Claude Fable 5.2", "Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Haiku 5.5", "Claude Mythos 5.2", "Claude Fable 5.1", "Claude Mythos 5.1", "Claude Fable 5", "GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6.1 Terra", "GPT-6 Luna", "DeepSeek V4 Pro", "Gemini 4 Argon"];
+var NAMES=["Grok 4.7", "Grok 4.6", "Grok 4.5", "Grok 4.3", "Grok 4.20", "Grok 4.1", "Grok 4", "Grok Code Fast 1", "Claude Fable 5.2", "Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Haiku 5.5",  "Claude Fable 5.1",  "Claude Fable 5", "GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6.1 Terra", "GPT-6 Luna", "DeepSeek V4 Pro", "Gemini 4 Argon"];
 window.XMM_FAKE_NAMES=NAMES;
 var st=document.createElement("style");
 st.textContent=".xfk{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:#7a2e2e;color:#ffd9d9;font:600 11px/1.5 system-ui,sans-serif;font-style:normal;vertical-align:middle;letter-spacing:.02em}";
