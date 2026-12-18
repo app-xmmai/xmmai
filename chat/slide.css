@@ -1,0 +1,40 @@
+/* v1081: slide animations for most things. Off when the device asks for reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+:root{--xs-ease:cubic-bezier(.22,.9,.28,1)}
+@keyframes xs-r{from{opacity:0;transform:translateX(38px)}to{opacity:1;transform:none}}
+@keyframes xs-l{from{opacity:0;transform:translateX(-38px)}to{opacity:1;transform:none}}
+@keyframes xs-u{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes xs-d{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+/* new chat messages: yours slide in from the right, the AI's from the left */
+html body .msg.xs-in.u{animation:xs-r .38s var(--xs-ease) both}
+html body .msg.xs-in:not(.u){animation:xs-l .42s var(--xs-ease) both}
+/* menus, popups, dialogs, toasts */
+html body #pop:not([hidden]){animation:xs-u .24s var(--xs-ease)}
+@media (min-width:901px){html body #pop:not([hidden]){animation:xs-d .2s var(--xs-ease)}}
+html body #modal:not([hidden]) .card:not(.still){animation:xs-u .36s var(--xs-ease)}
+html body #toast:not([hidden]){animation:xs-u .32s var(--xs-ease)}
+html body #panel:not([hidden]){animation-duration:.4s;animation-timing-function:var(--xs-ease)}
+html body #vo{animation:xs-u .42s var(--xs-ease)}
+html body #mcat{animation:xs-r .34s var(--xs-ease)}
+/* lists slide in one after another when a menu or model list opens */
+html body #pop:not([hidden]) .it,html body #mcat .mcr{animation:xs-l .3s var(--xs-ease) both}
+html body #pop .it:nth-child(2),html body #mcat .mcr:nth-child(2){animation-delay:.03s}
+html body #pop .it:nth-child(3),html body #mcat .mcr:nth-child(3){animation-delay:.06s}
+html body #pop .it:nth-child(4),html body #mcat .mcr:nth-child(4){animation-delay:.09s}
+html body #pop .it:nth-child(5),html body #mcat .mcr:nth-child(5){animation-delay:.12s}
+html body #pop .it:nth-child(6),html body #mcat .mcr:nth-child(6){animation-delay:.15s}
+html body #pop .it:nth-child(n+7),html body #mcat .mcr:nth-child(n+7){animation-delay:.18s}
+/* home screen: title, input and suggestions slide up one by one */
+html body .home>*{animation:xs-u .55s var(--xs-ease) both}
+html body .home>*:nth-child(2){animation-delay:.07s}
+html body .home>*:nth-child(3){animation-delay:.14s}
+html body .home>*:nth-child(4){animation-delay:.21s}
+html body .home>*:nth-child(n+5){animation-delay:.28s}
+/* buttons and list items slide a little when you hover or press */
+html body .it,html body .ib,html body .btn,html body .mdl,html body .tabs button,html body .send{transition:transform .22s var(--xs-ease),background-color .2s ease,box-shadow .2s ease}
+html body #side .it:hover,html body #pop .it:hover{transform:translateX(5px)}
+html body .ib:hover,html body .btn:hover,html body .mdl:hover{transform:translateY(-2px)}
+html body .ib:active,html body .btn:active,html body .send:active,html body .it:active{transform:scale(.93)}
+html body .comp{transition:transform .3s var(--xs-ease),border-color .2s ease,box-shadow .3s ease}
+html body .comp:focus-within{transform:translateY(-3px)}
+}

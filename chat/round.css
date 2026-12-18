@@ -1,0 +1,29 @@
+/* v1081: nothing is square. Pills for anything you press or type in, circles for icon buttons, big soft corners for cards, menus, images and code. */
+html body .comp,html body .comp.slim{border-radius:999px!important}
+html body .comp:not(.slim){padding-inline:22px!important}
+html body .comp .ib,html body .send,html body .ib{border-radius:50%!important}
+html body .comp textarea{border-radius:22px!important}
+html body button,html body .btn,html body .it,html body .mdl,html body .tabs button,html body .att,html body .gp,html body .share,
+html body .row>.more,html body #pop .mchip,html body .ecard .ecbtn,html body #vo .vtr button,html body #vo .vtr .cc,
+html body #mcat input,html body #toast,html body .chip,html body .pb,html body .mcb,html body .mcrt,html body .ecbtn,
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html body select,
+html body .card input,html body .card select{border-radius:999px!important}
+html body .ib,html body .send{border-radius:50%!important}
+html body .card,html body #pop,html body .sub,html body .fcard,html body .ecard,html body #mcat .mcr,html body .md pre,
+html body [role=dialog],html body [role=menu],html body [role=listbox],html body dialog,html body details,html body blockquote{border-radius:26px!important}
+html body .msg.u .b{border-radius:24px!important}
+html body textarea:not(#ta){border-radius:22px!important}
+html body img,html body video,html body canvas,html body iframe,html body .md img,html body .msg img.gen,html body .gal img{border-radius:22px!important}
+html body .brand img,html body .hi img{border-radius:28%!important}
+html body .md code,html body kbd{border-radius:999px!important;padding-inline:.5em}
+html body .md pre code{border-radius:0!important;padding-inline:0}
+html body #vo .dots i{border-radius:50%!important}
+html body input[type=checkbox]{border-radius:7px!important}
+html body input[type=radio]{border-radius:50%!important}
+html body #side{border-radius:0 28px 28px 0!important}
+html body #panel{border-radius:28px 0 0 28px!important}
+@media (max-width:900px){html body #panel{border-radius:0!important}}
+html[dir=rtl] body #side{border-radius:28px 0 0 28px!important}
+html body ::-webkit-scrollbar-thumb{border-radius:999px}
+html body ::-webkit-scrollbar-track{border-radius:999px}
+html body .xmm-dropglow{border-radius:inherit}
