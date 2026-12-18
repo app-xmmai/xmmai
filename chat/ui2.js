@@ -165,7 +165,7 @@ function catIcon(m){return m.prov==="gemini"||/^gemini/.test(m.id)?"gemini":/gpt
 function catReg(m,key){MODELS[key]=[m.name,"",catIcon(m),(m.co||"")+" · free",m.id,m.url||"",m.co||"",m.prov||""]}
 if(prefs.pk&&prefs.pk.key&&!prefs.pk.url&&String(prefs.model).indexOf("c:")===0)catReg(prefs.pk,prefs.pk.key);else if(String(prefs.model).indexOf("c:")===0)prefs.model="auto";
 const CO={gemini:"Google",openai:"OpenAI",qwen:"Alibaba Cloud",meta:"Meta"};
-const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[6]||CO[m[2]]||"its maker";return"You are "+(m[8]||m[0])+" from "+c+", running inside the app xLLM, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+(m[8]||m[0])+" from "+c+", and I\'m in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
+const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app xLLM, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xLLM made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
@@ -188,7 +188,7 @@ async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};con
  const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
  const pm=MODELS[prefs.model]||[],pk=pm[4],pu=pm[5];
  if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});
-  if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[8]||pm[0];o.xmm_co=pm[6]||"";if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
+  if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[0];o.xmm_co=pm[9]?"XMM AI":(pm[6]||"");if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
   try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err;errFirst=err}}
  try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */

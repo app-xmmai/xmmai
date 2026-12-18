@@ -45,7 +45,7 @@ function stream(url,body,ac,onText){return fetch(url,{method:"POST",signal:ac.si
     try{var j=JSON.parse(l),dl=j.choices&&j.choices[0]&&j.choices[0].delta;if(dl&&dl.content){out+=dl.content;onText(out)}}catch(e){}}return loop()})})()})}
 function ask(c,onText){var ac=new AbortController();busy={ac:ac};var ms=msgsOf(c),vis=Array.isArray(ms[ms.length-1].content),
  base={messages:ms,stream:true,temperature:.3,max_tokens:16000},main=function(extra){return stream(API,Object.assign({xmm_mode:"code",xmm_search:false},base,extra||{}),ac,onText)};
- if(mdl.k==="pick"&&(!vis||/^gemini|^qwen/.test(mdl.id))){var o={model:mdl.id,xmm_pick:mdl.id,xmm_prov:mdl.prov||"",xmm_name:mdl.name,xmm_co:mdl.co||"",xmm_strict:true};if(/^gemini|gpt-oss/.test(mdl.id))o.reasoning_effort="high";return main(o)}
+ if(mdl.k==="pick"&&(!vis||/^gemini|^qwen/.test(mdl.id))){var o={model:mdl.id,xmm_pick:mdl.id,xmm_prov:mdl.prov||"",xmm_name:mdl.disp||mdl.name,xmm_co:mdl.disp?"XMM AI":(mdl.co||""),xmm_strict:true};if(/^gemini|gpt-oss/.test(mdl.id))o.reasoning_effort="high";return main(o)}
  if(mdl.k==="7.0"&&!vis)return stream(OLD,Object.assign({model:TXT,reasoning_effort:"high"},base),ac,onText).catch(function(e){if(ac.signal.aborted)throw e;return main()});
  return main(vis?{model:VIS}:{})}
 /* ---------- model menu ---------- */
