@@ -122,3 +122,9 @@ html body #ios-fab .f-m svg{width:22px;height:22px}
 .ig-more svg{width:20px;height:20px;fill:currentColor}
 .ig-more:active{transform:scale(.92)}
 .ig-more:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+
+/* v1120: chat names never sit under the "..." button or the top-bar buttons */
+html body #ios-grid .ig-card:not(.ig-full) .ig-when,html body #ios-grid .ig-card:not(.ig-full) .ig-t{padding-inline-end:36px}
+html body #ios-grid .ig-card .ig-when{min-height:16px}
+html body #top .ttl{position:static!important;transform:none!important;order:1;flex:1 1 0;min-width:0;max-width:none!important;padding:0 6px!important}
+html body #top #burger{margin-inline-end:0!important}

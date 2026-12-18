@@ -10,7 +10,7 @@ function xfetch(url,o,ms,sig){o=o||{};var c=new AbortController(),t=setTimeout(f
  return fetch(url,Object.assign({},o,{signal:c.signal})).finally(function(){clearTimeout(t);if(sig)sig.removeEventListener("abort",ab)})}
 function toData(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error("read"))};r.readAsDataURL(blob)})}
 function say(o,t){try{o&&o.status&&o.status(t)}catch(e){}}
-var MODELS=[{id:"flux",name:"Flux",desc:"Best quality, detailed pictures"},{id:"turbo",name:"Turbo",desc:"Fast drafts"}];
+var MODELS=[{id:"flux",name:"Flux",desc:"Best quality, detailed pictures"},{id:"turbo",name:"Turbo",desc:"Fast drafts"},{id:"svg",name:"SVG",desc:"Drawn as SVG code"}];
 function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&private=true&negative_prompt="+encodeURIComponent("people, human, person, face, portrait, body, hands, humanoid")+"&model="+encodeURIComponent(model)}
 /* SAFETY: the AI never draws people or human-like figures. 1) the prompt is checked, 2) a "no humans" instruction is added, 3) the finished picture is scanned for faces where the browser supports it. */
 var HUMAN=/\b(humans?|humanoids?|people|persons?|peoples?|m[ae]n|wom[ae]n|boys?|girls?|kids?|child|children|babys?|babies|infants?|toddlers?|teens?|teenagers?|guys?|gals?|ladies|gentlem[ae]n|couples?|famil(?:y|ies)|crowds?|portraits?|selfies?|headshots?|faces?|celebrit(?:y|ies)|actors?|actress(?:es)?|astronauts?|soldiers?|warriors?|knights?|wizards?|witch(?:es)?|elf|elves|cowboys?|police(?:man|woman)?|doctors?|nurses?|chefs?|students?|teachers?|dancers?|athletes?|boxers?|models?\s+(?:posing|walking|wearing)|lookalikes?|look-?alikes?|myself|yourself|someone|somebody|anime\s+(?:girl|boy|character)|cartoon\s+(?:girl|boy|person|character)|avatars?|nsfw|nude|naked)\b/i;
@@ -32,25 +32,35 @@ async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob
   return c.toDataURL("image/jpeg",.92)}catch(e){if(e&&e.name==="SafetyBlock")throw e;return isSvg?(function(){throw new Error("raster")})():raw}}
 /* fallback: when the picture servers are busy, a Gemini model draws it as SVG (then it is turned into a picture + watermark) */
 var SVG_MODELS=["gemini-4-carbon","gemini-3.8-flash"];
-var SVG_SYS="You are a world-class vector illustrator. Reply with ONE complete SVG file and nothing else (no markdown, no explanation). Rules: viewBox=\"0 0 {W} {H}\" with width and height set to the same numbers; fill the whole canvas with a rich background (gradient or scene), never leave it empty or transparent; build the subject from many layered shapes with smooth bezier paths, linearGradient/radialGradient fills, soft shadows (feGaussianBlur), highlights, depth and a clear focal point; cinematic lighting and a harmonious color palette; clean, polished, detailed, professional quality like a premium illustration; never draw people, human figures, faces or human body parts, and nothing that resembles a human; no external images or fonts; no <script>; add text only if the user asked for text.";
+var SVG_LIM={g:16000,q:6000};/* max output tokens: Gemini 16k, Groq 6k (reasoning + SVG code together) */
+function svgSys(W,H,isG){return "You are an expert SVG artist who writes SVG code. Reply with ONE complete SVG file and nothing else: no markdown, no explanation, no thinking text. Use viewBox=\"0 0 "+W+" "+H+"\" with width=\""+W+"\" height=\""+H+"\". HARD SIZE LIMIT: the whole file must stay under "+(isG?"26000":"9000")+" characters, so write compactly: reuse shapes with <defs> and <use>, round path numbers to at most 1 decimal, use a few linearGradient/radialGradient fills, and a few soft shadows. Fill the whole canvas with a rich background (never empty or transparent), give the picture one clear focal point, cinematic lighting and a harmonious palette. No external images or fonts, no <script>. Never draw people, human figures, faces or human body parts, or anything that resembles a human. Add text only if the user asked for text. Always end the file with </svg>."}
+/* if the model ran out of tokens in the middle of the file, cut at the last full tag and close every open tag so the picture still renders */
+function closeSvg(t){t=String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"");var s=t.search(/<svg[\s>]/i);if(s<0)return t;t=t.slice(s);if(/<\/svg>/i.test(t))return t;
+ var k=t.lastIndexOf(">");if(k<0)return t;t=t.slice(0,k+1);var st=[],re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)\b[^>]*?(\/?)>/g,m;
+ while((m=re.exec(t))){if(!m[2]||m[3])continue;if(m[1]){var q=st.lastIndexOf(m[2]);if(q>=0)st.length=q}else st.push(m[2])}
+ return t+st.reverse().map(function(n){return"</"+n+">"}).join("")}
 function cleanSvg(t,W,H){var m=String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"").match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;var v=m[0];
  v=v.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(xlink:)?href\s*=\s*("|')\s*(https?:|data:text|javascript:)[^"']*\2/gi,"");
  var head=v.match(/<svg[^>]*>/i)[0],nh=head;if(!/xmlns=/.test(nh))nh=nh.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
  nh=nh.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi,"");if(!/viewBox=/i.test(nh))nh=nh.replace("<svg",'<svg viewBox="0 0 '+W+' '+H+'"');
  nh=nh.replace("<svg",'<svg width="'+W+'" height="'+H+'"');return v.replace(head,nh)}
-async function svgArt(prompt,W,H,o){var cfg=w.XMM_CONFIG||{},url=cfg.LLM_API||cfg.GROQ_PROXY;if(!url)throw new Error("no api");
- var sys=SVG_SYS.replace(/\{W\}/g,W).replace(/\{H\}/g,H),lastErr=null;
- for(var i=0;i<SVG_MODELS.length+1;i++){var model=SVG_MODELS[i]||cfg.TEXT_MODEL,isG=/^gemini/.test(model);
-  try{var body={model:model,messages:[{role:"system",content:sys},{role:"user",content:"Draw: "+prompt}],max_tokens:9000,temperature:.8};
-   if(isG){body.xmm_pick=model;body.xmm_prov="gemini";body.xmm_name=model;body.reasoning_effort="low"}
+async function svgArt(prompt,W,H,o){o=o||{};var cfg=w.XMM_CONFIG||{},url=cfg.LLM_API||cfg.GROQ_PROXY;if(!url)throw new Error("no api");
+ var lastErr=null,list=SVG_MODELS.concat([cfg.TEXT_MODEL||"openai/gpt-oss-120b"]);
+ for(var i=0;i<list.length;i++){var model=list[i],isG=/^gemini/.test(model);
+  try{say(o,"Writing the SVG code\u2026");
+   var body={model:model,messages:[{role:"system",content:svgSys(W,H,isG)},{role:"user",content:"Draw: "+prompt}],max_tokens:isG?SVG_LIM.g:SVG_LIM.q,temperature:.7};
+   if(isG){body.xmm_pick=model;body.xmm_prov="gemini";body.xmm_name=model}
+   if(isG||/gpt-oss/.test(model))body.reasoning_effort="low";
    var r=await xfetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)},120000,o.signal);
-   if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json(),txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   var v=cleanSvg(txt,W,H);if(!v||v.length<600)throw new Error("no svg");
+   if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json(),ch=j&&j.choices&&j.choices[0],txt=ch&&ch.message&&ch.message.content;
+   var v=cleanSvg(closeSvg(txt),W,H);if(!v||v.length<400)throw new Error("no svg");
+   try{w.XMM_GEN.lastSvg=v}catch(e){}
    return await mark(new Blob([v],{type:"image/svg+xml"}),W,H)}
-  catch(e){if(o.signal&&o.signal.aborted)throw e;lastErr=e}}
+  catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;lastErr=e}}
  throw lastErr||new Error("svg failed")}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
  if(HUMAN.test(full))throw humanErr();full=full+", "+NOHUMAN_NOTE;
+ if(o.model==="svg"||/\b(svg|vector)\b/i.test(full)){var sv=full.replace(/\b(an?\s+)?(svg|vector)\s*(image|picture|art|graphic|file)?\b/ig," ").trim()||full;try{return await svgArt(sv,o.width||1024,o.height||1024,o)}catch(es){if(o.signal&&o.signal.aborted)throw es;if(es&&es.name==="SafetyBlock")throw es;/* else fall through to the normal picture servers */}}
  var W=o.width||1024,H=o.height||1024,first=o.model||(function(){try{var m=JSON.parse(localStorage.getItem("xmm.img.model"));return m==="turbo"?"turbo":"flux"}catch(e){return"flux"}})(),order=[first,first==="flux"?"turbo":"flux",first],errs=[];
  for(var i=0;i<order.length;i++){
   try{say(o,"Drawing your picture…");
