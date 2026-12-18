@@ -12,6 +12,19 @@ function toData(blob){return new Promise(function(res,rej){var r=new FileReader(
 function say(o,t){try{o&&o.status&&o.status(t)}catch(e){}}
 var MODELS=[{id:"flux",name:"Flux",desc:"Best quality, detailed pictures"},{id:"turbo",name:"Turbo",desc:"Fast drafts"}];
 function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&private=true&model="+encodeURIComponent(model)}
+/* watermark: app icon + "XMM AI" in the bottom-right corner, drawn into the picture itself */
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("img"))};i.src=src})}
+function rr(x,X,Y,Wd,Hh,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+Wd,Y,X+Wd,Y+Hh,r);x.arcTo(X+Wd,Y+Hh,X,Y+Hh,r);x.arcTo(X,Y+Hh,X,Y,r);x.arcTo(X,Y,X+Wd,Y,r);x.closePath()}
+async function mark(blob){var raw=await toData(blob);
+ try{var im=await loadImg(raw),W=im.naturalWidth,H=im.naturalHeight;if(W<64||H<64)return raw;
+  var ic=null;try{ic=await loadImg("/chat/icon-192.png?v=1113")}catch(e){}
+  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
+  var k=Math.max(W,H)/1024,bh=Math.round(56*k),fs=Math.round(26*k),m=Math.round(20*k),is=Math.round(bh*.68),pad=Math.round(14*k);
+  x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";var tw=x.measureText("XMM AI").width,bw=Math.round(pad*2+is+10*k+tw),bx=W-bw-m,by=H-bh-m;
+  x.fillStyle="rgba(0,0,0,.55)";rr(x,bx,by,bw,bh,bh/2);x.fill();
+  if(ic){x.save();rr(x,bx+pad,by+(bh-is)/2,is,is,is*.24);x.clip();x.drawImage(ic,bx+pad,by+(bh-is)/2,is,is);x.restore()}
+  x.fillStyle="#fff";x.textBaseline="middle";x.fillText("XMM AI",bx+pad+is+10*k,by+bh/2+1);
+  return c.toDataURL("image/jpeg",.92)}catch(e){return raw}}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
  var W=o.width||1024,H=o.height||1024,first=o.model||(function(){try{var m=JSON.parse(localStorage.getItem("xmm.img.model"));return m==="turbo"?"turbo":"flux"}catch(e){return"flux"}})(),order=[first,first==="flux"?"turbo":"flux",first],errs=[];
  for(var i=0;i<order.length;i++){
@@ -22,7 +35,7 @@ async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(
    if(!r.ok)throw new Error("HTTP "+r.status);
    var ct=r.headers.get("content-type")||"";if(ct.indexOf("image")<0)throw new Error("not an image");
    var b=await r.blob();if(b.size<4000)throw new Error("empty image");
-   return toData(b)}
+   return mark(b)}
   catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push(e&&e.message||String(e));if(i<order.length-1)await sleep(1500,o.signal)}}
  var err=new Error("Pollinations is busy right now. Try again in a minute.");err.code="busy";err.details=errs;throw err}
 
