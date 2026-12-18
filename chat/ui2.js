@@ -284,6 +284,7 @@ function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
  <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}</div>
+ <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
  <div class="sc">About</div><div class="gp">${row("upd","info","Check for updates",window.XMM_UPD?XMM_UPD.label():"Version "+(window.XMM_VERSION||""))}${row("tos","file","Service agreement")}</div>
@@ -299,6 +300,8 @@ function sset(v,el){
  else if(v==="mlang"){const k=Object.keys(LANGS),c=prefs.voiceLang||lang;prefs.voiceLang=k[(k.indexOf(c)+1)%k.length];savePrefs();settings()}
  else if(v==="font"){ls.set("x847.fs",(fsI()+1)%4);applyFont();settings()}
 
+ else if(v==="mcp"){mclose();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")}
+ else if(v==="plugins"){mclose();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")}
  else if(v==="acct")account();
  else if(v==="data")dataCtl();
  else if(v==="pw")XMMACC.passwordModal(!XMMACC.hasPassword);
@@ -409,7 +412,7 @@ const A={
  all(){showAll=!showAll;drawSide()},
  create(v,el){menu(el,[["eye","image","/image "],["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
  starter(v){A.new();draft=v;drawDock();const x=$("#ta");x.focus();x.setSelectionRange(v.length,v.length)},
- explore(v,el){menu(el,item("mcp","plug","MCP server")+item("plugins","puzzle","Plugins")+"<hr>"+[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
+ explore(v,el){menu(el,[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
  mcp(){closePop();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")},
  plugins(){closePop();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")},
  go(v){closePop();window.open(v,"_blank","noopener")},
