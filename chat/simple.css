@@ -2,7 +2,7 @@
 /* --- remove the 3-line menu circle on the chat-card home --- */
 html body.ios-has #top #burger svg{display:block!important}
 html body.ios-has #top #burger::before{content:none!important}
-html body #ios-fab .f-m{left:16px;right:auto!important}
+html body #ios-fab .f-m{display:none!important}
 html body #ios-fab .f-s,html body #ios-fab .f-c{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 
 /* --- input: [ + ] [ text pill ] [ model ] [ voice / send ], every control separate --- */
