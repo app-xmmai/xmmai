@@ -112,7 +112,10 @@ function inline(s){const k=[];s=esc(s).replace(/`([^`]+)`/g,(_,c)=>"\u0001"+(k.p
  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>k[i])}
 function md(src){const blocks=[];let n=0;
  src=String(src||"").replace(/\[\[end_conversation\]\]/g,"\n```endchat\nx\n```\n").replace(FENCE,(_,a,b,info,body)=>{const lang=(info||"").trim().split(/\s+/)[0].toLowerCase();if(XF.has(lang)){blocks.push(`<div class="xf" data-t="${lang}" data-i="${esc(info)}" data-b="${encodeURIComponent(body)}"></div>`);return a+"\n\u0002"+(blocks.length-1)+"\n"}const name=fileName(info,++n),lines=body.split("\n").length;
-  blocks.push((lines>12?`<button class="fcard" data-a="file" data-v="${esc(name)}">${ic("file")}<span>${esc(name)}</span><small>${lines}</small></button>`:`<pre><code>${esc(body)}</code></pre>`)+(RUN.has(lang)?`<div class="xf" data-t="run" data-l="${lang}" data-b="${encodeURIComponent(body)}"></div>`:""));return a+"\n\u0002"+(blocks.length-1)+"\n"});
+  const bar=`<div class="cbar"><span>${esc((info||"code").trim().split(/\s+/)[0]||"code")}</span><button type="button" class="ccp" data-a="ccode">Copy</button></div>`;
+  const pre=`<pre class="${lines>18?"coff":""}"><code>${esc(body)}</code></pre>`;
+  const card=lines>18?`<button class="fcard" data-a="file" data-v="${esc(name)}">${ic("file")}<span>${esc(name)}</span><small>${lines}</small></button>`:"";
+  blocks.push(`<div class="cblk">${bar}${card}${pre}</div>`+(RUN.has(lang)?`<div class="xf" data-t="run" data-l="${lang}" data-b="${encodeURIComponent(body)}"></div>`:""));return a+"\n\u0002"+(blocks.length-1)+"\n"});
  let h="",list="",rows=[],para=[];
  const fp=()=>{if(para.length){h+="<p>"+para.map(inline).join("<br>")+"</p>";para=[]}},fl=()=>{if(list){h+=`</${list}>`;list=""}},
  ft=()=>{if(!rows.length)return;const r=rows.filter(x=>!/^[\s|:-]+$/.test(x)).map(x=>x.trim().replace(/^\||\|$/g,"").split("|"));h+="<table>"+r.map((c,i)=>"<tr>"+c.map(v=>i?`<td>${inline(v.trim())}</td>`:`<th>${inline(v.trim())}</th>`).join("")+"</tr>").join("")+"</table>";rows=[]},all=()=>{fp();fl();ft()};
@@ -152,7 +155,8 @@ const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
-const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+EFF[prefs.effort].sys;
+const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents, web pages, and generate images. Never say you cannot create images, pictures, or other generations, and never say image generation is unavailable. IMAGE TOOL: The app does not decide when to draw. You decide. When the latest user message asks you to create, draw, design, or generate a picture, image, illustration, logo, icon, poster, scene, or wallpaper — or the message starts with /image — and they are not asking you to explain a photo they already attached, switch the app into image mode. Reply with ONLY this and nothing else: [[image]]a detailed English visual prompt[[/image]] The visual prompt must name the subject, composition, lighting, palette, style, and background so the picture looks finished and impressive. No people, faces, or human-like figures. That line is what runs image mode in the app and generates the picture. If they are not asking for an image, answer normally and never output that line.";
+const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys;
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok){const er=new Error("HTTP "+r.status);er.code=r.status;throw er}
@@ -215,7 +219,13 @@ const GENERR="Couldn't make that right now. The servers are busy, try again in a
 async function genImage(pr,sig,paint){
  if(!window.XMM_GEN)throw new Error(GENERR);
  try{return await XMM_GEN.image(pr,{signal:sig,status:paint})}catch(e){if(sig.aborted)throw e;throw new Error(e&&e.code==="busy"?e.message:GENERR)}}
-const IMG=/^\s*(\/image\s+|(please\s+)?(create|make|draw|generate)\s+(me\s+)?(an?\s+)?(image|picture|photo|drawing)\b|(یه|یک)?\s*(عکس|تصویر).*(بساز|بکش))/i;
+const IMGRE=/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i;
+function imagePromptOf(s){const t=String(s||""),m=t.match(IMGRE);if(m)return m[1].replace(/\s+/g," ").trim().slice(0,900);const u=t.trim().match(/^\[\[image\]\]([\s\S]+)$/i);return u?u[1].replace(/\[\[\/image\]\]/ig,"").replace(/\s+/g," ").trim().slice(0,900):""}
+function stripImageTag(s){return String(s||"").replace(IMGRE,"").replace(/^\s+|\s+$/g,"")}
+function imagePending(s){const t=String(s||"").replace(/^\s+/,"");if(!t.startsWith("[["))return false;if(/\[\[\/image\]\]/i.test(t))return false;const open="[[image]]";return open.startsWith(t.slice(0,Math.min(t.length,open.length)))||/^\[\[image\]\]/i.test(t)}
+function armImage(a){if(a.gk==="image")return;a.gk="image";const root=document.querySelector('[data-id="'+a.id+'"]');if(!root||root.querySelector(".gload"))return;const g=document.createElement("div");g.className="gload image";g.innerHTML='<i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b>';const md=root.querySelector(".md");root.insertBefore(g,md)}
+const XMM_APP=window.XMM_APP=window.XMM_APP||{};
+XMM_APP.imageMode=function(prompt,o){o=o||{};document.documentElement.dataset.gen="image";if(o.status)o.status("Image mode");return genImage(String(prompt||""),o.signal,function(t){if(o.status)o.status(t)}).finally(function(){delete document.documentElement.dataset.gen})};
 
 async function send(text,retry){if(busy)return;text=(text||"").trim();
  if(!retry&&!text&&!atts.length)return;
@@ -225,16 +235,22 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
   const m={id:uid(),role:"user",content:text||docs.map(a=>a.name).join(", "),by:userName(),at:Date.now()};
   if(imgs.length){m.imgs=imgs;m.img=imgs[0]}if(docs.length)m.docs=docs.map(a=>"\n\nAttached file "+a.name+":\n"+a.text).join("");
   c.m.push(m);atts=[];draft=""}
- const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();{const q0=(c.m[c.m.length-1]||{}).content||"";a.gk=IMG.test(q0)?"image":""}
+ const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
  let last=0;const paint=x=>{a.content=x;if(Date.now()-last<80||cur!==c)return;last=Date.now();const el=$(`[data-id="${a.id}"] .md`);if(el){el.innerHTML=md(x);bottom()}};
- try{const q=c.m[c.m.length-2].content;
-  if(IMG.test(q)){try{paint("Drawing your picture…");a.img=await genImage(q.replace(/^\s*\/image\s+/,""),ac.signal,paint);a.content=""}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
-  else a.content=await ask(c,paint,ac.signal)}
+ const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
+ try{
+  const raw=await ask(c,chunk=>{
+   const ip=imagePromptOf(chunk);
+   if(ip||imagePending(chunk)){if(ip)a._ip=ip;armImage(a);const rest=stripImageTag(chunk).replace(/\[\[image\]\][\s\S]*$/i,"");a.content=rest;status(rest||"Switching to image mode…");return}
+   paint(chunk)},ac.signal);
+  const ip=imagePromptOf(raw)||a._ip||"";
+  if(ip){armImage(a);const rest=stripImageTag(raw);try{status("Drawing your picture…");a.img=await XMM_APP.imageMode(ip,{signal:ac.signal,status});a.content=rest}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
+  else a.content=raw}
  catch(e){if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
- busy=null;delete a.gk;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
+ busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c){if(a.content)vspeak(a.content);else vlisten()}}
 
@@ -341,7 +357,7 @@ function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggl
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button>`:""}`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${prefs.model!=="auto"&&MODELS[prefs.model]?mico(prefs.model):""}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){return`<div class="comp">${attsHtml()}<textarea id="ta" rows="2" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
+function composer(home){return`<div class="comp">${attsHtml()}<textarea id="ta" rows="1" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" aria-haspopup="menu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
  <span class="sp"></span>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button>
@@ -468,7 +484,8 @@ const A={
  sset,
  vlang(v,el){menu(el,Object.entries(LANGS).map(([k,n])=>opt("vset",k,n,k===(prefs.voiceLang||lang))).join(""))},
  vset(v){prefs.voiceLang=v;savePrefs();closePop()},
- copy(v){copy(cur.m[+v].content)},speak(v){if(window.XMM_VOICE){if(window.XMM_SPEAKING)XMM_VOICE.stop();else{XMM_VOICE.unlock();XMM_VOICE.speak(cur.m[+v].content)}}else speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
+ copy(v){copy(cur.m[+v].content)},
+ ccode(v,el){const blk=el&&el.closest&&el.closest(".cblk"),code=blk&&blk.querySelector("code");if(code)copy(code.textContent)},speak(v){if(window.XMM_VOICE){if(window.XMM_SPEAKING)XMM_VOICE.stop();else{XMM_VOICE.unlock();XMM_VOICE.speak(cur.m[+v].content)}}else speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
@@ -485,7 +502,7 @@ d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
  if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
 
-const grow=x=>{x.style.height="";x.style.overflowY="auto";return;x.style.height="auto";const cs=getComputedStyle(x),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||16)*1.45,pv=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),mx=Math.min(lh*8+pv,parseFloat(cs.maxHeight)||1e9);x.style.height=Math.min(mx,x.scrollHeight)+"px";x.style.overflowY=x.scrollHeight>mx+1?"auto":"hidden"};
+const grow=x=>{if(!x)return;x.style.height="auto";const cs=getComputedStyle(x),max=Math.min(240,parseFloat(cs.maxHeight)||240),need=x.scrollHeight,h=Math.max(44,Math.min(max,need));x.style.height=h+"px";x.style.overflowY=need>max+1?"auto":"hidden"};
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{
  if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}

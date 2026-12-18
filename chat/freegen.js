@@ -32,7 +32,7 @@ async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob
 /* fallback: when the picture servers are busy, a Gemini model draws it as SVG (then it is turned into a picture + watermark) */
 var SVG_MODELS=["gemini-4-carbon","gemini-3.8-flash"];
 var SVG_LIM={g:16000,q:6000};/* max output tokens: Gemini 16k, Groq 6k (reasoning + SVG code together) */
-function svgSys(W,H,isG){return "You are an expert SVG artist who writes SVG code. Reply with ONE complete SVG file and nothing else: no markdown, no explanation, no thinking text. Use viewBox=\"0 0 "+W+" "+H+"\" with width=\""+W+"\" height=\""+H+"\". HARD SIZE LIMIT: the whole file must stay under "+(isG?"26000":"9000")+" characters, so write compactly: reuse shapes with <defs> and <use>, round path numbers to at most 1 decimal, use a few linearGradient/radialGradient fills, and a few soft shadows. Fill the whole canvas with a rich background (never empty or transparent), give the picture one clear focal point, cinematic lighting and a harmonious palette. No external images or fonts, no <script>. Never draw people, human figures, faces or human body parts, or anything that resembles a human. Add text only if the user asked for text. Always end the file with </svg>."}
+function svgSys(W,H,isG){return "You are an expert SVG illustrator. Reply with ONE complete SVG file and nothing else: no markdown, no explanation, no thinking text. Use viewBox=\"0 0 "+W+" "+H+"\" with width=\""+W+"\" height=\""+H+"\". HARD SIZE LIMIT: the whole file must stay under "+(isG?"26000":"9000")+" characters. Write compactly: reuse shapes with <defs> and <use>, round path numbers to at most 1 decimal. STRICT LOOK, all required: a full-bleed rich background that covers the whole canvas (never empty or transparent); one large clear subject that matches the request; a midground and a foreground so it has depth; a harmonious palette of 3 to 6 colors; a few linearGradient or radialGradient fills and one soft shadow; light coming from the upper left; about 8 percent margin so nothing important is cut off; clean closed shapes, not a scribble, not a wireframe, not a diagram of the words in the prompt; text only if the user asked for text, and then only a few words; no people, human figures, faces, hands, or anything that resembles a human; no external images or fonts, no <script>. The picture must look finished and impressive, like a polished illustration, not a placeholder. Always end the file with </svg>."}
 /* if the model ran out of tokens in the middle of the file, cut at the last full tag and close every open tag so the picture still renders */
 function closeSvg(t){t=String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"");var s=t.search(/<svg[\s>]/i);if(s<0)return t;t=t.slice(s);if(/<\/svg>/i.test(t))return t;
  var k=t.lastIndexOf(">");if(k<0)return t;t=t.slice(0,k+1);var st=[],re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)\b[^>]*?(\/?)>/g,m;
@@ -47,24 +47,41 @@ async function svgArt(prompt,W,H,o){o=o||{};var cfg=w.XMM_CONFIG||{},url=cfg.LLM
  var lastErr=null,list=SVG_MODELS.concat([cfg.TEXT_MODEL||"openai/gpt-oss-120b"]);
  for(var i=0;i<list.length;i++){var model=list[i],isG=/^gemini/.test(model);
   try{say(o,"Writing the SVG code\u2026");
-   var body={model:model,messages:[{role:"system",content:svgSys(W,H,isG)},{role:"user",content:"Draw: "+prompt}],max_tokens:isG?SVG_LIM.g:SVG_LIM.q,temperature:.7};
+   var body={model:model,messages:[{role:"system",content:svgSys(W,H,isG)},{role:"user",content:"Draw a polished finished illustration, not a sketch. Subject: "+prompt}],max_tokens:isG?SVG_LIM.g:SVG_LIM.q,temperature:.55};
    if(isG){body.xmm_pick=model;body.xmm_prov="gemini";body.xmm_name=model}
    if(isG||/gpt-oss/.test(model))body.reasoning_effort="low";
    var r=await xfetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)},120000,o.signal);
    if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json(),ch=j&&j.choices&&j.choices[0],txt=ch&&ch.message&&ch.message.content;
    var v=cleanSvg(closeSvg(txt),W,H);if(!v||v.length<400)throw new Error("no svg");
    try{w.XMM_GEN.lastSvg=v}catch(e){}
-   return await mark(new Blob([v],{type:"image/svg+xml"}),W,H)}
+   return v}
   catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;lastErr=e}}
  throw lastErr||new Error("svg failed")}
+function clipThink(t){return String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"").trim()}
+function weakSvg(svg){if(!svg||svg.length<450)return"too empty";if(!/<\/svg>/i.test(svg))return"not closed";
+ var shapes=(svg.match(/<(path|rect|circle|ellipse|polygon|polyline)\b/gi)||[]).length,texts=(svg.match(/<text\b/gi)||[]).length;
+ if(shapes<4)return"too few shapes, looks unfinished";if(texts>5&&shapes<8)return"mostly text, not a picture";if(!/<(rect|path)\b/i.test(svg))return"missing a full background";return""}
+async function critique(prompt,svg,o){var cfg=w.XMM_CONFIG||{},url=cfg.GROQ_PROXY||cfg.LLM_API;if(!url)return{pass:true,note:""};
+ var sys="You are a strict art director. You are looking at SVG source that will be shown as a picture. Reply with exactly PASS or FAIL, then a space, then at most 18 words. FAIL if it is empty, broken, the wrong subject, mostly words, a tiny scribble, missing a full background, cut off, cluttered, flat and empty, or would look bad. PASS only if it would look like a finished illustration of the request. No other text.";
+ var user="Request: "+String(prompt).slice(0,500)+"\nSVG:\n"+String(svg).slice(0,4500);
+ try{say(o,"Checking the picture\u2026");
+  var body={model:"llama-3.1-8b-instant",messages:[{role:"system",content:sys},{role:"user",content:user}],max_tokens:80,temperature:0};
+  var r=await xfetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)},25000,o.signal);
+  if(!r.ok)return{pass:true,note:""};var j=await r.json(),ch=j&&j.choices&&j.choices[0],txt=clipThink(ch&&ch.message&&ch.message.content||"");
+  if(!txt)return{pass:true,note:""};
+  return{pass:/^\s*PASS\b/i.test(txt),note:txt.replace(/^\s*(PASS|FAIL)\b[:\s-]*/i,"").slice(0,160)}}
+ catch(e){if(o.signal&&o.signal.aborted)throw e;return{pass:true,note:""}}}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
  if(HUMAN.test(full))throw humanErr();
- /* images are ALWAYS drawn as SVG code (no picture servers): strip "svg/vector" words, add the no-humans note */
  var sv=full.replace(/\b(an?\s+)?(svg|vector)\s*(image|picture|art|graphic|file)?\b/ig," ").replace(/\s+/g," ").trim()||full;sv=sv+", "+NOHUMAN_NOTE;
- var W=o.width||1024,H=o.height||1024,errs=[];
+ var W=o.width||1024,H=o.height||1024,errs=[],note="",lastSvg="";
  for(var t=0;t<2;t++){
-  try{return await svgArt(sv,W,H,o)}
-  catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;errs.push(e&&e.message||String(e));if(t===0)await sleep(1500,o.signal)}}
+  try{var askP=sv+(note?". The last picture was rejected: "+note+". Draw a clearly better one with a different composition.":"");
+   var svg=await svgArt(askP,W,H,o);lastSvg=svg;var bad=weakSvg(svg),verdict=bad?{pass:false,note:bad}:await critique(full,svg,o);
+   if(verdict.pass||t===1)return await mark(new Blob([svg],{type:"image/svg+xml"}),W,H);
+   note=verdict.note||bad||"does not look finished";say(o,"Not good enough, drawing it again\u2026")}
+  catch(e){if(o.signal&&o.signal.aborted)throw e;if(e&&e.name==="SafetyBlock")throw e;errs.push(e&&e.message||String(e));if(t===0)await sleep(800,o.signal)}}
+ if(lastSvg){try{return await mark(new Blob([lastSvg],{type:"image/svg+xml"}),W,H)}catch(e){}}
  var err=new Error("Couldn't draw that right now. Please try again in a minute.");err.code="busy";err.details=errs;throw err}
 
 /* generating animation (used by the chat while a picture is being made) */

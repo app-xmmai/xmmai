@@ -92,3 +92,16 @@ html body #pop .it{min-height:46px;gap:12px}
 html body #dock .foot{flex:0 0 100%!important;width:100%!important;max-width:none!important;box-sizing:border-box;order:10}
 html body #dock .foot .d-desk{max-width:100%}
 html body #app .comp textarea{min-width:0;flex:1 1 0}
+
+/* v1126: the text box starts as one line and grows as you type; it cannot collapse into a circle */
+html body #dock,html body #homec{align-items:flex-end}
+html body #app .comp textarea{flex:1 1 160px!important;min-width:140px!important;width:auto!important;min-height:44px!important;max-height:240px!important;height:44px;overflow-y:hidden;align-self:flex-end;line-height:22px}
+
+/* v1126: every code block has a copy button */
+html body .md .cblk{margin:10px 0;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:#1c1c1e;overflow:hidden}
+html body .md .cblk .cbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 12px;background:#2c2c2e;color:#aeaeb2;font:600 12px/1 system-ui,-apple-system,sans-serif}
+html body .md .cblk .ccp{border:0;border-radius:999px;background:#3a3a3c;color:#fff;font:600 12px/1 system-ui,-apple-system,sans-serif;padding:7px 12px;cursor:pointer}
+html body .md .cblk .ccp:active{transform:scale(.96)}
+html body .md .cblk pre{margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;max-height:360px}
+html body .md .cblk pre.coff{display:none!important}
+html body .md .cblk .fcard{border:0!important;border-radius:0!important;background:transparent!important}
