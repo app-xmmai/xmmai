@@ -225,7 +225,7 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
   const m={id:uid(),role:"user",content:text||docs.map(a=>a.name).join(", "),by:userName(),at:Date.now()};
   if(imgs.length){m.imgs=imgs;m.img=imgs[0]}if(docs.length)m.docs=docs.map(a=>"\n\nAttached file "+a.name+":\n"+a.text).join("");
   c.m.push(m);atts=[];draft=""}
- const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();
+ const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();{const q0=(c.m[c.m.length-1]||{}).content||"";a.gk=IMG.test(q0)?"image":VID.test(q0)?"video":""}
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
@@ -235,7 +235,7 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
   else if(VID.test(q)){try{paint("Making your video…");a.vid=await genVideo(q.replace(/^\s*(\/video\s+|(please\s+)?(create|make|generate|animate)\s+(me\s+)?(an?\s+)?(short\s+)?(video|clip|animation)\s*(of|about|showing|where|with)?\s*)/i,"").trim()||q,ac.signal,paint);a.content=""}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
   else a.content=await ask(c,paint,ac.signal)}
  catch(e){if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
- busy=null;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
+ busy=null;delete a.gk;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c){if(a.content)vspeak(a.content);else vlisten()}}
 
@@ -350,7 +350,7 @@ function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelect
 addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});setTimeout(fitMdl,300);
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}${m.vid?`<video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%;border-radius:14px"></video><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}${m.vid?`<video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%;border-radius:14px"></video><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${g?"You're on Gemini. Switch to Groq and try again.":"If you're on Gemini, switch to Groq and try again."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){const pm=MODELS[prefs.model]||[];return pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""))}};

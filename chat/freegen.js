@@ -43,13 +43,17 @@ async function gradioRun(base,name,data,sig,onTick,maxMs){
 
 /* ---------- images ---------- */
 function pickSize(o){var W=o.width||1024,H=o.height||1024;return[W,H]}
+async function pol(url,p,o){var s=pickSize(o);
+ url=url.replace("width=W","width="+s[0]).replace("height=H","height="+s[1]).replace("seed=S","seed="+Math.floor(Math.random()*1e6));
+ var r=await xfetch(url,{referrerPolicy:"no-referrer"},60000,o.signal);
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ var ct=r.headers.get("content-type")||"";if(ct.indexOf("image")<0)throw new Error("type");
+ var b=await r.blob();if(b.size<4000)throw new Error("small");return toData(b)}
 var IMG_ENGINES=[
- {k:"pollinations",run:async function(p,o){
-  var s=pickSize(o),key=CFG.POLLINATIONS_KEY?"&key="+encodeURIComponent(CFG.POLLINATIONS_KEY):"";
-  var r=await xfetch("https://gen.pollinations.ai/image/"+encodeURIComponent(p)+"?model=flux&width="+s[0]+"&height="+s[1]+"&seed="+Math.floor(Math.random()*1e6)+"&nologo=true&private=true"+key,{referrerPolicy:"no-referrer"},60000,o.signal);
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  var ct=r.headers.get("content-type")||"";if(ct.indexOf("image")<0)throw new Error("type");
-  var b=await r.blob();if(b.size<4000)throw new Error("small");return toData(b)}},
+ {k:"pollinations-old-flux",run:function(p,o){return pol("https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=W&height=H&seed=S&nologo=true&model=flux&private=true",p,o)}},
+ {k:"pollinations-old-turbo",run:function(p,o){return pol("https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=W&height=H&seed=S&nologo=true&model=turbo&private=true",p,o)}},
+ {k:"pollinations",run:function(p,o){var key=CFG.POLLINATIONS_KEY?"&key="+encodeURIComponent(CFG.POLLINATIONS_KEY):"";
+  return pol("https://gen.pollinations.ai/image/"+encodeURIComponent(p)+"?model=flux&width=W&height=H&seed=S&nologo=true&private=true"+key,p,o)}},
  {k:"hf",run:async function(p,o){
   var list=(CFG.IMG_AI||[]).filter(function(x){return x.type==="gradio"}),last;
   for(var i=0;i<list.length;i++){var sp=list[i];if(resting("hf:"+sp.base))continue;
@@ -115,5 +119,14 @@ async function video(prompt,o){o=o||{};var errs=[],full=String(prompt||"").slice
   catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push((sp.name||sp.base)+": "+(e&&e.message||e));rested("v:"+sp.base,180000)}}
  var err=new Error("The free video servers are full or asleep right now. Try again in a few minutes.");err.code="busy";err.details=errs;throw err}
 
+/* generating animation (used by the chat while a picture or video is being made) */
+(function(){var st=document.createElement("style");st.textContent=".gload{position:relative;width:min(420px,100%);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#1a1a1a;border:1px solid #ffffff14;margin:4px 0 8px}.gload.video{aspect-ratio:16/9}"+
+".gload i{position:absolute;width:62%;height:62%;border-radius:50%;filter:blur(40px);opacity:.8;animation:glA 5s ease-in-out infinite alternate}"+
+".gload i:nth-child(1){background:#0b5cff;left:-12%;top:-12%}.gload i:nth-child(2){background:#8a5cff;right:-14%;bottom:-10%;animation-name:glB;animation-duration:6.5s}.gload i:nth-child(3){background:#19c6d8;left:30%;top:34%;opacity:.5;animation-duration:4s}"+
+".gload::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff26 50%,transparent 70%);transform:translateX(-100%);animation:glS 1.9s linear infinite}"+
+".gload b{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:2;color:#fff;animation:glP 1.6s ease-in-out infinite}.gload b svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 2px 14px #000a)}"+
+"@keyframes glA{to{transform:translate(48%,42%) scale(1.25)}}@keyframes glB{to{transform:translate(-44%,-46%) scale(1.18)}}@keyframes glS{to{transform:translateX(100%)}}@keyframes glP{0%,100%{transform:scale(.85) rotate(0);opacity:.7}50%{transform:scale(1.1) rotate(18deg);opacity:1}}"+
+".gload~.md{font:14px system-ui,sans-serif;color:#9a9a9a}"+
+"@media (prefers-reduced-motion:reduce){.gload i,.gload::after,.gload b{animation:none}}";(document.head||document.documentElement).appendChild(st)})();
 w.XMM_GEN={image:image,video:video,_gradioRun:gradioRun,_pickEndpoint:pickEndpoint};
 })();
