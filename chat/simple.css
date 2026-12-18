@@ -37,6 +37,7 @@ html body .col{padding-bottom:110px!important}
  html body #top{padding-inline:20px!important}
  html body .col{max-width:900px!important}
  html body #dock,html body #homec{max-width:900px}
+ html body #ios-fab .f-m{display:none!important}
  html body #ios-fab .f-s{left:24px}html body #ios-fab .f-c{right:24px}
  html body #ios-fab .f-m{left:20px;right:auto}
  html body.ios-grid #ios-grid{display:block;max-width:none;columns:4 250px;column-gap:14px;padding-inline:24px}
