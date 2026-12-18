@@ -69,3 +69,14 @@ html body #ios-fab .f-s,html body #ios-fab .f-c{width:52px;height:52px}
 html body #ios-fab .f-top{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:84px;gap:10px}
 html body #ios-fab .f-top button{width:52px;height:52px}
 @media (min-width:700px){html body #ios-fab .f-top{left:88px}}
+
+/* v1122: the diagonal "XMM AI" ribbon on pictures is gone (the badge baked into the picture is the only watermark) */
+html body .gtag,html body .gtag::before,html body .gw .gtag{display:none!important;content:none!important}
+
+/* v1122: Model is a real button (filled pill + chevron), not plain text, on every screen size */
+html body #app .comp .mdl,html body .comp .mdl,html body #dock .mdl{display:inline-flex!important;align-items:center!important;justify-content:center;gap:8px;flex:none!important;width:auto!important;height:34px!important;min-height:0!important;padding:0 14px!important;border-radius:999px!important;background:rgba(120,120,128,.30)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f2f2f7!important;font-size:14px!important;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+html body .comp .mdl::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px;opacity:.8}
+html body .comp .mdl:hover{background:rgba(120,120,128,.42)!important}
+html body .comp .mdl:active{transform:scale(.96)}
+html body .comp .mdl:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+@media (max-width:600px){html body #app .comp .mdl{order:-1;align-self:flex-start;flex:none!important;margin:0 0 6px!important}}
