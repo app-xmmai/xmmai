@@ -202,7 +202,7 @@ function openCatalog(){if($("#mcat"))return;const o=document.createElement("div"
  document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
  const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);
  function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":(catStat?"0 models":"Loading\u2026");SM.textContent=catStat;
-  let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>XMM AI</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
+  let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>${MODELS[k][9]?"":"XMM AI"}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
   list.forEach((m,i)=>{if(m.prov!==last){last=m.prov;h+=`<div class="mcg">${PNAME[m.prov]}</div>`}const k=catKey(m);
    h+=`<button type="button" class="mcr" data-i="${catList.indexOf(m)}"><i class="mi">${MICO[catIcon(m)]}</i><span><b>${esc(m.name)}</b><small>${esc(m.co)} \u00b7 ${esc(m.id)}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`});
   L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":'Couldn\u2019t load the list. <span class="mcwhy"></span><button type="button" class="mcrt">Try again</button>')+"</div>"}
@@ -435,7 +435,7 @@ const A={
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
  models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
-  menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||t(MODELS[k][1]))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
+  menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][9]?"":(MODELS[k][3]||t(MODELS[k][1])))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
  allmodels(){closePop();try{openCatalog()}catch(err){toast("Models list failed: "+(err&&err.message||err))}},
  model(v){prefs.model=v;if(String(v).indexOf("c:")!==0)prefs.pk=null;savePrefs();closePop();drawDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
