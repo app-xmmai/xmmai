@@ -87,3 +87,8 @@ html body #plus.x svg{transform:rotate(45deg)}
 html body #plus.x{background:rgba(120,120,128,.42)!important}
 html body #pop .it{min-height:46px;gap:12px}
 @media (prefers-reduced-motion:reduce){html body #plus svg{transition:none}}
+
+/* v1125: the "AI can make mistakes" line always sits on its own row under the input (it used to squeeze in beside the + and mic and shrink the text box to a circle) */
+html body #dock .foot{flex:0 0 100%!important;width:100%!important;max-width:none!important;box-sizing:border-box;order:10}
+html body #dock .foot .d-desk{max-width:100%}
+html body #app .comp textarea{min-width:0;flex:1 1 0}

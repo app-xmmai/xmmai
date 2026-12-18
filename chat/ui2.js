@@ -165,14 +165,21 @@ let errFirst=null;
 async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
 async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
  const vision=Array.isArray(messages[messages.length-1].content);
- const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},base),onText,signal);
- const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},base),onText,signal);
+ const gq=Object.assign({},base,{max_tokens:Math.min(base.max_tokens,6000)});/* Groq limit: 6000 tokens */
+ const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},gq),onText,signal);
+ const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},gq),onText,signal);
  const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
  const pm=MODELS[prefs.model]||[],pk=pm[4],pu=pm[5];
- if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});
+ if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});if(!pu)o.max_tokens=Math.min(base.max_tokens,/^gemini/.test(pk)?16000:6000);/* Gemini limit 16k, Groq 6k */
   if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[0];o.xmm_co=pm[9]?"XMM AI":(pm[6]||"");if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
-  try{return await stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal)}catch(err){if(signal.aborted)throw err;errFirst=err}}
- try{return await order[0]()}catch(err){if(signal.aborted)throw err;return order[1]()}}
+  const go=()=>stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal);
+  try{return await go()}catch(err){if(signal.aborted)throw err;errFirst=err;
+   /* Gemini busy (503/429/5xx): wait a moment and try the same model once more before falling back to Groq */
+   if(/^(429|5\d\d)$/.test(String(err&&err.code))){await new Promise(r=>setTimeout(r,1500));if(signal.aborted)throw err;try{return await go()}catch(err2){if(signal.aborted)throw err2;errFirst=err2}}}}
+ try{return await order[0]()}catch(err){if(signal.aborted)throw err;
+  try{return await order[1]()}catch(err2){if(signal.aborted)throw err2;if(vision)throw err2;
+   /* last resort: a small fast Groq model */
+   return stream(CFG.GROQ_PROXY,Object.assign({model:"llama-3.1-8b-instant"},gq),onText,signal)}}}
 /* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
 const NOCHAT=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
 const PORD={gemini:0,groq:1,community:2},PNAME={gemini:"Google Gemini",groq:"Groq",community:"Free community"};
