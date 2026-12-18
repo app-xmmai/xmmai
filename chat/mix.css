@@ -53,3 +53,6 @@ html,body{background:#000;margin:0;font:14px/1.45 "DejaVu Sans Mono","JetBrains 
 .pic .pw>img{margin:0;display:block}
 .pic .xtag{position:absolute;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:7px;min-width:152px;height:32px;background:#3a3a3a;color:#fff;font:600 13px/1 system-ui,sans-serif;padding:0 10px;border-radius:9px 0 8px 0;pointer-events:none;user-select:none}
 .pic .xtag img{width:20px;height:20px;max-width:none;margin:0;border-radius:4px;display:block}
+
+/* v1118: old see-through XMM AI overlay removed; only the opaque gradient badge baked into the picture remains */
+html body .gtag,html body .pic .xtag{display:none!important}
