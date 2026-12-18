@@ -33,19 +33,6 @@ window.XMM_CONFIG = {
     { name: "FLUX Space", type: "gradio", base: "https://black-forest-labs-flux-1-schnell.hf.space", fn: "infer" },
     { name: "ZSky",       type: "post",   url: "https://api.zsky.ai/v1/generate" }
   ],
-  // Free community text-to-video generators (Hugging Face Spaces, no key). Tried in order; one that is asleep or full rests for 3 minutes.
-  // The app reads each Space's own API and fills in its default settings, so any Gradio text-to-video Space can be added here.
-  VIDEO_AI: [
-    { name: "LTX-2",     base: "https://lightricks-ltx-2-distilled.hf.space" },
-    { name: "LTX-Video", base: "https://lightricks-ltx-video-distilled.hf.space" },
-    { name: "Wan 2.2",   base: "https://wan-ai-wan2-2-ti2v-5b.hf.space" }
-  ],
-  // Your all-in-one Cloudflare worker (WORKER-XMM.js: text + image + video). Empty = the same worker as LLM_API. Used first while "Use API for images and video" is on.
-  GEN_API: "",
-  // Optional: AI Horde key (free at aihorde.net/register) for faster community image queues. Empty = anonymous.
-  HORDE_KEY: "",
-  // Optional: Pollinations key (free at enter.pollinations.ai) if their keyless images stop working.
-  POLLINATIONS_KEY: "",
   FREE_AI: [
     { name: "LLM7",         url: "https://api.llm7.io/v1/chat/completions", model: "gpt-4.1-nano-2025-04-14", key: "unused", rpm: 25, tpm: 100000 },
     { name: "Airforce",     url: "https://api.airforce/v1/chat/completions", model: "step-3.5-flash:free", key: "", rpm: 10, tpm: 40000 },

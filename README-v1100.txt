@@ -1,0 +1,3 @@
+XMM AI v1100
+- Video generation removed: the /video command and "make a video of..." in chat, the Video entry in the create menu, the video engines in chat/freegen.js, and VIDEO_AI / GEN_API / HORDE_KEY in chat/config.js. Video analysis (uploading a video to the chat) is not touched. The /video route inside WORKER-XMM.js is not used any more; you can delete it from your Cloudflare worker.
+- Image generation now uses the free image.pollinations.ai only (Flux first, then Turbo, then Flux again with a new seed; a busy answer waits a moment and retries). The old worker /image call, the Hugging Face / AI Horde engines and the "Images and video: Use API" setting are removed.

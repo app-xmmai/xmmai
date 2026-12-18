@@ -204,17 +204,10 @@ function openCatalog(){if($("#mcat"))return;const o=document.createElement("div"
  o.querySelector(".mcf").onclick=e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.f;o.querySelectorAll(".mcf button").forEach(x=>x.classList.toggle("on",x===b));draw()};
  L.onclick=e=>{if(e.target.closest(".mcrt")){catStat="";L.innerHTML='<div class="mce">Loading models\u2026</div>';catLoad().then(draw,draw);return}const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
  draw();catLoad().then(draw,draw)}
-const VID=/^\s*(\/video\s+|(please\s+)?(create|make|generate|animate)\s+(me\s+)?(an?\s+)?(short\s+)?(video|clip|animation)\b|(یه|یک)?\s*(ویدیو|فیلم|ویدئو).*(بساز))/i;
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
 async function genImage(pr,sig,paint){
- if(!window.XMM_GEN||XMM_GEN.apiOn())try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000),ab=()=>ctl.abort();sig.addEventListener("abort",ab,{once:true});
-  try{const r=await fetch(CFG.GROQ_PROXY+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:pr}),signal:ctl.signal});const j=await r.json();if(j&&j.image)return j.image}
-  finally{clearTimeout(tm);sig.removeEventListener("abort",ab)}}catch(e){if(sig.aborted)throw e}
  if(!window.XMM_GEN)throw new Error(GENERR);
  try{return await XMM_GEN.image(pr,{signal:sig,status:paint})}catch(e){if(sig.aborted)throw e;throw new Error(e&&e.code==="busy"?e.message:GENERR)}}
-async function genVideo(pr,sig,paint){
- if(!window.XMM_GEN)throw new Error(GENERR);
- try{return await XMM_GEN.video(pr,{signal:sig,status:paint})}catch(e){if(sig.aborted)throw e;throw new Error(e&&e.code==="busy"?e.message:GENERR)}}
 const IMG=/^\s*(\/image\s+|(please\s+)?(create|make|draw|generate)\s+(me\s+)?(an?\s+)?(image|picture|photo|drawing)\b|(یه|یک)?\s*(عکس|تصویر).*(بساز|بکش))/i;
 
 async function send(text,retry){if(busy)return;text=(text||"").trim();
@@ -225,14 +218,13 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
   const m={id:uid(),role:"user",content:text||docs.map(a=>a.name).join(", "),by:userName(),at:Date.now()};
   if(imgs.length){m.imgs=imgs;m.img=imgs[0]}if(docs.length)m.docs=docs.map(a=>"\n\nAttached file "+a.name+":\n"+a.text).join("");
   c.m.push(m);atts=[];draft=""}
- const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();{const q0=(c.m[c.m.length-1]||{}).content||"";a.gk=IMG.test(q0)?"image":VID.test(q0)?"video":""}
+ const a={id:uid(),role:"assistant",content:"",at:Date.now()},ac=new AbortController();{const q0=(c.m[c.m.length-1]||{}).content||"";a.gk=IMG.test(q0)?"image":""}
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
  let last=0;const paint=x=>{a.content=x;if(Date.now()-last<80||cur!==c)return;last=Date.now();const el=$(`[data-id="${a.id}"] .md`);if(el){el.innerHTML=md(x);bottom()}};
  try{const q=c.m[c.m.length-2].content;
   if(IMG.test(q)){try{paint("Drawing your picture…");a.img=await genImage(q.replace(/^\s*\/image\s+/,""),ac.signal,paint);a.content=""}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
-  else if(VID.test(q)){try{paint("Making your video…");a.vid=await genVideo(q.replace(/^\s*(\/video\s+|(please\s+)?(create|make|generate|animate)\s+(me\s+)?(an?\s+)?(short\s+)?(video|clip|animation)\s*(of|about|showing|where|with)?\s*)/i,"").trim()||q,ac.signal,paint);a.content=""}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
   else a.content=await ask(c,paint,ac.signal)}
  catch(e){if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;delete a.gk;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
@@ -291,7 +283,7 @@ const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
- <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("imgapi","eye","Images and video","Use API: "+(window.XMM_GEN&&XMM_GEN.apiOn()?"On":"Off"))}</div>
+ <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
  <div class="sc">About</div><div class="gp">${row("upd","info","Check for updates",window.XMM_UPD?XMM_UPD.label():"Version "+(window.XMM_VERSION||""))}${row("tos","file","Service agreement")}</div>
@@ -306,7 +298,7 @@ function sset(v,el){
  if(v==="lang"){const k=Object.keys(LANGS);setLang(k[(k.indexOf(lang)+1)%k.length]);render();settings()}
  else if(v==="mlang"){const k=Object.keys(LANGS),c=prefs.voiceLang||lang;prefs.voiceLang=k[(k.indexOf(c)+1)%k.length];savePrefs();settings()}
  else if(v==="font"){ls.set("x847.fs",(fsI()+1)%4);applyFont();settings()}
- else if(v==="imgapi"){if(window.XMM_GEN)XMM_GEN.setApi(!XMM_GEN.apiOn());settings()}
+
  else if(v==="acct")account();
  else if(v==="data")dataCtl();
  else if(v==="pw")XMMACC.passwordModal(!XMMACC.hasPassword);
@@ -415,7 +407,7 @@ const A={
  mini(){if(matchMedia("(max-width:760px)").matches)d.body.classList.remove("open");else{prefs.mini=!prefs.mini;savePrefs();drawSide()}},
  burger(){d.body.classList.add("open")},
  all(){showAll=!showAll;drawSide()},
- create(v,el){menu(el,[["eye","image","/image "],["eye","video","/video "],["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
+ create(v,el){menu(el,[["eye","image","/image "],["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
  starter(v){A.new();draft=v;drawDock();const x=$("#ta");x.focus();x.setSelectionRange(v.length,v.length)},
  explore(v,el){menu(el,item("mcp","plug","MCP server")+item("plugins","puzzle","Plugins")+"<hr>"+[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
  mcp(){closePop();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")},
@@ -477,6 +469,7 @@ const A={
 d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b){if(!e.target.closest("#pop"))closePop();if(e.target.id==="modal")mclose();if(e.target.id==="scrim")d.body.classList.remove("open");return}
  if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
+
 const grow=x=>{x.style.height="";x.style.overflowY="auto";return;x.style.height="auto";const cs=getComputedStyle(x),lh=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)||16)*1.45,pv=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),mx=Math.min(lh*8+pv,parseFloat(cs.maxHeight)||1e9);x.style.height=Math.min(mx,x.scrollHeight)+"px";x.style.overflowY=x.scrollHeight>mx+1?"auto":"hidden"};
 d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
 d.addEventListener("keydown",e=>{
