@@ -1,2 +1,0 @@
-XMM AI v1057
-- Code Mode: far fewer requests per message so Gemini 429 (rate limit) stops. Web-search attempts are switched off for Code Mode (they cost 4 extra Gemini calls per message). Lean defaults: Gemini 16k chars of context and 4k reply tokens, Groq 9k/3.5k, effort low. On 429 the app waits 20s/45s/75s (3 tries) instead of hammering. WORKER-LLM3.js: strict mode makes ONE call to the picked model (was two). Redeploy it.

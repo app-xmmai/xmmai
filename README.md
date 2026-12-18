@@ -8,6 +8,8 @@
 
 Chat, analyze images, create images, write code and more, all in one fast, private AI app that runs in your browser and installs like a native app.
 
+**This app is not copyable.** Copyright © XMM AI. All rights reserved. Do not copy, fork, mirror, or redistribute it. See [LICENSE](LICENSE).
+
 [![Deployed on Vercel](https://img.shields.io/badge/deployed%20on-Vercel-black?logo=vercel)](https://xmm-ai.com)
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](#-install-as-an-app)
 [![Cloudflare Workers](https://img.shields.io/badge/backend-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)](#-architecture)
@@ -398,20 +400,17 @@ Translations live in [`chat/lang.js`](chat/lang.js). To add a language, add a ne
 
 Contributions are welcome.
 
-1. Fork the repo
-2. Create a branch: `git checkout -b feature/my-feature`
-3. Make your changes and test them locally
-4. Commit: `git commit -m "Add my feature"`
-5. Push: `git push origin feature/my-feature`
-6. Open a Pull Request
+## 🤝 Contributing
 
-Please keep the project dependency-free (plain HTML, CSS and JavaScript) and never include secrets in a commit.
+This app is not copyable. Do not fork it, copy the code, or republish it. Permission to use or change it has to come from XMM AI in writing.
 
 ## 📄 License
 
-Copyright © XMMAI. All rights reserved.
+**This app is not copyable.**
 
-If you want others to be able to reuse the code, add a `LICENSE` file (for example MIT) and replace this section with a license badge.
+Copyright © XMM AI. All rights reserved.
+
+You may not copy, fork, mirror, redistribute, or reuse this app or its code. The full terms are in [LICENSE](LICENSE).
 
 ---
 
