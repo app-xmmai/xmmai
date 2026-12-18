@@ -443,7 +443,7 @@ const A={
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc(mname(prefs.model))}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc(prefs.model==="auto"?t("auto"):((MODELS[prefs.model]||[])[0]||String(prefs.model||"")))}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
  pupload(){closePop();$("#file").click()},
  ptools(){closePop();if(window.XMM_MCP)XMM_MCP.open();else if(window.XMM_PLUGINS)XMM_PLUGINS.open();else toast("MCP is not available")},
