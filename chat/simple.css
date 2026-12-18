@@ -27,20 +27,21 @@ html body #dock .foot{order:10;flex:0 0 100%;position:static;margin:0;font-size:
 html body .home{padding-bottom:120px!important}
 html body .col{padding-bottom:110px!important}
 
-/* --- PC: whole screen, permanent sidebar, no drawer --- */
-@media (min-width:900px){
- html body #app{max-width:none!important;width:100%;display:flex;box-shadow:none!important}
- html body #side,html body.sbc #side,html body .mini #side{position:static!important;transform:none!important;visibility:visible!important;display:flex!important;width:280px!important;flex:none;box-shadow:none!important;border-inline-end:1px solid rgba(255,255,255,.08)!important;transition:none!important}
- html body #side .brand .ib,html body #burger,html body #ios-fab{display:none!important}
- html body #scrim{display:none!important}
- html body #main{flex:1;min-width:0}
- html body.ios-grid #top{display:flex!important}
- html body.ios-grid .col.home{display:flex!important}
- html body.ios-grid #dock,html body.ios-grid #homec{display:flex!important}
- html body.ios-grid #dock:empty,html body.ios-grid #homec:empty{display:none!important}
- html body #ios-grid{display:none!important}
- html body #dock,html body #homec{padding-bottom:20px!important}
- html body .col{max-width:760px!important}
+/* --- PC: same look as mobile (drawer sidebar, chat cards), but the whole screen --- */
+@media (min-width:700px){
+ html body #app{max-width:none!important;width:100%!important;box-shadow:none!important}
+ html body #side,html body.sbc #side,html body .mini #side{width:min(380px,40vw)!important}
+ html body #app{padding:0!important;background:#000!important}
+ html body #app #main{background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ html body #top{padding-inline:20px!important}
+ html body .col{max-width:900px!important}
+ html body #dock,html body #homec{max-width:900px}
+ html body #ios-fab .f-s{left:24px}html body #ios-fab .f-c{right:24px}
+ html body #ios-fab .f-m{right:20px}
+ html body.ios-grid #ios-grid{display:block;max-width:none;columns:4 250px;column-gap:14px;padding-inline:24px}
+ html body #ios-grid .ig-col{display:contents}
+ html body #ios-grid .ig-col:nth-child(2){margin-top:0}
+ html body #ios-grid .ig-card{break-inside:avoid;margin-bottom:14px}
 }
 @media (max-width:600px){
  html body #app .comp .mdl{order:-1;flex:0 0 100%;height:26px!important;padding:0 6px!important;background:none!important;justify-content:flex-start;color:#8e8e93;font-size:13px!important}
