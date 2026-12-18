@@ -18,7 +18,7 @@ function card(c,i,imgs){var im=imgs.n<14?image(c):"",full=im&&i%3===1,cl=[6,4,8,
 function buildGrid(list){var cols=["",""],imgs={n:0};list.slice(0,60).forEach(function(c,i){cols[i%2]+=card(c,i,imgs)});return'<div class="ig-col">'+cols[0]+'</div><div class="ig-col">'+cols[1]+"</div>"}
 var ICON={s:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
  c:'<svg viewBox="0 0 24 24"><path d="M12 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12.5 15 9 15.8l.8-3.5z"/></svg>',
- m:'<svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>'};
+ m:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>'};
 function fabs(){if(d.getElementById("ios-fab"))return;var f=d.createElement("div");f.id="ios-fab";
  f.innerHTML='<button type="button" class="f-m" aria-label="Menu">'+ICON.m+'</button><button type="button" class="f-s" aria-label="Search">'+ICON.s+'</button><button type="button" class="f-c" aria-label="New chat">'+ICON.c+"</button>";
  f.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;
@@ -41,7 +41,7 @@ function queue(){if(!raf)raf=requestAnimationFrame(sync)}
 function back(){compose=false;fire("new")}
 /* any "new chat" button of the app (drawer, etc.) means: show the input. Only the back chevron and cards go to the grid. */
 d.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
- var bb=t.closest("#top #burger");if(bb&&chats().length){e.preventDefault();e.stopPropagation();back();return}
+ var bb=false;if(bb){e.preventDefault();e.stopPropagation();back();return}
  var n=t.closest('[data-a="new"]');if(n&&!n.getAttribute("data-ios"))compose=true},true);
 d.addEventListener("input",function(e){if(e.target&&e.target.id==="ta")fit()});
 fabs();

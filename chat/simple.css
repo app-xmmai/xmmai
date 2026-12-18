@@ -1,6 +1,8 @@
 /* v1102 "Simple": plain, detached chat input; no rainbow; PC uses the full screen with a normal sidebar. Loaded last. */
 /* --- remove the 3-line menu circle on the chat-card home --- */
-html body #ios-fab .f-m{display:none!important}
+html body.ios-has #top #burger svg{display:block!important}
+html body.ios-has #top #burger::before{content:none!important}
+html body #ios-fab .f-m{left:16px;right:auto!important}
 html body #ios-fab .f-s,html body #ios-fab .f-c{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 
 /* --- input: [ + ] [ text pill ] [ model ] [ voice / send ], every control separate --- */
@@ -30,14 +32,13 @@ html body .col{padding-bottom:110px!important}
 /* --- PC: same look as mobile (drawer sidebar, chat cards), but the whole screen --- */
 @media (min-width:700px){
  html body #app{max-width:none!important;width:100%!important;box-shadow:none!important}
- html body #side,html body.sbc #side,html body .mini #side{width:min(380px,40vw)!important}
  html body #app{padding:0!important;background:#000!important}
  html body #app #main{background:#000!important;border:0!important;border-radius:0!important;box-shadow:none!important}
  html body #top{padding-inline:20px!important}
  html body .col{max-width:900px!important}
  html body #dock,html body #homec{max-width:900px}
  html body #ios-fab .f-s{left:24px}html body #ios-fab .f-c{right:24px}
- html body #ios-fab .f-m{right:20px}
+ html body #ios-fab .f-m{left:20px;right:auto}
  html body.ios-grid #ios-grid{display:block;max-width:none;columns:4 250px;column-gap:14px;padding-inline:24px}
  html body #ios-grid .ig-col{display:contents}
  html body #ios-grid .ig-col:nth-child(2){margin-top:0}
