@@ -1,0 +1,47 @@
+/* v1102 "Simple": plain, detached chat input; no rainbow; PC uses the full screen with a normal sidebar. Loaded last. */
+/* --- remove the 3-line menu circle on the chat-card home --- */
+html body #ios-fab .f-m{display:none!important}
+html body #ios-fab .f-s,html body #ios-fab .f-c{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+
+/* --- input: [ + ] [ text pill ] [ model ] [ voice / send ], every control separate --- */
+html body #dock,html body #homec{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:8px;width:100%;max-width:760px;margin:0 auto!important;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+html body #dock:empty,html body #homec:empty{display:none!important}
+html body #app .comp,html body #app .comp.slim,html body #app .comp .bar{display:contents!important}
+html body #app .comp .atts{order:-2;flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px;padding:0 4px}
+html body #app .comp #plus{order:0}
+html body #app .comp textarea{order:1;flex:1 1 0;min-width:0;width:auto!important;box-sizing:border-box;min-height:44px;max-height:160px;padding:11px 16px!important;margin:0!important;border:1px solid rgba(255,255,255,.12)!important;outline:0!important;border-radius:22px!important;background:#262628!important;box-shadow:none!important;color:#fff;font-size:16px;line-height:22px;resize:none}
+html body #app .comp textarea::placeholder{color:#8e8e93}
+html body #app .comp .mdl{order:2;flex:none;height:44px!important;padding:0 14px!important;margin:0!important;border-radius:22px!important;background:#2c2c2e!important;color:#e5e5ea;font-size:14px!important;align-self:flex-end}
+html body #app .comp [data-a=voice]{order:3}
+html body #app .comp #go{order:4;display:contents}
+html body #app .comp .bar .sp{display:none!important}
+html body #app .comp .chev{display:none!important}
+html body #app .comp .ib{flex:none;width:44px!important;height:44px!important;border-radius:50%!important;padding:0;display:grid;place-items:center;background:#2c2c2e!important;color:#fff;border:0!important;box-shadow:none!important;overflow:visible}
+html body #app .comp:has(#go:empty) [data-a=voice]::before,html body #app .comp:has(#go:empty) [data-a=voice]::after,html body #app .comp .ib::before,html body #app .comp .ib::after{content:none!important;display:none!important;animation:none!important}
+html body #app .comp .ib svg{position:static;width:22px;height:22px;filter:none!important;animation:none!important}
+html body #app .comp #plus svg circle{display:none}
+html body #app .comp:has(#go:empty) [data-a=voice],html body #app .comp [data-a=voice]{background:#2c2c2e!important;color:#fff!important}
+html body #app .comp .send{order:4;background:#fff!important;color:#000!important}
+html body #app .comp:has(.send) [data-a=voice]{display:none!important}
+html body #dock .foot{order:10;flex:0 0 100%;position:static;margin:0;font-size:11px;color:#6c6c70;text-align:center;pointer-events:none}
+html body .home{padding-bottom:120px!important}
+html body .col{padding-bottom:110px!important}
+
+/* --- PC: whole screen, permanent sidebar, no drawer --- */
+@media (min-width:900px){
+ html body #app{max-width:none!important;width:100%;display:flex;box-shadow:none!important}
+ html body #side,html body.sbc #side,html body .mini #side{position:static!important;transform:none!important;visibility:visible!important;display:flex!important;width:280px!important;flex:none;box-shadow:none!important;border-inline-end:1px solid rgba(255,255,255,.08)!important;transition:none!important}
+ html body #side .brand .ib,html body #burger,html body #ios-fab{display:none!important}
+ html body #scrim{display:none!important}
+ html body #main{flex:1;min-width:0}
+ html body.ios-grid #top{display:flex!important}
+ html body.ios-grid .col.home{display:flex!important}
+ html body.ios-grid #dock,html body.ios-grid #homec{display:flex!important}
+ html body.ios-grid #dock:empty,html body.ios-grid #homec:empty{display:none!important}
+ html body #ios-grid{display:none!important}
+ html body #dock,html body #homec{padding-bottom:20px!important}
+ html body .col{max-width:760px!important}
+}
+@media (max-width:600px){
+ html body #app .comp .mdl{order:-1;flex:0 0 100%;height:26px!important;padding:0 6px!important;background:none!important;justify-content:flex-start;color:#8e8e93;font-size:13px!important}
+}
