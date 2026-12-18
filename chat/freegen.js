@@ -19,9 +19,9 @@ async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob
  try{var im=await loadImg(raw),W=isSvg?sw:im.naturalWidth,H=isSvg?sh:im.naturalHeight;if(W<64||H<64)return raw;
   var ic=null;try{ic=await loadImg("/chat/icon-192.png?v=1113")}catch(e){}
   var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
-  var k=Math.max(W,H)/1024,bh=Math.round(56*k),fs=Math.round(26*k),m=Math.round(20*k),is=Math.round(bh*.68),pad=Math.round(14*k);
+  var k=Math.max(W,H)/1024*1.3,bh=Math.round(56*k),fs=Math.round(26*k),m=Math.round(20*k),is=Math.round(bh*.68),pad=Math.round(14*k);
   x.font="700 "+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";var tw=x.measureText("XMM AI").width,bw=Math.round(pad*2+is+10*k+tw),bx=W-bw,by=H-bh,r=Math.round(18*k);
-  x.fillStyle="rgba(0,0,0,.6)";x.beginPath();x.moveTo(bx+r,by);x.lineTo(W,by);x.lineTo(W,H);x.lineTo(bx,H);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();x.fill();
+  x.fillStyle="#111111";x.beginPath();x.moveTo(bx+r,by);x.lineTo(W,by);x.lineTo(W,H);x.lineTo(bx,H);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();x.fill();
   if(ic){x.save();rr(x,bx+pad,by+(bh-is)/2,is,is,is*.24);x.clip();x.drawImage(ic,bx+pad,by+(bh-is)/2,is,is);x.restore()}
   x.fillStyle="#fff";x.textBaseline="middle";x.fillText("XMM AI",bx+pad+is+10*k,by+bh/2+1);
   return c.toDataURL("image/jpeg",.92)}catch(e){return isSvg?(function(){throw new Error("raster")})():raw}}
