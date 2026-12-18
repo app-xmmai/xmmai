@@ -11,12 +11,17 @@ function xfetch(url,o,ms,sig){o=o||{};var c=new AbortController(),t=setTimeout(f
 function toData(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error("read"))};r.readAsDataURL(blob)})}
 function say(o,t){try{o&&o.status&&o.status(t)}catch(e){}}
 var MODELS=[{id:"flux",name:"Flux",desc:"Best quality, detailed pictures"},{id:"turbo",name:"Turbo",desc:"Fast drafts"}];
-function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&private=true&model="+encodeURIComponent(model)}
+function url(p,model,W,H,seed){return"https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&private=true&negative_prompt="+encodeURIComponent("people, human, person, face, portrait, body, hands, humanoid")+"&model="+encodeURIComponent(model)}
+/* SAFETY: the AI never draws people or human-like figures. 1) the prompt is checked, 2) a "no humans" instruction is added, 3) the finished picture is scanned for faces where the browser supports it. */
+var HUMAN=/\b(humans?|humanoids?|people|persons?|peoples?|m[ae]n|wom[ae]n|boys?|girls?|kids?|child|children|babys?|babies|infants?|toddlers?|teens?|teenagers?|guys?|gals?|ladies|gentlem[ae]n|couples?|famil(?:y|ies)|crowds?|portraits?|selfies?|headshots?|faces?|celebrit(?:y|ies)|actors?|actress(?:es)?|astronauts?|soldiers?|warriors?|knights?|wizards?|witch(?:es)?|elf|elves|cowboys?|police(?:man|woman)?|doctors?|nurses?|chefs?|students?|teachers?|dancers?|athletes?|boxers?|models?\s+(?:posing|walking|wearing)|lookalikes?|look-?alikes?|myself|yourself|someone|somebody|anime\s+(?:girl|boy|character)|cartoon\s+(?:girl|boy|person|character)|avatars?|nsfw|nude|naked)\b/i;
+var NOHUMAN_NOTE="no people, no humans, no human faces, no human body, no human-like figures, no characters that look like humans";
+function humanErr(){var e=new Error("I can't create pictures of people or anything that looks human. Try an animal, a landscape, a building, an object or abstract art instead.");e.name="SafetyBlock";e.code="busy";return e}
+async function hasFace(im){try{if(w.FaceDetector){var fd=new w.FaceDetector({fastMode:true,maxDetectedFaces:1}),r=await fd.detect(im);return !!(r&&r.length)}}catch(e){}return false}
 /* watermark: app icon + "XMM AI" in the bottom-right corner, drawn into the picture itself */
 function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("img"))};i.src=src})}
 function rr(x,X,Y,Wd,Hh,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+Wd,Y,X+Wd,Y+Hh,r);x.arcTo(X+Wd,Y+Hh,X,Y+Hh,r);x.arcTo(X,Y+Hh,X,Y,r);x.arcTo(X,Y,X+Wd,Y,r);x.closePath()}
 async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob.type);
- try{var im=await loadImg(raw),W=isSvg?sw:im.naturalWidth,H=isSvg?sh:im.naturalHeight;if(W<64||H<64)return raw;
+ try{var im=await loadImg(raw),W=isSvg?sw:im.naturalWidth,H=isSvg?sh:im.naturalHeight;if(W<64||H<64)return raw;if(await hasFace(im))throw humanErr();
   var ic=null;try{ic=await loadImg("/chat/icon-192.png?v=1113")}catch(e){}
   var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
   var k=Math.max(W,H)/1024*1.3,bh=Math.round(56*k),fs=Math.round(26*k),m=Math.round(20*k),is=Math.round(bh*.68),pad=Math.round(14*k);
@@ -24,10 +29,10 @@ async function mark(blob,sw,sh){var raw=await toData(blob),isSvg=/svg/.test(blob
   var gr=x.createLinearGradient(bx,by,W,H);gr.addColorStop(0,"#0a3d4a");gr.addColorStop(.55,"#0b8794");gr.addColorStop(1,"#22d3ee");x.fillStyle=gr;x.beginPath();x.moveTo(bx+r,by);x.lineTo(W,by);x.lineTo(W,H);x.lineTo(bx,H);x.lineTo(bx,by+r);x.arcTo(bx,by,bx+r,by,r);x.closePath();x.fill();
   if(ic){x.save();rr(x,bx+pad,by+(bh-is)/2,is,is,is*.24);x.clip();x.drawImage(ic,bx+pad,by+(bh-is)/2,is,is);x.restore()}
   x.fillStyle="#fff";x.textBaseline="middle";x.fillText("XMM AI",bx+pad+is+10*k,by+bh/2+1);
-  return c.toDataURL("image/jpeg",.92)}catch(e){return isSvg?(function(){throw new Error("raster")})():raw}}
+  return c.toDataURL("image/jpeg",.92)}catch(e){if(e&&e.name==="SafetyBlock")throw e;return isSvg?(function(){throw new Error("raster")})():raw}}
 /* fallback: when the picture servers are busy, a Gemini model draws it as SVG (then it is turned into a picture + watermark) */
 var SVG_MODELS=["gemini-4-carbon","gemini-3.8-flash"];
-var SVG_SYS="You are a world-class vector illustrator. Reply with ONE complete SVG file and nothing else (no markdown, no explanation). Rules: viewBox=\"0 0 {W} {H}\" with width and height set to the same numbers; fill the whole canvas with a rich background (gradient or scene), never leave it empty or transparent; build the subject from many layered shapes with smooth bezier paths, linearGradient/radialGradient fills, soft shadows (feGaussianBlur), highlights, depth and a clear focal point; cinematic lighting and a harmonious color palette; clean, polished, detailed, professional quality like a premium illustration; no external images or fonts; no <script>; add text only if the user asked for text.";
+var SVG_SYS="You are a world-class vector illustrator. Reply with ONE complete SVG file and nothing else (no markdown, no explanation). Rules: viewBox=\"0 0 {W} {H}\" with width and height set to the same numbers; fill the whole canvas with a rich background (gradient or scene), never leave it empty or transparent; build the subject from many layered shapes with smooth bezier paths, linearGradient/radialGradient fills, soft shadows (feGaussianBlur), highlights, depth and a clear focal point; cinematic lighting and a harmonious color palette; clean, polished, detailed, professional quality like a premium illustration; never draw people, human figures, faces or human body parts, and nothing that resembles a human; no external images or fonts; no <script>; add text only if the user asked for text.";
 function cleanSvg(t,W,H){var m=String(t||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"").match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;var v=m[0];
  v=v.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(xlink:)?href\s*=\s*("|')\s*(https?:|data:text|javascript:)[^"']*\2/gi,"");
  var head=v.match(/<svg[^>]*>/i)[0],nh=head;if(!/xmlns=/.test(nh))nh=nh.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
@@ -45,6 +50,7 @@ async function svgArt(prompt,W,H,o){var cfg=w.XMM_CONFIG||{},url=cfg.LLM_API||cf
   catch(e){if(o.signal&&o.signal.aborted)throw e;lastErr=e}}
  throw lastErr||new Error("svg failed")}
 async function image(prompt,o){o=o||{};var full=String(prompt||"").trim().slice(0,900);if(!full){var e0=new Error("Write what to draw first.");e0.code="busy";throw e0}
+ if(HUMAN.test(full))throw humanErr();full=full+", "+NOHUMAN_NOTE;
  var W=o.width||1024,H=o.height||1024,first=o.model||(function(){try{var m=JSON.parse(localStorage.getItem("xmm.img.model"));return m==="turbo"?"turbo":"flux"}catch(e){return"flux"}})(),order=[first,first==="flux"?"turbo":"flux",first],errs=[];
  for(var i=0;i<order.length;i++){
   try{say(o,"Drawing your picture…");

@@ -13,8 +13,8 @@ function when(t){if(!t)return"";var dd=Math.floor((Date.now()-t)/864e5);if(dd<=0
 function fire(a,val){var x=d.createElement("button");x.setAttribute("data-a",a);x.setAttribute("data-ios","1");if(val!=null)x.setAttribute("data-v",val);x.style.display="none";b.appendChild(x);x.click();x.remove()}
 function card(c,i,imgs){var im=imgs.n<14?image(c):"",full=im&&i%3===1,cl=[6,4,8,5,3,7][i%6];if(im)imgs.n++;
  var body='<span class="ig-when">'+esc(when(c.t))+'</span><b class="ig-t">'+esc(title(c))+'</b>'+(full?"":'<span class="ig-p" style="--cl:'+cl+'">'+esc(preview(c))+"</span>");
- if(full)return'<button type="button" class="ig-card ig-full" data-id="'+esc(c.id)+'"><img loading="lazy" alt="" src="'+esc(im)+'"><span class="ig-body">'+body+"</span></button>";
- return'<button type="button" class="ig-card" data-id="'+esc(c.id)+'">'+body+(im?'<img loading="lazy" alt="" src="'+esc(im)+'">':"")+"</button>"}
+ if(full)return'<button type="button" class="ig-card ig-full" data-id="'+esc(c.id)+'"><span class="ig-more" role="button" tabindex="0" aria-label="Chat options" data-a="cmenu" data-v="'+esc(c.id)+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span><img loading="lazy" alt="" src="'+esc(im)+'"><span class="ig-body">'+body+"</span></button>";
+ return'<button type="button" class="ig-card" data-id="'+esc(c.id)+'"><span class="ig-more" role="button" tabindex="0" aria-label="Chat options" data-a="cmenu" data-v="'+esc(c.id)+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>'+body+(im?'<img loading="lazy" alt="" src="'+esc(im)+'">':"")+"</button>"}
 function buildGrid(list){var cols=["",""],imgs={n:0};list.slice(0,60).forEach(function(c,i){cols[i%2]+=card(c,i,imgs)});return'<div class="ig-col">'+cols[0]+'</div><div class="ig-col">'+cols[1]+"</div>"}
 var ICON={s:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
  c:'<svg viewBox="0 0 24 24"><path d="M12 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/><path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12.5 15 9 15.8l.8-3.5z"/></svg>',
@@ -33,7 +33,7 @@ function sync(){raf=0;try{var an=d.querySelector("#side .pfp .av"),ai=d.querySel
  b.classList.toggle("ios-has",list.length>0);b.classList.toggle("ios-grid",grid);
  var g=d.getElementById("ios-grid");
  if(grid){var s=list.slice(0,60).map(function(c){return c.id+":"+(c.t||0)+":"+(c.name||"")+":"+c.m.length}).join("|")+":"+(new Date().getDate());
-  if(!g){g=d.createElement("div");g.id="ios-grid";g.addEventListener("click",function(e){var x=e.target.closest(".ig-card");if(!x)return;compose=false;fire("open",x.getAttribute("data-id"))})}
+  if(!g){g=d.createElement("div");g.id="ios-grid";g.addEventListener("click",function(e){if(e.target.closest(".ig-more"))return;var x=e.target.closest(".ig-card");if(!x)return;compose=false;fire("open",x.getAttribute("data-id"))})}
   if(g.parentNode!==v)v.appendChild(g);
   if(g.dataset.s!==s){g.dataset.s=s;g.innerHTML=buildGrid(list)}}
  else if(g&&g.parentNode)g.remove();
