@@ -57,7 +57,7 @@ var IMG_ENGINES=[
  {k:"hf",run:async function(p,o){
   var list=(CFG.IMG_AI||[]).filter(function(x){return x.type==="gradio"}),last;
   for(var i=0;i<list.length;i++){var sp=list[i];if(resting("hf:"+sp.base))continue;
-   try{var s=pickSize(o);var d=await gradioRun(sp.base,sp.fn,[p,0,true,Math.min(s[0],1024),Math.min(s[1],1024),4],o.signal,function(t){say(o,"Drawing on a free community server… "+mm(t))},120000);
+   try{var s=pickSize(o);var d=await gradioRun(sp.base,sp.fn,[p,0,true,Math.min(s[0],1024),Math.min(s[1],1024),4],o.signal,function(t){say(o,"Drawing your picture… "+mm(t))},120000);
     var u=absUrl(sp.base,d&&d[0]);if(!u)throw new Error("no url");
     var rr=await xfetch(u,{},40000,o.signal);if(!rr.ok)throw new Error("img "+rr.status);return toData(await rr.blob())}
    catch(e){if(e.name==="AbortError"&&o.signal&&o.signal.aborted)throw e;last=e;rested("hf:"+sp.base,120000)}}
@@ -73,17 +73,34 @@ var IMG_ENGINES=[
    var c=await (await xfetch("https://aihorde.net/api/v2/generate/check/"+j.id,{headers:{"Client-Agent":UA}},20000,o.signal)).json();
    if(c.faulted)throw new Error("faulted");
    if(c.done)break;
-   say(o,c.queue_position>0?"Free community queue: position "+c.queue_position+" ("+mm((Date.now()-t0)/1000)+")":"Drawing on a free community GPU… "+mm((Date.now()-t0)/1000))}
+   say(o,c.queue_position>0?"In the queue: position "+c.queue_position+" ("+mm((Date.now()-t0)/1000)+")":"Drawing your picture… "+mm((Date.now()-t0)/1000))}
   var st=await (await xfetch("https://aihorde.net/api/v2/generate/status/"+j.id,{headers:{"Client-Agent":UA}},20000,o.signal)).json();
   var g=st.generations&&st.generations[0];if(!g||!g.img)throw new Error("no image");
   if(/^data:/.test(g.img))return g.img;
   try{var ir=await xfetch(g.img,{},40000,o.signal);if(!ir.ok)throw 0;return await toData(await ir.blob())}catch(e){return g.img}}}
 ];
+/* ---------- your own API (the all-in-one Cloudflare worker, WORKER-XMM.js): tried first while the API switch is on ---------- */
+function genBase(){return String(CFG.GEN_API||CFG.LLM_API||CFG.GROQ_PROXY||"").replace(/\/+$/,"")}
+function apiOn(){var b=genBase();if(!b)return false;try{return localStorage.getItem("xmm.gen.api")!=="0"}catch(e){return true}}
+function setApi(v){try{localStorage.setItem("xmm.gen.api",v?"1":"0")}catch(e){}}
+async function apiImage(prompt,o){o=o||{};var b=genBase();if(!b||resting("api:img"))return null;
+ try{say(o,"Drawing your picture…");var r=await xfetch(b+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:String(prompt).slice(0,900),width:o.width,height:o.height})},70000,o.signal);
+  var j=await r.json().catch(function(){return null});if(r.ok&&j&&j.image)return j.image;
+  rested("api:img",r.status===501?600000:60000);return null}catch(e){if(o.signal&&o.signal.aborted)throw e;rested("api:img",60000);return null}}
+async function apiVideo(prompt,o){o=o||{};var b=genBase();if(!b||resting("api:vid"))return null;
+ try{var r=await xfetch(b+"/video",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:String(prompt).slice(0,600)})},30000,o.signal);
+  var j=await r.json().catch(function(){return null});if(!r.ok||!j||!j.id){rested("api:vid",r.status===501?600000:90000);return null}
+  var t0=Date.now(),max=CFG.VIDEO_TIMEOUT_MS||480000;
+  while(Date.now()-t0<max){await sleep(CFG.VIDEO_POLL_MS||5000,o.signal);say(o,"Making your video… "+mm((Date.now()-t0)/1000)+" (this can take a few minutes)");
+   var s=await xfetch(b+"/video?id="+encodeURIComponent(j.id),{},30000,o.signal),sj=await s.json().catch(function(){return null});
+   if(sj&&sj.status==="done"&&sj.url)return sj.url;if(!sj||sj.status==="error"){rested("api:vid",90000);return null}}
+  return null}catch(e){if(o.signal&&o.signal.aborted)throw e;rested("api:vid",90000);return null}}
 async function image(prompt,o){o=o||{};var errs=[],full=String(prompt||"").slice(0,900);
+ if(apiOn()){var au=await apiImage(full,o);if(au)return au}
  for(var i=0;i<IMG_ENGINES.length;i++){var E=IMG_ENGINES[i];if(resting(E.k))continue;
-  try{say(o,"Drawing your picture… (free community server "+(i+1)+")");var u=await E.run(full,o);if(u)return u}
+  try{say(o,"Drawing your picture…");var u=await E.run(full,o);if(u)return u}
   catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push(E.k+": "+(e&&e.message||e));rested(E.k,E.k==="horde"?60000:120000)}}
- var err=new Error("All free image servers are busy right now. Try again in a minute.");err.code="busy";err.details=errs;throw err}
+ var err=new Error("Image servers are busy right now. Try again in a minute.");err.code="busy";err.details=errs;throw err}
 
 /* ---------- video: any Gradio text-to-video Space (reads its API, fills defaults) ---------- */
 var DEFAULT_VIDEO=[
@@ -108,16 +125,17 @@ async function viaSpace(sp,prompt,o){
   if(/randomi[sz]e/.test(nm))return true;
   return p.parameter_has_default?p.parameter_default:null});
  if(!named)throw new Error("no prompt field");
- var d=await gradioRun(sp.base,ep.name,data,o.signal,function(t){say(o,"Making your video on free community GPUs… "+mm(t)+" (this can take a few minutes)")},(CFG.VIDEO_TIMEOUT_MS||480000));
+ var d=await gradioRun(sp.base,ep.name,data,o.signal,function(t){say(o,"Making your video… "+mm(t)+" (this can take a few minutes)")},(CFG.VIDEO_TIMEOUT_MS||480000));
  var url="";
  (d||[]).some(function(it){var u=absUrl(sp.base,it&&it.video?it.video:it);if(u&&/\.(mp4|webm|mov)(\?|$)/i.test(u)||(it&&(it.video||/video/i.test(it.mime_type||"")))&&u){url=u;return true}return false});
  if(!url)throw new Error("no video in result");return url}
 async function video(prompt,o){o=o||{};var errs=[],full=String(prompt||"").slice(0,600);
+ if(apiOn()){var av=await apiVideo(full,o);if(av)return av}
  var list=(CFG.VIDEO_AI&&CFG.VIDEO_AI.length?CFG.VIDEO_AI:DEFAULT_VIDEO);
  for(var i=0;i<list.length;i++){var sp=list[i];if(resting("v:"+sp.base))continue;
-  try{say(o,"Making your video… (free community server "+(i+1)+" of "+list.length+")");return await viaSpace(sp,full,o)}
+  try{say(o,"Making your video…");return await viaSpace(sp,full,o)}
   catch(e){if(o.signal&&o.signal.aborted)throw e;errs.push((sp.name||sp.base)+": "+(e&&e.message||e));rested("v:"+sp.base,180000)}}
- var err=new Error("The free video servers are full or asleep right now. Try again in a few minutes.");err.code="busy";err.details=errs;throw err}
+ var err=new Error("Video servers are busy right now. Try again in a few minutes.");err.code="busy";err.details=errs;throw err}
 
 /* generating animation (used by the chat while a picture or video is being made) */
 (function(){var st=document.createElement("style");st.textContent=".gload{position:relative;width:min(420px,100%);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#1a1a1a;border:1px solid #ffffff14;margin:4px 0 8px}.gload.video{aspect-ratio:16/9}"+
@@ -128,5 +146,5 @@ async function video(prompt,o){o=o||{};var errs=[],full=String(prompt||"").slice
 "@keyframes glA{to{transform:translate(48%,42%) scale(1.25)}}@keyframes glB{to{transform:translate(-44%,-46%) scale(1.18)}}@keyframes glS{to{transform:translateX(100%)}}@keyframes glP{0%,100%{transform:scale(.85) rotate(0);opacity:.7}50%{transform:scale(1.1) rotate(18deg);opacity:1}}"+
 ".gload~.md{font:14px system-ui,sans-serif;color:#9a9a9a}"+
 "@media (prefers-reduced-motion:reduce){.gload i,.gload::after,.gload b{animation:none}}";(document.head||document.documentElement).appendChild(st)})();
-w.XMM_GEN={image:image,video:video,_gradioRun:gradioRun,_pickEndpoint:pickEndpoint};
+w.XMM_GEN={image:image,video:video,apiOn:apiOn,setApi:setApi,api:apiImage,_gradioRun:gradioRun,_pickEndpoint:pickEndpoint};
 })();

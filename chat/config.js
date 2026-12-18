@@ -40,6 +40,8 @@ window.XMM_CONFIG = {
     { name: "LTX-Video", base: "https://lightricks-ltx-video-distilled.hf.space" },
     { name: "Wan 2.2",   base: "https://wan-ai-wan2-2-ti2v-5b.hf.space" }
   ],
+  // Your all-in-one Cloudflare worker (WORKER-XMM.js: text + image + video). Empty = the same worker as LLM_API. Used first while "Use API for images and video" is on.
+  GEN_API: "",
   // Optional: AI Horde key (free at aihorde.net/register) for faster community image queues. Empty = anonymous.
   HORDE_KEY: "",
   // Optional: Pollinations key (free at enter.pollinations.ai) if their keyless images stop working.

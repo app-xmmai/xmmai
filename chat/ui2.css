@@ -559,3 +559,11 @@ html body .comp .chev{display:none!important}
 
 /* v1067: the top bar Preview button is hidden while the side panel (which has its own) is open */
 body.pnl button[data-a="preview"]:not(#panel *){display:none}
+
+/* v1069: "XMM AI" corner tag on generated pictures and videos (covers the top-left corner) */
+.gtag{position:absolute!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:86px;height:86px;overflow:hidden;pointer-events:none;z-index:3;border-radius:0!important;border-top-left-radius:inherit!important;background:none!important;padding:0!important;gap:0!important;font-size:0!important;line-height:0!important;display:block!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.gtag i{display:none!important}
+.gtag::before{content:"XMM AI";position:absolute;top:19px;left:-29px;width:122px;transform:rotate(-45deg);text-align:center;font:800 11px/22px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.16em;color:#fff;background:linear-gradient(90deg,#0b5cff,#7b5cff);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.sv-card .gtag{width:58px;height:58px}.sv-card .gtag::before{top:12px;left:-20px;width:82px;font:800 8px/15px system-ui,sans-serif}
+.gw{position:relative;display:inline-block;max-width:100%;border-radius:14px;overflow:hidden;line-height:0;vertical-align:top}
+.gw>img.gen,.gw>video.gen{display:block;max-width:100%;border-radius:inherit!important}

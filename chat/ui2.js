@@ -205,9 +205,9 @@ function openCatalog(){if($("#mcat"))return;const o=document.createElement("div"
  L.onclick=e=>{if(e.target.closest(".mcrt")){catStat="";L.innerHTML='<div class="mce">Loading models\u2026</div>';catLoad().then(draw,draw);return}const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
  draw();catLoad().then(draw,draw)}
 const VID=/^\s*(\/video\s+|(please\s+)?(create|make|generate|animate)\s+(me\s+)?(an?\s+)?(short\s+)?(video|clip|animation)\b|(یه|یک)?\s*(ویدیو|فیلم|ویدئو).*(بساز))/i;
-const GENERR="Couldn't make that right now. The free servers are busy, try again in a minute.";
+const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
 async function genImage(pr,sig,paint){
- try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000),ab=()=>ctl.abort();sig.addEventListener("abort",ab,{once:true});
+ if(!window.XMM_GEN||XMM_GEN.apiOn())try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000),ab=()=>ctl.abort();sig.addEventListener("abort",ab,{once:true});
   try{const r=await fetch(CFG.GROQ_PROXY+"/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:pr}),signal:ctl.signal});const j=await r.json();if(j&&j.image)return j.image}
   finally{clearTimeout(tm);sig.removeEventListener("abort",ab)}}catch(e){if(sig.aborted)throw e}
  if(!window.XMM_GEN)throw new Error(GENERR);
@@ -291,7 +291,7 @@ const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
- <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}</div>
+ <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("imgapi","eye","Images and video","Use API: "+(window.XMM_GEN&&XMM_GEN.apiOn()?"On":"Off"))}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
  <div class="sc">About</div><div class="gp">${row("upd","info","Check for updates",window.XMM_UPD?XMM_UPD.label():"Version "+(window.XMM_VERSION||""))}${row("tos","file","Service agreement")}</div>
@@ -306,6 +306,7 @@ function sset(v,el){
  if(v==="lang"){const k=Object.keys(LANGS);setLang(k[(k.indexOf(lang)+1)%k.length]);render();settings()}
  else if(v==="mlang"){const k=Object.keys(LANGS),c=prefs.voiceLang||lang;prefs.voiceLang=k[(k.indexOf(c)+1)%k.length];savePrefs();settings()}
  else if(v==="font"){ls.set("x847.fs",(fsI()+1)%4);applyFont();settings()}
+ else if(v==="imgapi"){if(window.XMM_GEN)XMM_GEN.setApi(!XMM_GEN.apiOn());settings()}
  else if(v==="acct")account();
  else if(v==="data")dataCtl();
  else if(v==="pw")XMMACC.passwordModal(!XMMACC.hasPassword);
@@ -350,7 +351,7 @@ function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelect
 addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});setTimeout(fitMdl,300);
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<img class="gen" src="${esc(m.img)}" alt="">`:""}${m.vid?`<video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%;border-radius:14px"></video><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""><span class="gtag">XMM AI</span></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video><span class="gtag">XMM AI</span></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${g?"You're on Gemini. Switch to Groq and try again.":"If you're on Gemini, switch to Groq and try again."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){const pm=MODELS[prefs.model]||[];return pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""))}};
