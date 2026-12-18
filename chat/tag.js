@@ -1,6 +1,6 @@
 /* Adds a visible "Fake" tag next to the name of every model that is not the real thing. */
 (function(){
-var NAMES=["Gemini 4 Argon"];
+var NAMES=[];
 window.XMM_FAKE_NAMES=NAMES;
 var st=document.createElement("style");
 st.textContent=".xfk{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:#7a2e2e;color:#ffd9d9;font:600 11px/1.5 system-ui,sans-serif;font-style:normal;vertical-align:middle;letter-spacing:.02em}";
