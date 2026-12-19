@@ -114,6 +114,6 @@ html body:not(#_x) #modal{z-index:95}
 html body #xnav .xn span{display:none!important}
 html body #xnav .xn{gap:0}
 
-/* v1172: no nav bar in settings; chat input + nav bar fully transparent with the weakest blur */
-html body:not(#_x):has(#modal:not([hidden]) .set) #xnav{display:none!important}
+/* v1172: nav bar stays visible above settings; chat input + nav bar fully transparent with the weakest blur */
+@media (max-width:760px){html body:not(#_x) #xnav{z-index:96}}
 html body:not(#_x) #xnav,html body:not(#_x) #app .comp,html body:not(#_x) #app .comp:focus-within{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(1px)!important;backdrop-filter:blur(1px)!important}
