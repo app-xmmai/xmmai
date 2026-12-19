@@ -8,7 +8,7 @@ window.XMM_APP=!!D||/XMMAI-Desktop/.test(ua)||sa;
 function css(t){var s=document.createElement("style");s.textContent=t;(document.head||document.documentElement).appendChild(s)}
 if(window.XMM_APP)css('[data-act="install"],#installBanner,#installGuide,#v3Dev,#v3Ins{display:none!important}');
 if(!D)return;
-window.xmmDesktop=D;
+try{window.xmmDesktop=D}catch(e){}
 var LS=window.localStorage;
 function get(k){try{return LS.getItem(k)||""}catch(e){return ""}}
 function set(k,v){try{LS.setItem(k,v)}catch(e){}}
