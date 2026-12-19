@@ -1,164 +1,76 @@
-/* xmmgpt desktop integration. Runs everywhere, but only does work inside the real desktop app (window.xmmDesktop from preload) or an installed PWA. */
-(function(){
-"use strict";
-var D=window.xmmDesktop||null;
-var ua=navigator.userAgent||"";
-var sa=false;try{sa=matchMedia("(display-mode: standalone)").matches||!!navigator.standalone}catch(e){}
-window.XMM_APP=!!D||/XMMAI-Desktop/.test(ua)||sa;
-function css(t){var s=document.createElement("style");s.textContent=t;(document.head||document.documentElement).appendChild(s)}
-if(window.XMM_APP)css('[data-act="install"],#installBanner,#installGuide,#v3Dev,#v3Ins{display:none!important}');
-if(!D)return;
-try{window.xmmDesktop=D}catch(e){}
-var LS=window.localStorage;
-function get(k){try{return LS.getItem(k)||""}catch(e){return ""}}
-function set(k,v){try{LS.setItem(k,v)}catch(e){}}
-function toast(t){try{var x=document.createElement("div");x.className="xd-toast";x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.classList.add("out");setTimeout(function(){x.remove()},400)},3200)}catch(e){}}
+/* v1175: PC layout like the XMM desktop app (sidebar, greeting, composer, two-pane settings). Phones are untouched. */
+(function(){var d=document,b=d.body,mq=matchMedia("(min-width:761px)");if(!b)return;
+var $=function(s,r){return(r||d).querySelector(s)};
+function ls(k,df){try{var v=localStorage.getItem(k);return v?JSON.parse(v):df}catch(e){return df}}
+function st(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function dk(){return Object.assign({send:"enter",queue:"queue",sleep:false,menubar:false,upd:true},ls("xmm.dk",{}))}
+function on(){return mq.matches}
+function tog(){b.classList.toggle("xdesk",on())}
+var SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+var G={gear:SV+'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+palette:SV+'<circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg>',
+kbd:SV+'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>',
+bell:SV+'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+spark:SV+'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+shield:SV+'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>',
+globe:SV+'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+puzzle:SV+'<path d="M10 4a2 2 0 1 1 4 0v1h4v4h1a2 2 0 1 1 0 4h-1v4h-4v-1a2 2 0 1 0-4 0v1H6v-4H5a2 2 0 1 1 0-4h1V5h4z"/></svg>',
+term:SV+'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg>',
+fb:SV+'<path d="M4 4h16v12H8l-4 4z"/><path d="M9 9h6"/></svg>',
+chev:SV+'<path d="m6 9 6 6 6-6"/></svg>',
+info:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>'};
+function uname(){var p=$("#side .pfp");var n=p&&p.getAttribute("title");return n||""}
+function pref(){var p=ls("xmm.ui2",{});return p&&typeof p==="object"?p:{}}
+function mname(){var m=pref().model;return m==="hydrogen"?"Gemini Hydrogen":"Gemini Helium"}
+function eff(){var e=pref().effort||"medium";return e.charAt(0).toUpperCase()+e.slice(1)}
+function fix(){if(!on())return;
+ var n=uname(),h=$("#view .hi span");
+ if(h&&n){var t="Good to see you, "+n+". What's next?";if(h.textContent!==t)h.textContent=t}
+ var nb=$("#side .it[data-a=new] span");if(nb&&nb.textContent!=="New Conversation")nb.textContent="New Conversation";
+ var lb=$("#side #list .lbl");if(lb&&/^(recents|recientes|zuletzt)$/i.test(lb.textContent))lb.textContent="Conversations";
+ var sd=$("#side");if(sd&&!$(".dsetbtn",sd)){var s=d.createElement("button");s.type="button";s.className="dsetbtn";s.setAttribute("data-a","settings");s.innerHTML=G.gear+"<span>Settings</span>";sd.appendChild(s)}
+ d.querySelectorAll("#app .comp:not(.xended)").forEach(function(c){
+  if(!c.querySelector(".dproj")){var p=d.createElement("div");p.className="dproj";p.innerHTML='<button type="button" class="dpb" tabindex="-1">No Project '+G.chev+"</button>";c.insertBefore(p,c.firstChild)}
+  var pl=c.querySelector("#plus"),m=c.querySelector(".dmdl"),txt=mname();
+  if(pl&&!m){m=d.createElement("button");m.type="button";m.className="dmdl";m.setAttribute("data-a","models");pl.parentNode.insertBefore(m,pl.nextSibling)}
+  if(m){var h2="<b>"+txt+"</b> <i>"+eff()+"</i>"+G.chev;if(m.dataset.h!==h2){m.dataset.h=h2;m.innerHTML=h2}}
+ })}
+/* ---- settings: two panes ---- */
+var NAV=[["PREFERENCES",[["general","General","gear"],["appearance","Appearance","palette"],["keys","Keyboard Shortcuts","kbd"],["notif","Notifications","bell"]]],["AGENT",[["models","Models & Usage","spark"],["perm","Permissions","shield"],["browser","Browser","globe"],["plugins","Plugins","puzzle"]]],["SYSTEM",[["env","Environments","term"]]]];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-
-css('.xd-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1f1f24;color:#fff;border:1px solid rgba(255,255,255,.14);padding:10px 16px;border-radius:12px;font:14px system-ui,sans-serif;z-index:2147483000;transition:opacity .4s}.xd-toast.out{opacity:0}'+
-'#pcBtn{display:inline-flex;align-items:center;gap:7px}#pcBtn i{width:8px;height:8px;border-radius:50%;background:#7a7a84;flex:none}#pcBtn[data-m="ask"] i{background:#f5a524}#pcBtn[data-m="free"] i{background:#ff453a;box-shadow:0 0 8px #ff453a}'+
-'.xd-pop{position:fixed;z-index:2147482000;min-width:260px;background:#1c1c21;color:#f2f2f5;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:14px system-ui,sans-serif}'+
-'.xd-pop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:10px 12px;border-radius:11px;cursor:pointer;font:inherit}.xd-pop button:hover{background:rgba(255,255,255,.08)}.xd-pop button b{display:block;font-weight:600}.xd-pop button span{display:block;font-size:12px;color:#9a9aa4;margin-top:2px}.xd-pop button.on{background:rgba(124,92,255,.22)}'+
-'.xd-bg{position:fixed;inset:0;z-index:2147481000;background:rgba(0,0,0,.6);display:grid;place-items:center;font:14px system-ui,sans-serif}.xd-box{width:min(560px,94vw);max-height:88vh;box-sizing:border-box;overflow:auto;background:#17171b;color:#f2f2f5;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px}'+
-'.xd-box h3{margin:0 0 4px;font-size:19px}.xd-box p{margin:0 0 14px;color:#9a9aa4}.xd-m{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;margin-bottom:8px}.xd-m div{flex:1;min-width:0}.xd-m b{display:block}.xd-m small{color:#9a9aa4}'+
-'.xd-b{border:0;border-radius:10px;padding:8px 14px;background:#7c5cff;color:#fff;font:600 13px system-ui;cursor:pointer}.xd-b.g{background:rgba(255,255,255,.1)}.xd-b.r{background:rgba(255,69,58,.2);color:#ff6b61}.xd-b:disabled{opacity:.5;cursor:default}'+
-'.xd-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.xd-bar i{display:block;height:100%;width:0;background:#7c5cff;transition:width .3s}.xd-row{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:14px 0 4px}.xd-st{font-size:13px;color:#b9b9c2;margin-bottom:12px}');
-
-/* ---------------- PC control ---------------- */
-var pcMode="off",pcInfo={platform:D.platform,home:""};
-D.pc.info().then(function(i){pcInfo=i||pcInfo});
-D.pc.getMode().then(function(m){pcMode=m||"off";paintBtn()});
-var LABEL={off:"Don't allow",ask:"Allow with permissions",free:"Allow with no limit"};
-function paintBtn(){var b=document.getElementById("pcBtn");if(!b)return;b.dataset.m=pcMode;b.title="PC control: "+LABEL[pcMode]}
-function closePop(){var p=document.querySelector(".xd-pop");if(p)p.remove()}
-function openPop(b){
-  if(document.querySelector(".xd-pop")){closePop();return}
-  var r=b.getBoundingClientRect(),p=document.createElement("div");p.className="xd-pop";
-  p.innerHTML=[["off","Don\u2019t allow","The AI cannot touch your computer."],["ask","Allow with permissions","You approve every action before it runs."],["free","Allow with no limit","Runs anything without asking: folders, terminal, apps."]].map(function(o){return'<button type="button" data-m="'+o[0]+'" class="'+(pcMode===o[0]?"on":"")+'"><b>'+o[1]+'</b><span>'+o[2]+'</span></button>'}).join("");
-  document.body.appendChild(p);
-  var w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";p.style.top=Math.max(8,r.top-h-8)+"px";
-  p.onclick=function(e){var t=e.target.closest("button");if(!t)return;var m=t.dataset.m;closePop();
-    D.pc.setMode(m).then(function(res){pcMode=res||pcMode;paintBtn();toast("PC control: "+LABEL[pcMode])})};
-  setTimeout(function(){document.addEventListener("mousedown",function f(e){if(!e.target.closest(".xd-pop")&&e.target.id!=="pcBtn"){closePop();document.removeEventListener("mousedown",f)}})},0)}
-function addBtn(){
-  if(document.getElementById("pcBtn"))return true;
-  var mb=document.getElementById("modeBtn");if(!mb||!mb.parentNode)return false;
-  var b=document.createElement("button");b.className="mode";b.id="pcBtn";b.type="button";b.innerHTML="<i></i><span>PC control</span>";
-  b.onclick=function(e){e.preventDefault();e.stopPropagation();openPop(b)};
-  mb.parentNode.insertBefore(b,mb);paintBtn();return true}
-function boot(){if(!addBtn()){var n=0,t=setInterval(function(){if(addBtn()||++n>60)clearInterval(t)},300)}
-  new MutationObserver(function(){if(!document.getElementById("pcBtn"))addBtn()}).observe(document.documentElement,{childList:true,subtree:true})}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-
-/* ---------------- action markers in AI replies ---------------- */
-function sysNote(){
-  return "PC CONTROL IS ON ("+(pcMode==="free"?"no limit":"asks the user before each action")+"). The user's computer runs "+pcInfo.platform+", home folder "+pcInfo.home+". "+
-  "When the user asks you to do something on their computer, perform it by writing action markers, each on its own line, exactly in this form with the JSON on ONE line: [[PC:{\"action\":\"run\",\"command\":\"...\"}]]. "+
-  "Actions: run {command} runs a terminal command; mkdir {path}; write {path,content}; read {path}; list {path}; open {target} opens an app name, file, folder or URL. "+
-  "Use real paths (~ is the home folder). Only emit markers when the user asked for a computer action. The results come back in the next message starting with [PC result]; continue from them, and never say an action worked until the result confirms it. If an action was denied, say so.";}
-var ex=0;
-function runMarkers(text){
-  var re=/\[\[PC:([\s\S]*?)\]\]/g,m,acts=[];
-  while((m=re.exec(text))&&acts.length<6){try{acts.push(JSON.parse(m[1]))}catch(e){acts.push({action:"bad",raw:m[1]})}}
-  if(!acts.length)return;
-  var out=[];
-  acts.reduce(function(p,a){return p.then(function(){return D.pc.exec(a).then(function(r){out.push({action:a.action,target:a.command||a.path||a.target||"",ok:!!(r&&r.ok),result:r&&(r.ok?r.output:r.error)})}).catch(function(e){out.push({action:a.action,ok:false,result:String(e&&e.message||e)})})})},Promise.resolve()).then(function(){
-    var msg="[PC result]\n"+out.map(function(o,i){return(i+1)+". "+o.action+(o.target?" "+o.target:"")+" -> "+(o.ok?"OK":"FAILED")+(o.result?"\n"+String(o.result).slice(0,3500):"")}).join("\n");
-    sendWhenFree(msg)})}
-function sendWhenFree(msg,n){
-  n=n||0;var sb=document.getElementById("sendBtn"),ta=document.getElementById("msg");
-  if(!sb||!ta)return;
-  if(sb.classList.contains("is-busy")&&n<80){setTimeout(function(){sendWhenFree(msg,n+1)},250);return}
-  if(ta.value.trim()){if(n<80){setTimeout(function(){sendWhenFree(msg,n+1)},400);return}}
-  if(++ex>12)return;
-  var setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set;setter.call(ta,msg);ta.dispatchEvent(new Event("input",{bubbles:true}));
-  setTimeout(function(){sb.click()},120)}
-setInterval(function(){ex=Math.max(0,ex-1)},20000);
-
-/* hide raw markers inside the chat */
-var obsT=0;
-function clean(){var box=document.getElementById("msgs");if(!box)return;
-  var w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT,null),n,list=[];
-  while((n=w.nextNode()))if(n.nodeValue.indexOf("[[PC:")>=0)list.push(n);
-  list.forEach(function(n){n.nodeValue=n.nodeValue.replace(/\[\[PC:([\s\S]*?)(\]\]|$)/g,function(_,j){var a={};try{a=JSON.parse(j)}catch(e){}return"\u2699 PC action: "+(a.action||"working")+" "+(a.command||a.path||a.target||"")})})}
-new MutationObserver(function(){clearTimeout(obsT);obsT=setTimeout(clean,60)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
-
-/* ---------------- fetch bridge: local model + PC control ---------------- */
-var _f=window.fetch.bind(window),ready=null;
-function localOn(){return get("xmm.local.on")==="1"&&!!get("xmm.local.model")}
-function ensureLocal(){if(!ready)ready=D.local.ensure().then(function(r){if(!r||!r.ok)ready=null;return r}).catch(function(){ready=null});return ready}
-function tap(r){
-  if(!r||!r.body||!r.ok)return r;
-  var rd=r.body.getReader(),dec=new TextDecoder(),all="";
-  var s=new ReadableStream({pull:function(c){return rd.read().then(function(x){
-      if(x.done){c.close();var txt="";all.split("\n").forEach(function(l){if(l.indexOf("data:")!==0)return;var d=l.slice(5).trim();if(d==="[DONE]")return;try{var j=JSON.parse(d),t=j.choices[0].delta.content;if(t)txt+=t}catch(e){}});
-        if(txt.indexOf("[[PC:")>=0)setTimeout(function(){runMarkers(txt)},400);return}
-      all+=dec.decode(x.value,{stream:true});c.enqueue(x.value)})},cancel:function(){return rd.cancel()}});
-  return new Response(s,{status:r.status,statusText:r.statusText,headers:r.headers})}
-window.fetch=function(input,init){
-  try{
-    var url=typeof input==="string"?input:(input&&input.url)||"";
-    if(init&&typeof init.body==="string"&&/^post$/i.test(init.method||"")&&init.body.charAt(0)==="{"&&/^https?:/.test(url)&&url.indexOf("/__ollama/")<0){
-      var b=JSON.parse(init.body);
-      if(b&&Array.isArray(b.messages)&&b.model){
-        var pc=pcMode!=="off"&&b.stream===true,loc=localOn();
-        if(pc){b.messages=b.messages.slice();b.messages.unshift({role:"system",content:sysNote()})}
-        if(loc){url="/__ollama/v1/chat/completions";b.model=get("xmm.local.model");delete b.reasoning_effort}
-        var ni=Object.assign({},init,{body:JSON.stringify(b)});
-        var go=function(){return _f(url,ni)};
-        var p=loc?ensureLocal().then(go):go();
-        return pc?p.then(tap):p}}
-  }catch(e){}
-  return _f(input,init)};
-
-/* ---------------- local model manager ---------------- */
-var MODELS=[["qwen2.5:0.5b","Qwen 2.5 0.5B","0.4 GB. Tiny and very fast."],["qwen2.5:1.5b","Qwen 2.5 1.5B","1 GB. Fast, works on small computers."],["llama3.2:1b","Llama 3.2 1B","1.3 GB. Fast."],["deepseek-r1:1.5b","DeepSeek R1 1.5B","1.1 GB. Reasoning."],["qwen2.5-coder:1.5b","Qwen 2.5 Coder 1.5B","1 GB. Code."],["gemma2:2b","Gemma 2 2B","1.6 GB. Good quality."],["llama3.2:3b","Llama 3.2 3B","2 GB. Good balance."],["qwen3:4b","Qwen 3 4B","2.5 GB. Smart."],["phi4-mini","Phi 4 Mini","2.5 GB. Reasoning."],["gemma3:4b","Gemma 3 4B","3.3 GB. Strong small model."],["mistral:7b","Mistral 7B","4.1 GB. Needs 8 GB RAM."],["qwen2.5:7b","Qwen 2.5 7B","4.7 GB. Needs 8 GB RAM."],["qwen2.5-coder:7b","Qwen 2.5 Coder 7B","4.7 GB. Best for code."],["deepseek-r1:7b","DeepSeek R1 7B","4.7 GB. Reasoning."],["llama3.1:8b","Llama 3.1 8B","4.9 GB. Needs 8 GB RAM."],["qwen3:8b","Qwen 3 8B","5.2 GB. Smart."],["gemma3:12b","Gemma 3 12B","8.1 GB. Needs 16 GB RAM."]];
-var prog={};
-D.local.onProgress(function(p){
-  if(p.stage==="pull"&&p.name){prog[p.name]=p}
-  var box=document.getElementById("xdLocal");if(!box)return;
-  var st=box.querySelector(".xd-st");
-  if(p.stage==="install"&&st)st.textContent=p.text||"Installing the local AI engine\u2026";
-  if(p.stage==="pull"){var row=box.querySelector('[data-n="'+p.name+'"]');if(row){var bar=row.querySelector(".xd-bar i");if(bar)bar.style.width=(p.pct||0)+"%";var sm=row.querySelector("small");if(sm)sm.textContent=p.status||""}}
-  if(p.stage==="done"){delete prog[p.name];render()}
-  if(p.stage==="error"){delete prog[p.name];if(st)st.textContent="Error: "+p.text;render(p.text)}});
-var info={models:[],installed:false,running:false};
-function render(err){
-  var box=document.getElementById("xdLocal");if(!box)return;
-  var cq=(box.querySelector("#xdQ")||{}).value||"";
-  var cur=get("xmm.local.model"),on=localOn();
-  var have=info.models||[];
-  var ids=MODELS.map(function(m){return m[0]});
-  var extra=have.filter(function(h){return ids.indexOf(h)<0}).map(function(h){return[h,h,"Installed model."]});
-  var rows=MODELS.concat(extra).map(function(m){
-    var has=have.indexOf(m[0])>=0,busy=!!prog[m[0]];
-    var btn=busy?'<button class="xd-b g" disabled>Downloading</button>':has?(on&&cur===m[0]?'<button class="xd-b g" data-do="off">In use</button>':'<button class="xd-b" data-do="use" data-n="'+esc(m[0])+'">Use</button>')+' <button class="xd-b r" data-do="del" data-n="'+esc(m[0])+'">Delete</button>':'<button class="xd-b" data-do="get" data-n="'+esc(m[0])+'">Download</button>';
-    return'<div class="xd-m" data-n="'+esc(m[0])+'"><div><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small>'+(busy?'<div class="xd-bar"><i style="width:'+(prog[m[0]].pct||0)+'%"></i></div>':"")+'</div>'+btn+'</div>'}).join("");
-  box.innerHTML='<div class="xd-box"><h3>Local model</h3><p>Download an AI that runs on this computer, private and without internet. Turn it off any time to go back to the online AI.</p><div class="xd-st">'+(err?"Error: "+esc(err):(info.running?"Local AI engine is running.":info.installed?"Local AI engine is installed.":"The local AI engine will be installed on your first download."))+'</div><div class="xd-row" style="margin:0 0 10px"><input id="xdQ" value="'+esc(cq)+'" placeholder="Any model name, e.g. mistral:7b" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#101014;color:#fff;font:14px system-ui"><button class="xd-b" data-do="custom">Download</button></div>'+rows+
-   '<div class="xd-row"><span>'+(on?"Using the local model: "+esc(cur):"Using the online AI")+'</span><span>'+(on?'<button class="xd-b g" data-do="off">Use online AI</button> ':"")+'<button class="xd-b g" data-do="close">Close</button></span></div></div>'}
-function openLocal(){
-  var old=document.getElementById("xdLocal");if(old)old.remove();
-  var bg=document.createElement("div");bg.id="xdLocal";bg.className="xd-bg";document.body.appendChild(bg);
-  bg.addEventListener("mousedown",function(e){if(e.target===bg)bg.remove()});
-  bg.addEventListener("click",function(e){var t=e.target.closest("[data-do]");if(!t)return;var a=t.dataset["do"],n=t.dataset.n;
-    if(a==="close")bg.remove();
-    else if(a==="custom"){var q=(bg.querySelector("#xdQ").value||"").trim();if(q){n=q;prog[n]={stage:"pull",name:n,pct:0,status:"Starting\u2026"};render();D.local.pull(n).then(function(r){if(r&&r.ok){set("xmm.local.model",n);set("xmm.local.on","1");toast("Local model ready and in use")}refresh()})}}
-    else if(a==="off"){set("xmm.local.on","0");render();toast("Using the online AI")}
-    else if(a==="use"){set("xmm.local.model",n);set("xmm.local.on","1");render();toast("Using local model "+n);ensureLocal()}
-    else if(a==="get"){prog[n]={stage:"pull",name:n,pct:0,status:"Starting\u2026"};render();D.local.pull(n).then(function(r){if(r&&r.ok){set("xmm.local.model",n);set("xmm.local.on","1");toast("Local model ready and in use")}refresh()})}
-    else if(a==="del"){D.local.remove(n).then(function(){if(get("xmm.local.model")===n){set("xmm.local.on","0");set("xmm.local.model","")}refresh()})}});
-  render();refresh()}
-function refresh(){D.local.status().then(function(s){info=s||info;render()})}
-
-/* ---------------- Settings entry (desktop app only) ---------------- */
-function addRow(){
-  var m=document.getElementById("modal");if(!m||document.getElementById("xdSetRow"))return;
-  var lang=m.querySelector('button.r[data-v="lang"]');if(!lang||!lang.parentNode)return;
-  var b=document.createElement("button");b.className="r";b.id="xdSetRow";b.type="button";
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"></path></svg><span class="l">Local models</span><span class="v">'+(localOn()?esc(get("xmm.local.model")):"Off")+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
-  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openLocal()});
-  lang.parentNode.insertBefore(b,lang);
-}
-new MutationObserver(function(){addRow()}).observe(document.documentElement,{childList:true,subtree:true});
-window.XMMD={openLocal:openLocal};
+function seg(key,opts,val){return'<div class="dseg">'+opts.map(function(o){return'<button type="button" data-dk="'+key+'" data-val="'+o[0]+'" class="'+(val===o[0]?"on":"")+'">'+o[1]+"</button>"}).join("")+"</div>"}
+function tg(key,val){return'<button type="button" class="dtg'+(val?" on":"")+'" data-dkt="'+key+'" aria-pressed="'+!!val+'"><i></i></button>'}
+function rw(t,s,r){return'<div class="drow"><div class="dl"><b>'+t+"</b>"+(s?"<small>"+s+"</small>":"")+"</div>"+(r||"")+"</div>"}
+function lk(t,s,v){return'<button type="button" class="drow dlink" data-a="sset" data-v="'+v+'"><div class="dl"><b>'+t+"</b>"+(s?"<small>"+s+"</small>":"")+"</div>"+G.chev+"</button>"}
+function page(p){var o=dk(),h="";
+ if(p==="general")h='<h1>General</h1><p class="dsub">Configure your interface layout, chat input, application behavior, and workspace defaults.</p><h3>Input Box</h3><div class="dgrp">'+rw("Queued messages","Configure when follow-up messages are sent.",seg("queue",[["queue","Queue"],["now","Send Immediately"]],o.queue))+rw("Send message","Choose which key sends a message in the chat composer.",seg("send",[["enter","Enter"],["ctrl","Ctrl+Enter"]],o.send))+'</div><h3>Application</h3><div class="dgrp">'+rw("Prevent sleep","Prevent the computer from sleeping while the app is running.",tg("sleep",o.sleep))+rw("Keep in menu bar","Keep the app accessible from the menu bar and running in the background when all windows are closed.",tg("menubar",o.menubar))+rw("Automatic check for updates","Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu.",tg("upd",o.upd))+'</div><h3>Version</h3><div class="dgrp">'+rw("App version","",'<span class="dmono">'+esc(window.XMM_VERSION||"")+"</span>")+"</div>";
+ else if(p==="appearance")h='<h1>Appearance</h1><p class="dsub">Language and text size.</p><div class="dgrp">'+lk("Language","","lang")+lk("Font size","","font")+lk("Main language (voice)","","mlang")+"</div>";
+ else if(p==="keys")h='<h1>Keyboard Shortcuts</h1><p class="dsub">Shortcuts available in the chat.</p><div class="dgrp">'+rw("Send message","",'<span class="dmono">'+(o.send==="ctrl"?"Ctrl+Enter":"Enter")+"</span>")+rw("New line","",'<span class="dmono">Shift+Enter</span>')+rw("Close menus","",'<span class="dmono">Esc</span>')+"</div>";
+ else if(p==="notif")h='<h1>Notifications</h1><p class="dsub">Nothing to configure here yet.</p>';
+ else if(p==="models")h='<h1>Models &amp; Usage</h1><p class="dsub">Pick the model used for new messages.</p><div class="dgrp"><button type="button" class="drow dlink" data-a="models"><div class="dl"><b>Model</b><small>'+esc(mname())+"</small></div>"+G.chev+"</button></div>";
+ else if(p==="perm")h='<h1>Permissions</h1><p class="dsub">Your data and what the app can access.</p><div class="dgrp">'+lk("Data controls","","data")+lk("Account settings","","acct")+"</div>";
+ else if(p==="browser")h='<h1>Browser</h1><p class="dsub">Nothing to configure here yet.</p>';
+ else if(p==="plugins")h='<h1>Plugins</h1><p class="dsub">Extend the assistant with plugins and MCP servers.</p><div class="dgrp">'+lk("Plugins","","plugins")+lk("MCP server","","mcp")+"</div>";
+ else if(p==="env")h='<h1>Environments</h1><p class="dsub">App information.</p><div class="dgrp">'+lk("Check for updates","","upd")+lk("Service agreement","","tos")+"</div>";
+ return h}
+function build(){var n=uname()||"Account",av=(n[0]||"A").toUpperCase(),acc=window.XMMACC,em=(acc&&(acc.email||(acc.user&&acc.user.email)))||"";
+ var nav=NAV.map(function(g){return'<div class="dgl">'+g[0]+"</div>"+g[1].map(function(i){return'<button type="button" class="dn'+(i[0]==="general"?" on":"")+'" data-dp="'+i[0]+'">'+G[i[2]]+"<span>"+i[1]+"</span></button>"}).join("")}).join("");
+ return'<div class="dset"><nav class="dsl"><div class="dsn">'+nav+'<div class="dgl">NOT IN PROJECT</div><button type="button" class="dn" data-a="mclose"><span>Conversations</span></button></div><button type="button" class="dn dfb" data-a="sset" data-v="help">'+G.fb+"<span>Give Feedback</span></button>"+'<button type="button" class="dacc" data-a="sset" data-v="acct"><i class="av">'+esc(av)+'</i><span><b>'+esc(n)+"</b>"+(em?"<small>"+esc(em)+"</small>":"")+'</span></button></nav><section class="dsr"><button type="button" class="dx" data-a="mclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="dpg" id="dpg">'+page("general")+"</div></section></div>"}
+function modalFix(){if(!on())return;var m=$("#modal");if(!m||m.hidden)return;var c=$(".card",m);if(!c||$(".dset",c))return;var s=$(".set",c);if(!s||!s.querySelector('[data-v="acct"]'))return;c.innerHTML=build();c.classList.add("dcard")}
+var q=0;function run(){q=0;try{fix();modalFix()}catch(e){}}
+function sch(){if(!q)q=requestAnimationFrame(run)}
+d.addEventListener("click",function(e){
+ var n=e.target.closest&&e.target.closest(".dn[data-dp]");
+ if(n){d.querySelectorAll(".dset .dn").forEach(function(x){x.classList.toggle("on",x===n)});var pg=$("#dpg");if(pg)pg.innerHTML=page(n.getAttribute("data-dp"));return}
+ var s=e.target.closest&&e.target.closest("[data-dk]");
+ if(s){var o=dk();o[s.getAttribute("data-dk")]=s.getAttribute("data-val");st("xmm.dk",o);var pg2=$("#dpg");if(pg2)pg2.innerHTML=page("general");return}
+ var t=e.target.closest&&e.target.closest("[data-dkt]");
+ if(t){var o2=dk(),k=t.getAttribute("data-dkt");o2[k]=!o2[k];st("xmm.dk",o2);t.classList.toggle("on",!!o2[k]);t.setAttribute("aria-pressed",!!o2[k])}
+},true);
+/* Send key: Enter or Ctrl+Enter (chosen in Settings > General) */
+d.addEventListener("keydown",function(e){if(!on()||!e.target||e.target.id!=="ta"||e.key!=="Enter"||e.isComposing||e.shiftKey)return;if(dk().send!=="ctrl")return;
+ if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopImmediatePropagation();var s=$('.send[data-a="send"]');if(s)s.click()}else e.stopImmediatePropagation()},true);
+var mo=new MutationObserver(sch);["#side","#view","#dock","#modal"].forEach(function(s){var e=$(s);if(e)mo.observe(e,{childList:true,subtree:true})});
+mq.addEventListener&&mq.addEventListener("change",function(){tog();sch()});
+tog();sch();setTimeout(sch,600);
 })();
