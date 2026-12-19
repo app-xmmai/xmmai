@@ -165,10 +165,15 @@ function xcCss(){
  "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}"+
  /* v840: the login card is a popup dialog, centered over a dimmed page */
  "#xl.xc{background:#0b0b0b!important;align-items:center!important;justify-content:center!important}"+
- "#xl.xc .xk-art{display:none!important}"+
- "#xl.xc .xk-card{width:min(420px,100%)!important;min-height:0!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 80px rgba(0,0,0,.65)!important;animation:xkpop .22s cubic-bezier(.2,.9,.3,1.15) both}@keyframes xkpop{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}"+
- "#xl.xc .xk-form{padding:30px 26px 22px!important}"+
- "@media(max-width:760px){#xl.xc{padding:14px!important;align-items:center!important}}"+
+ 
+ "#xl.xc .xk-card{width:min(900px,100%)!important;min-height:0!important;padding:0!important;border-radius:28px!important;border:1px solid rgba(255,255,255,.1);background:#0d0d0e!important;display:flex!important;flex-wrap:wrap!important;gap:0!important;overflow:hidden}"+
+ "#xl.xc .xk-form{padding:36px 36px 28px!important;flex:1 1 50%!important}"+
+ "#xl.xc .xk-hd{flex:0 0 100%;display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.14);font:500 15px system-ui,sans-serif;color:#c8c8cc}#xl.xc .xk-hd img{border-radius:6px}"+
+"#xl.xc .xk-art{display:block!important;position:static!important;flex:1 1 50%!important;background:transparent!important;border-radius:0!important;padding:36px 36px 28px;overflow:visible!important}#xl.xc .xk-art canvas{display:none!important}"+
+"#xl.xc .xk-art .xk-big{width:48px;height:48px;border-radius:10px;display:block;margin:0 0 28px}#xl.xc .xk-art h1{all:unset;display:block;font:400 40px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6e6ea;margin:0 0 18px}#xl.xc .xk-art p{all:unset;position:static!important;display:block;font:400 16px/1.4 system-ui,sans-serif;color:#c8c8cc}#xl.xc .xk-art p b{color:#8ab4f8;font-weight:500}"+
+"#xl.xc .xk-logo{display:none!important}#xl.xc .xk-sub{display:none!important}"+
+"@media(max-width:760px){#xl.xc{align-items:flex-start!important}#xl.xc .xk-art{flex:0 0 100%!important;padding:24px 22px 0}#xl.xc .xk-art h1{font-size:30px}#xl.xc .xk-art .xk-big{margin-bottom:16px}#xl.xc .xk-form{flex:0 0 100%!important;padding:20px 22px 22px!important}}"+
+"@media(max-width:760px){#xl.xc{padding:12px!important}}"+
  "@media(prefers-reduced-motion:reduce){#xl.xc .xk-card{animation:none}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
@@ -190,8 +195,8 @@ function xkArt(cv){
 function screen(kind,note){
  xcCss();var claim=kind==="claim",su=kind==="signup";
  var sub=claim?"Signed in. Pick a username and password to finish.":su?"Create your account":"Log in to continue";
- var inner='<div class="xk-card"><div class="xk-art" aria-hidden="true"><canvas></canvas><p>XLLM by XMM AI</p></div><div class="xk-form">'+
-  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1135" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
+ var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1144" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1144" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XLLM</b></p></div><div class="xk-form">'+
+  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1144" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
   '<form novalidate><div class="xk-f"><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Username"></div>'+
   '<div class="xk-f"><input type="password" name="pw" autocomplete="'+(claim||su?"new-password":"current-password")+'" placeholder="'+(claim||su?"Password (8+ characters)":"Password")+'"><button type="button" class="eye">Show</button></div>'+
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+

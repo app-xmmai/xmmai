@@ -285,7 +285,7 @@ function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canR
  try{V.unlock()}catch{}
  voiceMode=true;d.body.classList.add("vmode");drawDock()}
 function closeVoice(){voiceMode=false;vstop();vHold=null;try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
- d.body.classList.remove("vmode");drawDock()}
+ d.body.classList.remove("vmode");const g=d.getElementById("vglow");if(g)g.remove();drawDock()}
 function vspeak(x){const V=window.XMM_VOICE;if(!V||!voiceMode)return;try{V.speak(x)}catch{}}
 function vdown(e){const b=e.target.closest&&e.target.closest(".vptt");if(!b||!voiceMode||vHold)return;e.preventDefault();
  try{b.setPointerCapture(e.pointerId)}catch{}
@@ -355,7 +355,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  pl.innerHTML=`<button class="pb" data-a="mini" title="${t("panel")}" aria-label="${t("panel")}">${ic("side")}</button><button class="pb pn" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button><button class="pb pa" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="codemode" title="Code" aria-label="Code">${ic("term")}</button>`;
  const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
- $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1135" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
+ $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1144" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
  ${item("new","plus2",t("new"),cur?"":"on")}
  ${item("codemode","term","Code")}
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
@@ -388,7 +388,7 @@ const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHei
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
- else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1135" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1144" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
@@ -533,7 +533,7 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1080";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1144";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */
