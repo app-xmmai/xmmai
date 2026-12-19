@@ -23,10 +23,15 @@ function uname(){var p=$("#side .pfp");var n=p&&p.getAttribute("title");return n
 function pref(){var p=ls("xmm.ui2",{});return p&&typeof p==="object"?p:{}}
 function mname(){var m=pref().model;return m==="hydrogen"?"Gemini Hydrogen":"Gemini Helium"}
 function eff(){var e=pref().effort||"medium";return e.charAt(0).toUpperCase()+e.slice(1)}
+var gs=0,GD=2400;
+function glow(){gs=Date.now()}
 function fix(){if(!on())return;
  var n=uname(),h=$("#view .hi span");
  if(h&&n){var t="Good to see you, "+n+". What's next?";if(h.textContent!==t)h.textContent=t}
  var hm=$("#view .col.home");if(hm){var g=$(".dgreet",hm),gt="Good to see you"+(n?", "+n:"")+". What's next?";if(!g){g=d.createElement("div");g.className="dgreet";g.innerHTML='<img src="/chat/icon-192.png?v=1151" alt=""><div class="dgt"></div>';hm.insertBefore(g,hm.firstChild)}var dt=$(".dgt",g);if(dt&&dt.textContent!==gt)dt.textContent=gt}
+ if(hm&&!hm.dataset.gl){hm.dataset.gl=1;glow()}
+ var hc=$("#homec .comp"),el=Date.now()-gs;
+ if(hc){if(el<GD){if(!hc.classList.contains("dglow")){hc.style.setProperty("--dgd",(-el/1000)+"s");hc.classList.add("dglow")}}else hc.classList.remove("dglow")}
  var nb=$("#side .it[data-a=new] span");if(nb&&nb.textContent!=="New Conversation")nb.textContent="New Conversation";
  var lb=$("#side #list .lbl");if(lb&&/^(recents|recientes|zuletzt)$/i.test(lb.textContent))lb.textContent="Conversations";
  var sd=$("#side");if(sd&&!$(".dsetbtn",sd)){var s=d.createElement("button");s.type="button";s.className="dsetbtn";s.setAttribute("data-a","settings");s.innerHTML=G.gear+"<span>Settings</span>";sd.appendChild(s)}
@@ -71,6 +76,8 @@ d.addEventListener("click",function(e){
 /* Send key: Enter or Ctrl+Enter (chosen in Settings > General) */
 d.addEventListener("keydown",function(e){if(!on()||!e.target||e.target.id!=="ta"||e.key!=="Enter"||e.isComposing||e.shiftKey)return;if(dk().send!=="ctrl")return;
  if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopImmediatePropagation();var s=$('.send[data-a="send"]');if(s)s.click()}else e.stopImmediatePropagation()},true);
+d.addEventListener("click",function(e){if(on()&&e.target.closest&&e.target.closest("[data-a=new]")){glow();setTimeout(sch,40);setTimeout(sch,GD+60)}},true);
+setInterval(function(){if(on()&&Date.now()-gs>=GD&&Date.now()-gs<GD+700)sch()},350);
 var mo=new MutationObserver(sch);["#side","#view","#dock","#modal"].forEach(function(s){var e=$(s);if(e)mo.observe(e,{childList:true,subtree:true})});
 mq.addEventListener&&mq.addEventListener("change",function(){tog();sch()});
 tog();sch();setTimeout(sch,600);

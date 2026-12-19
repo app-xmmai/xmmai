@@ -46,10 +46,10 @@ html body.xdesk:not(#_x) #app .comp:not(.xended) .vptt{display:none!important}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .bar{display:contents!important}
 html body.xdesk:not(#_x) #app .comp:not(.xended) #plus{grid-area:2/1;order:0!important;width:30px!important;height:30px!important;margin:0 0 8px 10px!important;background:transparent!important;border:0!important;color:#b2b1bb!important;align-self:center}
 html body.xdesk:not(#_x) #app .comp:not(.xended) #plus svg{width:17px!important;height:17px!important}
-html body.xdesk:not(#_x) #app .comp .dmdl{all:unset;grid-area:2/2;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;margin:0 0 8px 2px;border:2px solid #3b38a0;border-radius:18px;font-size:13px;color:#d6d5dd;cursor:pointer;white-space:nowrap;align-self:center;position:relative;z-index:1}
+html body.xdesk:not(#_x) #app .comp .dmdl{all:unset;grid-area:2/2;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;margin:0 0 8px 2px;border:0;border-radius:18px;font-size:13px;color:#d6d5dd;cursor:pointer;white-space:nowrap;align-self:center;position:relative;z-index:1}
 html body.xdesk:not(#_x) #app .comp .dmdl b{font-weight:500;color:#eceaf3}
 html body.xdesk:not(#_x) #app .comp .dmdl i{font-style:normal;color:#8d8c97}
-html body.xdesk:not(#_x) #app .comp .dmdl:hover{border-color:#5552c8}
+html body.xdesk:not(#_x) #app .comp .dmdl:hover{background:#1b1a21}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .bar .sp{display:none!important}
 html body.xdesk:not(#_x) #app .comp:not(.xended) [data-a=voice]{grid-area:2/4;order:0!important;width:32px!important;height:32px!important;margin:0 4px 8px 0!important;background:transparent!important;border:0!important;color:#9e9da8!important;align-self:center}
 html body.xdesk:not(#_x) #app .comp:not(.xended) [data-a=voice] svg{width:18px!important;height:18px!important}
@@ -98,3 +98,14 @@ html body.xdesk:not(#_x) #side .row .it{padding:6px 10px!important;min-height:32
 html body.xdesk:not(#_x) #side .it[data-a=new]{box-shadow:none!important;filter:none!important}
 html body.xdesk:not(#_x) #side .it[data-a=new]::before,html body.xdesk:not(#_x) #side .it[data-a=new]::after{display:none!important}
 }
+
+@property --ga{syntax:"<angle>";initial-value:0deg;inherits:false}
+@media (min-width:761px){
+html body.xdesk:not(#_x) #app .comp.dglow::before,html body.xdesk:not(#_x) #app .comp.dglow::after{content:"";position:absolute;inset:-3px;border-radius:25px;padding:3px;pointer-events:none;z-index:0;
+ background:conic-gradient(from var(--ga),#ff3b6b,#ffb02e,#f6f23a,#34e87a,#2ec8ff,#6a5bff,#e24bff,#ff3b6b);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ animation:dgspin 2.4s cubic-bezier(.35,.1,.25,1) var(--dgd,0s) both,dgfade 2.4s ease var(--dgd,0s) both}
+html body.xdesk:not(#_x) #app .comp.dglow::after{filter:blur(14px);padding:7px;inset:-7px;border-radius:29px}
+}
+@keyframes dgspin{from{--ga:0deg}to{--ga:720deg}}
+@keyframes dgfade{0%{opacity:0;transform:scale(.94)}22%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
