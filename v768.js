@@ -1,4 +1,4 @@
-/* xllm v768: new UI behaviour. Sidebar, model pill, web search toggle, search/site-visit steps, Preview of AI-made files.
+/* xmmgpt v768: new UI behaviour. Sidebar, model pill, web search toggle, search/site-visit steps, Preview of AI-made files.
    Only real features are wired. Engine = term.js (window.XMM_T / XMM_T2), Settings = v678.js (window.XMM_V678). */
 (function(){"use strict";
 var d=document,b=d.body,T2=window.XMM_T2,T=window.XMM_T;if(!T2||!T)return;
@@ -51,8 +51,8 @@ if(inb){inh();if(window.ResizeObserver)new ResizeObserver(inh).observe(inb);addE
 /* ---------- model pill (top) ---------- */
 (function(){
  var pill=$("#mpill"),nm=$("#mname"),menu=$("#mmenu");if(!pill||!menu)return;
- var L={"xllm 7.0":"Quality","xllm fast 7.0":"Balanced","xllm fast lite 7.0":"Fast"};
- function short(n){return L[n]||String(n).replace(/^xllm /,"").replace(/^./,function(c){return c.toUpperCase()})}
+ var L={"xmmgpt 7.0":"Quality","xmmgpt fast 7.0":"Balanced","xmmgpt fast lite 7.0":"Fast"};
+ function short(n){return L[n]||String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
  var last="";function paint(){var m=T2.model;if(m&&m!==last){last=m;nm.textContent=short(m)}}
  function shut(){menu.hidden=true;pill.setAttribute("aria-expanded","false")}
  function open(){menu.textContent="";T2.models.forEach(function(x){var r=mk("button");r.type="button";r.setAttribute("role","menuitemradio");r.setAttribute("aria-checked",String(x[0]===T2.model));
@@ -151,7 +151,7 @@ function list(){
  sorted.forEach(function(c){var f=filesOf(c);if(f.length)rows.push({c:c,f:f})});
  pv.innerHTML=head("Files",'',(cur&&rows.length&&filesOf(cur).some(function(x){return !x.img})?'<button type="button" data-zip>'+IC.dl+'Zip</button>':'')+'<button type="button" data-x aria-label="Close">'+IC.x+'</button>')+'<div class="pb"></div>';
  var pb=$(".pb",pv);
- if(!rows.length){pb.innerHTML='<div class="empty"><b>No files yet</b><span>Ask xllm to build a website, write a script or make an image. Everything it makes shows up here.</span></div>';return}
+ if(!rows.length){pb.innerHTML='<div class="empty"><b>No files yet</b><span>Ask xmmgpt to build a website, write a script or make an image. Everything it makes shows up here.</span></div>';return}
  rows.forEach(function(r){var g=mk("div","grp");g.textContent=(r.c===cur?"This chat · ":"")+(r.c.name||"Chat");pb.appendChild(g);
   r.f.forEach(function(f){var k=kindOf(f),e=ext(f.name)||"file";
    var it=mk("button","fi",'<span class="ic'+(k?"":" no")+'">'+esc(e.slice(0,4))+'</span><span class="nm"><b>'+esc(f.name)+'</b><small>'+size(f.size)+(k?" · preview":"")+'</small></span><span class="go">'+(k?"Preview":"↓ Download")+'</span>');

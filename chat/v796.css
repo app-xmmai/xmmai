@@ -1,4 +1,4 @@
-/* xllm v796: the app always fills the whole window (no gray strip on the right). Only the app frame is forced; buttons and inner parts keep their own size. */
+/* xmmgpt v796: the app always fills the whole window (no gray strip on the right). Only the app frame is forced; buttons and inner parts keep their own size. */
 html:root:root:root:not([data-theme="light"]){background:#000!important}
 html:root:root:root[data-theme="light"]{background:#fff!important}
 html:root:root:root body:not([data-theme="light"]){background-color:transparent!important}

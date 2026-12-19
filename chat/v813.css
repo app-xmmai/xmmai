@@ -1,4 +1,4 @@
-/* xllm v813: new-chat screen = icon, headline, centered pills, pill input (PC + mobile). Last layer, overrides older v790/v768 empty states. */
+/* xmmgpt v813: new-chat screen = icon, headline, centered pills, pill input (PC + mobile). Last layer, overrides older v790/v768 empty states. */
 #x813{display:none}
 body.v813e #x813{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#000}
 #x813 .g{position:absolute;left:50%;width:150%;height:34%;background:repeating-linear-gradient(90deg,#1b1b1b 0 1px,transparent 1px 90px),repeating-linear-gradient(0deg,#1b1b1b 0 1px,transparent 1px 40px)}

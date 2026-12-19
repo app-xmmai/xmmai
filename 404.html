@@ -2,10 +2,10 @@
 <html lang="en"><head><script data-xmm-guard>(function(){try{
 var h=location.hostname.toLowerCase(),p=location.pathname,q=location.search+location.hash,X="xmm-ai.com";
 var dev=h==="localhost"||h==="127.0.0.1"||h==="[::1]"||location.protocol==="file:";
-var S={xllm:1,auth:1,support:1,status:1};
+var S={app:1,auth:1,support:1,status:1};
 var sub=h===X?"":(h.slice(-X.length-1)==="."+X?h.slice(0,-X.length-1):null);
-function kind(p){if(/^\/chat(\/(index\.html)?)?$/.test(p))return"xllm";if(/^\/login(\/(index\.html)?)?$/.test(p))return"auth";if(/^\/support(\/|$)/.test(p))return"support";if(/^\/status(\/|$)/.test(p))return"status";return""}
-function u(k,p){return"https://"+k+"."+X+((k==="xllm"||k==="auth")?"/":(p.replace(/^\/(support|status)/,"").replace(/index\.html$/,"")||"/"))}
+function kind(p){if(/^\/chat(\/(index\.html)?)?$/.test(p))return"app";if(/^\/login(\/(index\.html)?)?$/.test(p))return"auth";if(/^\/support(\/|$)/.test(p))return"support";if(/^\/status(\/|$)/.test(p))return"status";return""}
+function u(k,p){return"https://"+k+"."+X+((k==="app"||k==="auth")?"/":(p.replace(/^\/(support|status)/,"").replace(/index\.html$/,"")||"/"))}
 var k=kind(p),to=null;
 if(!dev){
 if(sub===""||sub===null||!S[sub]){if(k)to=u(k,p)+q}
@@ -48,4 +48,4 @@ a{color:#f3f4f6;text-decoration:none;padding:12px 20px;border-radius:99px;border
 a:first-child{background:#fff;color:#0b0b10;font-weight:700}a:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><script src="/chat/xicon.js?v=551" defer></script><link rel="stylesheet" href="/fx.css?v=1"><script defer src="/fx.js?v=1"></script></head>
-<body><i class="s" aria-hidden="true"></i><main><div class="n" aria-label="404">4<span class="p"></span>4</div><h1>Lost in space</h1><p>This page doesn't exist or has moved.</p><nav><a href="https://www.xmm-ai.com/">Go home</a><a href="https://xllm.xmm-ai.com/">Open XMM AI</a><a href="https://support.xmm-ai.com/">Support</a></nav></main></body></html>
+<body><i class="s" aria-hidden="true"></i><main><div class="n" aria-label="404">4<span class="p"></span>4</div><h1>Lost in space</h1><p>This page doesn't exist or has moved.</p><nav><a href="https://www.xmm-ai.com/">Go home</a><a href="https://app.xmm-ai.com/">Open XMM AI</a><a href="https://support.xmm-ai.com/">Support</a></nav></main></body></html>

@@ -1,4 +1,4 @@
-/* xllm v618 seasons: Valentine, Halloween, Thanksgiving, Christmas (auto by date; override in the mascot panel or ?season=name) */
+/* xmmgpt v618 seasons: Valentine, Halloween, Thanksgiving, Christmas (auto by date; override in the mascot panel or ?season=name) */
 (function(){
 "use strict";
 var T=window.XMM_T;if(!T)return;

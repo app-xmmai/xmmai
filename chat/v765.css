@@ -1,4 +1,4 @@
-/* xllm v765: dark-mode phones — sidebar + account buttons must never be white */
+/* xmmgpt v765: dark-mode phones — sidebar + account buttons must never be white */
 @media (prefers-color-scheme:dark){
  html{color-scheme:dark}
  html body #sbtn,html body #sx,html body #nbtn,html body #snew,

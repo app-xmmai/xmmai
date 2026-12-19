@@ -1,7 +1,7 @@
 {
- "name": "xllm",
- "short_name": "xllm",
- "description": "XMM AI XLLM, the AI by XMM AI",
+ "name": "xmmgpt",
+ "short_name": "xmmgpt",
+ "description": "XMM AI XMMGPT, the AI by XMM AI",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",

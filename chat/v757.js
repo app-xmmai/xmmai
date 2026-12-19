@@ -1,4 +1,4 @@
-/* xllm v757: Gemini-style UI layer, behaviour part. Only wires REAL features (new chat, search, donate).
+/* xmmgpt v757: Gemini-style UI layer, behaviour part. Only wires REAL features (new chat, search, donate).
    To undo: remove v757.css + v757.js and their tags + class="gm757" in chat/index.html. */
 (function(){"use strict";
 var d=document,b=d.body;b.classList.add("gm757");
@@ -19,7 +19,7 @@ var nav=function(k){var n=d.querySelector('#x678nav [data-n="'+k+'"]');if(n){n.c
 function side(){
  var sh=d.querySelector("#side .sh");if(!sh)return false;
  if(d.getElementById("gm-logo"))return true;
- var lg=mk("button","gm-logo",'<img src="/chat/pwa-180.png?v=1151" alt="" width="24" height="24">');lg.type="button";lg.title="xllm";lg.setAttribute("aria-label","xllm");
+ var lg=mk("button","gm-logo",'<img src="/chat/pwa-180.png?v=1151" alt="" width="24" height="24">');lg.type="button";lg.title="xmmgpt";lg.setAttribute("aria-label","xmmgpt");
  lg.addEventListener("click",function(){
   if(wide()&&b.classList.contains("sc")){var s=d.getElementById("sbtn");if(s)s.click();return}
   if(!nav("new")&&T()&&T().fresh)T().fresh()});

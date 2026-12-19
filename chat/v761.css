@@ -1,4 +1,4 @@
-/* xllm v761: Kimi-style look + sidebar footer + thinking panel + composer buttons that never squish. */
+/* xmmgpt v761: Kimi-style look + sidebar footer + thinking panel + composer buttons that never squish. */
 html body.k761.x678{--b-bg:#161616;--b-side:#1a1a1a;--b-ln:#262626;--b-hov:#242424;--b-act:#2b2b2b;--b-card:#1f1f1f;--b-cardln:#2d2d2d;--b-tx:#ededed;--b-dim:#8b8b8b;--b-ac:#1783ff;--b-acx:#1a6fd6;--b-u:#222;--b-sw:260px}
 html[data-theme="light"] body.k761.x678{--b-bg:#fff;--b-side:#f6f6f6;--b-ln:#e8e8e8;--b-hov:#eee;--b-act:#e9e9e9;--b-card:#fff;--b-cardln:#e3e3e3;--b-tx:#1a1a1a;--b-dim:#777;--b-ac:#1783ff}
 html:not([data-theme="light"]) body.k761,html:not([data-theme="light"]){background:#161616!important}

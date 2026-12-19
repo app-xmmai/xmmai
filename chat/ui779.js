@@ -1,4 +1,4 @@
-/* xllm v779: Kimi-style chat screen (behaviour). Only real features: model choice, web search toggle, new chat, export, delete chat, voice, speak, copy. */
+/* xmmgpt v779: Kimi-style chat screen (behaviour). Only real features: model choice, web search toggle, new chat, export, delete chat, voice, speak, copy. */
 (function(){"use strict";
 var d=document;
 function $(s,r){return(r||d).querySelector(s)}
@@ -15,15 +15,15 @@ var IC={
  img:S('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'),
  code:S('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')
 };
-var NAMES={"xllm pro 7.0":"Pro 7.0","xllm pro lite 7.0":"Pro Lite 7.0","xllm 7.0":"7.0","xllm 7.0 lite":"7.0 Lite"};function full(n){return "XLLM "+short(n)}
-function short(n){return NAMES[n]||String(n).replace(/^xllm /,"").replace(/^./,function(c){return c.toUpperCase()})}
+var NAMES={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};function full(n){return "XMMGPT "+short(n)}
+function short(n){return NAMES[n]||String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
 function mk(t,id,h){var e=d.createElement(t);if(id)e.id=id;if(h!=null)e.innerHTML=h;return e}
 
 /* ---------- top bar ---------- */
 var pill,right,menu=null,menuFor="";
 function topbar(){
  var top=$("#top");if(!top||$("#k79m"))return !!$("#k79m");
- pill=mk("button","k79m",'<span class="a1">XLLM</span><span class="a2"></span>');pill.type="button";pill.setAttribute("aria-haspopup","menu");pill.setAttribute("aria-label","Choose model");
+ pill=mk("button","k79m",'<span class="a1">XMMGPT</span><span class="a2"></span>');pill.type="button";pill.setAttribute("aria-haspopup","menu");pill.setAttribute("aria-label","Choose model");
  right=mk("div","k79r");
  var nb=$("#nbtn");if(nb){nb.insertAdjacentHTML("beforeend",IC.chat)}
  var more=mk("button","k79more",IC.more);more.type="button";more.setAttribute("aria-label","More");more.title="More";

@@ -1,8 +1,8 @@
-/* xllm v795: old model dialog from the top pill, no sidebar search input, voice mode ring + text. */
+/* xmmgpt v795: old model dialog from the top pill, no sidebar search input, voice mode ring + text. */
 (function(){"use strict";
 var d=document,menu=null;
 function T(){return window.XMM_T2}
-function short(n){var L={"xllm pro 7.0":"Pro 7.0","xllm pro lite 7.0":"Pro Lite 7.0","xllm 7.0":"7.0","xllm 7.0 lite":"7.0 Lite"};if(L[n])return L[n];return String(n).replace(/^xllm /,"").replace(/^./,function(c){return c.toUpperCase()})}
+function short(n){var L={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};if(L[n])return L[n];return String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
 function close(){if(menu){menu.remove();menu=null}}
 function open(anchor){
  var t=T();if(!t||!t.models)return;close();
@@ -29,7 +29,7 @@ function voice(){
  var o=vo.querySelector(".v7o");
  if(o&&!o.querySelector(".x794ring")){var im=d.createElement("img");im.className="x794ring";im.src="/media/xmmai-ring.png?v=1144";im.alt="";im.decoding="async";o.appendChild(im)}
  if(!vo.querySelector(".x794band")){
-  var w="",i;for(i=0;i<6;i++)w+="<span>XLLM<small>by</small>XMM AI</span>";
+  var w="",i;for(i=0;i<6;i++)w+="<span>XMMGPT<small>by</small>XMM AI</span>";
   var b=d.createElement("div");b.className="x794band";b.setAttribute("aria-hidden","true");
   b.innerHTML='<div class="x794track">'+w+w+'</div>';vo.insertBefore(b,vo.firstChild)}}
 

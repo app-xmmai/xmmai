@@ -1,4 +1,4 @@
-/* xLLM by XMM AI v753: rotating examples + REAL progress (web search / site browsing steps from the stream). */
+/* xmmgpt by XMM AI v753: rotating examples + REAL progress (web search / site browsing steps from the stream). */
 (function(){"use strict";
 var d=document;
 /* rotating placeholder examples (only while the box is empty and no file is pending) */

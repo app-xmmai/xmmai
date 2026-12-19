@@ -1,4 +1,4 @@
-/* xllm v796: keeps #win full width at any window size (backup for CSS). */
+/* xmmgpt v796: keeps #win full width at any window size (backup for CSS). */
 (function(){"use strict";
 /* v830: on PC the frame starts after the open sidebar */
 function off(){var c=document.body.classList;if(c.contains("g870"))return innerWidth<900?0:(c.contains("g870o")?264:56);return innerWidth>=900&&c.contains("x825on")&&c.contains("x825o")?260:0}

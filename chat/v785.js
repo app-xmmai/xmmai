@@ -1,4 +1,4 @@
-/* xllm v785: 3-dot menu gets Rename / Share, voice mode tap-to-talk, sidebar button fallback */
+/* xmmgpt v785: 3-dot menu gets Rename / Share, voice mode tap-to-talk, sidebar button fallback */
 (function(){"use strict";
 var d=document;
 function T(){return window.XMM_T||{}}

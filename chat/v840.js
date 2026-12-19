@@ -1,4 +1,4 @@
-/* xllm v840: sidebar + new chat sit side by side in ONE pill. More stays its own round button on the right. */
+/* xmmgpt v840: sidebar + new chat sit side by side in ONE pill. More stays its own round button on the right. */
 (function(){
  function fix(){
   var t=document.getElementById("clTop");if(!t)return;

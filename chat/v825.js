@@ -1,4 +1,4 @@
-/* xllm v825: DeepSeek-style shell. Builds the sidebar, collapsed pill, search + settings modals and the
+/* xmmgpt v825: DeepSeek-style shell. Builds the sidebar, collapsed pill, search + settings modals and the
    DeepThink / Search pills. Talks to the old app only through its public pieces:
    #sl .si[data-id] (open chat), #sl [data-del] (delete), #snew, #plus, #ta, #go, XMM_THEME, XMMACC, localStorage xmm5.chats.
    The Code tab and the "..." top button are removed here and in v825.css. */
@@ -51,7 +51,7 @@ function groups(L){
 function build(){
  if($("x825s")||!d.body)return;
  sb=el("aside","","");sb.id="x825s";sb.setAttribute("aria-label","Your chats");
- sb.innerHTML='<div class="hd"><div class="lg"><img src="/chat/planet897.png?v=1151" alt="" width="26" height="26"><span>xllm</span></div>'+
+ sb.innerHTML='<div class="hd"><div class="lg"><img src="/chat/planet897.png?v=1151" alt="" width="26" height="26"><span>xmmgpt</span></div>'+
   '<button class="x825i" data-act="search" data-tip="Search  Ctrl K" aria-label="Search chats" type="button">'+I.search+'</button>'+
   '<button class="x825i" data-act="close" data-tip="Close sidebar" aria-label="Close sidebar" type="button">'+I.side+'</button></div>'+
   '<button class="nc" data-act="new" type="button">'+I.plus+'<span>New chat</span></button>'+
@@ -192,7 +192,7 @@ function paneOf(t){
   '<div class="rw"><span>Export data</span><button class="bt" type="button" data-p="exp">Export</button></div>'+
   '<div class="rw"><span>Delete all chats</span><button class="bt rd" type="button" data-p="all">Delete all</button></div>'}
  else{
-  h='<div class="ab"><p><b>xllm</b> by xmmai.</p><p><a href="/terms/" target="_blank" style="color:#7f9cff">Terms</a> · <a href="/privacy/" target="_blank" style="color:#7f9cff">Privacy</a> · <a href="/child-safety/" target="_blank" style="color:#7f9cff">Child safety</a></p></div>'}
+  h='<div class="ab"><p><b>xmmgpt</b> by xmmai.</p><p><a href="/terms/" target="_blank" style="color:#7f9cff">Terms</a> · <a href="/privacy/" target="_blank" style="color:#7f9cff">Privacy</a> · <a href="/child-safety/" target="_blank" style="color:#7f9cff">Child safety</a></p></div>'}
  pn.innerHTML=h;
  pn.querySelectorAll(".sel").forEach(function(se){var o=se.dataset.o.split("|").map(function(x){return x.split(":")});
   function show(){var v=g(se.dataset.k,o[0][0]);var m=o.filter(function(x){return x[0]===v})[0]||o[0];se.textContent=m[1]+"  \u25BE"}
@@ -225,8 +225,8 @@ function pills(){
  if(fm&&!fm.querySelector(".x825pl"))fm.appendChild(pillBox());
  if(inn&&!inn.querySelector(".x825pl"))inn.appendChild(pillBox());
  var h=d.querySelector("#x815 h1");if(h&&!h.dataset.x){h.dataset.x="1";h.innerHTML='<img src="/chat/planet897.png?v=1151" alt="" width="30" height="30"><span>Where would you like to begin?</span>'}
- var xi=$("x815in");if(xi&&xi.placeholder!=="Message xllm")xi.placeholder="Message xllm";
- var ta=$("ta");if(ta&&ta.placeholder!=="Message xllm")ta.placeholder="Message xllm"}
+ var xi=$("x815in");if(xi&&xi.placeholder!=="Message xmmgpt")xi.placeholder="Message xmmgpt";
+ var ta=$("ta");if(ta&&ta.placeholder!=="Message xmmgpt")ta.placeholder="Message xmmgpt"}
 
 /* ---------- remove the Code tab + old "..." for good ---------- */
 function purge(){

@@ -1,4 +1,4 @@
-/* xllm v761: Kimi-style layout. Sidebar (nav, chats, Donate, profile at the bottom, legal links),
+/* xmmgpt v761: Kimi-style layout. Sidebar (nav, chats, Donate, profile at the bottom, legal links),
    live + saved "Thinking" panel with search/browse steps. Undo: remove v761.css/js tags in index.html. */
 (function(){"use strict";
 var d=document,b=d.body;b.classList.add("k761");

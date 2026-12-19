@@ -1,4 +1,4 @@
-/* xllm v785: sidebar button fix, modern New chat button, smaller 3-dot menu, voice mode fixes. Loaded after v783. */
+/* xmmgpt v785: sidebar button fix, modern New chat button, smaller 3-dot menu, voice mode fixes. Loaded after v783. */
 
 /* ---- 1. sidebar icon button: always visible, icon always readable (v765 forced a white icon, v781 hid the button on PC) ---- */
 html body #win#win#win #top#top#top #sbtn#sbtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--k9-pill,#262626)!important;color:var(--k9-ink,#ececec)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative;z-index:31;flex:none!important;-webkit-tap-highlight-color:transparent}

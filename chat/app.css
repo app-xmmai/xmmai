@@ -1,4 +1,4 @@
-/* xllm v814: ONE stylesheet = restored feature rules (sidebar/settings/search, thinking panel, top pill + menus, voice) + base layout + new-chat screen. */
+/* xmmgpt v814: ONE stylesheet = restored feature rules (sidebar/settings/search, thinking panel, top pill + menus, voice) + base layout + new-chat screen. */
 /* from v678.css (feature rules only) */
 html body.x678.x678 #dots660{display:none!important}
 html body.x678.x678 button,html body.x678.x678 input,html body.x678.x678 textarea{font-family:var(--b-sans)}
@@ -406,7 +406,7 @@ html body #vo .v7o{width:78vw!important;height:78vw!important;max-width:340px;ma
 html body #vo .v7d{position:absolute;top:0;left:0;width:100%;height:100%;filter:none}
 html body #vo *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body #vo .v6t::before{animation:none!important}
-/* xllm v813: THE ONLY STYLESHEET. Every older layer (term.css, v667..v796, kimi771, ui779, ...) is removed from index.html. */
+/* xmmgpt v813: THE ONLY STYLESHEET. Every older layer (term.css, v667..v796, kimi771, ui779, ...) is removed from index.html. */
 :root{--bg:#000;--sf:#0d0d0d;--sf2:#161616;--ln:#222;--ln2:#2e2e2e;--tx:#f2f2f2;--dim:#8a8a8a;--dim2:#666;--ok:#7fc38a;--er:#e5766b;--code:#0c0c0c;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;--b-bg:#000;--b-side:#0a0a0a;--b-ln:#262626;--b-hov:#1a1a1a;--b-act:#222;--b-card:#141414;--b-cardln:#2a2a2a;--b-tx:#ededed;--b-dim:#8b8b8b;--b-ac:#1783ff;--b-acx:#1a6fd6;--b-u:#222;--b-sw:260px;--b-ov:rgba(0,0,0,.6);--b-sh:0 20px 60px rgba(0,0,0,.5);--b-sans:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--b-serif:Inter,system-ui,sans-serif;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:var(--app-h,100%);overflow:hidden;background:#000;color:var(--tx);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;touch-action:manipulation;color-scheme:dark}

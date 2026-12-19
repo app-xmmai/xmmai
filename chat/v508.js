@@ -1,4 +1,4 @@
-/* xllm v509: neutral glass (no colored gradients), fully-closing sidebar */
+/* xmmgpt v509: neutral glass (no colored gradients), fully-closing sidebar */
 (function(){
 var CSS=`
 #v3[data-k][data-k] #v3Ctr{background:transparent!important}

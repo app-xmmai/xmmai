@@ -1,4 +1,4 @@
-/* xllm v510: floating separate composer buttons, voice stays voice + send slides in, PC input grows, dotted new-chat bg */
+/* xmmgpt v510: floating separate composer buttons, voice stays voice + send slides in, PC input grows, dotted new-chat bg */
 (function(){
 var CSS=`
 :host{--g10:rgba(255,255,255,.07);--b10:rgba(255,255,255,.14)}

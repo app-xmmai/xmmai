@@ -1,4 +1,4 @@
-/* xllm v833: sidebar fully on screen + aligned, static icons (loading + landing), steady stop button */
+/* xmmgpt v833: sidebar fully on screen + aligned, static icons (loading + landing), steady stop button */
 /* 1. sidebar: nothing leaves the drawer or the screen */
 html:root:root:root body #clDrawer{left:0!important;right:auto!important;width:min(var(--dw,272px),calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;box-sizing:border-box!important;overflow-x:hidden!important}
 html:root:root:root body.cl-drawer #clDrawer{transform:none!important;margin:0!important}

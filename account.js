@@ -120,8 +120,8 @@ function wait(msg){shell('<div class="xl-wait"><i class="sp"></i><span>'+msg+'</
 var ART='<div class="xl-r" aria-hidden="true"><div class="xl-a1"></div><div class="xl-a2"><b>72%</b><small>Chats answered instantly</small><div class="xl-dots"></div></div><div class="xl-a3"></div><div class="xl-a4"></div><h2>Chat, create, build, fix<em>.</em></h2></div>';
 function screen(kind,note){
  var login=kind==="login",claim=kind==="claim";
- var title=claim?"Choose a username":login?"Log in to xLLM":"Create your account";
- var o=shell('<div class="xl-l"><div class="xl-brand"><img src="/chat/icon-512.png?v=1151" alt="" width="34" height="34"><span>xLLM<small>by XMM AI</small></span></div><div class="xl-hero"><h2>Meet xLLM</h2><p>The AI assistant by XMM AI</p></div><div class="xl-box"><h1>'+title+'</h1>'+
+ var title=claim?"Choose a username":login?"Log in to xmmgpt":"Create your account";
+ var o=shell('<div class="xl-l"><div class="xl-brand"><img src="/chat/icon-512.png?v=1151" alt="" width="34" height="34"><span>xmmgpt<small>by XMM AI</small></span></div><div class="xl-hero"><h2>Meet xmmgpt</h2><p>The AI assistant by XMM AI</p></div><div class="xl-box"><h1>'+title+'</h1>'+
  (claim?'<p class="xl-sub" style="margin:-12px 0 18px">Signed in. Pick a username and a password to finish.</p>':'')+
  '<form class="xl-sw" novalidate><label class="xl-f"><span>Username</span><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="username"></label>'+
  '<label class="xl-f"><span>Password</span><input type="password" name="pw" autocomplete="'+(login?"current-password":"new-password")+'" placeholder="'+(login?"password":"8+ characters")+'"></label>'+

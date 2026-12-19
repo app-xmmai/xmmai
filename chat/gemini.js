@@ -1,4 +1,4 @@
-/* xllm gemini.js — Gemini layer: greeting name, suggestion chips, avatar, sidebar toggle. */
+/* xmmgpt gemini.js — Gemini layer: greeting name, suggestion chips, avatar, sidebar toggle. */
 (function(){
 "use strict";
 var $=function(s){return document.querySelector(s)};

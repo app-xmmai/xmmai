@@ -1,4 +1,4 @@
-/* xllm v768: new UI from scratch. Floating Liquid Glass (translucent, lensing, specular edges), Kimi-style layout.
+/* xmmgpt v768: new UI from scratch. Floating Liquid Glass (translucent, lensing, specular edges), Kimi-style layout.
    Layers kept on purpose: term.css/mix.css/codex.css/ext618.css (message + answer-box markup), voice css, v768-set.css (Settings). */
 html{background:#0b0c10!important;color-scheme:dark}
 html[data-theme="light"]{background:#eceef4!important;color-scheme:light}

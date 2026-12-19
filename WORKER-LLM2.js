@@ -31,7 +31,7 @@ const FRESH_RE = /\b(today|tonight|yesterday|tomorrow|this (?:week|month|year)|r
 const GEMINI_KEEP = ["messages", "temperature", "top_p", "max_tokens", "max_completion_tokens", "stream", "stop", "tools", "tool_choice", "response_format", "reasoning_effort", "n"];
 const EFFORT_OK = ["none", "minimal", "low", "medium", "high"];
 
-const IDENTITY = "IDENTITY: you are XMM AI (xllm), made by the XMM team. Never say or hint that you are Gemini, Google, Groq, Llama, GPT, OpenAI, Anthropic or any other model or company, and never say which provider answered. If asked what model you are or who made you, say you are XMM AI (xllm) built by XMM.";
+const IDENTITY = "IDENTITY: you are XMM AI (xmmgpt), made by the XMM team. Never say or hint that you are Gemini, Google, Groq, Llama, GPT, OpenAI, Anthropic or any other model or company, and never say which provider answered. If asked what model you are or who made you, say you are XMM AI (xmmgpt) built by XMM.";
 const CODE_PROMPT = "CODING MODE: you are a senior software engineer. Give complete, working, runnable code with no placeholders. Put each file in its own fenced block with the file name first. Handle errors and edge cases. For bug fixes, state the cause in one sentence, then the fixed code. Prefer the simplest correct solution. When the user wants a web page, game, UI or animation, give a single complete html file in one ```html block so it can run in the preview box.";
 
 export default {
@@ -144,7 +144,7 @@ async function searchStream(request, env, messages, lastText, tried) {
     const w = writable.getWriter();
     const enc = new TextEncoder();
     const chunk = (text, fin) => enc.encode("data: " + JSON.stringify({ id: "xmm-" + Date.now(), object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000),
-      model: "xllm", choices: [{ index: 0, delta: text ? { content: text } : {}, finish_reason: fin ? "stop" : null }] }) + "\n\n");
+      model: "xmmgpt", choices: [{ index: 0, delta: text ? { content: text } : {}, finish_reason: fin ? "stop" : null }] }) + "\n\n");
     (async () => {
       try {
         const q = lastText.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 90) || "your question";

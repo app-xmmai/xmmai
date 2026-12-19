@@ -1,4 +1,4 @@
-/* xllm v721 (loader hand-off fix + smaller cloud) / v720: half-cloud background, loader cloud morphs into it, UI loads bottom to top.
+/* xmmgpt v721 (loader hand-off fix + smaller cloud) / v720: half-cloud background, loader cloud morphs into it, UI loads bottom to top.
    NOTE FOR CLAUDE: loader length D must equal the loader length in index.html (8s). */
 (function(){
 "use strict";

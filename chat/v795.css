@@ -1,4 +1,4 @@
-/* xllm v795: no gray line, old model dialog, blurred chat-search dialog, no sidebar search input, voice mode in the new home style. Loaded after v790. */
+/* xmmgpt v795: no gray line, old model dialog, blurred chat-search dialog, no sidebar search input, voice mode in the new home style. Loaded after v790. */
 
 /* 1. gray line: dark theme page color was #101010 next to the black home screen. Everything is one black now. */
 :root{--k9-bg:#000}
@@ -28,7 +28,7 @@ html[data-theme="light"] body #x678s{background:rgba(255,255,255,.78)!important;
 /* 4. no search input in the sidebar (search stays in the Search chats dialog) */
 html body #side #sq,html body #side input[type=search],html body #side #v5Search,html body #side #v5SIn,html body #side #v3SIn{display:none!important}
 
-/* 5. voice mode = same look as the new chat home: black, ring icon, "XLLM by XMM AI" line. Nothing stretches or moves. */
+/* 5. voice mode = same look as the new chat home: black, ring icon, "XMMGPT by XMM AI" line. Nothing stretches or moves. */
 html body #vo#vo{background:#000!important}
 html body #vo .bg,html body #vo .v7o .v7g,html body #vo .v7o .v7r,html body #vo .v7o .v7c,html body #vo .v7o .v7k{display:none!important}
 html body #vo#vo .v7o{position:absolute!important;left:50%!important;top:34%!important;width:min(52vw,230px)!important;height:min(52vw,230px)!important;max-width:230px;max-height:230px;aspect-ratio:1;transform:translate(-50%,-50%)!important;animation:none!important;transition:none!important;pointer-events:none!important;border-radius:50%;background:#000}

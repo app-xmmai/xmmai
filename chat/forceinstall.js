@@ -1,5 +1,5 @@
 /* =====================================================================================
-   xllm v756: "How to install" screen on xllm.xmm-ai.com (xllm-pwa was merged into xllm)
+   xmmgpt v756: "How to install" screen on app.xmm-ai.com (xllm-pwa was merged into xmmgpt)
    * Shows in a normal browser tab. NEVER shows when running as an installed app (PWA).
    * Has a "Skip, continue in browser" button. Skip is remembered for 7 days (localStorage xmm.installSkip).
    * Steps: edit STEPS below. Test locally with  /chat/index.html?forceinstall=1  (localhost only).
@@ -10,7 +10,7 @@ var ID="xforce";
 var host=location.hostname;
 var local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
 var forced=false;try{forced=local&&/[?&]forceinstall=1(&|$)/.test(location.search)}catch(e){}
-if(host!=="xllm.xmm-ai.com"&&!forced)return;           /* xllm.xmm-ai.com only */
+if(host!=="app.xmm-ai.com"&&!forced)return;           /* app.xmm-ai.com only */
 var SKEY="xmm.installSkip";
 try{if(/[?&]skipinstall=1(&|$)/.test(location.search)){localStorage.setItem(SKEY,String(Date.now()));return}}catch(e){}
 try{var sk=+localStorage.getItem(SKEY)||0;if(!forced&&sk&&Date.now()-sk<6048e5)return}catch(e){}
@@ -25,7 +25,7 @@ function isInstalled(){
   var inApp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|Twitter|GSA\//i.test(ua);
   return /XMMAI-Desktop/.test(ua)||!!window.xmmDesktop||navigator.standalone===true||
     mm("(display-mode: standalone)")||mm("(display-mode: window-controls-overlay)")||
-    (!inApp&&/; wv\)/.test(ua)&&/XMMAI|xllm/i.test(ua))||
+    (!inApp&&/; wv\)/.test(ua)&&/XMMAI|xmmgpt/i.test(ua))||
     ((document.referrer||"").indexOf("android-app://")===0&&mm("(display-mode: minimal-ui)"))}
 if(isInstalled())return;
 try{var pre=document.createElement("style");pre.id=ID+"-pre";pre.textContent="body>*:not(#"+ID+"){visibility:hidden!important}";(document.head||document.documentElement).appendChild(pre)}catch(e){}
@@ -42,15 +42,15 @@ var ICON={
  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
  check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 var STEPS={
- ios:[["globe","Open <b>xllm.xmm-ai.com</b> in <b>Safari</b>","Safari gives the most reliable install on iPhone and iPad."],
+ ios:[["globe","Open <b>app.xmm-ai.com</b> in <b>Safari</b>","Safari gives the most reliable install on iPhone and iPad."],
       ["share","Tap the <b>Share</b> button","The square with an arrow, at the bottom (or top) of Safari."],
       ["plus","Tap <b>Add to Home Screen</b>, then <b>Add</b>","Scroll down in the share sheet if you do not see it."]],
- android:[["globe","Open <b>xllm.xmm-ai.com</b> in <b>Chrome</b>","Other browsers may word the option differently."],
+ android:[["globe","Open <b>app.xmm-ai.com</b> in <b>Chrome</b>","Other browsers may word the option differently."],
       ["dots","Tap the <b>\u22EE</b> menu","The three dots at the top right."],
       ["down","Tap <b>Install app</b> (or <b>Add to Home screen</b>)","Confirm when Chrome asks."]],
- pc:[["globe","Open <b>xllm.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Safari on Mac: <b>File \u2192 Add to Dock</b>."],
+ pc:[["globe","Open <b>app.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Safari on Mac: <b>File \u2192 Add to Dock</b>."],
       ["down","Click the <b>install icon</b> in the address bar","It sits at the right end of the address bar."],
-      ["plus","Click <b>Install</b>","xllm opens in its own window."]]};
+      ["plus","Click <b>Install</b>","xmmgpt opens in its own window."]]};
 
 var css='#'+ID+'{position:fixed;inset:0;z-index:2147483647!important;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#08080a;color:#f5f5f7;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:dark;-webkit-font-smoothing:antialiased}'+
 '#'+ID+' *{box-sizing:border-box}'+
@@ -77,13 +77,13 @@ var el=null,cleanup=false;
 function build(){
   var st=document.createElement("style");st.id=ID+"-css";st.textContent=css;
   var steps=STEPS[os].map(function(x,i){return'<li><span class="n">'+(i+1)+'</span><span class="t">'+x[1]+'<small>'+x[2]+'</small></span><span class="ci">'+ICON[x[0]]+'</span></li>'}).join("");
-  var d=document.createElement("div");d.id=ID;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Install xllm");
+  var d=document.createElement("div");d.id=ID;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Install xmmgpt");
   d.innerHTML='<div class="g"></div><div class="w"><div class="c"><img class="ic" src="/chat/pwa-192.png?v=1151" width="88" height="88" alt="">'+
-   '<div class="st"><h2>Install xllm</h2><p class="s">Add it to your '+(os==="pc"?"computer":"home screen")+' to use xllm like a real app. It only takes a few seconds.</p><ol>'+steps+'</ol>'+
-   '<button type="button" class="b" id="'+ID+'b">'+ICON.down.replace("<svg","<svg width=\"20\" height=\"20\" style=\"stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"")+'Install xllm</button>'+
+   '<div class="st"><h2>Install xmmgpt</h2><p class="s">Add it to your '+(os==="pc"?"computer":"home screen")+' to use xmmgpt like a real app. It only takes a few seconds.</p><ol>'+steps+'</ol>'+
+   '<button type="button" class="b" id="'+ID+'b">'+ICON.down.replace("<svg","<svg width=\"20\" height=\"20\" style=\"stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"")+'Install xmmgpt</button>'+
    '<button type="button" class="sk" id="'+ID+'sk">Skip, continue in browser</button>'+
-   '<p class="f">After installing, open xllm from your '+(os==="pc"?"app list or desktop":"home screen")+'. This screen never shows inside the installed app.</p></div>'+
-   '<div class="ok"><div class="big">'+ICON.check+'</div><h2>Installed \u2713</h2><p class="s">Now open <b>xllm</b> from your '+(os==="pc"?"app list or desktop":"home screen")+' to start.</p></div></div></div>';
+   '<p class="f">After installing, open xmmgpt from your '+(os==="pc"?"app list or desktop":"home screen")+'. This screen never shows inside the installed app.</p></div>'+
+   '<div class="ok"><div class="big">'+ICON.check+'</div><h2>Installed \u2713</h2><p class="s">Now open <b>xmmgpt</b> from your '+(os==="pc"?"app list or desktop":"home screen")+' to start.</p></div></div></div>';
   return [st,d];
 }
 function lock(on){

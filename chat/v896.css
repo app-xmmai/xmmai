@@ -1,4 +1,4 @@
-/* v896 "Orbit": xllm's own look. True-black space, starlight ink, violet nebula accent, orbit rings around the planet icon, live starfield. */
+/* v896 "Orbit": xmmgpt's own look. True-black space, starlight ink, violet nebula accent, orbit rings around the planet icon, live starfield. */
 html:root:root:root body.x896.x896{--ox-bg:#000;--ox-panel:#000;--ox-card:#07080d;--ox-line:rgba(170,178,255,.15);--ox-mint:#9d93ff;--ox-btn:#f2f4ff;--ox-ink:#f2f4ff;--ox-dim:#8c92ad;--bg:#000;background:transparent!important}
 html:root:root:root body.x896.x896 :is(#win,#log,#top){background-color:transparent!important}
 html:root:root:root body.x896.x896 #win{background:transparent!important}

@@ -1,4 +1,4 @@
-/* xllm v786: sidebar circle icon fix + no timer in voice mode. Loaded after v785. */
+/* xmmgpt v786: sidebar circle icon fix + no timer in voice mode. Loaded after v785. */
 
 /* 1. sidebar buttons: v783 swapped the icon for an svg without width/height, and inside a centred grid it collapsed to 0x0 (empty circle). Give it a real size. */
 html body #side#side #sx#sx{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;flex:none!important;color:var(--k9-ink,#ececec)!important;opacity:1!important;visibility:visible!important}

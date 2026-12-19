@@ -1,7 +1,7 @@
-/* XMM Code (code.xmm-ai.com): PC only. Login comes from xllm through /sync.html (no second login), chats sync to Supabase (xmm_projects, ids cc_*). */
+/* XMM Code (code.xmm-ai.com): PC only. Login comes from xmmgpt through /sync.html (no second login), chats sync to Supabase (xmm_projects, ids cc_*). */
 (function(){"use strict";
 var API="https://xllm-api-2.xbm-bayat.workers.dev",SB="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
-var PROD=/\.xmm-ai\.com$/.test(location.hostname),SYNC=PROD?"https://xllm.xmm-ai.com/sync.html":"/sync.html",XLLM=PROD?"https://xllm.xmm-ai.com/":"/chat/";
+var PROD=/\.xmm-ai\.com$/.test(location.hostname),SYNC=PROD?"https://app.xmm-ai.com/sync.html":"/sync.html",XMMGPT=PROD?"https://app.xmm-ai.com/":"/chat/";
 var LS="xmm.code.chats",FIRST="xmm.code.first",d=document;
 var $=function(s,r){return(r||d).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 function ls(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.parse(v)}catch(e){return df}}
@@ -32,7 +32,7 @@ function pull(){return rest("xmm_projects?select=id,data&id=like.cc_*&order=upda
 function del(id){chats=chats.filter(function(c){return c.id!==id});save();delete dirty[id];rest("xmm_projects?id=eq.cc_"+encodeURIComponent(id),{m:"DELETE"}).catch(function(){});if(cur&&cur.id===id)cur=null}
 /* ---------- model ---------- */
 var SYS="You are XMM Code, a fast coding assistant inside the XMM Code app, made by XMM AI. Never greet the user and never say 'how can I help you'; answer the request directly. For every file, put its file name on its own line (like **index.html**) and then the complete file in a fenced code block. Keep the text outside the code short.";
-var MODELS=[["auto","Auto","Best model for code, picked for you"],["7.1","XLLM 7.1","Newest, fast and smart"],["7.0","XLLM 7.0","Deep answers"]],mdl=ls("xmm.code.model",{k:"auto"}),cat=(ls("xmm.code.cat",{})||{}).list||[],OLD="https://xmmai.xbm-bayat.workers.dev",TXT="openai/gpt-oss-120b",VIS="qwen/qwen3.8-27b";
+var MODELS=[["auto","Auto","Best model for code, picked for you"],["7.1","XMMGPT 7.1","Newest, fast and smart"],["7.0","XMMGPT 7.0","Deep answers"]],mdl=ls("xmm.code.model",{k:"auto"}),cat=(ls("xmm.code.cat",{})||{}).list||[],OLD="https://xmmai.xbm-bayat.workers.dev",TXT="openai/gpt-oss-120b",VIS="qwen/qwen3.8-27b";
 function mlabel(){if(mdl.k==="pick")return mdl.disp||mdl.name;var m=MODELS.filter(function(x){return x[0]===mdl.k})[0];return(m||MODELS[0])[1]}
 function drawModel(){$("#mb b").textContent=mlabel()}
 function msgsOf(c){var list=c.m.filter(function(m){return(m.c||m.d)&&!m.err});return[{role:"system",content:SYS}].concat(list.map(function(m,i){var t=String(m.c||"")+(m.d||"");
@@ -160,7 +160,7 @@ $("#in").addEventListener("input",function(){this.style.height="auto";this.style
 /* ---------- start ---------- */
 var poll=0;
 function signedOut(){show("login");if(!poll)poll=setInterval(function(){session().then(function(s){if(s){clearInterval(poll);poll=0;tok=s;boot()}})},2500)}
-$("#lgo").onclick=function(){window.open(XLLM,"_blank");$("#lmsg").textContent="Waiting for you to sign in…"};
+$("#lgo").onclick=function(){window.open(XMMGPT,"_blank");$("#lmsg").textContent="Waiting for you to sign in…"};
 function enter(){show("app");$("#me").textContent=(who()[0]||"X").toUpperCase();drawModel();drawList();drawMsgs();$("#in").focus()}
 function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(first||!chats.length){show("boot");bar.style.width="14%"}else enter();
  session().then(function(s){if(!s){signedOut();return}tok=s;bar.style.width="50%";stat("Syncing…");
@@ -168,7 +168,7 @@ function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(fi
 var STD=matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://xllm.xmm-ai.com/"}})();
+(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://app.xmm-ai.com/"}})();
 (function(){var app=$("#app"),mb=$("#mbtn"),sc=$("#scrim");if(!app||!mb)return;
  function sb(x){app.classList.toggle("sb",x)}
  mb.onclick=function(){sb(!app.classList.contains("sb"))};if(sc)sc.onclick=function(){sb(false)};

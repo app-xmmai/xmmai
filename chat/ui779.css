@@ -1,4 +1,4 @@
-/* xllm v779: Kimi-style chat screen. Top bar (menu, model pill, new chat, more), plain messages, pill composer with chips.
+/* xmmgpt v779: Kimi-style chat screen. Top bar (menu, model pill, new chat, more), plain messages, pill composer with chips.
    The sidebar (#side) is NOT touched. Undo: remove the ui779.css link and ui779.js script in chat/index.html. */
 :root{--k9-bg:#101010;--k9-pill:#262626;--k9-pill2:#323232;--k9-ink:#ececec;--k9-mut:#7f7f7f;--k9-line:#303030;--k9-send:#f2f2f2;--k9-sendi:#101010}
 html[data-theme="light"]{--k9-bg:#ffffff;--k9-pill:#f1f1f1;--k9-pill2:#e4e4e4;--k9-ink:#1a1a1a;--k9-mut:#8a8a8a;--k9-line:#e2e2e2;--k9-send:#1a1a1a;--k9-sendi:#ffffff}

@@ -5,7 +5,7 @@ var b=d.createElement("button");b.type="button";b.id="xmsw";b.setAttribute("aria
 var m=d.createElement("div");m.id="xmswm";m.setAttribute("role","menu");m.hidden=true;
 box.appendChild(b);box.appendChild(m);
 function T(){return window.XMM_T2}
-function short(n){var L={"xllm pro 7.0":"Pro 7.0","xllm pro lite 7.0":"Pro Lite 7.0","xllm 7.0":"7.0","xllm 7.0 lite":"7.0 Lite"};if(L[n])return L[n];return String(n).replace(/^xllm /,"").replace(/^./,function(c){return c.toUpperCase()})}
+function short(n){var L={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};if(L[n])return L[n];return String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
 var last="";
 function paint(){var t=T();if(!t||!t.model)return;if(t.model!==last){last=t.model;b.innerHTML="<span></span><i></i>";b.firstChild.textContent=short(last)}}
 function close(){m.hidden=true;b.setAttribute("aria-expanded","false")}

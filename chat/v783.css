@@ -1,4 +1,4 @@
-/* xllm v783: chat input 10px higher, plain (no border) buttons with redrawn icons, new voice mode look */
+/* xmmgpt v783: chat input 10px higher, plain (no border) buttons with redrawn icons, new voice mode look */
 html body #win#win#win#win#win#win#win #in#in#in#in#in#in#in{margin-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px)!important}
 /* plus + send: flat like before, icon drawn by mask */
 html body #win#win#win#win#win#win#win #in#in#in#in#in#in#in #plus,

@@ -1,4 +1,4 @@
-/* xllm v790: PC-only home hero + sidebar closed by default on PC. Mobile untouched. */
+/* xmmgpt v790: PC-only home hero + sidebar closed by default on PC. Mobile untouched. */
 (function(){"use strict";
 var d=document,mq=window.matchMedia("(min-width:900px)"),PH="Throw me a hard one. I'm ready.",oldPH=null;
 function hero(){

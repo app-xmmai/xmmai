@@ -1,4 +1,4 @@
-/* xllm v825: DeepSeek-style shell (sidebar, collapsed pill, composer, search + settings modals).
+/* xmmgpt v825: DeepSeek-style shell (sidebar, collapsed pill, composer, search + settings modals).
    Last layer. Everything is scoped to body.x825on so removing v825.js/css brings the old UI back.
    Removed: the Code tab / code tools in the sidebar and the "..." button in the top bar. */
 

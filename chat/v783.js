@@ -1,4 +1,4 @@
-/* xllm v783: redrawn icons (new chat, sidebar, voice, more, voice-mode buttons) */
+/* xmmgpt v783: redrawn icons (new chat, sidebar, voice, more, voice-mode buttons) */
 (function(){"use strict";
 function S(p,w){return '<svg data-v783="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
 var I={

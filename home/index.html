@@ -14,17 +14,17 @@
       try {
         var h = location.hostname.toLowerCase(), p = location.pathname, q = location.search + location.hash, X = "xmm-ai.com";
         var dev = h === "localhost" || h === "127.0.0.1" || h === "[::1]" || location.protocol === "file:";
-        var S = { xllm: 1, auth: 1, support: 1, status: 1, map: 1, simplelauncher: 1 };
+        var S = { xmmgpt: 1, auth: 1, support: 1, status: 1, map: 1, simplelauncher: 1 };
         var sub = h === X ? "" : (h.slice(-X.length - 1) === "." + X ? h.slice(0, -X.length - 1) : null);
         function kind(p) {
-          if (/^\/chat(\/(index\.html)?)?$/.test(p)) return "xllm";
+          if (/^\/chat(\/(index\.html)?)?$/.test(p)) return "app";
           if (/^\/login(\/(index\.html)?)?$/.test(p)) return "auth";
           if (/^\/support(\/|$)/.test(p)) return "support";
           if (/^\/status(\/|$)/.test(p)) return "status";
           return "";
         }
         function u(k, p) {
-          return "https://" + k + "." + X + ((k === "xllm" || k === "auth") ? "/" : (p.replace(/^\/(support|status)/, "").replace(/index\.html$/, "") || "/"));
+          return "https://" + k + "." + X + ((k === "app" || k === "auth") ? "/" : (p.replace(/^\/(support|status)/, "").replace(/index\.html$/, "") || "/"));
         }
         var k = kind(p), to = null;
         if (!dev) {
@@ -34,7 +34,7 @@
         if (to) { document.documentElement.style.visibility = "hidden"; location.replace(to); return; }
         if (!dev && !k && (p === "/" || p === "/index.html") && S[sub]) {
           var F = {
-            xllm: "/chat/index.html",
+            xmmgpt: "/chat/index.html",
             auth: "/login/index.html",
             support: "/support/index.html",
             status: "/status/index.html",
@@ -105,8 +105,8 @@
   <script>try { if (/^\/home(\/|\/index\.html)?$/.test(location.pathname)) history.replaceState(null, "", "/" + location.search + location.hash); } catch (e) {}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>XMM AI | xllm</title>
-  <meta name="description" content="XMM AI builds digital apps. xllm is our intelligent assistant for chat, images, and creation.">
+  <title>XMM AI | xmmgpt</title>
+  <meta name="description" content="XMM AI builds digital apps. xmmgpt is our intelligent assistant for chat, images, and creation.">
   <meta name="theme-color" content="#07080a">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="/media/cloud-favicon.ico?v=1151" sizes="any">
@@ -646,7 +646,7 @@
       margin-top: 6px;
     }
 
-    /* Live Split-Screen Preview inside xllm Code Card */
+    /* Live Split-Screen Preview inside xmmgpt Code Card */
     .split-studio {
       margin-top: 18px;
       background: var(--bg);
@@ -1061,17 +1061,17 @@
       <a class="brand" href="/">
         <img src="/chat/planet897.png?v=1151" alt="XMM AI" style="width:46px;height:auto;border-radius:0;background:transparent;object-fit:contain">
         <span>XMM AI</span>
-        <span class="brand-tag">xllm</span>
+        <span class="brand-tag">xmmgpt</span>
       </a>
       <nav class="nav-group" aria-label="Primary">
-        <a class="nav-link" href="https://xllm.xmm-ai.com/">Chat</a>
+        <a class="nav-link" href="https://app.xmm-ai.com/">Chat</a>
         <a class="nav-link" href="#ecosystem">Apps</a>
         <a class="nav-link" href="https://status.xmm-ai.com/">Status</a>
         <a class="nav-link" href="#install">Downloads</a>
       </nav>
       <div class="nav-actions">
         <a class="btn btn-ghost" href="https://auth.xmm-ai.com/">Sign in</a>
-        <a class="btn btn-primary" href="https://xllm.xmm-ai.com/?skipinstall=1">Open xllm</a>
+        <a class="btn btn-primary" href="https://app.xmm-ai.com/?skipinstall=1">Open xmmgpt</a>
       </div>
     </div>
   </header>
@@ -1086,10 +1086,10 @@
           </div>
           <h1>One workspace for <span>chat, images &amp; code.</span></h1>
           <p class="hero-sub">
-            xllm is fast, private and free—built with <strong>2 languages (English and Persian)</strong>, voice mode, and saved chats across every device you use.
+            xmmgpt is fast, private and free—built with <strong>2 languages (English and Persian)</strong>, voice mode, and saved chats across every device you use.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary btn-lg" href="https://xllm.xmm-ai.com/?skipinstall=1">Launch xllm workspace</a>
+            <a class="btn btn-primary btn-lg" href="https://app.xmm-ai.com/?skipinstall=1">Launch xmmgpt workspace</a>
             <a class="btn btn-ghost btn-lg" href="#install">Install PWA</a>
           </div>
           <div class="meta-pills">
@@ -1104,20 +1104,20 @@
             <div class="console-brand">
               <img src="/chat/planet897.png?v=1151" alt="XMM AI emblem" style="width:72px;height:auto;border-radius:0;background:transparent;object-fit:contain">
               <div>
-                <b>xllm Quick Prompt</b>
-                <small id="activeModelLabel">Model: xllm · Standard</small>
+                <b>xmmgpt Quick Prompt</b>
+                <small id="activeModelLabel">Model: xmmgpt · Standard</small>
               </div>
             </div>
             <span class="mono-pill">xmm-ai.com</span>
           </div>
 
           <div class="model-tabs" role="tablist" aria-label="Select model tier">
-            <button type="button" class="model-tab" data-model="xllm Pro (Deep)" data-desc="Complex tasks &amp; work">
-              <b>xllm Pro</b>
+            <button type="button" class="model-tab" data-model="xmmgpt Pro (Deep)" data-desc="Complex tasks &amp; work">
+              <b>xmmgpt Pro</b>
               <span>Deep reasoning</span>
             </button>
-            <button type="button" class="model-tab active" data-model="xllm (Standard)" data-desc="Everyday tasks">
-              <b>xllm</b>
+            <button type="button" class="model-tab active" data-model="xmmgpt (Standard)" data-desc="Everyday tasks">
+              <b>xmmgpt</b>
               <span>Balanced &amp; fast</span>
             </button>
             <button type="button" class="model-tab" data-model="Instant (Fast)" data-desc="Quick replies">
@@ -1127,7 +1127,7 @@
           </div>
 
           <div class="prompt-box">
-            <textarea id="hp" placeholder="Ask xllm anything in English or Persian…" aria-label="Ask xllm anything"></textarea>
+            <textarea id="hp" placeholder="Ask xmmgpt anything in English or Persian…" aria-label="Ask xmmgpt anything"></textarea>
             <div class="prompt-foot">
               <span>Press Enter to launch</span>
               <button class="run-btn" id="hg" type="button" aria-label="Send prompt">
@@ -1138,9 +1138,9 @@
           </div>
 
           <div class="quick-prompts">
-            <a class="q-chip" href="https://xllm.xmm-ai.com/?skipinstall=1">Chat mode</a>
-            <a class="q-chip" href="https://xllm.xmm-ai.com/?skipinstall=1&q=make%20image%20of%20">Generate image</a>
-            <a class="q-chip" href="https://xllm.xmm-ai.com/?skipinstall=1&q=build%20me%20a%20website">Build &amp; preview code</a>
+            <a class="q-chip" href="https://app.xmm-ai.com/?skipinstall=1">Chat mode</a>
+            <a class="q-chip" href="https://app.xmm-ai.com/?skipinstall=1&q=make%20image%20of%20">Generate image</a>
+            <a class="q-chip" href="https://app.xmm-ai.com/?skipinstall=1&q=build%20me%20a%20website">Build &amp; preview code</a>
           </div>
         </div>
       </div>
@@ -1158,7 +1158,7 @@
         </div>
 
         <div class="bento">
-          <a class="b-card b-chat" href="https://xllm.xmm-ai.com/?skipinstall=1">
+          <a class="b-card b-chat" href="https://app.xmm-ai.com/?skipinstall=1">
             <div>
               <div class="card-top-row">
                 <div class="icon-badge">
@@ -1166,12 +1166,12 @@
                 </div>
                 <span class="mono-pill">Voice + Chat</span>
               </div>
-              <h3>xllm Chat</h3>
+              <h3>xmmgpt Chat</h3>
               <p>Fast streaming answers in English or Persian, complete with voice mode and saved chats.</p>
             </div>
           </a>
 
-          <a class="b-card b-img" href="https://xllm.xmm-ai.com/?skipinstall=1&q=make%20image%20of%20">
+          <a class="b-card b-img" href="https://app.xmm-ai.com/?skipinstall=1&q=make%20image%20of%20">
             <div>
               <div class="card-top-row">
                 <div class="icon-badge">
@@ -1179,7 +1179,7 @@
                 </div>
                 <span class="mono-pill">Vision + Art</span>
               </div>
-              <h3>xllm Images</h3>
+              <h3>xmmgpt Images</h3>
               <p>Say “make image of …” to draw a picture, or share photos and files for visual context.</p>
             </div>
           </a>
@@ -1192,7 +1192,7 @@
                 </div>
                 <span class="mono-pill">Live Split Preview</span>
               </div>
-              <h3><a href="https://xllm.xmm-ai.com/?skipinstall=1&q=build%20me%20a%20website">xllm Code ↗</a></h3>
+              <h3><a href="https://app.xmm-ai.com/?skipinstall=1&q=build%20me%20a%20website">xmmgpt Code ↗</a></h3>
               <p>Generate complete websites, tools, and games alongside an instant live preview.</p>
             </div>
 
@@ -1244,7 +1244,7 @@
                 <span>Works as an app on phone and desktop</span>
               </li>
             </ul>
-            <a class="btn btn-primary btn-lg" href="https://xllm.xmm-ai.com/?skipinstall=1">Explore xllm</a>
+            <a class="btn btn-primary btn-lg" href="https://app.xmm-ai.com/?skipinstall=1">Explore xmmgpt</a>
           </div>
 
           <div class="tier-stack">
@@ -1252,16 +1252,16 @@
               <span>MODEL TIERS</span>
               <span>SELECT TO PREVIEW</span>
             </div>
-            <button type="button" class="tier-item" data-tier="xllm Pro">
+            <button type="button" class="tier-item" data-tier="xmmgpt Pro">
               <div>
-                <b>xllm Pro</b>
+                <b>xmmgpt Pro</b>
                 <span>Complex tasks and professional work</span>
               </div>
               <span class="tier-tag">Deep</span>
             </button>
-            <button type="button" class="tier-item active" data-tier="xllm">
+            <button type="button" class="tier-item active" data-tier="xmmgpt">
               <div>
-                <b>xllm</b>
+                <b>xmmgpt</b>
                 <span>Well-rounded and efficient for everyday tasks</span>
               </div>
               <span class="tier-tag">Standard</span>
@@ -1320,7 +1320,7 @@
         <div class="install-box">
           <div class="sec-kicker">Installable PWA</div>
           <h2>Install it on your device</h2>
-          <p class="sec-desc">Add xllm like an app. It takes a few seconds.</p>
+          <p class="sec-desc">Add xmmgpt like an app. It takes a few seconds.</p>
 
           <div class="install-grid">
             <div class="plat-tile">
@@ -1353,16 +1353,16 @@
         <div>
           <div class="sec-kicker">FAQ</div>
           <h2>Questions</h2>
-          <p class="sec-desc">Everything about xllm, answered plainly.</p>
+          <p class="sec-desc">Everything about xmmgpt, answered plainly.</p>
         </div>
 
         <div class="faq-list">
           <div class="faq-item">
             <button type="button" class="faq-btn" aria-expanded="false">
-              <span>Is xllm really free?</span>
+              <span>Is xmmgpt really free?</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <div class="faq-ans">Yes. xllm is free to use, with no ads. If you want to support the work, there is a Donate option in the app.</div>
+            <div class="faq-ans">Yes. xmmgpt is free to use, with no ads. If you want to support the work, there is a Donate option in the app.</div>
           </div>
 
           <div class="faq-item">
@@ -1378,7 +1378,7 @@
               <span>Which languages does it support?</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <div class="faq-ans">xllm supports only 2 languages—English and Persian—and understands what you write in both.</div>
+            <div class="faq-ans">xmmgpt supports only 2 languages—English and Persian—and understands what you write in both.</div>
           </div>
 
           <div class="faq-item">
@@ -1386,7 +1386,7 @@
               <span>How do I install it?</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <div class="faq-ans">Open xllm in your browser and install it like an app on iPhone, iPad, Android or desktop.</div>
+            <div class="faq-ans">Open xmmgpt in your browser and install it like an app on iPhone, iPad, Android or desktop.</div>
           </div>
 
           <div class="faq-item">
@@ -1394,7 +1394,7 @@
               <span>Can I use my own API key?</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             </button>
-            <div class="faq-ans">Yes. You can add your own API key in the app settings and xllm will use it instead.</div>
+            <div class="faq-ans">Yes. You can add your own API key in the app settings and xmmgpt will use it instead.</div>
           </div>
         </div>
       </div>
@@ -1415,7 +1415,7 @@
         <div>
           <h4>Product</h4>
           <ul>
-            <li><a href="https://xllm.xmm-ai.com/">xllm chat</a></li>
+            <li><a href="https://app.xmm-ai.com/">xmmgpt chat</a></li>
             <li><a href="#install">Downloads</a></li>
             <li><a href="https://status.xmm-ai.com/">Status</a></li>
             <li><a href="https://support.xmm-ai.com/">Support</a></li>
@@ -1443,7 +1443,7 @@
     (function () {
       "use strict";
       function go(v) {
-        location.href = "https://xllm.xmm-ai.com/?skipinstall=1" + (v && v.trim() ? "&q=" + encodeURIComponent(v.trim()) : "");
+        location.href = "https://app.xmm-ai.com/?skipinstall=1" + (v && v.trim() ? "&q=" + encodeURIComponent(v.trim()) : "");
       }
 
       var hp = document.getElementById("hp");
@@ -1470,7 +1470,7 @@
           Array.prototype.forEach.call(modelTabs, function (t) { t.classList.remove("active"); });
           tab.classList.add("active");
           if (activeModelLabel) {
-            activeModelLabel.textContent = "Model: " + (tab.getAttribute("data-model") || "xllm");
+            activeModelLabel.textContent = "Model: " + (tab.getAttribute("data-model") || "xmmgpt");
           }
         });
       });

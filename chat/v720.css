@@ -1,4 +1,4 @@
-/* xllm v720: half-cloud background + loader morph + cleaner, richer main UI. Loads last. */
+/* xmmgpt v720: half-cloud background + loader morph + cleaner, richer main UI. Loads last. */
 
 /* ---------- cloud background (half cloud, gray outline, not filled) ---------- */
 #x720bg{position:fixed;left:7vw;bottom:-18vw;width:86vw;height:64vw;opacity:0;pointer-events:none;z-index:0;contain:layout style}

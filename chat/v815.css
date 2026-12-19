@@ -1,4 +1,4 @@
-/* xllm v815: new-chat screen as a separate layer ON TOP of the old main UI.
+/* xmmgpt v815: new-chat screen as a separate layer ON TOP of the old main UI.
    - Covers #win only (z-index 25). Sidebar (#side 30+, #sbk 29+) and voice mode (#vo 80) stay above it, untouched.
    - Every rule is scoped to #x815, so nothing in the old UI is restyled.
    - Shown only while the chat is empty; hides itself as soon as the first message is sent. */

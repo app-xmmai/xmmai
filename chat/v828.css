@@ -1,4 +1,4 @@
-/* xllm v828: layer over v825. Login + welcome restyle, round top buttons, attachment tiles, hold-to-speak, reply action row.
+/* xmmgpt v828: layer over v825. Login + welcome restyle, round top buttons, attachment tiles, hold-to-speak, reply action row.
    Everything is scoped to body.x827on or #xl.xc; delete v828.css/js and the 2 lines in chat/index.html to go back to v825. */
 body.x827on{--x7bg:#121214;--x7card:#232326;--x7ln:#34343a;--x7ac:#4d6bfe;--x7dim:#8d8d93}
 body.x827on,html:has(body.x827on){background:var(--x7bg)!important}

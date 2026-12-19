@@ -1,4 +1,4 @@
-/* v1130: new-chat screen upgrade. Adds the dotted 3D background, 4 icons around the greeting and the XLLM label. Touches no app logic. */
+/* v1130: new-chat screen upgrade. Adds the dotted 3D background, 4 icons around the greeting and the XMMGPT label. Touches no app logic. */
 (function(){"use strict";
 var d=document,main=d.getElementById("main"),view=d.getElementById("view");if(!main||!view)return;
 var IC={g:'<path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',

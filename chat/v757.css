@@ -1,4 +1,4 @@
-/* xllm v757: Gemini-style UI layer (from the screen recording). Sits ON TOP of the existing layers; delete this file + v757.js + the 2 tags in index.html to go back.
+/* xmmgpt v757: Gemini-style UI layer (from the screen recording). Sits ON TOP of the existing layers; delete this file + v757.js + the 2 tags in index.html to go back.
    Only real things are restyled: sidebar (New chat, Search, Files, Plugins, Recents, account), icon rail when collapsed, centered composer with blue glow,
    + menu (Upload / Create image / Think), model picker, mic/send, Chat|Code pills, Donate + New chat top-right. */
 html body.gm757.x678{

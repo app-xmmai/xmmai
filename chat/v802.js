@@ -1,6 +1,6 @@
-/* xllm v802: Agent Mode popup. Shows ONLY on xllm.xmm-ai.com, once per visitor. Tapping X removes it for good. */
+/* xmmgpt v802: Agent Mode popup. Shows ONLY on app.xmm-ai.com, once per visitor. Tapping X removes it for good. */
 (function(){
-if(location.hostname!=="xllm.xmm-ai.com")return;
+if(location.hostname!=="app.xmm-ai.com")return;
 var K="xmm.agpop.v802",gone=false;
 try{if(localStorage.getItem(K))return}catch(e){}
 try{if(sessionStorage.getItem(K))return}catch(e){}
@@ -23,7 +23,7 @@ function busy(){return document.getElementById("xwn")||document.getElementById("
 function show(){if(gone)return;if(busy()){setTimeout(show,800);return}
  var st=document.createElement("style");st.id="x802s";st.textContent=css;document.head.appendChild(st);
  var o=document.createElement("div");o.id="x802";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","New feature: Agent Mode");
- o.innerHTML='<div class="c"><button class="x" type="button" aria-label="Close">\u00d7</button><div class="bn"><div class="g" aria-hidden="true"></div><span class="nw">NEW FEATURE</span><div class="t">Agent Mode</div><div class="s">in Firefox lets you control your tabs with XMM\u00a0AI</div></div><div class="b"><p>Ask xllm to open sites, search, click and type in your Firefox tabs. It asks before anything important and never sees your passwords.</p><div class="r"><a href="/downloads/xmmai-agent-firefox.xpi">Get it for Firefox</a><a class="o" href="https://www.xmm-ai.com/#agent" target="_blank" rel="noopener">Learn more</a></div></div></div>';
+ o.innerHTML='<div class="c"><button class="x" type="button" aria-label="Close">\u00d7</button><div class="bn"><div class="g" aria-hidden="true"></div><span class="nw">NEW FEATURE</span><div class="t">Agent Mode</div><div class="s">in Firefox lets you control your tabs with XMM\u00a0AI</div></div><div class="b"><p>Ask xmmgpt to open sites, search, click and type in your Firefox tabs. It asks before anything important and never sees your passwords.</p><div class="r"><a href="/downloads/xmmai-agent-firefox.xpi">Get it for Firefox</a><a class="o" href="https://www.xmm-ai.com/#agent" target="_blank" rel="noopener">Learn more</a></div></div></div>';
  document.body.appendChild(o);
  var x=o.querySelector(".x");
  x.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();close()});

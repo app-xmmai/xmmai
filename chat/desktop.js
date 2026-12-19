@@ -1,4 +1,4 @@
-/* xllm desktop integration. Runs everywhere, but only does work inside the real desktop app (window.xmmDesktop from preload) or an installed PWA. */
+/* xmmgpt desktop integration. Runs everywhere, but only does work inside the real desktop app (window.xmmDesktop from preload) or an installed PWA. */
 (function(){
 "use strict";
 var D=window.xmmDesktop||null;

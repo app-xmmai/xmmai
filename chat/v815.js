@@ -1,4 +1,4 @@
-/* xllm v815: new-chat screen layer on top of the old main UI.
+/* xmmgpt v815: new-chat screen layer on top of the old main UI.
    Reads/uses the old UI only through its public pieces: #log (.home), #ta, #go, #sbtn, XMM_T.voiceOn(), [data-donate].
    It never edits the sidebar or voice mode. */
 (function(){"use strict";
@@ -25,7 +25,7 @@ function build(){
    '<div class="ic" aria-hidden="true"><i></i></div>'+
    '<h1>Built for the future. Available today.</h1>'+
    '<div class="fm"><button type="button" class="ib" id="x815u" aria-label="Upload a file" title="Upload a file">'+PLUS+'</button>'+
-   '<input id="x815in" type="text" placeholder="Try xllm" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Message xllm">'+
+   '<input id="x815in" type="text" placeholder="Try xmmgpt" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Message xmmgpt">'+
    '<button type="button" class="ib" id="x815v" aria-label="Voice mode" title="Voice mode">'+WAVE+'</button>'+
    '<button type="button" class="sd" id="x815s" aria-label="Send" title="Send">'+ARROW+'</button></div>'+
    '<div class="sg" id="x815g" role="list" aria-label="Suggestions"></div>'+

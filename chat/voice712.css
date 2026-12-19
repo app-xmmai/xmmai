@@ -48,7 +48,7 @@ html body #vo #vu{font-size:15px!important;color:rgba(255,255,255,.45)!important
 html body #vo #va{background:none!important;border:0!important;padding:0 6px!important;font-size:19px!important;line-height:1.5!important;text-align:center!important;max-width:min(560px,92%)!important;color:rgba(255,255,255,.94)}
 /* round buttons */
 html body #vo .v6c,html body #vo .v6pill,html body #vo #vback{border-radius:999px!important}
-/* while xllm talks, the mic button becomes a stop button */
+/* while xmmgpt talks, the mic button becomes a stop button */
 html body #vo[data-st=speaking] #vtalk svg{opacity:0}
 html body #vo[data-st=speaking] #vtalk{position:relative}
 html body #vo[data-st=speaking] #vtalk::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:6px;background:#0a0a0b}

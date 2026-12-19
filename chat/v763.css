@@ -1,4 +1,4 @@
-/* xllm v763 */
+/* xmmgpt v763 */
 /* no Donate button in the top bar (phone: #fbtn, PC: #xdon) */
 html body #top #fbtn#fbtn,html body.gm757 #xdon#xdon{display:none!important}
 /* login + password screens: the error box is not a glass pill, and takes no space when empty */

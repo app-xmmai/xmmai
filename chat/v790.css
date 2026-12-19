@@ -1,4 +1,4 @@
-/* xllm v790: PC-only new home (XMM AI marquee + rainbow ring + box composer), sidebar fully hidden when collapsed. Mobile untouched. */
+/* xmmgpt v790: PC-only new home (XMM AI marquee + rainbow ring + box composer), sidebar fully hidden when collapsed. Mobile untouched. */
 #x790{display:none}
 @media (min-width:900px){
 /* sidebar: fully gone when collapsed (no icon rail), opens only from the menu button */

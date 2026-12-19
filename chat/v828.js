@@ -1,4 +1,4 @@
-/* xllm v828: layer over v825. Welcome/login block, round top buttons + title, attachment tiles, hold-to-speak, reply action row.
+/* xmmgpt v828: layer over v825. Welcome/login block, round top buttons + title, attachment tiles, hold-to-speak, reply action row.
    Only touches the old app through public pieces: #plus, #fi, #ta, #go, #snew, #log .u/.a, #x815in/#x815s/#x815u/#x815v. */
 (function(){"use strict";
 var d=document,w=window;

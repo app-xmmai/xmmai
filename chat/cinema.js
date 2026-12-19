@@ -1,4 +1,4 @@
-/* xllm cinematic layer: pointer spotlight (desktop only). Tiny, rAF-throttled, transform-only. */
+/* xmmgpt cinematic layer: pointer spotlight (desktop only). Tiny, rAF-throttled, transform-only. */
 (function(){
   try{
     if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;

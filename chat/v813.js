@@ -1,6 +1,6 @@
-/* xllm v813: toggles the new-chat layout, draws the grid backdrop, closes the PC sidebar on first load. */
+/* xmmgpt v813: toggles the new-chat layout, draws the grid backdrop, closes the PC sidebar on first load. */
 (function(){"use strict";
-var d=document,mq=window.matchMedia("(min-width:900px)"),PH="Try xllm",oldPH=null;
+var d=document,mq=window.matchMedia("(min-width:900px)"),PH="Try xmmgpt",oldPH=null;
 function bg(){if(d.getElementById("x813")||!d.body)return;var e=d.createElement("div");e.id="x813";e.setAttribute("aria-hidden","true");e.innerHTML='<i class="r t"></i><i class="r b"></i><i class="g t"></i><i class="g b"></i>';d.body.insertBefore(e,d.body.firstChild)}
 function sync(){
  var ta=d.getElementById("ta"),on=!!d.querySelector("#log .home");

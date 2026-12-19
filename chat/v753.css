@@ -1,4 +1,4 @@
-/* xLLM by XMM AI v753: Kimi-style dark UI, Claude-style login. Loaded last. Undo: remove this file + v753.js tags. */
+/* xmmgpt by XMM AI v753: Kimi-style dark UI, Claude-style login. Loaded last. Undo: remove this file + v753.js tags. */
 :root{--k-bg:#0f0f10;--k-side:#151516;--k-card:#1c1c1e;--k-line:#2c2c2f;--k-tx:#f4f4f5;--k-mu:#a8a8b0}
 html,body,html body{background:var(--k-bg)!important;color:var(--k-tx)}
 #dots660{display:none!important}

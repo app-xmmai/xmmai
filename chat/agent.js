@@ -25,12 +25,12 @@ window.XMM_AGENT_HINT=function(){
 var sw,banner,modal,mEl;
 function build(){
  var inp=d.getElementById("in"),plus=d.getElementById("plus"),win=d.getElementById("win");if(!inp||!plus||!win||d.getElementById("xag"))return;
- sw=d.createElement("button");sw.id="xag";sw.type="button";sw.setAttribute("role","switch");sw.title="Agent Mode: let xllm use your browser";sw.innerHTML="<i></i><span>Agent</span>";
+ sw=d.createElement("button");sw.id="xag";sw.type="button";sw.setAttribute("role","switch");sw.title="Agent Mode: let xmmgpt use your browser";sw.innerHTML="<i></i><span>Agent</span>";
  plus.after(sw);sw.onclick=toggle;
  banner=d.createElement("div");banner.id="xagb";banner.innerHTML='<b></b><span id="xagt">Agent Mode active</span><button type="button" id="xags" hidden>Stop</button>';win.insertBefore(banner,inp);
  banner.querySelector("#xags").onclick=function(){stop(false)};
  modal=d.createElement("div");modal.id="xagi";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
- modal.innerHTML='<div class="c"><h2>Install XMM AI Agent Mode</h2><p>Agent Mode lets xllm open sites, search, click and type in your browser. It needs the free XMM AI Agent Mode extension for Firefox on desktop.</p>'+
+ modal.innerHTML='<div class="c"><h2>Install XMM AI Agent Mode</h2><p>Agent Mode lets xmmgpt open sites, search, click and type in your browser. It needs the free XMM AI Agent Mode extension for Firefox on desktop.</p>'+
  '<div class="d"><a class="b" href="/downloads/xmmai-agent-firefox.xpi">Download for Firefox</a></div>'+
  '<h3>Firefox</h3><ol><li>Click Download for Firefox, then click Add when Firefox asks.</li><li>If the file downloads instead, drag it into a Firefox window and click Add.</li><li>Come back here and press the check button below.</li></ol>'+
  '<p>Agent Mode asks before purchases, submissions and account changes, never sees your passwords, and you can stop it at any time.</p><div class="m" id="xagm"></div>'+
@@ -64,7 +64,7 @@ d.addEventListener("keydown",function(e){if(e.key!=="Enter"||e.shiftKey||e.isCom
  e.stopImmediatePropagation();e.preventDefault();if(running||!e.target.value.trim())return;runTask(take())},true);
 
 /* AI loop */
-function SYS(){return"You are xllm in AGENT MODE, made by XMM AI. You control the user's real web browser through the XMM AI Agent Mode extension (status: connected). The user describes tasks in plain language.\n"+
+function SYS(){return"You are xmmgpt in AGENT MODE, made by XMM AI. You control the user's real web browser through the XMM AI Agent Mode extension (status: connected). The user describes tasks in plain language.\n"+
 "Reply with EXACTLY ONE JSON object per turn and nothing else: {\"say\":\"<one short sentence for the user, in their language>\",\"action\":\"<action>\", ...}\n"+
 "Actions:\n- {\"action\":\"search\",\"query\":\"...\"} search the web (the results page comes back)\n- {\"action\":\"open\",\"url\":\"https://...\"} open a website in a new tab\n- {\"action\":\"tabs\"} list open tabs\n- {\"action\":\"switch\",\"tab\":<id>} switch to a tab, {\"action\":\"close\",\"tab\":<id>} close a tab\n- {\"action\":\"read\"} re-read the current page\n- {\"action\":\"click\",\"i\":<n>} click element n from the latest page result\n- {\"action\":\"type\",\"i\":<n>,\"text\":\"...\",\"enter\":false} type into element n (enter:true presses Enter to submit)\n- {\"action\":\"press\",\"key\":\"Enter|Tab|Escape|ArrowDown|ArrowUp|PageDown|PageUp\"}\n- {\"action\":\"scroll\",\"dir\":\"down|up\"}\n- {\"action\":\"wait\",\"ms\":1000}\n- {\"action\":\"done\",\"answer\":\"<final answer for the user, markdown ok>\"}\n- {\"action\":\"fail\",\"reason\":\"...\"}\n"+
 "Every result gives the page url, title, text and numbered elements. Element numbers change after every page change, so only use the latest result. You only get page text, never screenshots.\n"+

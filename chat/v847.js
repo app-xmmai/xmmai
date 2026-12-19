@@ -42,8 +42,7 @@ function applyFont(){var i=+g("x847.fs",1);if(!(i>=0&&i<FV.length))i=1;d.documen
 /* ---------- brand text ---------- */
 function brand(){
  d.querySelectorAll("#x825s .lg span").forEach(function(n){if(n.textContent!=="XMM AI")n.textContent="XMM AI"});
- d.querySelectorAll('#x815in,#ta').forEach(function(n){var a=n.getAttribute("aria-label");if(a&&/xllm/i.test(a))n.setAttribute("aria-label",a.replace(/xllm/ig,"XMM AI"))});
- if(/xllm/i.test(d.title))d.title="XMM AI"}
+ }
 
 /* ---------- top bar: [sidebar]   ...   [sound | new chat] ---------- */
 function topbar(){
