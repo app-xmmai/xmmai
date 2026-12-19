@@ -590,3 +590,9 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 #vglow{position:fixed;inset:0;z-index:2147480000;pointer-events:none;border-radius:0;box-shadow:inset 0 0 28px 6px rgba(120,150,255,.55),inset 0 0 90px 10px rgba(170,110,255,.35);animation:vglow2 3.2s ease-in-out infinite}
 #vglow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:radial-gradient(ellipse 80% 100% at 50% 100%,rgba(110,160,255,.7),rgba(180,110,255,.35) 50%,transparent 78%);filter:blur(10px)}
 @keyframes vglow2{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* v1180: smooth normal send button (arrow up) */
+.ib.send{border-radius:50%;transition:transform .18s cubic-bezier(.3,1.5,.4,1),background-color .2s,opacity .2s;animation:xsend .22s cubic-bezier(.3,1.5,.4,1)}
+.ib.send:hover{transform:scale(1.07)}.ib.send:active{transform:scale(.92)}
+.ib.send svg{stroke-width:2.3}
+@keyframes xsend{from{transform:scale(.6);opacity:0}}

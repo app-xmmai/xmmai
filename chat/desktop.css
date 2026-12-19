@@ -119,3 +119,5 @@ html body.xdesk:not(#_x) #app .comp.dglow::after{filter:blur(8px);padding:4px;in
 }
 @keyframes dgsweep{from{--ga:200deg}to{--ga:407deg}}
 @keyframes dgfade2{0%{opacity:0}22%{opacity:.85}72%{opacity:.85}100%{opacity:0}}
+
+@media (min-width:761px){html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send{background:#fff!important;color:#0a0a0b!important}html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send svg{stroke-width:2.4!important}}
