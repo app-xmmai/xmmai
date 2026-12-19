@@ -607,3 +607,6 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 .tk input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
 .tkt{display:flex;justify-content:space-between;padding:0 8px;margin-top:2px}.tkt i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .15s,transform .15s}.tkt i.on{background:#8b84ff;transform:scale(1.2)}
 .tkl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+
+/* v1184: Thinking row stays at the bottom of the model list */
+#pop .it.think{position:sticky;bottom:-6px;margin-top:4px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;background:var(--pop);z-index:2}

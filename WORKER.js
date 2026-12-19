@@ -16,7 +16,12 @@
 const MODELS = {
   "gemini-helium": "gemini-helium",
   "gemini-hydrogen": "gemini-4-hydrogen",
-  "gemini-4-hydrogen": "gemini-4-hydrogen"
+  "gemini-4-hydrogen": "gemini-4-hydrogen",
+  "gemini-3.8-flash": "gemini-3.8-flash",
+  "gemini-3.6-flash": "gemini-3.6-flash",
+  "gemini-3.5-flash-lite": "gemini-3.5-flash-lite",
+  "gemma-4-31b-it": "gemma-4-31b-it",
+  "gemma-4-26b-a4b-it": "gemma-4-26b-a4b-it"
 };
 const DEFAULT_MODEL = "gemini-helium";
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -64,7 +69,7 @@ export default {
     // ---- model allowlist (missing -> default; anything else not listed -> 400) ----
     const asked = body.model == null || body.model === "" ? DEFAULT_MODEL : String(body.model);
     if (!Object.prototype.hasOwnProperty.call(MODELS, asked)) {
-      return json(request, 400, { error: { message: "Model not allowed: " + asked, type: "model_not_allowed", allowed: ["gemini-helium", "gemini-hydrogen"] } });
+      return json(request, 400, { error: { message: "Model not allowed: " + asked, type: "model_not_allowed", allowed: Object.keys(MODELS).filter((m) => m !== "gemini-4-hydrogen") } });
     }
     const model = MODELS[asked];
 
@@ -79,8 +84,10 @@ export default {
     if (body.stop) gen.stopSequences = [].concat(body.stop).map(String).slice(0, 5);
 
     const payload = { contents, generationConfig: gen };
-    if (system) payload.systemInstruction = { parts: [{ text: system }] };
-    if (body.xmm_search) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
+    const isGemma = /^gemma/.test(model);
+    if (system && isGemma) { const f = contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
+    else if (system) payload.systemInstruction = { parts: [{ text: system }] };
+    if (body.xmm_search && !isGemma) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
 
     const stream = body.stream === true;
     const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
