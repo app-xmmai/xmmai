@@ -56,3 +56,21 @@ html body #xnav{display:none}
  html body:not(#_x) #ios-grid{padding-bottom:210px!important}
 }
 @media (prefers-reduced-motion:reduce){#xnav *{transition:none!important}}
+
+/* v1157: no Code mode, nav bar stays above search, no top sidebar/new-chat buttons on phone, transparent buttons with a very weak blur */
+html body [data-a="codemode"],html body .f-k,html body #side .fab[data-a="codemode"]{display:none!important}
+@media (max-width:760px){
+ html body:not(#_x) #xnav{z-index:80}
+ html body:not(#_x) #top #burger,html body:not(#_x) #top .ib.mob,html body:not(#_x) #pill,html body:not(#_x) #ios-fab .f-m,html body:not(#_x) #ios-fab .f-c{display:none!important}
+ html body:not(#_x) #modal{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+}
+html body:not(#_x) button,html body:not(#_x) .ib,html body:not(#_x) .pb,html body:not(#_x) .fab,html body:not(#_x) .btn,
+html body:not(#_x) #app .comp textarea,html body:not(#_x) #app .comp .mdl,html body:not(#_x) #app .comp .ib:not(.send),
+html body:not(#_x) #app .comp .send,html body:not(#_x) #top .ib,html body:not(#_x) #top .share,
+html body:not(#_x) #ios-fab button,html body:not(#_x) #ios-fab .f-top button,html body:not(#_x) #side .it:not(.lbl),
+html body:not(#_x) #side .dockrow button,html body:not(#_x) #side .brand .ib,html body:not(#_x) #pill .pb,
+html body:not(#_x) #pop .it,html body:not(#_x) #modal .card .it{
+ background:transparent!important;background-color:transparent!important;
+ -webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important;
+ box-shadow:none!important}
+html body:not(#_x) #xnav .xn{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

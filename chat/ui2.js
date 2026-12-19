@@ -359,15 +359,15 @@ function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;
  modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let pl=$("#pill");if(!pl){pl=d.createElement("div");pl.id="pill";$("#main").prepend(pl)}
- pl.innerHTML=`<button class="pb" data-a="mini" title="${t("panel")}" aria-label="${t("panel")}">${ic("side")}</button><button class="pb pn" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button><button class="pb pa" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="codemode" title="Code" aria-label="Code">${ic("term")}</button>`;
+ pl.innerHTML=`<button class="pb" data-a="mini" title="${t("panel")}" aria-label="${t("panel")}">${ic("side")}</button><button class="pb pn" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button><button class="pb pa" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button>`;
  const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
  $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1151" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
  ${item("new","plus2",t("new"),cur?"":"on")}
- ${item("codemode","term","Code")}
+ 
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
  <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
- <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="codemode" title="Code" aria-label="Code">${ic("term")}</button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
+ <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button>`:""}`}
@@ -506,7 +506,7 @@ const A={
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
- codemode(){if(phone()||matchMedia("(hover:none)").matches)return openCode();if(!PWA)return codeInstall();openCode()},
+ codemode(){},
  preview(){panel={mode:"preview"};drawPanel()},docs(){panel=panel&&panel.mode==="files"?null:{mode:"files"};drawPanel()},
  file(v){panel={mode:"files",name:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},

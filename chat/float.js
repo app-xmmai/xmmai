@@ -11,7 +11,6 @@ nav.innerHTML='<i class="xn-hl" aria-hidden="true"></i>'+
  '<button type="button" class="xn" data-k="chat" aria-label="Chats">'+IC.chat+'<span>Chats</span></button>'+
  '<button type="button" class="xn" data-k="search" data-a="search" aria-label="Search">'+IC.search+'<span>Search</span></button>'+
  '<button type="button" class="xn" data-k="new" aria-label="New chat">'+IC.nw+'<span>New</span></button>'+
- '<button type="button" class="xn" data-k="code" data-a="codemode" aria-label="Code">'+IC.code+'<span>Code</span></button>'+
  '<button type="button" class="xn" data-k="user" data-a="user" aria-label="Account"><i class="av">A</i><span>Account</span></button>';
 b.appendChild(nav);
 var hl=nav.querySelector(".xn-hl"),on="",last="chat",tm=0,raf=0;
