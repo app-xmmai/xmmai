@@ -2,7 +2,8 @@
 //   www.xmm-ai.com     -> main site (canonical, served directly)
 //   xmm-ai.com         -> 308 redirect to https://www.xmm-ai.com (same path + query)  [WWW IS FORCED, owner request v698]
 //   app.xmm-ai.com / web.xmm-ai.com (OLD) -> 308 to xllm-pwa. / xllm.xmm-ai.com
-//   xllm.xmm-ai.com     -> Chat, normal web version (/chat/index.html) [rewrite on "/"]
+//   app.xmm-ai.com      -> Chat / xllm (/chat/index.html) [rewrite on "/"]  (v1164: moved from xllm.xmm-ai.com)
+//   xllm.xmm-ai.com / web. / xllm-pwa. -> 308 to app.xmm-ai.com (same path + query)
 //   xllm-pwa.xmm-ai.com (REMOVED, merged into xllm) -> 308 to xllm.xmm-ai.com
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
@@ -15,7 +16,7 @@ export const config = { matcher: ['/((?!_vercel).*)'] };
 const ROOT = 'xmm-ai.com';
 const MAIN = 'https://www.' + ROOT;
 const PAGES = {
-  xllm: '/chat/index.html',
+  app: '/chat/index.html',
   support: '/support/index.html',
   status: '/status/index.html',
   simplelauncher: '/simplelauncher/index.html',
@@ -24,7 +25,7 @@ const PAGES = {
   code: '/code-app/index.html',   // XMM Code (PC only), code.xmm-ai.com
 };
 // old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
-const OLD = { app: 'xllm', web: 'xllm', 'xllm-pwa': 'xllm' };
+const OLD = { xllm: 'app', web: 'app', 'xllm-pwa': 'app' };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
 export default function middleware(request) {
@@ -45,7 +46,7 @@ export default function middleware(request) {
 
   // official subdomains
   const sub = host.endsWith('.' + ROOT) ? host.slice(0, -(ROOT.length + 1)) : '';
-  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: 'https://xllm.' + ROOT + '/', 'Cache-Control': 'no-store' } });
+  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: 'https://app.' + ROOT + '/', 'Cache-Control': 'no-store' } });
   if (OLD[sub]) return new Response(null, { status: 308, headers: { Location: 'https://' + OLD[sub] + '.' + ROOT + url.pathname + url.search, 'Cache-Control': 'no-store' } });
   if (PAGES[sub]) {
     if (url.pathname === '/') {
