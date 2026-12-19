@@ -20,6 +20,4 @@ function hideXl(){var x=document.getElementById("xl");if(!x||x.className)return;
   if(ready()&&el>=700){clearInterval(iv);finish();return}
   if(el>8000&&slow&&!shown){shown=1;slow.textContent="This is taking longer than expected…";slow.style.opacity="1"}},120)}
 if(document.readyState==="complete")hideXl();else addEventListener("load",hideXl);setTimeout(hideXl,50);
-/* old /map/<place> links now open the map app */
-(function(){var m=location.pathname.match(/^\/map\/(.+)$/);if(m)location.replace("https://map.xmm-ai.com/?q="+m[1])})();
 })();

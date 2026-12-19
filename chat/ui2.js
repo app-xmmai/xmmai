@@ -101,8 +101,8 @@ async function share(c){if(!c||!c.m.length)return toast(t("empty"));if(!c.sid)c.
 
 /* ---------- markdown ---------- */
 const FENCE=/(^|\n)[ \t]*(`{3,})([^\n]*)\n([\s\S]*?)(?:\n[ \t]*\2[ \t]*(?=\n|$)|$)/g;
-const XF=new Set(["chart","mermaid","quiz","recipe","itinerary","weather","map","xlsx","pdf","docx","pptx","endchat"]),RUN=new Set(["python","py","javascript","js"]);
-const FEAT=" You can show rich blocks by writing a fenced code block with one of these languages: chart (JSON {\"type\":\"bar|line|pie\",\"title\":\"\",\"labels\":[],\"series\":[{\"name\":\"\",\"data\":[]}]}); mermaid (diagram code); quiz (JSON {\"title\":\"\",\"questions\":[{\"q\":\"\",\"options\":[],\"answer\":0,\"explanation\":\"\"}]}); recipe (JSON {\"title\":\"\",\"servings\":4,\"ingredients\":[{\"amount\":1,\"unit\":\"\",\"name\":\"\"}],\"steps\":[\"\"]}); itinerary (JSON {\"title\":\"\",\"days\":[{\"label\":\"Day 1\",\"stops\":[{\"time\":\"\",\"name\":\"\",\"note\":\"\"}]}]}); weather (only a city name inside); map (only a place name inside); xlsx NAME.xlsx (CSV rows inside); pdf NAME.pdf (plain text, # for headings); docx NAME.docx (text, # for headings); pptx NAME.pptx (JSON [{\"title\":\"\",\"bullets\":[\"\"]}]). Python and JavaScript code blocks get a Run button, so write runnable code when the user wants to try it. Use these blocks only when they help, and keep the JSON valid. If a user keeps being abusive after clear warnings, you may write [[end_conversation]] to end the chat; never do this if the user may be in crisis or at risk of harm.";
+const XF=new Set(["chart","mermaid","quiz","recipe","itinerary","weather","xlsx","pdf","docx","pptx","endchat"]),RUN=new Set(["python","py","javascript","js"]);
+const FEAT=" You can show rich blocks by writing a fenced code block with one of these languages: chart (JSON {\"type\":\"bar|line|pie\",\"title\":\"\",\"labels\":[],\"series\":[{\"name\":\"\",\"data\":[]}]}); mermaid (diagram code); quiz (JSON {\"title\":\"\",\"questions\":[{\"q\":\"\",\"options\":[],\"answer\":0,\"explanation\":\"\"}]}); recipe (JSON {\"title\":\"\",\"servings\":4,\"ingredients\":[{\"amount\":1,\"unit\":\"\",\"name\":\"\"}],\"steps\":[\"\"]}); itinerary (JSON {\"title\":\"\",\"days\":[{\"label\":\"Day 1\",\"stops\":[{\"time\":\"\",\"name\":\"\",\"note\":\"\"}]}]}); weather (only a city name inside); xlsx NAME.xlsx (CSV rows inside); pdf NAME.pdf (plain text, # for headings); docx NAME.docx (text, # for headings); pptx NAME.pptx (JSON [{\"title\":\"\",\"bullets\":[\"\"]}]). Python and JavaScript code blocks get a Run button, so write runnable code when the user wants to try it. Use these blocks only when they help, and keep the JSON valid. If a user keeps being abusive after clear warnings, you may write [[end_conversation]] to end the chat; never do this if the user may be in crisis or at risk of harm.";
 const EXT={html:"html",css:"css",javascript:"js",js:"js",python:"py",py:"py",json:"json",markdown:"md",md:"md",svg:"svg",typescript:"ts",bash:"sh",sh:"sh",java:"java",c:"c",cpp:"cpp"};
 function fileName(info,n){const [l="",...r]=info.trim().split(/\s+/);const f=r.join(" ").replace(/["'`]/g,"");if(/^[\w./ -]+\.\w{1,8}$/.test(f))return f;if(/^[\w./-]+\.\w{1,8}$/.test(l))return l;const e=EXT[l.toLowerCase()]||"txt";return e==="html"?"index.html":e==="css"?"style.css":e==="js"?"script.js":"file"+(n||"")+"."+e}
 function files(c){const out=new Map();let n=0;(c?c.m:[]).forEach(m=>{if(m.role!=="assistant")return;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";const name=fileName(info,++n);const v=out.get(name);out.delete(name);out.set(name,{name,body,v:(v?v.v:0)+1});return""})});return[...out.values()].reverse()}
@@ -352,12 +352,18 @@ function sset(v,el){
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
+function openCode(){let o=document.getElementById("codetab");if(o){o.hidden=false;return}
+ o=document.createElement("div");o.id="codetab";o.style.cssText="position:fixed;inset:0;z-index:2000;background:#111;display:flex;flex-direction:column";
+ o.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#161616;color:#eee;font:600 14px system-ui"><button type="button" id="codeback" style="border:0;border-radius:99px;padding:7px 14px;background:#2a2a2a;color:#eee;font:600 13px system-ui;cursor:pointer">\u2190 Chat</button><span>Code</span></div><iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#111" allow="clipboard-read; clipboard-write"></iframe>';
+ document.body.appendChild(o);o.querySelector("#codeback").onclick=()=>{o.hidden=true}}
+function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;return}
+ modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let pl=$("#pill");if(!pl){pl=d.createElement("div");pl.id="pill";$("#main").prepend(pl)}
  pl.innerHTML=`<button class="pb" data-a="mini" title="${t("panel")}" aria-label="${t("panel")}">${ic("side")}</button><button class="pb pn" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button><button class="pb pa" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button>`;
  const vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden),pinned=vis.filter(c=>c.pinned),grouped=(key,list)=>list.map(n=>{const x=vis.filter(c=>!c.pinned&&c[key]===n);return`<div class="lbl">${esc(n)}</div>`+x.map(chatRow).join("")}).join("");
  const rec_=vis.filter(c=>!c.pinned&&!prefs.sections.includes(c.section)&&!prefs.projects.includes(c.project)),shown=showAll?rec_:rec_.slice(0,12);
- $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1080" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
+ $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1134" alt=""><b>XMM AI</b><button class="ib" data-a="mini" aria-label="${t("panel")}">${ic("side")}</button></div>
  ${item("new","plus2",t("new"),cur?"":"on")}
  ${item("codemode","term","Code")}
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
@@ -389,7 +395,7 @@ const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHei
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
- else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1080" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1134" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
@@ -447,7 +453,7 @@ const A={
  all(){showAll=!showAll;drawSide()},
  create(v,el){menu(el,[["new","webpage","Make a web page: "],["file","document","Write a document: "]].map(x=>item("starter",x[0],t(x[1]),"",`data-v="${x[2]}"`)).join(""))},
  starter(v){A.new();draft=v;drawDock();const x=$("#ta");x.focus();x.setSelectionRange(v.length,v.length)},
- explore(v,el){menu(el,[["Maps","https://map.xmm-ai.com/"],["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
+ explore(v,el){menu(el,[["Simple Launcher","https://simplelauncher.xmm-ai.com/"],["Status","https://status.xmm-ai.com/"]].map(x=>item("go","globe",x[0],"",`data-v="${x[1]}"`)).join(""))},
  mcp(){closePop();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")},
  plugins(){closePop();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")},
  go(v){closePop();window.open(v,"_blank","noopener")},
@@ -500,7 +506,7 @@ const A={
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
- codemode(){if(phone()||matchMedia("(hover:none)").matches)toast("Code mode is available for PC only for now");else window.open(/\.xmm-ai\.com$/.test(location.hostname)?"https://code.xmm-ai.com/":"/code-app/","_blank","noopener")},
+ codemode(){if(phone()||matchMedia("(hover:none)").matches)return toast("Code mode works on PC only");if(!PWA)return codeInstall();openCode()},
  preview(){panel={mode:"preview"};drawPanel()},docs(){panel=panel&&panel.mode==="files"?null:{mode:"files"};drawPanel()},
  file(v){panel={mode:"files",name:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},

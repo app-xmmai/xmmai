@@ -56,7 +56,7 @@ var CSS=`
 § #v3Nav button svg{width:19px!important;height:19px!important;color:var(--n-mu)}
 § #v3Nav button:hover{background:var(--n-hov)!important}
 § #v3Nav button[data-n="new"]{display:none!important}
-§ #v3Nav button[data-n="search"]{order:1}§ #v3Nav button[data-n="kmaps"]{order:2}§ #v3Nav button[data-n="kbuild"]{order:3}§ #v3Nav button[data-n="media"]{order:4}§ #v3Nav button[data-n="plugins"]{order:5}
+§ #v3Nav button[data-n="search"]{order:1}§ #v3Nav button[data-n="kbuild"]{order:3}§ #v3Nav button[data-n="media"]{order:4}§ #v3Nav button[data-n="plugins"]{order:5}
 § #v3Nav button em{margin-left:2px;font:500 11px var(--sans);font-style:normal;color:var(--n-blue)!important;background:var(--n-bluebg)!important;border-radius:6px;padding:2px 7px}
 § #k5Nb{flex:none;padding:6px 0 4px}
 § #k5Nb .l{padding:6px 18px;font:500 12px var(--sans);color:var(--n-mu)}
@@ -201,9 +201,6 @@ function build(){
  var nb=mk("div","k5Nb",'<div class="l">Notebooks</div>');
  var nn=mk("button",null,S(P.note)+"<span>New note</span>");nn.onclick=notes;nb.appendChild(nn);
  var navEl=r.getElementById("v3Nav");navEl.parentNode.insertBefore(nb,navEl.nextSibling);
- var card=mk("button","k5Card",S(P.map)+'<span class="t"><b>XMM Maps</b><small>Explore places and routes</small></span>'+S(P.chev));
- card.onclick=function(){nav("kmaps")};
- var us=r.querySelector(".v3-user");us.parentNode.insertBefore(card,us);
  /* top bar */
  var top=r.getElementById("v3Top");
  var get=mk("button","k5Get",S(P.down)+"<span>Get the app</span>");
@@ -244,8 +241,7 @@ var SUG=[
  [P.bulb,"Explain it","Clear, simple answers",function(){type("Explain in simple terms: ")}],
  [P.pen,"Write something","Emails, posts, letters",function(){type("Write ")}],
  [P.img,"Create an image","Describe it, get it",function(){type("Make an image of ")}],
- [P.code,"Build an app","Open Build and start",function(){nav("kbuild");type("Build ")}],
- [P.map,"Find places","Open XMM Maps",function(){nav("kmaps")}]
+ [P.code,"Build an app","Open Build and start",function(){nav("kbuild");type("Build ")}]
 ];
 function feed(force){
  var f=r.getElementById("k5Feed");if(!f||!isMobile()||root.getAttribute("data-empty")!=="1")return;
@@ -253,7 +249,7 @@ function feed(force){
  if(!force&&s===sig&&f.firstChild)return;sig=s;
  var keep=f.querySelector(".q input"),hadFocus=keep&&r.activeElement===keep,top=f.scrollTop;
  f.textContent="";
- var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=1021";im.alt="xllm";g.appendChild(im);
+ var g=mk("div",null,null,"g"),im=mk("img");im.src="icon.svg?v=1134";im.alt="xllm";g.appendChild(im);
  g.appendChild(mk("p",null,"")).textContent=n?"Hi "+n+",":"Hi there,";
  g.appendChild(mk("h2",null,"")).textContent="How can I help?";f.appendChild(g);
  var sg=mk("div",null,null,"sg");SUG.forEach(function(x){var b=mk("button",null,S(x[0])+"<b></b><small></small>");b.children[1].textContent=x[1];b.children[2].textContent=x[2];b.onclick=x[3];sg.appendChild(b)});f.appendChild(sg);

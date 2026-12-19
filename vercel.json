@@ -257,28 +257,6 @@
       "permanent": false
     },
     {
-      "source": "/map",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.|xllm\\.)?xmm-ai\\.com$"
-        }
-      ],
-      "destination": "https://map.xmm-ai.com/",
-      "permanent": false
-    },
-    {
-      "source": "/map/:q([^.]+)",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.|xllm\\.)?xmm-ai\\.com$"
-        }
-      ],
-      "destination": "https://map.xmm-ai.com/?q=:q",
-      "permanent": false
-    },
-    {
       "source": "/home/index.html",
       "destination": "/",
       "permanent": false
@@ -341,15 +319,6 @@
         {
           "key": "Cache-Control",
           "value": "no-cache, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/map/sw.js",
-      "headers": [
-        {
-          "key": "Service-Worker-Allowed",
-          "value": "/"
         }
       ]
     }
@@ -425,16 +394,6 @@
     },
     {
       "source": "/manifest.webmanifest",
-      "has": [
-        {
-          "type": "host",
-          "value": "^map\\.xmm-ai\\.com$"
-        }
-      ],
-      "destination": "/map/manifest.webmanifest"
-    },
-    {
-      "source": "/manifest.webmanifest",
       "destination": "/chat/manifest.webmanifest"
     },
     {
@@ -486,16 +445,6 @@
         }
       ],
       "destination": "/simplelauncher/index.html"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^map\\.xmm-ai\\.com$"
-        }
-      ],
-      "destination": "/map/index.html"
     },
     {
       "source": "/",

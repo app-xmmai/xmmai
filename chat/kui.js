@@ -2,7 +2,7 @@
    suggestion pills, pill composer and a pushing sidebar. Runs inside the v316 shadow root. */
 (function(){
 "use strict";
-var D=document,H=D.documentElement,MAPS="https://map.xmm-ai.com/";
+var D=document,H=D.documentElement;
 function I(p){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
 var IC={menu:I('<path d="M4 6h16M4 12h16M4 18h16"/>'),
  newc:I('<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.7A8.5 8.5 0 1 1 21 11.5Z"/><path d="M12.5 8v7M9 11.5h7"/>'),
@@ -118,7 +118,6 @@ function $(s){return r.querySelector(s)}
 function mk(tag,id,html,cls){var e=D.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(tag==="button")e.type="button";return e}
 function api(){return window.XMM_SUNAPI||{}}
 function short(n){return String(n||"").replace(/^XMMGPT[- ]?/i,"")}
-function openMaps(){if(/(^|\.)xmm-ai\.com$/.test(location.hostname))window.open(MAPS,"_blank","noopener");else window.open("/map/index.html","_blank","noopener")}
 function type(t){var a=$("#v3In");if(!a)return;a.value=t;a.dispatchEvent(new Event("input",{bubbles:true}));a.focus()}
 function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}if(backEl){backEl.remove();backEl=null}}
 function popup(anchor,right){closeMenu();backEl=mk("div","kBack");backEl.onclick=closeMenu;menuEl=mk("div","kMenu");var b=anchor.getBoundingClientRect();
@@ -147,17 +146,16 @@ function build(){
  var pill=mk("button","kModel","XMM <span></span>","kpill");pill.onclick=function(){modelMenu()};top.insertBefore(pill,menu.nextSibling);
  var acts=mk("div","kActs",null,"kpill"),n=mk("button",null,IC.newc,"kn"),m=mk("button",null,IC.more);n.setAttribute("aria-label","New chat");m.setAttribute("aria-label","More");
  n.onclick=newChat;m.onclick=function(){popup(acts,true);
-  item("XMM Maps","",IC.map,function(){closeMenu();openMaps()});
   item("Preview panel","",IC.panel,function(){closeMenu();var b=$("#v3PanelBtn");if(b)b.click()});
   item("Settings","",IC.gear,function(){closeMenu();settings()})};
  acts.appendChild(n);acts.appendChild(m);top.appendChild(acts);
- var home=mk("div","kHome",'<img src="icon.svg?v=1021" alt="xllm"><h2>Welcome to xllm. Ask me anything.</h2>');
+ var home=mk("div","kHome",'<img src="icon.svg?v=1134" alt="xllm"><h2>Welcome to xllm. Ask me anything.</h2>');
  $("#v3Home").appendChild(home);
  var chips=mk("div","kChips");
- [["Maps",IC.map,openMaps],["Build",IC.code,function(){var b=r.querySelector('.v3-seg [data-m="code"]');if(b)b.click();type("Build ")}],
+ [["Build",IC.code,function(){var b=r.querySelector('.v3-seg [data-m="code"]');if(b)b.click();type("Build ")}],
   ["Create image",IC.img,function(){type("Make an image of ")}],["Write",IC.pen,function(){type("Write ")}]].forEach(function(c){var b=mk("button",null,c[1]+"<span>"+c[0]+"</span>");b.onclick=c[2];chips.appendChild(b)});
  $("#v3Dock").insertBefore(chips,$("#v3Comp"));
- var sh=r.querySelector(".v3-sh"),logo=mk("img","kLogo");logo.src="icon.svg?v=1021";logo.alt="";
+ var sh=r.querySelector(".v3-sh"),logo=mk("img","kLogo");logo.src="icon.svg?v=1134";logo.alt="";
  var nw=mk("button","kNew",IC.newc);nw.setAttribute("aria-label","New chat");nw.onclick=function(){newChat();closeSide()};
  sh.appendChild(logo);sh.appendChild(mk("span","kUser"));sh.appendChild(nw);
  var foot=r.querySelector(".v3-user"),s=mk("button","kSearch",IC.search+"<span>Search</span>"),g=mk("button","kSet",IC.gear);g.setAttribute("aria-label","Settings");
@@ -165,7 +163,7 @@ function build(){
 }
 function sync(){
  var nav=$("#v3Nav");
- if(nav&&!nav.querySelector('[data-n="kmaps"]')){var b=mk("button",null,IC.map+"<span>XMM Maps</span><em>New</em>");b.dataset.n="kmaps";b.onclick=function(e){e.stopPropagation();closeSide();openMaps()};nav.insertBefore(b,nav.firstChild);
+ {
   var c=mk("button",null,IC.code+"<span>Build</span>");c.dataset.n="kbuild";c.onclick=function(e){e.stopPropagation();closeSide();var x=r.querySelector('.v3-seg [data-m="code"]');if(x)x.click()};nav.insertBefore(c,b.nextSibling)}
  var a=$("#v3In");if(a&&a.placeholder!=="Ask anything…")a.placeholder="Ask anything…";
  var u=$("#kUser"),n=$("#v3Un");if(u&&n&&u.textContent!==n.textContent)u.textContent=n.textContent;

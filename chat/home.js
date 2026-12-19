@@ -31,22 +31,9 @@ function enhance(){
  var hi=home&&home.querySelector(".hi");if(!hi||hi.classList.contains("xh"))return;
  hi.classList.add("xh");
  var img=hi.querySelector("img"),sp=hi.querySelector("span");if(!sp)return;
- var tag=d.createElement("em");tag.className="xh-tag";tag.innerHTML="<i></i>XMM AI XLLM";
+ var tag=d.createElement("em");tag.className="xh-tag";tag.innerHTML="XMM AI XLLM";
  var top=d.createElement("div");top.className="xh-top";if(img)top.appendChild(img);top.appendChild(tag);hi.insertBefore(top,hi.firstChild);
- var gt=d.createElement("div");gt.className="xh-gt";hi.insertBefore(gt,sp);gt.appendChild(sp);
- requestAnimationFrame(function(){place(gt,sp)})}
-function place(gt,sp){var g=gt.getBoundingClientRect(),t=sp.getBoundingClientRect(),pts=[],keys=Object.keys(IC);
- var tx0=t.left-g.left,ty0=t.top-g.top,tx1=tx0+t.width,ty1=ty0+t.height,pad=22;
- keys.forEach(function(k,i){var sz=Math.round(rnd(22,34)),x=0,y=0,ok=false;
-  for(var n=0;n<40&&!ok;n++){x=rnd(-pad-sz*.5,g.width+pad-sz*.5);y=rnd(-pad-sz*.5,g.height+pad-sz*.5);
-   var cxm=x+sz/2,cym=y+sz/2,inText=cxm>tx0-4&&cxm<tx1+4&&cym>ty0+2&&cym<ty1-2&&Math.random()<.65;
-   ok=!inText&&pts.every(function(p){return Math.hypot(p[0]-cxm,p[1]-cym)>sz+10})}
-  pts.push([x+sz/2,y+sz/2]);
-  var e=d.createElement("div");e.className="xh-ic"+(k==="g"?" g":"");e.innerHTML='<svg viewBox="0 0 24 24">'+IC[k]+"</svg>";
-  var st=e.style;st.left=x+"px";st.top=y+"px";st.width=st.height=sz+"px";st.color=COLS[(i+Math.floor(Math.random()*COLS.length))%COLS.length];
-  st.setProperty("--dx",Math.round(rnd(-9,9))+"px");st.setProperty("--dy",Math.round(rnd(-16,-8))+"px");
-  st.animationDelay=(1.2+i*.12).toFixed(2)+"s,"+(1.2+rnd(0,1.5)).toFixed(2)+"s";st.animationDuration=".5s,"+rnd(3.6,6.2).toFixed(2)+"s";
-  gt.appendChild(e)})}
+ var gt=d.createElement("div");gt.className="xh-gt";hi.insertBefore(gt,sp);gt.appendChild(sp);}
 var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;enhance()})}).observe(view,{childList:true});
 addEventListener("resize",function(){if(run)size()});
 d.addEventListener("visibilitychange",function(){if(d.hidden)stop();else enhance()});

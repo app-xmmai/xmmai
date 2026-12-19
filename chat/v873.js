@@ -30,7 +30,7 @@ function looksOk(im){
  var m=sum/n,v=sq/n-m*m;return v>25}
 function tag(im,W,H){
  var c=d.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.drawImage(im,0,0,W,H);
- return loadImg("/chat/icon-192.png?v=1021").catch(function(){return null}).then(function(ic){
+ return loadImg("/chat/icon-192.png?v=1134").catch(function(){return null}).then(function(ic){
   var k=Math.max(W,H)/1024,bh=Math.round(66*k),fs=Math.round(28*k),r=Math.round(18*k);
   x.font="600 "+fs+"px system-ui,sans-serif";
   var tw=x.measureText("xmm-ai.com").width,bw=Math.max(Math.round(340*k),Math.round(tw+bh+34*k)),bx=W-bw,by=H-bh;
@@ -148,7 +148,7 @@ function gen(p){
   showRes(src,p,w.XMM_IMG_KIND||"png",w.XMM_TAG_OVERLAY);saveH(p,src);try{w.XMM_LIB&&w.XMM_IMG_KIND!=="svg"&&XMM_LIB.addFromUrl("image",p.slice(0,40),src)}catch(e){}})}
 function showRes(src,p,kind,ov){var m=$("g873m");m.style.aspectRatio=RS[RATIO][0]+"/"+RS[RATIO][1];
   m.className="main done";
-  m.innerHTML='<div class="res"><img alt="'+esc(p)+'" src="'+esc(src)+'">'+(ov?'<span class="xt"><img src="/chat/icon-192.png?v=1021" alt="">xmm-ai.com</span>':"")+'</div><div class="acts"><a class="dl" href="'+esc(src)+'" download="xmmai-image.'+kind+'">'+I.dl+'Save</a><button type="button" class="rd">Redo</button></div>';
+  m.innerHTML='<div class="res"><img alt="'+esc(p)+'" src="'+esc(src)+'">'+(ov?'<span class="xt"><img src="/chat/icon-192.png?v=1134" alt="">xmm-ai.com</span>':"")+'</div><div class="acts"><a class="dl" href="'+esc(src)+'" download="xmmai-image.'+kind+'">'+I.dl+'Save</a><button type="button" class="rd">Redo</button></div>';
   m.querySelector(".rd").onclick=function(){gen(p)}}
 
 function boot(){if(!d.body||!$("g870")){setTimeout(boot,300);return}buildPill();addBtns()}

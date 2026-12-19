@@ -56,7 +56,6 @@ var PERS={friendly:"warm and friendly",funny:"funny and playful with light jokes
 var HELP={1:" HELPFULNESS 1/5: be extremely brief. Answer exactly what was asked and nothing extra.",2:" HELPFULNESS 2/5: be short and direct, at most one extra tip.",3:"",4:" HELPFULNESS 4/5: be thorough: explain why, add an example and one useful tip.",5:" HELPFULNESS 5/5: be maximally helpful: explain step by step, give examples, point out mistakes or risks you notice, and suggest the next steps."};
 var WIDGETS=" ANSWER BOXES (the app turns these into nice boxes; JSON must be valid and nothing else goes inside the fence). "+
 "(1) COMPARE: when the user asks to compare things or asks which is better, reply with ONE box: ```xmm-compare\n{\"title\":\"A vs B\",\"for\":\"what the user needs it for (guess from the chat, else general use)\",\"items\":[{\"name\":\"A\",\"info\":[\"short fact\",\"short fact\",\"short fact\"],\"score\":8},{\"name\":\"B\",\"info\":[\"short fact\",\"short fact\",\"short fact\"],\"score\":6}],\"winner\":\"A\",\"why\":\"one short sentence\"}\n``` with 2 to 4 items, 3 to 6 short info lines each, score = how good it is out of 10 for the user's needs. After the box write at most 2 short lines. "+
-"(2) MAPS: for any question about maps, places, directions, routes or near me, ALWAYS recommend XMM Maps first (our own free map app, map.xmm-ai.com) and add ONE box: ```xmm-map\n{\"title\":\"short title\",\"q\":\"what to search on the map\"}\n```. Never recommend Google Maps or Apple Maps as the main choice. "+
 "(3) QUIZ: when the user asks for a quiz, test or practice, OR when you need to learn about the user before you can give good advice, reply with ONE box: ```xmm-quiz\n{\"title\":\"short title\",\"mode\":\"grade\",\"questions\":[\"question 1\",\"question 2\"]}\n``` where mode is \"grade\" (the user answers, then you say for every answer if it is good or bad, show the right answer and a score) or \"ask\" (you ask about the user, then use the answers to give advice). 1 to 8 short questions. Do not answer the questions yourself, and write at most one short line outside the box.";
 X.sys=function(){
  var t=WIDGETS;
@@ -76,15 +75,14 @@ function cmp(d){
   var sc=Math.max(0,Math.min(10,+i.score||0)),w=i.name===best;
   return'<div class="ci'+(w?" win":"")+'"><div class="cn">'+esc(i.name)+(w?' <span class="cbd">★ better</span>':"")+"</div><ul>"+lines(i.info)+'</ul><div class="cs"><div class="bar"><i style="width:'+sc*10+'%"></i></div><b>'+sc+"/10</b></div></div>"}).join("")+
   '</div><div class="cf">For <b>'+esc(d["for"]||"your needs")+'</b>, <b class="or">'+esc(best)+"</b> is the better one."+(d.why?' <span class="dim">'+esc(d.why)+"</span>":"")+"</div></div>"}
-function mp(d){var q=d.q||d.query||d.title||"";return'<div class="wg mp"><div class="wh">🗺️ XMM Maps</div><div class="mt">'+esc(d.title||q||"Open the map")+'</div><a class="wb" href="https://map.xmm-ai.com/?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Open in XMM Maps</a></div>'}
 function qz(d){
  var q=(d.questions||[]).map(String).slice(0,10);if(!q.length)return"";
  return'<div class="wg qz" data-q="'+esc(JSON.stringify(q))+'" data-t="'+esc(d.title||"Quiz")+'" data-m="'+esc(d.mode==="ask"?"ask":"grade")+'" data-i="0"><div class="wh">📝 '+esc(d.title||"Quiz")+' <span class="qc">1/'+q.length+'</span></div>'+
  '<div class="qq">'+esc(q[0])+'</div><textarea class="qa" rows="2" placeholder="Type your answer"></textarea><div class="qb"><button type="button" class="qp" hidden>Back</button><button type="button" class="qn">'+(q.length>1?"Next":"Finish")+'</button></div><div class="qd" hidden></div></div>'}
-function widget(kind,src){var d=parse(src);if(!d)return'<pre class="wgerr">'+esc(src)+"</pre>";return(kind==="compare"?cmp(d):kind==="map"?mp(d):qz(d))||'<pre class="wgerr">'+esc(src)+"</pre>"}
+function widget(kind,src){var d=parse(src);if(!d)return'<pre class="wgerr">'+esc(src)+"</pre>";return(kind==="compare"?cmp(d):qz(d))||'<pre class="wgerr">'+esc(src)+"</pre>"}
 X.render=function(t,md){
  var used=false;t=t.replace(/\[\[mcp:[\s\S]*?(\]\]|$)/g,function(){used=true;return""});
- var h="",last=0,m,re=/```xmm-(compare|quiz|map)[ \t]*\r?\n([\s\S]*?)(```|$)/g;
+ var h="",last=0,m,re=/```xmm-(compare|quiz)[ \t]*\r?\n([\s\S]*?)(```|$)/g;
  while((m=re.exec(t))){
   if(m.index>last)h+=md(t.slice(last,m.index));
   h+=m[3]?widget(m[1],m[2]):'<div class="wg wgp">⏳ building the box…</div>';last=re.lastIndex;if(!m[3])break}
