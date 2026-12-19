@@ -344,10 +344,17 @@ function sset(v,el){
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
-function openCode(){let o=document.getElementById("codetab");if(o){o.hidden=false;return}
- o=document.createElement("div");o.id="codetab";o.style.cssText="position:fixed;inset:0;z-index:2000;background:#111;display:flex;flex-direction:column";
- o.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#161616;color:#eee;font:600 14px system-ui"><button type="button" id="codeback" style="border:0;border-radius:99px;padding:7px 14px;background:#2a2a2a;color:#eee;font:600 13px system-ui;cursor:pointer">\u2190 Chat</button><span>Code</span></div><iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#111" allow="clipboard-read; clipboard-write"></iframe>';
- document.body.appendChild(o);o.querySelector("#codeback").onclick=()=>{o.hidden=true}}
+function closeCode(){const o=document.getElementById("codetab");if(o)o.hidden=true;document.body.classList.remove("xcode");window.dispatchEvent(new Event("xmm:view"))}
+function openCode(){let o=document.getElementById("codetab");const ph=phone();document.body.classList.add("xcode");
+ if(o){o.hidden=false;window.dispatchEvent(new Event("xmm:view"));return}
+ o=document.createElement("div");o.id="codetab";
+ if(ph){o.style.cssText="position:fixed;inset:0;z-index:18;background:#0b0b0b;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)";
+  o.innerHTML='<iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#0b0b0b;margin-bottom:calc(88px + env(safe-area-inset-bottom,0px))" allow="clipboard-read; clipboard-write"></iframe>';document.body.appendChild(o)}
+ else{o.style.cssText="position:fixed;inset:0;z-index:2000;background:#111;display:flex;flex-direction:column";
+  o.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#161616;color:#eee;font:600 14px system-ui"><button type="button" id="codeback" style="border:0;border-radius:99px;padding:7px 14px;background:#2a2a2a;color:#eee;font:600 13px system-ui;cursor:pointer">\u2190 Chat</button><span>Code</span></div><iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#111" allow="clipboard-read; clipboard-write"></iframe>';
+  document.body.appendChild(o);o.querySelector("#codeback").onclick=closeCode}
+ window.dispatchEvent(new Event("xmm:view"))}
+window.XMM_CODE={open:()=>openCode(),close:()=>closeCode()};
 function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;return}
  modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
@@ -360,7 +367,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  ${item("codemode","term","Code")}
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
  <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
- <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
+ <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="codemode" title="Code" aria-label="Code">${ic("term")}</button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button>`:""}`}
@@ -499,7 +506,7 @@ const A={
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
- codemode(){if(phone()||matchMedia("(hover:none)").matches)return toast("Code mode works on PC only");if(!PWA)return codeInstall();openCode()},
+ codemode(){if(phone()||matchMedia("(hover:none)").matches)return openCode();if(!PWA)return codeInstall();openCode()},
  preview(){panel={mode:"preview"};drawPanel()},docs(){panel=panel&&panel.mode==="files"?null:{mode:"files"};drawPanel()},
  file(v){panel={mode:"files",name:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},
