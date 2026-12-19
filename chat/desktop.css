@@ -19,7 +19,13 @@ html body.xdesk:not(#_x) #side .dsetbtn{all:unset;box-sizing:border-box;display:
 html body.xdesk:not(#_x) #side .dsetbtn:hover{background:#1f1e26}
 html body.xdesk:not(#_x) #side .dsetbtn svg{width:16px;height:16px}
 /* main card */
-html body.xdesk:not(#_x) #app #main{background:#0a0a0b!important;border-radius:14px!important;margin:8px 8px 8px 0!important;height:calc(100dvh - 16px)!important;border:1px solid #17161b}
+html body.xdesk:not(#_x) #app{display:flex!important;width:100vw!important;height:100dvh!important;overflow:hidden}
+html body.xdesk:not(#_x) #app #main{flex:1 1 0!important;min-width:0!important;background:#0a0a0b!important;border-radius:14px!important;margin:8px 8px 8px 0!important;height:auto!important;border:1px solid #17161b;overflow:hidden}
+html body.xdesk:not(#_x) #app #view{flex:1 1 auto;min-height:0;overflow-y:auto}
+html body.xdesk:not(#_x) #app #panel{margin:8px 8px 8px 0;border-radius:14px;border:1px solid #17161b;background:#0e0e11;overflow:hidden}
+html body.xdesk:not(#_x) #scrim,html body.xdesk:not(#_x) #xnav,html body.xdesk:not(#_x) #ios-grid,html body.xdesk:not(#_x) #ios-fab,html body.xdesk:not(#_x) #xh-bg,html body.xdesk:not(#_x) .xh-gt,html body.xdesk:not(#_x) .xh-top,html body.xdesk:not(#_x) #pill,html body.xdesk:not(#_x) #top #burger,html body.xdesk:not(#_x) #top .ib.mob{display:none!important}
+html body.xdesk:not(#_x) #app #side{background:#131218!important;background-image:none!important}
+html body.xdesk:not(#_x) .sbc #side{width:0!important;padding:0!important}
 html body.xdesk:not(#_x) #main::before,html body.xdesk:not(#_x) #main::after{display:none!important}
 html body.xdesk:not(#_x) #top{background:transparent!important;border:0!important}
 html body.xdesk:not(#_x) #top .ttl{font-size:15px;color:#dcdbe2}
