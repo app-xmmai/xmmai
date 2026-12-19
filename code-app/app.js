@@ -86,7 +86,7 @@ function title(c){return c.title||"New chat"}
 function drawList(){var q=($("#q").value||"").toLowerCase();$("#list").innerHTML=chats.filter(function(c){return!q||title(c).toLowerCase().indexOf(q)>-1}).map(function(c){
  return'<div class="row'+(cur&&cur.id===c.id?" on":"")+'"><button class="o" type="button" data-a="open" data-v="'+c.id+'">'+esc(title(c))+'</button><button class="x" type="button" data-a="del" data-v="'+c.id+'" aria-label="Delete">✕</button></div>'}).join("")}
 function drawMsgs(){var has=cur&&cur.m.length;$("#empty").hidden=!!has;$("#msgs").hidden=!has;$("#ttl").textContent=has?title(cur):"";
- $("#msgs").innerHTML=has?cur.m.map(function(m){return m.r==="user"?'<div class="m u">'+((m.f&&m.f.length)?'<div class="fl">'+m.f.map(function(n){return"<span>"+esc(n)+"</span>"}).join("")+"</div>":"")+(m.c?"<div>"+esc(m.c)+"</div>":"")+"</div>":'<div class="m a">'+(m.err?'<p class="err">'+esc(m.err)+"</p>":md(m.c||"…"))+"</div>"}).join(""):"";
+ $("#msgs").innerHTML=has?cur.m.map(function(m){return m.r==="user"?'<div class="m u">'+((m.f&&m.f.length)?'<div class="fl">'+m.f.map(function(n){return"<span>"+esc(n)+"</span>"}).join("")+"</div>":"")+(m.c?"<div>"+esc(m.c)+"</div>":"")+"</div>":'<div class="m a">'+(m.b?'<div class="bhead"><i>'+BI[m.b]+"</i><b>"+m.b+"</b></div>":"")+(m.err?'<p class="err">'+esc(m.err)+"</p>":md((m.v!=null?String(m.c||"").slice(0,m.v):m.c)||"…"))+"</div>"}).join(""):"";
  var st=$("#stage");st.scrollTop=st.scrollHeight;drawPanel()}
 function previewDoc(fs,f){var h=f.code;fs.forEach(function(x){if(/\.css$/.test(x.name))h=h.replace(new RegExp('<link[^>]*href=["\']'+x.name.replace(/[.\/]/g,"\\$&")+'["\'][^>]*>',"i"),"<style>"+x.code+"</style>");
  if(/\.js$/.test(x.name))h=h.replace(new RegExp('<script[^>]*src=["\']'+x.name.replace(/[.\/]/g,"\\$&")+'["\'][^>]*></script>',"i"),function(){return"<script>"+x.code.replace(/<\/script/gi,"<\\/script")+"<\/script>"})});return h}
@@ -104,9 +104,34 @@ function send(text){text=text.trim();if((!text&&!atts.length)||busy)return;
  var um={r:"user",c:text},im=atts.filter(function(x){return x.img}),dc=atts.filter(function(x){return!x.img});
  if(atts.length)um.f=atts.map(function(x){return x.name});if(im.length)um.i=im.map(function(x){return x.img});if(dc.length)um.d=dc.map(function(x){return"\n\nAttached file "+x.name+":\n```\n"+x.text+"\n```"}).join("");
  atts=[];drawAtts();cur.m.push(um);var a={r:"assistant",c:""};cur.m.push(a);touch(cur);setBusy(true);drawList();drawMsgs();var c=cur,raf=0;
- ask(c,function(t){a.c=t;if(!raf)raf=requestAnimationFrame(function(){raf=0;if(cur===c){drawMsgs();if(filesOf(c).length&&!panelOn)setPanel(true)}})})
- .then(function(t){a.c=t||a.c},function(e){if(e&&e.name==="AbortError")return;a.err=(e&&e.message)||"Something went wrong";if(!a.c)a.c=""}).then(function(){
-  busy=null;setBusy(false);c.m.forEach(function(m){delete m.i});if(!a.c&&!a.err)c.m.pop();touch(c);if(cur===c){drawMsgs();if(filesOf(c).length)setPanel(true)}drawList()})}
+ var rv=mkReveal(a,c,null);ask(c,function(t){a.c=t;rv.feed();if(cur===c&&filesOf(c).length&&!panelOn)setPanel(true)})
+ .then(function(t){a.c=t||a.c;rv.feed();return rv.finish()},function(e){if(e&&e.name==="AbortError")return;a.err=(e&&e.message)||"Something went wrong";if(!a.c)a.c=""}).then(function(){
+  rv.stop();busy=null;setBusy(false);c.m.forEach(function(m){delete m.i});if(!a.c&&!a.err)c.m.pop();touch(c);if(cur===c){drawMsgs();if(filesOf(c).length)setPanel(true)}drawList()})}
+
+/* ---------- v1133: progressive reveal (every 0.3 s) + Multi Brain (Gemini and Groq at once) ---------- */
+var BI={Gemini:'<svg viewBox="0 0 24 24"><defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#a66bff"/></linearGradient></defs><path fill="url(#bgg)" d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></svg>',Groq:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f55036"/><path d="M13 5l-5 8h3.5L10.5 19l5.5-8h-3.5z" fill="#fff"/></svg>'};
+function mkReveal(m,c,ac){var timer=0,fin=false,res=null;
+ function ends(){var re=/\S+\s*/g,p=[],x,t=String(m.c||"");while((x=re.exec(t)))p.push(x.index+x[0].length);return p}
+ function stop(){if(timer){clearInterval(timer);timer=0}delete m.v;if(res){var r=res;res=null;r()}}
+ function tick(){if(ac&&ac.signal.aborted)return stop();var p=ends();if(!fin)p.pop();var n=0;p.forEach(function(e){if(e<=(m.v||0))n++});var back=p.length-n;
+  if(back<=0){if(fin)stop();return}
+  m.v=p[Math.min(p.length,n+Math.max(3,Math.ceil(back/4)))-1];if(cur===c)drawMsgs();if(fin&&m.v>=String(m.c||"").length)stop()}
+ return{feed:function(){if(!timer){m.v=m.v||0;timer=setInterval(tick,300);tick()}},finish:function(){fin=true;return new Promise(function(r){if(!timer)return r();res=r;tick()})},stop:stop}}
+function brainOpen(){if(busy)return;var o=d.createElement("div");o.id="brw";
+ o.innerHTML='<div class="bwc"><h3>Multi Brain</h3><p>Ask Gemini and Groq at the same time.</p><textarea rows="4" placeholder="Ask both\u2026"></textarea><div class="bwr"><span class="bch"><i>'+BI.Gemini+'</i>Gemini</span><span class="bch"><i>'+BI.Groq+'</i>Groq</span><span class="gr"></span><button type="button" class="bx">Cancel</button><button type="button" class="bgo">Ask both</button></div></div>';
+ d.body.appendChild(o);var t=o.querySelector("textarea");t.value=$("#in").value;
+ function close(){o.remove()}function go(){var v=t.value.trim();if(!v)return;$("#in").value="";close();multiBrain(v)}
+ o.querySelector(".bgo").onclick=go;o.querySelector(".bx").onclick=close;o.addEventListener("mousedown",function(e){if(e.target===o)close()});
+ t.addEventListener("keydown",function(e){if(e.key==="Escape")close();if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}});setTimeout(function(){t.focus()},40)}
+function multiBrain(text){if(busy)return;
+ if(!cur){cur={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),u:Date.now(),title:text.slice(0,44),m:[]};chats.unshift(cur)}
+ cur.m.push({r:"user",c:text});var c=cur,ms=msgsOf(c),ac=new AbortController();busy={ac:ac};
+ var g={r:"assistant",c:"",b:"Gemini"},q={r:"assistant",c:"",b:"Groq"};c.m.push(g,q);touch(c);setBusy(true);drawList();drawMsgs();
+ var base={messages:ms,stream:true,temperature:.3,max_tokens:16000};
+ function run(m,url,body){var rv=mkReveal(m,c,ac);return stream(url,body,ac,function(t){m.c=t;rv.feed()}).then(function(t){m.c=t||m.c;rv.feed();return rv.finish()},function(e){rv.stop();if(e&&e.name==="AbortError")return;m.err=(e&&e.message)||"Something went wrong"}).then(function(){rv.stop()})}
+ Promise.all([run(g,API,Object.assign({xmm_mode:"code",xmm_search:false,model:"gemini-3.8-flash",xmm_pick:"gemini-3.8-flash",xmm_prov:"gemini",xmm_name:"Gemini",xmm_strict:true,reasoning_effort:"high"},base)),
+  run(q,OLD,Object.assign({model:TXT,reasoning_effort:"high"},base,{max_tokens:6000}))]).then(function(){
+  busy=null;setBusy(false);c.m=c.m.filter(function(m){return m.r==="user"||m.c||m.err});touch(c);if(cur===c){drawMsgs();if(filesOf(c).length)setPanel(true)}drawList()})}
 /* ---------- events ---------- */
 d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a==="new"){if(busy)busy.ac.abort();cur=null;sel=null;setPanel(false);drawList();drawMsgs();$("#in").focus()}
@@ -120,6 +145,7 @@ d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)
  else if(a==="dl"){var g=filesOf(cur).filter(function(x){return x.name===sel})[0];if(g){var l=d.createElement("a");l.href=URL.createObjectURL(new Blob([g.code],{type:"text/plain"}));l.download=g.name.split("/").pop();l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},2000)}}});
 d.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&!b.disabled){tab=b.dataset.t;drawPanel()}});
 $("#q").addEventListener("input",drawList);
+$("#mbr").addEventListener("click",brainOpen);
 $("#comp").addEventListener("submit",function(e){e.preventDefault();if(busy){busy.ac.abort();return}var t=$("#in");var v=t.value;t.value="";t.style.height="auto";send(v)});
 $("#in").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#comp").requestSubmit()}});
 $("#in").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,200)+"px"});

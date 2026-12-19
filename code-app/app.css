@@ -53,3 +53,18 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #inst img{width:64px;border-radius:16px}
 @keyframes ipop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 #inst{overflow:auto;padding:20px}#inst .bx{margin:auto}#inst .btn{margin:6px 0 10px}
+
+/* v1133: Multi Brain */
+#mbr{display:flex;align-items:center;gap:6px;padding:5px 10px;margin-right:6px;border-radius:9px;color:var(--mu);font-size:13px}
+#mbr:hover{background:rgba(255,255,255,.07)}#mbr svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#mbr b{font-weight:500}
+#brw{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(0,0,0,.5)}
+#brw .bwc{width:min(440px,92vw);padding:20px;border-radius:16px;background:#1e1e20;border:1px solid rgba(255,255,255,.12);color:#eee;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#brw h3{margin:0 0 4px;font-size:18px}#brw p{margin:0 0 12px;opacity:.7;font-size:14px}
+#brw textarea{width:100%;box-sizing:border-box;resize:none;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font:inherit;outline:none}
+#brw textarea:focus{border-color:#5b9dff}
+#brw .bwr{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}#brw .gr{flex:1}
+#brw .bch{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07)}
+.bhead i,#brw .bch i{display:inline-flex;width:18px;height:18px}.bhead svg,#brw .bch svg{width:100%;height:100%}
+#brw .bgo{border:0;border-radius:99px;padding:9px 16px;background:#fff;color:#111;font-weight:700;cursor:pointer}
+#brw .bx{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;padding:9px 8px}
+.bhead{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;opacity:.85}
