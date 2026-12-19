@@ -22,7 +22,7 @@ info:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>'
 function uname(){var p=$("#side .pfp");var n=p&&p.getAttribute("title");return n||""}
 function pref(){var p=ls("xmm.ui2",{});return p&&typeof p==="object"?p:{}}
 function mname(){var m=pref().model;return m==="hydrogen"?"Gemini Hydrogen":"Gemini Helium"}
-function eff(){var e=pref().effort||"medium";return e.charAt(0).toUpperCase()+e.slice(1)}
+function eff(){var e=pref().effort||"medium",n={low:"Low",medium:"Medium",high:"High",xhigh:"XHigh",ultra:"Ultra",ultraskibidi:"Ultra Skibidi"};return n[e]||"Medium"}
 var gs=0,GD=1900;
 function glow(){gs=Date.now()}
 function fix(){if(!on())return;

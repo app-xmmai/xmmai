@@ -143,7 +143,9 @@ const CO={gemini:"Google",openai:"OpenAI",qwen:"Alibaba Cloud",meta:"Meta"};
 const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app xmmgpt, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xmmgpt made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>(MODELS[k]||MODELS.helium)[0];
-const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
+const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."},xhigh:{max:12000,sys:"Effort: extra high. Reason step by step, double-check every part and give a very thorough, well-structured answer."},ultra:{max:16000,sys:"Effort: ultra. Think deeply, consider alternatives and edge cases, verify your work and give an exhaustive, precise answer."},ultraskibidi:{max:24000,sys:"Effort: ultra skibidi (maximum). Think as hard as possible: break the problem down, explore alternatives, verify everything twice, cover every edge case and give the most complete, accurate answer you can."}};
+const EFFK=["low","medium","high","xhigh","ultra","ultraskibidi"],EFFN={low:"Low",medium:"Medium",high:"High",xhigh:"XHigh",ultra:"Ultra",ultraskibidi:"Ultra Skibidi"},EFFD={low:"Fast, short answers",medium:"Balanced (default)",high:"Careful and thorough",xhigh:"Deep reasoning, checks its work",ultra:"Maximum depth and detail",ultraskibidi:"The absolute max. Slowest, longest, most thorough"};
+if(!EFF[prefs.effort])prefs.effort="medium";
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const NOIMG="I can't generate images, but I can create SVG code.";
 const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You can NOT generate images or pictures. If the user asks you to make, draw, generate or create an image, picture, photo or artwork, reply with exactly: I can't generate images, but I can create SVG code. Then give the SVG as code in a fenced ```svg block. Never output [[image]] tags. Questions, explanations and chat that merely mention images stay normal text. If a request is clearly unsafe (weapons, sexual content involving minors, serious harm) refuse in one short friendly sentence and end that reply with [[end_conversation]]; never use it for anything else. You are XMM AI (xmmgpt): a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
@@ -325,6 +327,9 @@ function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div
  <span class="sp"></span>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button>
  <span id="go"></span></div></div>`}
+const modelsHtml=()=>{const cur=prefs.model;return Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")+(k===cur?`<button class="it think" data-a="think">${ic("sliders")}<span>Thinking</span><small>${EFFN[prefs.effort]||"Medium"}</small>${ic("next")}</button>`:"")).join("")};
+const thinkHtml=()=>{const i=Math.max(0,EFFK.indexOf(prefs.effort));return`<div class="tk"><div class="tkh"><button class="ib" data-a="models" aria-label="Back">${ic("back")}</button><b>Thinking</b></div><div class="tkv" id="tkv">${EFFN[EFFK[i]]}</div><div class="tkd" id="tkd">${EFFD[EFFK[i]]}</div><input type="range" id="tkr" min="0" max="5" step="1" value="${i}" aria-label="Thinking level"><div class="tkt" id="tkt">${EFFK.map((k,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div><div class="tkl"><span>Low</span><span>Ultra Skibidi</span></div></div>`};
+function tkUpd(){const i=Math.max(0,EFFK.indexOf(prefs.effort)),a=$("#tkv"),b=$("#tkd");if(a)a.textContent=EFFN[EFFK[i]];if(b)b.textContent=EFFD[EFFK[i]];d.querySelectorAll("#tkt i").forEach((x,j)=>x.classList.toggle("on",j<=i))}
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
  if(voiceMode){g.innerHTML=`<button class="ib send" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button>`;return}
  g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("send2")}</button>`:""}
@@ -423,8 +428,9 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
- models(v,el){const cur=prefs.model;menu(el,Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join(""))},
- model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();closePop();drawDock()},
+ models(v,el){if(el&&el.closest&&el.closest("#pop")){$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
+ model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
+ think(){$("#pop").innerHTML=thinkHtml()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
@@ -465,7 +471,8 @@ d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");
  if(!b.closest("#pop")){if(!$("#pop").hidden&&anchor===b){e.preventDefault();closePop();return}if(!$("#modal").hidden&&mTrig===b&&!b.closest("#modal")){e.preventDefault();mclose();mTrig=null;return}closePop()}const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);if(!$("#modal").hidden&&!b.closest("#modal")&&!b.closest("#pop"))mTrig=b}});
 
 const grow=x=>{if(!x)return;x.style.height="auto";const cs=getComputedStyle(x),max=Math.min(240,parseFloat(cs.maxHeight)||240),need=x.scrollHeight,h=Math.max(44,Math.min(max,need));x.style.height=h+"px";x.style.overflowY=need>max+1?"auto":"hidden"};
-d.addEventListener("input",e=>{if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
+d.addEventListener("input",e=>{if(e.target.id==="tkr"){const k=EFFK[+e.target.value];if(k){prefs.effort=k;savePrefs();tkUpd()}return}if(e.target.id==="ta"){draft=e.target.value;grow(e.target);drawSend()}});
+d.addEventListener("change",e=>{if(e.target.id==="tkr")drawDock()});
 d.addEventListener("keydown",e=>{
  if(e.target.id==="ta"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send(draft);return}
  if(e.key==="Escape"){if(vo)closeVoice();closePop();mclose();d.body.classList.remove("open");return}

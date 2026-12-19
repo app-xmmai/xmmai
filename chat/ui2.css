@@ -596,3 +596,14 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 .ib.send:hover{transform:scale(1.07)}.ib.send:active{transform:scale(.92)}
 .ib.send svg{stroke-width:2.3}
 @keyframes xsend{from{transform:scale(.6);opacity:0}}
+
+/* v1183: thinking level slider */
+#pop .it.think small{margin-inline-start:auto;color:var(--mut)}#pop .it.think svg:last-child{width:14px;height:14px;opacity:.6}
+.tk{width:264px;padding:6px 8px 10px;box-sizing:border-box}.tkh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.tkh b{font-weight:600;font-size:14px}
+.tkv{font-size:22px;font-weight:600;text-align:center;margin-top:4px}.tkd{font-size:12.5px;text-align:center;color:var(--mut);min-height:32px;margin:2px 6px 10px;line-height:1.3}
+.tk input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.16);outline:none;margin:6px 0;cursor:pointer}
+.tk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .15s}
+.tk input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+.tk input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
+.tkt{display:flex;justify-content:space-between;padding:0 8px;margin-top:2px}.tkt i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .15s,transform .15s}.tkt i.on{background:#8b84ff;transform:scale(1.2)}
+.tkl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
