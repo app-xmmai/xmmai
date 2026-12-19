@@ -109,3 +109,13 @@ html body.xdesk:not(#_x) #app .comp.dglow::after{filter:blur(14px);padding:7px;i
 }
 @keyframes dgspin{from{--ga:0deg}to{--ga:720deg}}
 @keyframes dgfade{0%{opacity:0;transform:scale(.94)}22%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
+
+/* v1179: thinner, softer glow that sweeps in from the top-left corner and leaves by the bottom-right corner */
+@media (min-width:761px){
+html body.xdesk:not(#_x) #app .comp.dglow::before,html body.xdesk:not(#_x) #app .comp.dglow::after{inset:-2px;padding:1.5px;border-radius:24px;
+ background:conic-gradient(from var(--ga),transparent 0deg,#ff3b6b 14deg,#ffb02e 28deg,#f6f23a 42deg,#34e87a 56deg,#2ec8ff 70deg,#6a5bff 84deg,#e24bff 98deg,transparent 112deg,transparent 360deg);
+ animation:dgsweep 1.8s cubic-bezier(.45,.05,.4,1) var(--dgd,0s) both,dgfade2 1.8s ease var(--dgd,0s) both}
+html body.xdesk:not(#_x) #app .comp.dglow::after{filter:blur(8px);padding:4px;inset:-4px;border-radius:26px;opacity:.5}
+}
+@keyframes dgsweep{from{--ga:200deg}to{--ga:407deg}}
+@keyframes dgfade2{0%{opacity:0}22%{opacity:.85}72%{opacity:.85}100%{opacity:0}}
