@@ -19,7 +19,7 @@ css('.xd-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);ba
 '#pcBtn{display:inline-flex;align-items:center;gap:7px}#pcBtn i{width:8px;height:8px;border-radius:50%;background:#7a7a84;flex:none}#pcBtn[data-m="ask"] i{background:#f5a524}#pcBtn[data-m="free"] i{background:#ff453a;box-shadow:0 0 8px #ff453a}'+
 '.xd-pop{position:fixed;z-index:2147482000;min-width:260px;background:#1c1c21;color:#f2f2f5;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:14px system-ui,sans-serif}'+
 '.xd-pop button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:10px 12px;border-radius:11px;cursor:pointer;font:inherit}.xd-pop button:hover{background:rgba(255,255,255,.08)}.xd-pop button b{display:block;font-weight:600}.xd-pop button span{display:block;font-size:12px;color:#9a9aa4;margin-top:2px}.xd-pop button.on{background:rgba(124,92,255,.22)}'+
-'.xd-bg{position:fixed;inset:0;z-index:2147481000;background:rgba(0,0,0,.6);display:grid;place-items:center;font:14px system-ui,sans-serif}.xd-box{width:min(560px,94vw);max-height:90vh;overflow:auto;background:#17171b;color:#f2f2f5;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px}'+
+'.xd-bg{position:fixed;inset:0;z-index:2147481000;background:rgba(0,0,0,.6);display:grid;place-items:center;font:14px system-ui,sans-serif}.xd-box{width:min(560px,94vw);max-height:88vh;box-sizing:border-box;overflow:auto;background:#17171b;color:#f2f2f5;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px}'+
 '.xd-box h3{margin:0 0 4px;font-size:19px}.xd-box p{margin:0 0 14px;color:#9a9aa4}.xd-m{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;margin-bottom:8px}.xd-m div{flex:1;min-width:0}.xd-m b{display:block}.xd-m small{color:#9a9aa4}'+
 '.xd-b{border:0;border-radius:10px;padding:8px 14px;background:#7c5cff;color:#fff;font:600 13px system-ui;cursor:pointer}.xd-b.g{background:rgba(255,255,255,.1)}.xd-b.r{background:rgba(255,69,58,.2);color:#ff6b61}.xd-b:disabled{opacity:.5;cursor:default}'+
 '.xd-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.xd-bar i{display:block;height:100%;width:0;background:#7c5cff;transition:width .3s}.xd-row{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:14px 0 4px}.xd-st{font-size:13px;color:#b9b9c2;margin-bottom:12px}');
@@ -112,7 +112,7 @@ window.fetch=function(input,init){
   return _f(input,init)};
 
 /* ---------------- local model manager ---------------- */
-var MODELS=[["qwen2.5:1.5b","Qwen 2.5 1.5B","About 1 GB. Fast, works on small computers."],["llama3.2:3b","Llama 3.2 3B","About 2 GB. Good balance."],["qwen2.5:7b","Qwen 2.5 7B","About 4.7 GB. Smarter, needs 8 GB RAM or more."],["qwen2.5-coder:7b","Qwen 2.5 Coder 7B","About 4.7 GB. Best for code."]];
+var MODELS=[["qwen2.5:0.5b","Qwen 2.5 0.5B","0.4 GB. Tiny and very fast."],["qwen2.5:1.5b","Qwen 2.5 1.5B","1 GB. Fast, works on small computers."],["llama3.2:1b","Llama 3.2 1B","1.3 GB. Fast."],["deepseek-r1:1.5b","DeepSeek R1 1.5B","1.1 GB. Reasoning."],["qwen2.5-coder:1.5b","Qwen 2.5 Coder 1.5B","1 GB. Code."],["gemma2:2b","Gemma 2 2B","1.6 GB. Good quality."],["llama3.2:3b","Llama 3.2 3B","2 GB. Good balance."],["qwen3:4b","Qwen 3 4B","2.5 GB. Smart."],["phi4-mini","Phi 4 Mini","2.5 GB. Reasoning."],["gemma3:4b","Gemma 3 4B","3.3 GB. Strong small model."],["mistral:7b","Mistral 7B","4.1 GB. Needs 8 GB RAM."],["qwen2.5:7b","Qwen 2.5 7B","4.7 GB. Needs 8 GB RAM."],["qwen2.5-coder:7b","Qwen 2.5 Coder 7B","4.7 GB. Best for code."],["deepseek-r1:7b","DeepSeek R1 7B","4.7 GB. Reasoning."],["llama3.1:8b","Llama 3.1 8B","4.9 GB. Needs 8 GB RAM."],["qwen3:8b","Qwen 3 8B","5.2 GB. Smart."],["gemma3:12b","Gemma 3 12B","8.1 GB. Needs 16 GB RAM."]];
 var prog={};
 D.local.onProgress(function(p){
   if(p.stage==="pull"&&p.name){prog[p.name]=p}
@@ -125,6 +125,7 @@ D.local.onProgress(function(p){
 var info={models:[],installed:false,running:false};
 function render(err){
   var box=document.getElementById("xdLocal");if(!box)return;
+  var cq=(box.querySelector("#xdQ")||{}).value||"";
   var cur=get("xmm.local.model"),on=localOn();
   var have=info.models||[];
   var ids=MODELS.map(function(m){return m[0]});
@@ -133,7 +134,7 @@ function render(err){
     var has=have.indexOf(m[0])>=0,busy=!!prog[m[0]];
     var btn=busy?'<button class="xd-b g" disabled>Downloading</button>':has?(on&&cur===m[0]?'<button class="xd-b g" data-do="off">In use</button>':'<button class="xd-b" data-do="use" data-n="'+esc(m[0])+'">Use</button>')+' <button class="xd-b r" data-do="del" data-n="'+esc(m[0])+'">Delete</button>':'<button class="xd-b" data-do="get" data-n="'+esc(m[0])+'">Download</button>';
     return'<div class="xd-m" data-n="'+esc(m[0])+'"><div><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small>'+(busy?'<div class="xd-bar"><i style="width:'+(prog[m[0]].pct||0)+'%"></i></div>':"")+'</div>'+btn+'</div>'}).join("");
-  box.innerHTML='<div class="xd-box"><h3>Local model</h3><p>Download an AI that runs on this computer, private and without internet. Turn it off any time to go back to the online AI.</p><div class="xd-st">'+(err?"Error: "+esc(err):(info.running?"Local AI engine is running.":info.installed?"Local AI engine is installed.":"The local AI engine will be installed on your first download."))+'</div>'+rows+
+  box.innerHTML='<div class="xd-box"><h3>Local model</h3><p>Download an AI that runs on this computer, private and without internet. Turn it off any time to go back to the online AI.</p><div class="xd-st">'+(err?"Error: "+esc(err):(info.running?"Local AI engine is running.":info.installed?"Local AI engine is installed.":"The local AI engine will be installed on your first download."))+'</div><div class="xd-row" style="margin:0 0 10px"><input id="xdQ" value="'+esc(cq)+'" placeholder="Any model name, e.g. mistral:7b" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#101014;color:#fff;font:14px system-ui"><button class="xd-b" data-do="custom">Download</button></div>'+rows+
    '<div class="xd-row"><span>'+(on?"Using the local model: "+esc(cur):"Using the online AI")+'</span><span>'+(on?'<button class="xd-b g" data-do="off">Use online AI</button> ':"")+'<button class="xd-b g" data-do="close">Close</button></span></div></div>'}
 function openLocal(){
   var old=document.getElementById("xdLocal");if(old)old.remove();
@@ -141,11 +142,23 @@ function openLocal(){
   bg.addEventListener("mousedown",function(e){if(e.target===bg)bg.remove()});
   bg.addEventListener("click",function(e){var t=e.target.closest("[data-do]");if(!t)return;var a=t.dataset["do"],n=t.dataset.n;
     if(a==="close")bg.remove();
+    else if(a==="custom"){var q=(bg.querySelector("#xdQ").value||"").trim();if(q){n=q;prog[n]={stage:"pull",name:n,pct:0,status:"Starting\u2026"};render();D.local.pull(n).then(function(r){if(r&&r.ok){set("xmm.local.model",n);set("xmm.local.on","1");toast("Local model ready and in use")}refresh()})}}
     else if(a==="off"){set("xmm.local.on","0");render();toast("Using the online AI")}
     else if(a==="use"){set("xmm.local.model",n);set("xmm.local.on","1");render();toast("Using local model "+n);ensureLocal()}
     else if(a==="get"){prog[n]={stage:"pull",name:n,pct:0,status:"Starting\u2026"};render();D.local.pull(n).then(function(r){if(r&&r.ok){set("xmm.local.model",n);set("xmm.local.on","1");toast("Local model ready and in use")}refresh()})}
     else if(a==="del"){D.local.remove(n).then(function(){if(get("xmm.local.model")===n){set("xmm.local.on","0");set("xmm.local.model","")}refresh()})}});
   render();refresh()}
 function refresh(){D.local.status().then(function(s){info=s||info;render()})}
+
+/* ---------------- Settings entry (desktop app only) ---------------- */
+function addRow(){
+  var m=document.getElementById("modal");if(!m||document.getElementById("xdSetRow"))return;
+  var lang=m.querySelector('button.r[data-v="lang"]');if(!lang||!lang.parentNode)return;
+  var b=document.createElement("button");b.className="r";b.id="xdSetRow";b.type="button";
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"></path></svg><span class="l">Local models</span><span class="v">'+(localOn()?esc(get("xmm.local.model")):"Off")+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openLocal()});
+  lang.parentNode.insertBefore(b,lang);
+}
+new MutationObserver(function(){addRow()}).observe(document.documentElement,{childList:true,subtree:true});
 window.XMMD={openLocal:openLocal};
 })();

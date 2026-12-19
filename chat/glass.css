@@ -64,7 +64,7 @@ html body [data-a="codemode"],html body .f-k,html body #side .fab[data-a="codemo
  html body:not(#_x) #top #burger,html body:not(#_x) #top .ib.mob,html body:not(#_x) #pill,html body:not(#_x) #ios-fab .f-m,html body:not(#_x) #ios-fab .f-c{display:none!important}
  html body:not(#_x) #modal{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 }
-html body:not(#_x) button,html body:not(#_x) .ib,html body:not(#_x) .pb,html body:not(#_x) .fab,html body:not(#_x) .btn,
+html body:not(#_x) .ib,html body:not(#_x) .pb,html body:not(#_x) .fab,
 html body:not(#_x) #app .comp textarea,html body:not(#_x) #app .comp .mdl,html body:not(#_x) #app .comp .ib:not(.send),
 html body:not(#_x) #app .comp .send,html body:not(#_x) #top .ib,html body:not(#_x) #top .share,
 html body:not(#_x) #ios-fab button,html body:not(#_x) #ios-fab .f-top button,html body:not(#_x) #side .it:not(.lbl),
@@ -102,3 +102,8 @@ html body [data-a="search"],html body .f-s,html body #xnav .xn[data-k="search"]{
  html body:not(#_x) #mcat{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
  html body:not(#_x) .set .hd [data-a="mclose"],html body:not(#_x) #panel [aria-label="Close"],html body:not(#_x) #panel [data-a="mclose"]{display:none!important}
 }
+
+/* v1169: dock sits at the far left on desktop, real button styles back */
+html body:not(#_x) #ios-fab .f-top{left:16px!important}
+@media (min-width:700px){html body:not(#_x) #ios-fab .f-top{left:16px!important}}
+html body:not(#_x) #modal .card button.r{background:transparent}
