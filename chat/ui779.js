@@ -15,7 +15,7 @@ var IC={
  img:S('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'),
  code:S('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>')
 };
-var NAMES={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};function full(n){return "XMMGPT "+short(n)}
+var NAMES={"gemini-helium":"Gemini Helium","gemini-hydrogen":"Gemini Hydrogen","xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};function full(n){return "XMMGPT "+short(n)}
 function short(n){return NAMES[n]||String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
 function mk(t,id,h){var e=d.createElement(t);if(id)e.id=id;if(h!=null)e.innerHTML=h;return e}
 

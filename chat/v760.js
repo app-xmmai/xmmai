@@ -1,6 +1,6 @@
 /* v760 */
 (function(){"use strict";
-var d=document,L={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"},ORDER=["Pro 7.0","Pro Lite 7.0","7.0","7.0 Lite"];
+var d=document,L={"gemini-helium":"Gemini Helium","gemini-hydrogen":"Gemini Hydrogen","xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"},ORDER=["Pro 7.0","Pro Lite 7.0","7.0","7.0 Lite"];
 function nm(n){return L[n]||String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
 /* no cloud */
 function nocloud(){var c=d.getElementById("x720bg");if(c&&c.parentNode)c.parentNode.removeChild(c)}

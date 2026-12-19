@@ -320,7 +320,7 @@ async function WX2(el,cfg){
   return show(build({label:name||"Weather",temp:T,feels:+(cfg.feels!=null?cfg.feels:T),hum:Math.round(+(cfg.humidity!=null?cfg.humidity:cfg.hum)||0),wind:+cfg.wind||0,desc:cd,icon:wIco(cd),days:dd}))}
  var OMU="https://api.open-meteo.com/v1/forecast?current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7";
  /* 1) our own Cloudflare Worker /weather (works from Iran, where the weather sites are blocked) */
- var viaWorker=async function(){var b=String((window.XMM_CONFIG&&XMM_CONFIG.GROQ_PROXY)||"").replace(/\/$/,"");if(!b)throw 0;
+ var viaWorker=async function(){var b=String((window.XMM_CONFIG&&XMM_CONFIG.API_PROXY)||"").replace(/\/$/,"");if(!b)throw 0;
   var qs=(cfg.lat!=null&&cfg.lng!=null?"lat="+cfg.lat+"&lng="+cfg.lng+"&":"")+"q="+encodeURIComponent(name);
   var j=await jget(b+"/weather?"+qs,10000);if(j&&j.om&&j.om.current)return parseOM(j.om,j.label||name);if(j&&j.wttr&&j.wttr.current_condition)return parseWttr(j.wttr,j.label||name);throw new Error(j&&j.ok?"Worker is the OLD version, deploy the new WORKER.js":"no data")};
  /* 2) straight from the browser: Open-Meteo, then OpenStreetMap geocoding, then wttr.in */

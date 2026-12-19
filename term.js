@@ -175,7 +175,7 @@ function history(arg){
  d.addEventListener("click",e=>{const i=e.target.closest(".it");if(i)openChat(i.dataset.id)})}
 
 const MODELS=[["xmmgpt 7.0","Quality · best answers, a bit slower",[]],["xmmgpt fast 7.0","Balanced · fast and smart (default)",[]],["xmmgpt fast lite 7.0","Fast · quickest, simpler answers",[]]];
-const MCFG={"xmmgpt 7.0":{id:(CFG&&CFG.SMART_MODEL)||"openai/gpt-oss-120b",effort:"medium",temp:.45,code:12000,txt:6000,sys:" MODE xmmgpt 7.0 (most capable): think carefully, double-check facts, logic and code, and give the most accurate, complete and well-structured answer you can."},"xmmgpt fast 7.0":{id:(CFG&&CFG.FAST_MODEL)||"openai/gpt-oss-20b",effort:"low",temp:.6,code:7500,txt:4000,sys:""},"xmmgpt fast lite 7.0":{id:"llama-3.1-8b-instant",effort:null,temp:.7,code:3500,txt:1800,sys:" MODE xmmgpt fast lite 7.0 (lightweight): answer quickly, keep it short and simple."}};
+const MCFG={"gemini-helium":{id:"gemini-helium",temp:.6,code:14000,txt:6000,sys:""},"gemini-hydrogen":{id:"gemini-hydrogen",temp:.5,code:16000,txt:8000,sys:" MODE Gemini Hydrogen: reason carefully, double-check facts, logic and code, and give an accurate, complete, well-structured answer."}};
 const curModel=()=>(auth&&auth.m&&MODELS.some(x=>x[0]==auth.m)?auth.m:MODELS[1][0]);
 const MC=()=>MCFG[curModel()];
 const withSys=ms=>{const t=MC().sys;if(!t)return ms;return ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+t}:x):[{role:"system",content:t.trim()},...ms]};
@@ -297,24 +297,24 @@ async function freeFallback(ms,onD,sig){
   if(wave==0&&pool.length>=F.length)wave=1;
  }
  /* last resort: ask the main server once more without streaming */
- try{const r=await fetch(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL||"openai/gpt-oss-120b",messages:cm,stream:false,temperature:0.6,max_tokens:1500}),signal:sig});
+ try{const r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL||"gemini-helium",messages:cm,stream:false,temperature:0.6,max_tokens:1500}),signal:sig});
   if(r.ok){const j=await r.json(),tx=j.choices&&j.choices[0]&&(j.choices[0].message&&j.choices[0].message.content||j.choices[0].text);if(tx&&tx.trim()){onD(tx);return{text:tx,fin:"stop"}}}}catch(e){if(sig.aborted)throw e}
  throw new Error("no free server answered")}
-/* pictures go to the Groq vision model with a short prompt: each image costs about 2K tokens */
+/* pictures go to the Gemini vision model with a short prompt: each image costs about 2K tokens */
 async function askVision(onD,sig){
  const hist=cur.m.slice(-7,-1).map(x=>({role:x.role,content:String(x.content).slice(0,1500)}));
  const ask=String(cur.m[cur.m.length-1].content).slice(0,6000);
  const ms=[{role:"system",content:"You are xmmgpt, a helpful assistant by the company XMM AI (never call yourself xmm). You can see the attached pictures. Look carefully and answer from what is really visible, including any text in them. If something is unclear, say so. Reply in the user's language."},...hist,{role:"user",content:[{type:"text",text:ask},...liveImgs.map(u=>({type:"image_url",image_url:{url:u}}))]}];
- const model=CFG.VISION_MODEL||"qwen/qwen3.8-27b",body={messages:ms,stream:true,temperature:0.4,max_tokens:1200};
- if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:/api\.groq\.com/.test(auth.base)?model:auth.model,...body},onD,sig);
- return streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model,...body},onD,sig)}
+ const model=CFG.VISION_MODEL||"gemini-helium",body={messages:ms,stream:true,temperature:0.4,max_tokens:1200};
+ if(auth.type=="own")return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,...body},onD,sig);
+ return streamTo(CFG.API_PROXY,{},{model,...body},onD,sig)}
 async function ask_ai(onD,sig){
  if(liveImgs){try{return await askVision(onD,sig)}catch(e){if(sig.aborted)throw e;throw new Error(e.status==429||e.status==413?"The picture server is at its limit. Wait a minute, or send fewer pictures.":"Couldn’t analyze the picture ("+(e.message||"failed")+")")}}
  const ms=ctxMsgs();
- if(auth.type=="own"){const T={"xmmgpt fast lite 7.0":" MODE: fast. Answer quickly and briefly.","xmmgpt 7.0":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:(searchOn&&/api\.groq\.com/.test(auth.base))?"groq/compound":auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmgpt fast lite 7.0"?3000:8000},onD,sig)}
- if(searchOn&&!liveImgs){try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:CFG.SEARCH_MODEL||"groq/compound",messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;}}
+ if(auth.type=="own"){const T={"xmmgpt fast lite 7.0":" MODE: fast. Answer quickly and briefly.","xmmgpt 7.0":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmgpt fast lite 7.0"?3000:8000},onD,sig)}
+ if(searchOn&&!liveImgs){try{return await streamTo(CFG.API_PROXY,{},{model:MC().id,xmm_search:true,messages:ms,stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
- try{return await streamTo(CFG.GROQ_PROXY||"https://api.groq.com/openai/v1/chat/completions",{},{model:MC().id,messages:withSys(px),stream:true,temperature:MC().temp,...(MC().effort?{reasoning_effort:MC().effort}:{}),max_tokens:wantsCode()?MC().code:MC().txt},onD,sig)}
+ try{return await streamTo(CFG.API_PROXY,{},{model:MC().id,messages:withSys(px),stream:true,temperature:MC().temp,...(MC().effort?{reasoning_effort:MC().effort}:{}),max_tokens:wantsCode()?MC().code:MC().txt},onD,sig)}
  catch(e){if(sig.aborted)throw e;return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");
@@ -462,9 +462,9 @@ function syncIn(){syncX();plusMode=plusMode||pending.length>0;if(!pending.length
 let fiOpen=false;
 plusB.onclick=()=>{if(searchOn)return;fiOpen=true;plusMode=true;syncIn();fi.click()};
 fi.addEventListener("cancel",()=>{fiOpen=false;syncIn()});
-srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Groq). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
+srchB.onclick=()=>{if(plusMode)return;searchOn=!searchOn;ta.placeholder=PH;syncIn();say(searchOn?"🔎 Web search is on (powered by Google). Tap the search button again to turn it off.":"Web search is off.","dim");ta.focus()};
 const MAXIMG=3;let imgBusy=0,lastImg=null;
-/* resize and re-encode to JPEG so phone photos upload fast and stay under Groq's request limit */
+/* resize and re-encode to JPEG so phone photos upload fast and stay under the request size limit */
 function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();
  i.onload=()=>{try{const k=Math.min(1,1568/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.86))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};
  i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}

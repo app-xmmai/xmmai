@@ -48,7 +48,7 @@ async function transcript(file){
   var rate=buf.sampleRate;
   if(rate>16000){var k=rate/16000,out=new Float32Array(Math.floor(len/k));for(var j=0;j<out.length;j++)out[j]=mono[Math.floor(j*k)];mono=out;rate=16000}
   var fd=new FormData();fd.append("file",wav(mono,rate),"a.wav");
-  var base=String((w.XMM_CONFIG||{}).GROQ_PROXY||"").replace(/\/+$/,"");
+  var base=String((w.XMM_CONFIG||{}).API_PROXY||"").replace(/\/+$/,"");
   var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},60000);
   try{var r=await fetch(base+"/stt",{method:"POST",body:fd,signal:ac.signal});if(!r.ok)return null;return String((await r.json()).text||"").trim()}
   finally{clearTimeout(tm)}

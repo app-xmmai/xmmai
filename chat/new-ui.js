@@ -27,8 +27,8 @@ g();setTimeout(g,300);setTimeout(g,1200);addEventListener("load",g);
 var old=window.XMM_EN;
 function note(t){var l=document.getElementById("svLoad");if(!l)return;var n=l.querySelector(".xnote");if(!n){n=document.createElement("div");n.className="xnote";l.appendChild(n)}n.textContent=t}
 window.XMM_EN=async function(p){var base=p;try{if(old)base=await old(p)}catch(e){}note("");
- try{var A=window.XMM_API;if(!A||!A.groq)return base;
-  var r=await A.groq([{role:"system",content:'You turn a rough image idea into a finished prompt for an image model. First work out what the user really means (subject, setting, mood, style, lighting, composition). Reply ONLY with JSON: {"meaning":"one short sentence, in the user\'s language, saying what you understood","prompt":"the finished English image prompt, 40-80 words, vivid and concrete"}'},{role:"user",content:base}],{max_tokens:300});
+ try{var A=window.XMM_API;if(!A||!A.ai)return base;
+  var r=await A.ai([{role:"system",content:'You turn a rough image idea into a finished prompt for an image model. First work out what the user really means (subject, setting, mood, style, lighting, composition). Reply ONLY with JSON: {"meaning":"one short sentence, in the user\'s language, saying what you understood","prompt":"the finished English image prompt, 40-80 words, vivid and concrete"}'},{role:"user",content:base}],{max_tokens:300});
   var t=typeof r==="string"?r:(r&&(r.text||r.content||(r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content)))||"";
   var m=t.match(/\{[\s\S]*\}/),j=m&&JSON.parse(m[0]);if(j&&j.prompt){note(j.meaning||"");return j.prompt}}catch(e){}
  return base};

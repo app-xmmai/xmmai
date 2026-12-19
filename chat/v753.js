@@ -5,7 +5,7 @@ var d=document;
 var EX=["Try: Build a landing page for a coffee shop","Try: Debug this Python error","Try: Create a logo for a fitness app"],ix=0;
 setInterval(function(){var ta=d.getElementById("ta");if(!ta||ta.value||d.activeElement===ta&&ta.value)return;
  if(ta.placeholder.indexOf("Try:")!==0)return;ix=(ix+1)%EX.length;ta.placeholder=EX[ix]},3800);
-/* real progress: window.XMM_PROG is called by the stream parser with Groq compound executed_tools / reasoning */
+/* real progress: window.XMM_PROG is called by the stream parser with search / reasoning */
 var steps=null,seen={};
 function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
 function arg(t,k){var a=t&&t.arguments,o=null;if(a&&typeof a==="object")o=a;else if(a){try{o=JSON.parse(a)}catch(e){var m=String(a).match(new RegExp('"'+k+'"\\s*:\\s*"([^"]*)'));if(m)return m[1]}}return o&&o[k]||""}

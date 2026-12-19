@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var AC=window.AudioContext||window.webkitAudioContext,syn=window.speechSynthesis;
-function base(){return String((window.XMM_CONFIG||{}).GROQ_PROXY||"").replace(/\/+$/,"")}
+function base(){return String((window.XMM_CONFIG||{}).API_PROXY||"").replace(/\/+$/,"")}
 
 /* ---------- speaking ---------- */
 var player=new Audio(),job=0,unlocked=false;player.preload="auto";

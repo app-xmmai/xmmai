@@ -44,7 +44,7 @@ function mount(root){css();
   var r=new FileReader();r.onload=function(){var txt=String(r.result||""),c=/^\s*(?:#|\/\/|\/\*|<!--)\s*(.{3,160})/.exec(txt);
    if(add(build(f.name.replace(/\.[a-z]+$/i,""),c?c[1].replace(/(\*\/|-->)\s*$/,"").trim():"Uploaded "+f.name,lang,txt))){draw();toast(f.name+" added")}};r.readAsText(f)});e.target.value=""};
  $("#xpGo").onclick=async function(){var b=this,q=$("#xpTx").value.trim();if(!q)return;b.disabled=true;b.textContent="Making it\u2026";
-  try{var out=await XMM_API.groq([{role:"system",content:'You write browser plugins. Reply with ONLY JSON, no markdown: {"name":"short name","description":"one sentence what it does","lang":"js","code":"..."}. The code is the body of an async JavaScript function that receives an object named args (args.input is a string) and must return a string. It runs in a sandboxed Web Worker: no DOM, but fetch works. Keep it small and correct.'},{role:"user",content:q}],{maxTokens:1800,autoCont:false});
+  try{var out=await XMM_API.ai([{role:"system",content:'You write browser plugins. Reply with ONLY JSON, no markdown: {"name":"short name","description":"one sentence what it does","lang":"js","code":"..."}. The code is the body of an async JavaScript function that receives an object named args (args.input is a string) and must return a string. It runs in a sandboxed Web Worker: no DOM, but fetch works. Keep it small and correct.'},{role:"user",content:q}],{maxTokens:1800,autoCont:false});
    var j=JSON.parse(String(out).replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/,"$1"));
    if(!j.code)throw new Error("empty");
    if(add(build(j.name||"plugin",j.description||q,"js",String(j.code)))){draw();$("#xpTx").value="";$("#xpMk").classList.remove("on");toast((j.name||"Plugin")+" created")}}
@@ -72,7 +72,7 @@ function make(cb){css();var m=$("#xpM");if(m)m.remove();m=document.createElement
  function close(){m.classList.remove("in");setTimeout(function(){m.remove()},260)}
  m.addEventListener("click",function(e){if(e.target===m||e.target.closest("[data-x]"))close()});
  $("#xpGo2").onclick=async function(){var b=this,q=$("#xpTx2").value.trim();if(!q)return;b.disabled=true;b.textContent="Making it\u2026";
-  try{var out=await XMM_API.groq([{role:"system",content:'You write browser plugins. Reply with ONLY JSON, no markdown: {"name":"short name","description":"one sentence what it does","lang":"js","code":"..."}. The code is the body of an async JavaScript function that receives an object named args (args.input is a string) and must return a string. It runs in a sandboxed Web Worker: no DOM, but fetch works. Keep it small and correct.'},{role:"user",content:q}],{maxTokens:1800,autoCont:false});
+  try{var out=await XMM_API.ai([{role:"system",content:'You write browser plugins. Reply with ONLY JSON, no markdown: {"name":"short name","description":"one sentence what it does","lang":"js","code":"..."}. The code is the body of an async JavaScript function that receives an object named args (args.input is a string) and must return a string. It runs in a sandboxed Web Worker: no DOM, but fetch works. Keep it small and correct.'},{role:"user",content:q}],{maxTokens:1800,autoCont:false});
    var j=JSON.parse(String(out).replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/,"$1"));if(!j.code)throw new Error("empty");
    if(add(build(j.name||"plugin",j.description||q,"js",String(j.code)))){toast((j.name||"Plugin")+" created");close();if(cb)cb()}}
   catch(er){toast("Could not make it, try describing it again");b.disabled=false;b.textContent="Create plugin"}}}

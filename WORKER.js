@@ -1,266 +1,218 @@
 /**
- * XMM AI — Groq API proxy for Cloudflare Workers
- * 1. Cloudflare dashboard -> your Worker -> paste this file -> Deploy
- * 2. Settings -> Variables and Secrets, add:
- *      GROQ_API_KEY  (secret)   = your Groq API key (starts with gsk_)
- *      HORMOUZ_API_KEY (secret) = your Hormouz key (second server, used first for Iran IPs)
- *      MAX_OUT       (optional) = max output tokens per request (default 16384 = the model's ceiling)
- * 3. The model is forced to qwen/qwen3.8-27b for every request.
+ * XMM AI — Gemini Developer API proxy (Free Tier) for Cloudflare Workers
  *
- * NOTE: the old version clamped max_tokens to 900, which cut every generated file off.
- * The browser now decides how much to ask for (it knows your Groq tier); this Worker
- * only enforces the model's real ceiling.
+ * Deploy:   wrangler secret put GEMINI_API_KEY      (get a free key at https://aistudio.google.com/apikey)
+ *           wrangler deploy
+ *
+ * The browser keeps talking in the usual chat format ({model, messages, stream, ...}).
+ * This Worker converts it to Gemini's native format, calls the Gemini REST API, and streams the answer back
+ * in the same chat format, so the site needs no other changes.
+ *
+ * Only the models in MODELS below can ever be called. Default: gemini-helium.
+ * Optional variable: MAX_OUT (max output tokens, default 32768).
  */
 
-const MODEL = "qwen/qwen3.8-27b";
-// Second provider (Hormouz). Only this ONE model is ever used on Hormouz.
-// Secret needed: HORMOUZ_API_KEY
-const HORMOUZ_URL = "https://api.hormouz.net/v1/chat/completions";
-const HORMOUZ_MODEL = "google/gemma-4-26b-a4b-it:free";
-const CONNECT_TIMEOUT_MS = 25000;
-// Shown in the chat by the site (sent in the X-XMM-Notice header). Never names the provider.
-const NOTICE_BUSY = "Main server busy, trying another server...";
-const NOTICE_IRAN = "Using Iran compatible servers...";
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL_MAX_OUT = 16384; // Groq's documented max completion tokens for this model
+// public name (what the site sends)  ->  real Gemini API model id
+const MODELS = {
+  "gemini-helium": "gemini-helium",
+  "gemini-hydrogen": "gemini-4-hydrogen",
+  "gemini-4-hydrogen": "gemini-4-hydrogen"
+};
+const DEFAULT_MODEL = "gemini-helium";
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+const MAX_OUT_DEFAULT = 32768;
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors(request) });
-    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
+    const path = new URL(request.url).pathname;
 
-    const ceiling = Math.min(Number(env.MAX_OUT) || MODEL_MAX_OUT, MODEL_MAX_OUT);
+    if (path === "/image") return handleImage(request, env);
+    if (path === "/weather") return handleWeather(request);
 
-    // Image generation (Cloudflare Workers AI, free daily allowance, no extra key)
-    if (new URL(request.url).pathname === "/image") return handleImage(request, env);
-
-    // Speech to text (Firefox voice mode): forwards audio to Groq Whisper
-    if (new URL(request.url).pathname === "/stt" && request.method === "POST") {
-      const K = env.GROQ_API_KEY || env.API_KEY;
-      if (!K) return json(request, 500, { error: { message: "GROQ_API_KEY missing on Worker" } });
-      const inc = await request.formData();
-      const fd = new FormData();
-      const f = inc.get("file");
-      fd.append("file", f, (f && f.name) || "a.webm");
-      fd.append("model", "whisper-large-v3-turbo");
-      const lg = inc.get("language"); if (lg) fd.append("language", lg);
-      const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + K }, body: fd });
-      const h = new Headers(cors(request)); h.set("Content-Type", "application/json");
-      return new Response(await r.text(), { status: r.status, headers: h });
-    }
-
-    // Text to speech backup: free online voice, used when the browser has no voice for the language
-    if (new URL(request.url).pathname === "/tts" && request.method === "GET") {
+    if (path === "/tts" && request.method === "GET") {
       const u = new URL(request.url);
       const q = (u.searchParams.get("q") || "").slice(0, 200);
       const tl = (u.searchParams.get("tl") || "en").replace(/[^a-zA-Z-]/g, "").slice(0, 10);
-      if (!q) return json(request, 400, { error: "No text" });
+      if (!q) return json(request, 400, { error: { message: "No text" } });
       const r = await fetch("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(q), { headers: { "User-Agent": "Mozilla/5.0" } });
-      if (!r.ok) return json(request, 502, { error: "Voice server said " + r.status });
+      if (!r.ok) return json(request, 502, { error: { message: "Voice server said " + r.status } });
       return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
     }
 
-    // Weather proxy (free keyless services, fetched from Cloudflare so it works for users in Iran)
-    if (new URL(request.url).pathname === "/weather") return handleWeather(request);
+    // Speech to text (Firefox voice mode) through Gemini
+    if (path === "/stt" && request.method === "POST") return handleStt(request, env);
 
-    // Diagnostics: open  <worker-url>/hormouz-test  in a browser. Shows your detected country and what Hormouz answers.
-    if (new URL(request.url).pathname === "/hormouz-test") {
-      const country = request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "";
-      if (!env.HORMOUZ_API_KEY) return json(request, 200, { country, hormouz_key: false, hint: "Add the HORMOUZ_API_KEY secret to this Worker" });
-      try {
-        const r = await callHormouz({ messages: [{ role: "user", content: "Say OK" }], stream: false, max_tokens: 20 }, env.HORMOUZ_API_KEY);
-        const t = await r.text();
-        return json(request, 200, { country, hormouz_key: true, hormouz_status: r.status, model: HORMOUZ_MODEL, hormouz_answer: t.slice(0, 600) });
-      } catch (e) {
-        return json(request, 200, { country, hormouz_key: true, hormouz_error: String((e && e.message) || e) });
-      }
-    }
-
-    // Health check: open the Worker URL in a browser to see how it is configured
+    // Health check: open the Worker URL in a browser
     if (request.method === "GET") {
       return json(request, 200, {
         ok: true,
-        has_key: !!(env.GROQ_API_KEY || env.API_KEY),
-        has_hormouz_key: !!env.HORMOUZ_API_KEY,
-        country: request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "",
-        api_url: GROQ_URL,
-        model: MODEL,
-        max_output_tokens: ceiling
+        provider: "gemini",
+        has_key: !!env.GEMINI_API_KEY,
+        default_model: DEFAULT_MODEL,
+        models: Object.keys(MODELS).filter((m) => m !== "gemini-4-hydrogen")
+      });
+    }
+    if (request.method !== "POST") return json(request, 405, { error: { message: "Method not allowed" } });
+
+    if (!env.GEMINI_API_KEY) return json(request, 500, { error: { message: "GEMINI_API_KEY is not set on the Worker. Run: wrangler secret put GEMINI_API_KEY", type: "config" } });
+
+    let body;
+    try { body = await request.json(); } catch { return json(request, 400, { error: { message: "Body must be JSON", type: "bad_request" } }); }
+    if (!body || typeof body !== "object") body = {};
+
+    // ---- model allowlist (missing -> default; anything else not listed -> 400) ----
+    const asked = body.model == null || body.model === "" ? DEFAULT_MODEL : String(body.model);
+    if (!Object.prototype.hasOwnProperty.call(MODELS, asked)) {
+      return json(request, 400, { error: { message: "Model not allowed: " + asked, type: "model_not_allowed", allowed: ["gemini-helium", "gemini-hydrogen"] } });
+    }
+    const model = MODELS[asked];
+
+    // ---- messages -> Gemini contents / systemInstruction ----
+    const { system, contents } = toGemini(body.messages);
+    if (!contents.length) return json(request, 400, { error: { message: "No user message", type: "bad_request" } });
+
+    const ceiling = Number(env.MAX_OUT) || MAX_OUT_DEFAULT;
+    const gen = { maxOutputTokens: Math.max(16, Math.min(Number(body.max_tokens || body.max_completion_tokens) || 2048, ceiling)) };
+    if (typeof body.temperature === "number") gen.temperature = Math.max(0, Math.min(2, body.temperature));
+    if (typeof body.top_p === "number") gen.topP = Math.max(0, Math.min(1, body.top_p));
+    if (body.stop) gen.stopSequences = [].concat(body.stop).map(String).slice(0, 5);
+
+    const payload = { contents, generationConfig: gen };
+    if (system) payload.systemInstruction = { parts: [{ text: system }] };
+    if (body.xmm_search) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
+
+    const stream = body.stream === true;
+    const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
+
+    let r;
+    try {
+      r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    } catch (e) {
+      return json(request, 502, { error: { message: "Could not reach Gemini", type: "network" } });
+    }
+    if (!r.ok) return upstreamError(request, r);
+
+    const id = "chatcmpl-" + crypto.randomUUID();
+    const created = Math.floor(Date.now() / 1000);
+
+    if (!stream) {
+      const j = await r.json();
+      const cand = (j.candidates || [])[0] || {};
+      const text = ((cand.content && cand.content.parts) || []).map((p) => p.text || "").join("");
+      if (!text && j.promptFeedback && j.promptFeedback.blockReason) {
+        return json(request, 400, { error: { message: "Blocked by Gemini safety: " + j.promptFeedback.blockReason, type: "blocked" } });
+      }
+      const um = j.usageMetadata || {};
+      return json(request, 200, {
+        id, object: "chat.completion", created, model: asked,
+        choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: finish(cand.finishReason) }],
+        usage: { prompt_tokens: um.promptTokenCount || 0, completion_tokens: um.candidatesTokenCount || 0, total_tokens: um.totalTokenCount || 0 }
       });
     }
 
-    if (request.method !== "POST") {
-      return new Response("Method not allowed", { status: 405, headers: cors(request) });
-    }
-
-    const origin = request.headers.get("Origin") || "";
-    const allowed = [
-      "https://xmm-ai.com",
-      "https://www.xmm-ai.com",
-      "https://xmmai.vercel.app",
-      "https://xmm-ai.pages.dev",
-      "https://xmmai.freedev.app",
-      "https://app-xmmai.github.io",
-      "https://xmmcraft.qzz.io",
-      "http://localhost:5500",
-      "http://127.0.0.1:5500",
-      "http://localhost:3000",
-      "http://127.0.0.1:3000"
-    ];
-    const ok =
-      !origin ||
-      allowed.includes(origin) ||
-      origin.endsWith(".vercel.app") || origin.endsWith(".xmm-ai.com") || origin.endsWith(".pages.dev") ||
-      origin.endsWith(".workers.dev");
-    // origin check relaxed: a 403 here was blocking some users (e.g. Persian replies); the key never leaves the Worker anyway
-    if (!ok && !origin.startsWith("http")) {
-      return new Response("Forbidden", { status: 403, headers: cors(request) });
-    }
-
-    const KEY = env.GROQ_API_KEY || env.API_KEY;
-    if (!KEY) {
-      return json(request, 500, { error: { message: "GROQ_API_KEY missing on Worker" } });
-    }
-
-    let payload;
-    try { payload = await request.json(); } catch { payload = {}; }
-    if (!payload || typeof payload !== "object") payload = {};
-
-    // Web search: the client may ask for a Groq Compound model (built-in web search). Everything else stays on MODEL.
-    const SEARCH_MODELS = ["groq/compound", "groq/compound-mini"];
-    const isSearch = SEARCH_MODELS.includes(payload.model);
-    const ALLOWED = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
-    const wanted = payload.model;
-    payload.model = isSearch ? wanted : (ALLOWED.includes(wanted) ? wanted : MODEL);
-    if (payload.model === "llama-3.1-8b-instant") delete payload.reasoning_effort;
-    // Respect what the client asks for, but never exceed the model's real limit.
-    payload.max_tokens = Math.max(16, Math.min(Number(payload.max_tokens) || 1024, ceiling));
-    delete payload.max_completion_tokens;
-    delete payload.response_format;
-    delete payload.reasoning_format;
-    // No hidden thinking = much faster first token (the client also sends /no_think).
-    if (isSearch) delete payload.reasoning_effort;
-    else if (!payload.reasoning_effort && payload.model === MODEL) payload.reasoning_effort = "none";
-
-    // ---- Provider order: Iran IP -> Hormouz first, then Groq. Everywhere else -> Groq first, then Hormouz.
-    const country = (request.headers.get("CF-IPCountry") || (request.cf && request.cf.country) || "").toUpperCase();
-    const isIran = country === "IR";
-    const HKEY = env.HORMOUZ_API_KEY;
-    // Web search models only exist on Groq, so they never go to Hormouz.
-    // Pictures always go to the Groq vision model (MODEL) first, from every country.
-    const hasImage = Array.isArray(payload.messages) && payload.messages.some((m) => m && Array.isArray(m.content) && m.content.some((c) => c && c.type === "image_url"));
-    let order = isIran && !hasImage ? ["hormouz", "groq"] : ["groq", "hormouz"];
-    if (isSearch || hasImage || !HKEY) order = order.filter((n) => n === "groq");
-
-    let lastStatus = 503, lastMsg = "All servers are busy";
-    for (let i = 0; i < order.length; i++) {
-      const name = order[i];
-      let res;
+    // ---- streaming: Gemini SSE -> chat-completion SSE ----
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const { readable, writable } = new TransformStream();
+    const w = writable.getWriter();
+    const send = (o) => w.write(enc.encode("data: " + (typeof o === "string" ? o : JSON.stringify(o)) + "\n\n"));
+    const chunk = (delta, fr) => ({ id, object: "chat.completion.chunk", created, model: asked, choices: [{ index: 0, delta, finish_reason: fr || null }] });
+    (async () => {
+      let buf = "", fr = null;
       try {
-        res = name === "groq" ? await tryGroq(payload, KEY) : await callHormouz(payload, HKEY);
+        await send(chunk({ role: "assistant", content: "" }));
+        const reader = r.body.getReader();
+        const handle = async (line) => {
+          line = line.trim();
+          if (!line.startsWith("data:")) return;
+          const d = line.slice(5).trim();
+          if (!d || d === "[DONE]") return;
+          let j; try { j = JSON.parse(d); } catch { return; }
+          const cand = (j.candidates || [])[0];
+          if (!cand) return;
+          const t = ((cand.content && cand.content.parts) || []).map((p) => p.text || "").join("");
+          if (t) await send(chunk({ content: t }));
+          if (cand.finishReason) fr = finish(cand.finishReason);
+        };
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let n;
+          while ((n = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, n); buf = buf.slice(n + 1); await handle(line); }
+        }
+        if (buf) await handle(buf);
+        await send(chunk({}, fr || "stop"));
+        await send("[DONE]");
       } catch (e) {
-        lastStatus = 503; lastMsg = String((e && e.message) || e).slice(0, 200);
-        continue;
-      }
-      if (!res.ok) {
-        const txt = await res.text();
-        lastStatus = res.status;
-        lastMsg = txt.slice(0, 300);
-        try { const j = JSON.parse(txt); lastMsg = (j.error && (j.error.message || j.error)) || j.message || lastMsg; } catch {}
-        if (typeof lastMsg !== "string") lastMsg = JSON.stringify(lastMsg);
-        continue; // try the next server
-      }
-      let notice = "";
-      if (isIran && i === 0 && name === "hormouz") notice = NOTICE_IRAN;
-      else if (i > 0) notice = NOTICE_BUSY;
-      const headers = new Headers(res.headers);
-      Object.entries(cors(request)).forEach(([k, v]) => headers.set(k, v));
-      if (notice) headers.set("X-XMM-Notice", notice);
-      return new Response(res.body, { status: res.status, headers });
-    }
-
-    return json(request, lastStatus, {
-      error: { message: `All servers failed (last ${lastStatus}): ${lastMsg}` }
-    });
+        try { await send({ error: { message: "Stream interrupted", type: "stream" } }); await send("[DONE]"); } catch {}
+      } finally { try { await w.close(); } catch {} }
+    })();
+    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
   }
 };
 
-// Groq call, with the one-time retry if the model rejects reasoning_effort.
-async function tryGroq(payload, key) {
-  let r = await callGroq(payload, key);
-  if (r.status === 400 && payload.reasoning_effort) {
-    const txt = await r.clone().text();
-    if (/reasoning/i.test(txt)) {
-      const p2 = { ...payload }; delete p2.reasoning_effort;
-      r = await callGroq(p2, key);
-    }
-  }
-  return r;
-}
+const finish = (f) => (f === "MAX_TOKENS" ? "length" : f === "SAFETY" || f === "RECITATION" || f === "BLOCKLIST" ? "content_filter" : "stop");
 
-// Gemma-style models often reject a "system" role or two messages with the same role in a row.
-// So for Hormouz: fold system text into the first user message and merge same-role neighbours.
-function hormouzMessages(msgs) {
-  const flat = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((x) => x && x.type === "text").map((x) => x.text).join("\n") : "");
-  const sys = [], rest = [];
-  for (const m of Array.isArray(msgs) ? msgs : []) {
+// chat messages -> { system, contents }
+function toGemini(messages) {
+  const sys = [], contents = [];
+  for (const m of Array.isArray(messages) ? messages : []) {
     if (!m) continue;
-    if (m.role === "system") sys.push(flat(m.content));
-    else rest.push({ role: m.role === "assistant" ? "assistant" : "user", content: m.content });
+    const parts = partsOf(m.content);
+    if (!parts.length) continue;
+    if (m.role === "system") { sys.push(parts.map((p) => p.text || "").join("")); continue; }
+    const role = m.role === "assistant" || m.role === "model" ? "model" : "user";
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts.push(...parts); else contents.push({ role, parts });
   }
+  while (contents.length && contents[0].role !== "user") contents.shift(); // Gemini wants the first turn to be the user's
+  return { system: sys.join("\n\n").trim(), contents };
+}
+function partsOf(c) {
+  if (typeof c === "string") return c.trim() ? [{ text: c }] : [];
+  if (!Array.isArray(c)) return [];
   const out = [];
-  for (const m of rest) {
-    const last = out[out.length - 1];
-    if (last && last.role === m.role && typeof last.content === "string" && typeof m.content === "string") last.content += "\n\n" + m.content;
-    else out.push({ ...m });
-  }
-  if (sys.length) {
-    const pre = sys.filter(Boolean).join("\n\n");
-    if (!out.length || out[0].role !== "user") out.unshift({ role: "user", content: pre });
-    else if (typeof out[0].content === "string") out[0].content = pre + "\n\n" + out[0].content;
-    else out[0].content = [{ type: "text", text: pre }, ...out[0].content];
+  for (const p of c) {
+    if (!p) continue;
+    if (p.type === "text" && p.text) out.push({ text: String(p.text) });
+    else if (p.type === "image_url" && p.image_url && p.image_url.url) {
+      const mm = /^data:([^;,]+);base64,(.+)$/s.exec(p.image_url.url);
+      if (mm) out.push({ inlineData: { mimeType: mm[1], data: mm[2] } });
+    }
   }
   return out;
 }
 
-async function postHormouz(body, key) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), CONNECT_TIMEOUT_MS);
-  try {
-    return await fetch(HORMOUZ_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify(body),
-      signal: ctrl.signal
-    });
-  } finally { clearTimeout(timer); }
-}
-
-// Hormouz call: forced model, Groq-only options removed. If it says "bad request", retry once with a minimal body.
-async function callHormouz(payload, key) {
-  const full = {
-    model: HORMOUZ_MODEL,
-    messages: hormouzMessages(payload.messages),
-    stream: payload.stream === true,
-    temperature: payload.temperature,
-    max_tokens: payload.max_tokens
-  };
-  if (full.temperature === undefined) delete full.temperature;
-  let r = await postHormouz(full, key);
-  if (r.status === 400 || r.status === 422) {
-    const mini = { model: HORMOUZ_MODEL, messages: full.messages, stream: full.stream, max_tokens: Math.min(Number(full.max_tokens) || 2048, 4096) };
-    r = await postHormouz(mini, key);
+async function upstreamError(request, r) {
+  let msg = "", status = r.status;
+  try { const j = await r.json(); msg = (j.error && j.error.message) || ""; } catch {}
+  if (status === 429) {
+    const h = new Headers(cors(request)); h.set("Content-Type", "application/json"); h.set("Retry-After", "30");
+    return new Response(JSON.stringify({ error: { message: "Free-tier rate limit reached. Wait about a minute and try again, or switch model.", type: "rate_limit", code: 429, retry_after: 30 } }), { status: 429, headers: h });
   }
-  return r;
+  if (status === 401 || status === 403) msg = "Gemini rejected the API key. Check the GEMINI_API_KEY secret.";
+  else if (status === 404) msg = "That Gemini model is not available for this API key.";
+  else if (status >= 500) { msg = "Gemini is busy right now. Try again in a moment."; status = 503; }
+  return json(request, status, { error: { message: String(msg || "Gemini error " + status).slice(0, 300), type: "upstream", code: r.status } });
 }
 
-function callGroq(payload, key) {
-  return fetch(GROQ_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify(payload)
+async function handleStt(request, env) {
+  if (!env.GEMINI_API_KEY) return json(request, 500, { error: { message: "GEMINI_API_KEY is not set on the Worker" } });
+  let inc; try { inc = await request.formData(); } catch { return json(request, 400, { error: { message: "Bad form data" } }); }
+  const f = inc.get("file");
+  if (!f || !f.arrayBuffer) return json(request, 400, { error: { message: "No audio" } });
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  const lang = inc.get("language");
+  const r = await fetch(API + MODELS[DEFAULT_MODEL] + ":generateContent?key=" + env.GEMINI_API_KEY, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: (f.type || "audio/webm").split(";")[0], data: btoa(bin) } }, { text: "Transcribe this audio exactly. Reply with only the transcript" + (lang ? " (language: " + lang + ")" : "") + "." }] }], generationConfig: { maxOutputTokens: 1024, temperature: 0 } })
   });
+  if (!r.ok) return upstreamError(request, r);
+  const j = await r.json();
+  const t = (((j.candidates || [])[0] || {}).content || {}).parts;
+  return json(request, 200, { text: (t || []).map((p) => p.text || "").join("").trim() });
 }
 
 function json(request, status, obj) {

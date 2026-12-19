@@ -3,7 +3,7 @@
 var d=document,w=window,CFG=w.XMM_CONFIG||{};
 function $(i){return d.getElementById(i)}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function base(){return String(CFG.GROQ_PROXY||"").replace(/\/+$/,"")}
+function base(){return String(CFG.API_PROXY||"").replace(/\/+$/,"")}
 function say(t){var e=d.getElementById("m874st");if(e)e.textContent=t}
 function toast(t){try{w.XMM_API.toast(t)}catch(e){}}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -25,7 +25,7 @@ function slug(t){return String(t||"xmm").toLowerCase().replace(/[^a-z0-9\u0600-\
 
 /* ================= TEXT (script writer) ================= */
 async function askText(system,user,max){
- var r=await tmo(fetch(base()||"https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL||"openai/gpt-oss-120b",messages:[{role:"system",content:system},{role:"user",content:user}],stream:false,temperature:.7,max_tokens:max||700})}),30000);
+ var r=await tmo(fetch(base(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL||"openai/gpt-oss-120b",messages:[{role:"system",content:system},{role:"user",content:user}],stream:false,temperature:.7,max_tokens:max||700})}),30000);
  var j=await r.json(),t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw new Error("no text");
  return String(t).replace(/<think>[\s\S]*?<\/think>/g,"").trim()}
 

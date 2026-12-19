@@ -51,7 +51,7 @@ if(inb){inh();if(window.ResizeObserver)new ResizeObserver(inh).observe(inb);addE
 /* ---------- model pill (top) ---------- */
 (function(){
  var pill=$("#mpill"),nm=$("#mname"),menu=$("#mmenu");if(!pill||!menu)return;
- var L={"xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};
+ var L={"gemini-helium":"Gemini Helium","gemini-hydrogen":"Gemini Hydrogen","xmmgpt pro 7.0":"Pro 7.0","xmmgpt pro lite 7.0":"Pro Lite 7.0","xmmgpt 7.0":"7.0","xmmgpt 7.0 lite":"7.0 Lite"};
  function short(n){return L[n]||String(n).replace(/^xmmgpt /,"").replace(/^./,function(c){return c.toUpperCase()})}
  var last="";function paint(){var m=T2.model;if(m&&m!==last){last=m;nm.textContent=short(m)}}
  function shut(){menu.hidden=true;pill.setAttribute("aria-expanded","false")}

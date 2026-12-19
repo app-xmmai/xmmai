@@ -4,7 +4,7 @@
 const d=document,$=s=>d.querySelector(s),CFG=window.XMM_CONFIG||{};
 const SB="https://kapvamkfrpzxnchoecju.supabase.co",SBK="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
 const ls={get(k,v){try{const x=localStorage.getItem(k);return x==null?v:JSON.parse(x)}catch{return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
-window.XMM_API=window.XMM_API||{async groq(messages,o){const r=await fetch(CFG.LLM_API||CFG.GROQ_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL,messages,max_tokens:(o&&o.maxTokens)||1800,temperature:.4})});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();return j.choices[0].message.content||""}};
+window.XMM_API=window.XMM_API||{async ai(messages,o){const r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:CFG.TEXT_MODEL,messages,max_tokens:(o&&o.maxTokens)||1800,temperature:.4})});if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();return j.choices[0].message.content||""}};
 const PWA=matchMedia("(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)").matches||navigator.standalone===true;
 
 /* ---------- languages ---------- */
@@ -48,7 +48,7 @@ const shareUrl=id=>origin+"/share/chat/"+id;
 
 /* ---------- storage (same keys as the old app) ---------- */
 let chats=ls.get("xmm5.chats",[])||[],cur=null,busy=null,atts=[],showAll=false,panel=null,draft="",voiceMode=false;
-let prefs=Object.assign({model:"auto",effort:"medium",mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
+let prefs=Object.assign({model:"helium",effort:"medium",mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
 const savePrefs=()=>ls.set("xmm.ui2",prefs);
 const db=(mode,fn)=>new Promise(res=>{try{const q=indexedDB.open("xllm-chats",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onerror=()=>res(null);
  q.onsuccess=()=>{const x=q.result,tx=x.transaction("s",mode),r=fn(tx.objectStore("s"));tx.oncomplete=()=>{x.close();res(r.result)};tx.onerror=tx.onabort=()=>{x.close();res(null)}}}catch{res(null)}});
@@ -131,28 +131,18 @@ function md(src){const blocks=[];let n=0;
 
 /* ---------- models ---------- */
 /* [label, translated-description key, icon, plain description, exact model id (picked models only)] */
-const MODELS={auto:["auto","autod","x"],"7.1":["XMMGPT 7.1","m71","x"],"7.0":["XMMGPT 7.0","m70","x"],
- g38:["Gemini 3.8 Flash","","gemini","Google · free","gemini-3.8-flash"],
- gpt120:["GPT-OSS 120B","","openai","OpenAI on Groq · free","openai/gpt-oss-120b"],
- gpt20:["GPT-OSS 20B","","openai","OpenAI on Groq · free, very fast","openai/gpt-oss-20b"],
- gptsg:["GPT-OSS Safeguard 20B","","openai","OpenAI on Groq · free","openai/gpt-oss-safeguard-20b"],
- qwen38:["Qwen 3.8 27B","","qwen","Alibaba on Groq · free, reads pictures","qwen/qwen3.8-27b"],
- llama70:["Llama 3.3 70B","","meta","Meta on Groq · free","llama-3.3-70b-versatile"],
- llama8:["Llama 3.1 8B","","meta","Meta on Groq · free, fastest","llama-3.1-8b-instant"]};
+const MODELS={helium:["Gemini Helium — Fast & Efficient","","gemini","Fast & Efficient","gemini-helium"],hydrogen:["Gemini Hydrogen","","gemini","Smarter, a bit slower","gemini-hydrogen"]};
 const MICO={x:'<img src="/favicon-48x48.png" alt="" width="20" height="20" style="border-radius:5px">',
  gemini:'<svg viewBox="0 0 24 24" style="fill:#3186FF;stroke:none"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"/></svg>',
  openai:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg>',
  qwen:'<svg viewBox="0 0 24 24" style="fill:#6C5CFF;stroke:none"><path d="M19.713 2.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46 1.46 0 0 0 11.559 0h-1.58c-.52 0-1 .275-1.26.728l-2.42 4.19a1.45 1.45 0 0 0 0 1.453l.791 1.37c.26.448.74.727 1.26.727h11.36c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-.79-1.37a1.46 1.46 0 0 0-1.26-.728zM.195 9.905l2.951 5.115a1.46 1.46 0 0 0-.531.531l-.791 1.37a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h4.84c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451L5.086 7.083a1.46 1.46 0 0 0-1.26-.728h-1.58c-.52 0-1 .276-1.26.728l-.79 1.37a1.45 1.45 0 0 0 0 1.452m15.888 13.367 2.951-5.115c.217.125.469.196.728.196h1.582c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-2.42-4.191a1.46 1.46 0 0 0-1.259-.728h-1.582c-.52 0-1 .276-1.259.728l-5.678 9.838a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h1.582c.52 0 1-.275 1.26-.728z"/></svg>',
  meta:'<svg viewBox="0 0 24 24" style="fill:#0082FB;stroke:none"><path d="M6.897 4c1.915 0 3.516.932 5.43 3.376l.282-.373c.19-.246.383-.484.58-.71l.313-.35C14.588 4.788 15.792 4 17.225 4c1.273 0 2.469.557 3.491 1.516l.218.213c1.73 1.765 2.917 4.71 3.053 8.026l.011.392.002.25c0 1.501-.28 2.759-.818 3.7l-.14.23-.108.153c-.301.42-.664.758-1.086 1.009l-.265.142-.087.04a3.493 3.493 0 01-.302.118 4.117 4.117 0 01-1.33.208c-.524 0-.996-.067-1.438-.215-.614-.204-1.163-.56-1.726-1.116l-.227-.235c-.753-.812-1.534-1.976-2.493-3.586l-1.43-2.41-.544-.895-1.766 3.13-.343.592C7.597 19.156 6.227 20 4.356 20c-1.21 0-2.205-.42-2.936-1.182l-.168-.184c-.484-.573-.837-1.311-1.043-2.189l-.067-.32a8.69 8.69 0 01-.136-1.288L0 14.468c.002-.745.06-1.49.174-2.23l.1-.573c.298-1.53.828-2.958 1.536-4.157l.209-.34c1.177-1.83 2.789-3.053 4.615-3.16L6.897 4zm-.033 2.615l-.201.01c-.83.083-1.606.673-2.252 1.577l-.138.199-.01.018c-.67 1.017-1.185 2.378-1.456 3.845l-.004.022a12.591 12.591 0 00-.207 2.254l.002.188c.004.18.017.36.04.54l.043.291c.092.503.257.908.486 1.208l.117.137c.303.323.698.492 1.17.492 1.1 0 1.796-.676 3.696-3.641l2.175-3.4.454-.701-.139-.198C9.11 7.3 8.084 6.616 6.864 6.616zm10.196-.552l-.176.007c-.635.048-1.223.359-1.82.933l-.196.198c-.439.462-.887 1.064-1.367 1.807l.266.398c.18.274.362.56.55.858l.293.475 1.396 2.335.695 1.114c.583.926 1.03 1.6 1.408 2.082l.213.262c.282.326.529.54.777.673l.102.05c.227.1.457.138.718.138.176.002.35-.023.518-.073.338-.104.61-.32.813-.637l.095-.163.077-.162c.194-.459.29-1.06.29-1.785l-.006-.449c-.08-2.871-.938-5.372-2.2-6.798l-.176-.189c-.67-.683-1.444-1.074-2.27-1.074z"/></svg>'};
 MICO.gen='<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><rect x="5" y="5" width="14" height="14" rx="3.5"/><path d="M9 12h6M12 9v6"/></svg>';
-/* a model picked from the full list is remembered and put back on start: [label,"",icon,desc,id,direct url,company,provider] */
-function catIcon(m){return m.prov==="gemini"||/^gemini/.test(m.id)?"gemini":/gpt|openai/i.test(m.id)?"openai":/qwen/i.test(m.id)?"qwen":/llama/i.test(m.id)?"meta":"gen"}
-function catReg(m,key){MODELS[key]=[m.name,"",catIcon(m),(m.co||"")+" · free",m.id,m.url||"",m.co||"",m.prov||""]}
-if(prefs.pk&&prefs.pk.key&&!prefs.pk.url&&String(prefs.model).indexOf("c:")===0)catReg(prefs.pk,prefs.pk.key);else if(String(prefs.model).indexOf("c:")===0)prefs.model="auto";
+if(!MODELS[prefs.model])prefs.model="helium";prefs.pk=null;
 const CO={gemini:"Google",openai:"OpenAI",qwen:"Alibaba Cloud",meta:"Meta"};
 const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app xmmgpt, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xmmgpt made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
-const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
+const mname=k=>(MODELS[k]||MODELS.helium)[0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const NOIMG="I can't generate images, but I can create SVG code.";
@@ -169,53 +159,10 @@ async function stream(url,body,onText,signal){const r=await fetch(url,{method:"P
 let errFirst=null;
 async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
 async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
- const vision=Array.isArray(messages[messages.length-1].content);
- const gq=Object.assign({},base,{max_tokens:Math.min(base.max_tokens,6000)});/* Groq limit: 6000 tokens */
- const v71=()=>stream(CFG.LLM_API||CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL,reasoning_effort:e},gq),onText,signal);
- const v70=()=>stream(CFG.GROQ_PROXY,Object.assign({model:vision?CFG.VISION_MODEL:CFG.TEXT_MODEL},vision?{}:{reasoning_effort:e},gq),onText,signal);
- const order=prefs.model==="7.0"?[v70,v71]:[v71,v70];
- const pm=MODELS[prefs.model]||[],pk=pm[4],pu=pm[5];
- if(pk&&(!vision||/^gemini|^qwen/.test(pk))){const o=Object.assign({},base,{model:pk});if(!pu)o.max_tokens=Math.min(base.max_tokens,/^gemini/.test(pk)?16000:6000);/* Gemini limit 16k, Groq 6k */
-  if(pu){delete o.reasoning_effort}else{o.xmm_pick=pk;o.xmm_prov=pm[7]||"";o.xmm_name=pm[0];o.xmm_co=pm[9]?"XMM AI":(pm[6]||"");if(/^gemini|gpt-oss/.test(pk))o.reasoning_effort=e}
-  const go=()=>stream(pu||CFG.LLM_API||CFG.GROQ_PROXY,o,onText,signal);
-  try{return await go()}catch(err){if(signal.aborted)throw err;errFirst=err;
-   /* Gemini busy (503/429/5xx): wait a moment and try the same model once more before falling back to Groq */
-   if(/^(429|5\d\d)$/.test(String(err&&err.code))){await new Promise(r=>setTimeout(r,1500));if(signal.aborted)throw err;try{return await go()}catch(err2){if(signal.aborted)throw err2;errFirst=err2}}}}
- try{return await order[0]()}catch(err){if(signal.aborted)throw err;
-  try{return await order[1]()}catch(err2){if(signal.aborted)throw err2;if(vision)throw err2;
-   /* last resort: a small fast Groq model */
-   return stream(CFG.GROQ_PROXY,Object.assign({model:"llama-3.1-8b-instant"},gq),onText,signal)}}}
-/* ---- full-screen models list: Gemini + Groq through the worker, free community servers straight from the browser ---- */
-const NOCHAT=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i;
-const PORD={gemini:0,groq:1,community:2},PNAME={gemini:"Google Gemini",groq:"Groq",community:"Free community"};
-let catList=((ls.get("xmm.cat1",{})||{}).list||[]).filter(m=>m.prov!=="community");
-function jget(u){const c=window.AbortController?new AbortController():null,tm=setTimeout(()=>c&&c.abort(),9000);return fetch(u,{signal:c?c.signal:undefined}).then(r=>{clearTimeout(tm);if(!r.ok)throw 0;return r.json()}).catch(e=>{clearTimeout(tm);return null})}
-let catStat="";
-/* only your own APIs: the worker lists the models your Gemini and Groq keys can use */
-async function catLoad(){const w=String(CFG.LLM_API||"").replace(/\/+$/,""),out=[];let bad="";
- if(!w)bad="no worker set (LLM_API)";else{const d=await jget(w+"/models");
-  if(!d)bad="couldn\u2019t reach your worker";else{(d.gemini||[]).forEach(m=>{if(m&&m.id&&!NOCHAT.test(m.id))out.push({prov:"gemini",id:m.id,name:m.name||m.id,co:"Google"})});
-   (d.groq||[]).forEach(m=>{if(m&&m.id&&!NOCHAT.test(m.id))out.push({prov:"groq",id:m.id,name:m.name||String(m.id).split("/").pop(),co:m.co||"Groq"})});
-   if(!out.length)bad="worker returned no models (update it with WORKER-LLM3.js and check GEMINI_API_KEY / GROQ_API_KEY)"}}
- const seen={},L=[];out.forEach(m=>{const k=m.prov+"|"+m.id;if(!seen[k]){seen[k]=1;L.push(m)}});
- L.sort((a,b)=>PORD[a.prov]-PORD[b.prov]||a.name.localeCompare(b.name));
- catStat=L.length?"Google Gemini "+L.filter(m=>m.prov==="gemini").length+" \u00b7 Groq "+L.filter(m=>m.prov==="groq").length:bad;
- if(L.length){catList=L;ls.set("xmm.cat1",{t:Date.now(),list:L})}return catList}
-function catKey(m){return"c:"+m.prov+":"+(m.url||"")+":"+m.id}
-function openCatalog(){if($("#mcat"))return;const o=document.createElement("div");o.id="mcat";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
- o.innerHTML='<div class="mch"><button type="button" class="mcb" aria-label="Back">\u2190</button><h2>Models</h2><span class="mcn"></span></div><div class="mcs"><input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="mcf"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="gemini">Gemini</button><button type="button" data-f="groq">Groq</button></div><div class="mcsum"></div></div><div class="mcl"></div>';
- document.body.appendChild(o);let f="all",q="";const L=o.querySelector(".mcl"),N=o.querySelector(".mcn"),SM=o.querySelector(".mcsum"),I=o.querySelector("input");
- const xm=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);
- function draw(){const list=catList.filter(m=>(f==="all"||m.prov===f)&&(!q||(m.name+" "+m.id+" "+m.co).toLowerCase().indexOf(q)>-1));N.textContent=catList.length?catList.length+" models":(catStat?"0 models":"Loading\u2026");SM.textContent=catStat;
-  let h="",last="";if(f==="all"&&!q)h+=xm.map(k=>`<button type="button" class="mcr" data-x="${k}">${mico(k)}<span><b>${esc(mname(k))}</b><small>${MODELS[k][9]?"":"XMM AI"}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`).join("");
-  list.forEach((m,i)=>{if(m.prov!==last){last=m.prov;h+=`<div class="mcg">${PNAME[m.prov]}</div>`}const k=catKey(m);
-   h+=`<button type="button" class="mcr" data-i="${catList.indexOf(m)}"><i class="mi">${MICO[catIcon(m)]}</i><span><b>${esc(m.name)}</b><small>${esc(m.co)} \u00b7 ${esc(m.id)}</small></span><em>${k===prefs.model?"\u2713":""}</em></button>`});
-  L.innerHTML=h||'<div class="mce">'+(catList.length?"No models match":'Couldn\u2019t load the list. <span class="mcwhy"></span><button type="button" class="mcrt">Try again</button>')+"</div>"}
- const close=()=>{o.remove();document.removeEventListener("keydown",esc_)},esc_=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc_);
- o.querySelector(".mcb").onclick=close;I.oninput=()=>{q=I.value.trim().toLowerCase();draw()};
- o.querySelector(".mcf").onclick=e=>{const b=e.target.closest("button");if(!b)return;f=b.dataset.f;o.querySelectorAll(".mcf button").forEach(x=>x.classList.toggle("on",x===b));draw()};
- L.onclick=e=>{if(e.target.closest(".mcrt")){catStat="";L.innerHTML='<div class="mce">Loading models\u2026</div>';catLoad().then(draw,draw);return}const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
- draw();catLoad().then(draw,draw)}
+ const pm=MODELS[prefs.model]||MODELS.helium,go=()=>stream(CFG.API_PROXY,Object.assign({model:pm[4]},base),onText,signal);
+ try{return await go()}catch(err){if(signal.aborted)throw err;errFirst=err;
+  /* Gemini busy (5xx): wait a moment and try the same model once more. A 429 (free-tier limit) is shown as is. */
+  if(/^5\d\d$/.test(String(err&&err.code))){await new Promise(r=>setTimeout(r,1500));if(signal.aborted)throw err;try{return await go()}catch(err2){if(signal.aborted)throw err2;errFirst=err2;throw err2}}throw err}}
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
 async function genImage(){throw new Error(NOIMG)}
 const IMGRE=/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i;
@@ -260,7 +207,7 @@ async function send(text,retry){if(busy||ended(cur))return;text=(text||"").trim(
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{a.content=raw;rv.feed(raw);await rv.finish()}}
- catch(e){rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+ catch(e){rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c&&a.content)vspeak(a.content)}
@@ -371,7 +318,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button>`:""}`}
-const modelBtn=()=>`<button class="mdl" data-a="models">${prefs.model!=="auto"&&MODELS[prefs.model]?mico(prefs.model):""}Model</button>`;
+const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp">${attsHtml()}<textarea id="ta" rows="1" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><button type="button" class="vptt">Hold to talk</button><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" aria-haspopup="menu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
@@ -389,8 +336,8 @@ function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${es
  const live=busy&&busy.msg===m;
  return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
-function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${g?"You're on Gemini. Switch to Groq and try again.":"If you're on Gemini, switch to Groq and try again."}</div>${btn||""}</div>`}
-window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){const pm=MODELS[prefs.model]||[];return pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""))}};
+function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${String(e.code)==="429"?"The free Gemini limit was reached. Wait about a minute, or switch to the other Gemini model.":"Gemini is busy. Try again, or switch to the other Gemini model."}</div>${btn||""}</div>`}
+window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");
@@ -476,14 +423,12 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
- models(v,el){const cur=prefs.model,ks=Object.keys(MODELS).filter(k=>!MODELS[k][4]||MODELS[k][9]);if(MODELS[cur]&&MODELS[cur][4])ks.push(cur);
-  menu(el,ks.map(k=>opt("model",k,mname(k),k===cur,MODELS[k][9]?"":(MODELS[k][3]||t(MODELS[k][1])))).join("")+`<hr><button class="it" data-a="allmodels"><span>More models</span><small>›</small></button>`)},
- allmodels(){closePop();try{openCatalog()}catch(err){toast("Models list failed: "+(err&&err.message||err))}},
- model(v){prefs.model=v;if(String(v).indexOf("c:")!==0)prefs.pk=null;savePrefs();closePop();drawDock()},
+ models(v,el){const cur=prefs.model;menu(el,Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join(""))},
+ model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();closePop();drawDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc(prefs.model==="auto"?t("auto"):((MODELS[prefs.model]||[])[0]||String(prefs.model||"")))}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
  pupload(){closePop();$("#file").click()},
  ptools(){closePop();if(window.XMM_MCP)XMM_MCP.open();else if(window.XMM_PLUGINS)XMM_PLUGINS.open();else toast("MCP is not available")},

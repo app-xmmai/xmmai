@@ -5,7 +5,7 @@
 var B=window.XMM_B;if(!B)return;
 var E=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var X=function(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};
-function base(){return String((window.XMM_CONFIG||{}).GROQ_PROXY||"").replace(/\/+$/,"")}
+function base(){return String((window.XMM_CONFIG||{}).API_PROXY||"").replace(/\/+$/,"")}
 function toast(t){try{XMM_API.toast(t)}catch(_){}}
 function lib(src,ok){if(ok())return Promise.resolve();return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Could not load a library (check internet)"))};document.head.appendChild(s)})}
 function clean(n,ext){return String(n||"xmm-file").replace(/[\\\/:*?"<>|]+/g,"-").replace(/\.[a-z0-9]{2,4}$/i,"").slice(0,60)+"."+ext}

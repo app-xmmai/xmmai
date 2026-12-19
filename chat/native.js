@@ -12,7 +12,7 @@ document.head.appendChild(css);
 var CALL=function(){return N.call.apply(N,arguments)};
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 /* route chat to the local model when one is active */
-window.fetch=function(u,o){try{if(LOCAL&&typeof u==="string"&&CFG.GROQ_PROXY&&u.indexOf(CFG.GROQ_PROXY)===0&&o&&o.body){var b=JSON.parse(o.body);b.model="local";return of(LOCAL,Object.assign({},o,{body:JSON.stringify(b)}))}}catch(e){}return of(u,o)};
+window.fetch=function(u,o){try{if(LOCAL&&typeof u==="string"&&CFG.API_PROXY&&u.indexOf(CFG.API_PROXY)===0&&o&&o.body){var b=JSON.parse(o.body);b.model="local";return of(LOCAL,Object.assign({},o,{body:JSON.stringify(b)}))}}catch(e){}return of(u,o)};
 function gb(n){return(n/1073741824).toFixed(2)+" GB"}
 function dialog(){
  if(!N){location.href="/chat/?install=1";alert("Install the xmmgpt desktop app (Windows .exe or Linux .deb) to run local models.");return}
