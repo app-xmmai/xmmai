@@ -1,0 +1,63 @@
+/* v1154: everything floats on frosted glass. Loaded last. */
+html body:not(#_x) #app .comp textarea,
+html body:not(#_x) #app .comp .mdl,
+html body:not(#_x) #app .comp .ib:not(.send),
+html body:not(#_x) #app .comp [data-a=voice]:not(.send),
+html body:not(#_x) #top .ib,
+html body:not(#_x) #top .share,
+html body:not(#_x) #ios-fab button,
+html body:not(#_x) #ios-fab .f-top button,
+html body:not(#_x) #side .it:not(.lbl),
+html body:not(#_x) #side .dockrow button,
+html body:not(#_x) #side .brand .ib,
+html body:not(#_x) #pill .pb{
+ background:rgba(255,255,255,.09)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(1.7)!important;backdrop-filter:blur(20px) saturate(1.7)!important;
+ border:1px solid rgba(255,255,255,.2)!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.24)!important;
+ color:#fff}
+html body:not(#_x) #ios-fab .f-top .f-u{background:rgba(207,95,36,.7)!important}
+html body:not(#_x) #app .comp .send{box-shadow:0 8px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)!important;
+ -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html body:not(#_x) #app .comp textarea:focus{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.34)!important}
+html body:not(#_x) #app .comp textarea::placeholder{color:rgba(235,235,245,.55)}
+html body:not(#_x) #side .it.on{background:rgba(255,255,255,.18)!important}
+/* panels, menus, dialogs, cards */
+html body:not(#_x) #side{background:rgba(22,22,26,.55)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.12)!important}
+html body:not(#_x) #pop,html body:not(#_x) #modal .card,html body:not(#_x) .sub{
+ background:rgba(30,30,34,.62)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
+ border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 18px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+html body:not(#_x) #pop .it,html body:not(#_x) #modal .card .it{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_x) #ios-grid .ig-card:not(.ig-full){background:rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.16)}
+
+/* phone bottom navigation */
+html body #xnav{display:none}
+@media (max-width:760px){
+ html body:not(#_x) #xnav{display:flex;position:fixed;z-index:20;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:64px;padding:6px;border-radius:34px;
+  background:rgba(40,40,46,.48);-webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9);
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.26);
+  max-width:520px;margin:0 auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+ html.kbd body #xnav{transform:translateY(150%)}
+ #xnav .xn{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:rgba(255,255,255,.6);
+  font:600 10.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.01em;-webkit-tap-highlight-color:transparent;padding:0;transition:color .25s ease}
+ #xnav .xn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+ #xnav .xn .av{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#cf5f24;color:#fff;font:700 13px/1 system-ui;font-style:normal;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+ #xnav .xn.on{color:#fff}
+ #xnav .xn.on svg,#xnav .xn.on .av{transform:translateY(-1px) scale(1.14)}
+ #xnav .xn:active svg,#xnav .xn:active .av{transform:scale(.9)}
+ /* sliding highlight: wraps the selected button, pops out of the bar at rest, shrinks while travelling */
+ #xnav .xn-hl{position:absolute;z-index:0;left:0;top:50%;pointer-events:none;border-radius:999px;
+  width:calc(var(--w,0px) + 12px);height:76px;opacity:1;
+  transform:translate(calc(var(--x,0px) - 6px),-50%);
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.13));
+  border:1px solid rgba(255,255,255,.38);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 1px rgba(255,255,255,.55);
+  transition:transform .46s cubic-bezier(.32,1.2,.5,1),width .42s cubic-bezier(.34,1.56,.64,1),height .42s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+ #xnav.mv .xn-hl{width:calc(var(--w,0px) - 8px);height:46px;opacity:.9;transform:translate(calc(var(--x,0px) + 4px),-50%);
+  transition:transform .36s cubic-bezier(.45,.05,.3,1),width .22s ease,height .22s ease,opacity .2s}
+ html body:not(#_x) #ios-fab,html body:not(#_x) #ios-fab::before{display:none!important}
+ html body:not(#_x) #dock,html body:not(#_x) #homec{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+ html body:not(#_x) #dock .foot{display:none!important}
+ html body:not(#_x) #msgs{margin-bottom:64px}
+ html body:not(#_x) #ios-grid{padding-bottom:210px!important}
+}
+@media (prefers-reduced-motion:reduce){#xnav *{transition:none!important}}
