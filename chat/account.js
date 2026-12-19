@@ -195,8 +195,8 @@ function xkArt(cv){
 function screen(kind,note){
  xcCss();var claim=kind==="claim",su=kind==="signup";
  var sub=claim?"Signed in. Pick a username and password to finish.":su?"Create your account":"Log in to continue";
- var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1145" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1145" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XLLM</b></p></div><div class="xk-form">'+
-  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1145" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
+ var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1146" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1146" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XLLM</b></p></div><div class="xk-form">'+
+  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1146" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
   '<form novalidate><div class="xk-f"><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Username"></div>'+
   '<div class="xk-f"><input type="password" name="pw" autocomplete="'+(claim||su?"new-password":"current-password")+'" placeholder="'+(claim||su?"Password (8+ characters)":"Password")+'"><button type="button" class="eye">Show</button></div>'+
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+
@@ -208,7 +208,7 @@ function screen(kind,note){
   '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API and Groq API.</span></label></div></div>';
  var o=shell(inner);o.classList.add("xc");
  var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),ag=o.querySelector(".ag"),agl=o.querySelector(".xk-ag"),eye=o.querySelector(".eye");
- xkArt(o.querySelector("canvas"));
+ var xcv=o.querySelector("canvas");if(xcv)xkArt(xcv);
  if(note)er.textContent=note;
  form.user.value=username||"";
  function ready(){btn.classList.toggle("rdy",!!(form.user.value.trim()&&form.pw.value))}
