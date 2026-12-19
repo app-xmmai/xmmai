@@ -571,9 +571,18 @@ body.pnl button[data-a="preview"]:not(#panel *){display:none}
 /* voice mode: normal chat, hold to talk, glow at bottom */
 .vptt{display:none}
 body.vmode .comp textarea{display:none!important}
-body.vmode .comp .vptt{display:block;width:100%;margin:2px 0 6px;padding:16px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:600 15px var(--ui,system-ui);text-align:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background-color .15s,transform .12s}
+body.vmode .comp .vptt{display:block;width:100%;margin:2px 0 6px;padding:16px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:600 15px var(--ui,system-ui);text-align:center;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background-color .15s,transform .12s}
 body.vmode .comp .vptt.on{background:#0b6fe8;color:#fff;transform:scale(.985)}
 body.vmode .comp [data-a=voice]{display:none!important}
 body.vmode .comp [data-a=vclose]{background:#0b6fe8;color:#fff;border-radius:50%}
 body.vmode::after{content:"";position:fixed;left:0;right:0;bottom:0;height:200px;pointer-events:none;z-index:30;background:radial-gradient(ellipse 70% 100% at 50% 100%,rgba(90,150,255,.55),rgba(170,110,255,.28) 45%,transparent 75%);filter:blur(14px);animation:vglow 3.4s ease-in-out infinite}
 @keyframes vglow{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* voice mode layout fix: one row, nothing overlaps, page still scrolls */
+body.vmode .comp{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px;padding:6px 8px!important;position:relative!important}
+body.vmode .comp .bar{display:contents!important}
+body.vmode .comp .bar .sp,body.vmode .comp .atts{display:none!important}
+body.vmode .comp #plus{order:0;flex:none}
+body.vmode .comp .vptt{order:1;flex:1 1 auto;width:auto!important;min-width:0;margin:0!important;padding:14px 10px!important;position:static!important}
+body.vmode .comp #go{order:2;flex:none;display:flex}
+body.vmode #view{touch-action:pan-y;overflow-y:auto}
