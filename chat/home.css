@@ -40,3 +40,22 @@ html body .comp .mbb:hover{background:rgba(255,255,255,.12)}
 html body .comp.xended{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;flex-wrap:wrap}
 html body .comp.xended .xe-t{flex:1 1 220px;font-size:15px;line-height:1.45}
 html body .comp.xended .xe-b{border:0;border-radius:99px;padding:10px 18px;background:#fff;color:#111;font:700 14px system-ui,sans-serif;cursor:pointer}
+
+/* v1132: label beside the icon, livelier icons close to the greeting, more float */
+html body .hi.xh{padding:20px 12px;gap:14px}
+html body .hi.xh .xh-top{display:flex;align-items:center;justify-content:center;gap:12px}
+html body .hi.xh .xh-top .xh-tag{border:0;padding:0;margin:0;font:500 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;opacity:.7}
+html body .hi.xh .xh-gt{position:relative;padding:16px 40px;animation:xhBob 5.5s ease-in-out 1.6s infinite}
+html body .hi.xh .xh-gt>span{display:inline-block;animation:xhText .6s cubic-bezier(.2,.8,.2,1) .95s both}
+html body .hi.xh .xh-ic{width:30px;height:30px;opacity:0;animation:xhPop .5s ease both,xhDrift 4.6s ease-in-out infinite;filter:drop-shadow(0 0 7px currentColor)}
+html body .hi.xh .xh-ic svg{stroke-width:1.9}
+html body .hi.xh .xh-ic.a{top:-4px;left:2px;color:#ffb454;--dx:6px;animation-delay:1.3s,1.3s;animation-duration:.5s,4.2s}
+html body .hi.xh .xh-ic.b{top:-8px;right:0;color:#5ec8ff;--dx:-7px;animation-delay:1.45s,1.5s;animation-duration:.5s,5.1s}
+html body .hi.xh .xh-ic.c{bottom:-6px;left:8px;color:#ffe066;--dx:5px;animation-delay:1.6s,1.7s;animation-duration:.5s,4.7s}
+html body .hi.xh .xh-ic.d{bottom:-8px;right:4px;color:#7dffb0;--dx:-6px;animation-delay:1.75s,1.9s;animation-duration:.5s,5.5s}
+html body .hi.xh .xh-ic.a svg{animation:xhTurn 9s linear infinite}
+@keyframes xhPop{from{opacity:0;transform:scale(.4)}to{opacity:.92;transform:scale(1)}}
+@keyframes xhDrift{0%,100%{translate:0 0;rotate:-7deg}50%{translate:var(--dx,5px) -12px;rotate:9deg}}
+@keyframes xhBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes xhTurn{to{transform:rotate(360deg)}}
+@media(max-width:760px){html body .hi.xh .xh-gt{padding:14px 34px}html body .hi.xh .xh-ic{width:26px;height:26px}}

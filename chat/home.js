@@ -22,9 +22,11 @@ function enhance(){
  var home=view.querySelector(".col.home"),on=!!home&&!d.hidden;main.classList.toggle("xh-on",on);on?start():stop();
  var hi=home&&home.querySelector(".hi");if(!hi||hi.classList.contains("xh"))return;
  hi.classList.add("xh");
+ var img=hi.querySelector("img"),sp=hi.querySelector("span");if(!sp)return;
  var tag=d.createElement("em");tag.className="xh-tag";tag.innerHTML="<i></i>XMM AI XLLM";
- var sp=hi.querySelector("span");if(sp){sp.appendChild(tag)}else hi.appendChild(tag);
- "abcd".split("").forEach(function(k){var e=d.createElement("div");e.className="xh-ic "+k;e.innerHTML='<svg viewBox="0 0 24 24">'+IC[k]+"</svg>";hi.appendChild(e)})}
+ var top=d.createElement("div");top.className="xh-top";if(img)top.appendChild(img);top.appendChild(tag);hi.insertBefore(top,hi.firstChild);
+ var gt=d.createElement("div");gt.className="xh-gt";hi.insertBefore(gt,sp);gt.appendChild(sp);
+ "abcd".split("").forEach(function(k){var e=d.createElement("div");e.className="xh-ic "+k;e.innerHTML='<svg viewBox="0 0 24 24">'+IC[k]+"</svg>";gt.appendChild(e)})}
 var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;enhance()})}).observe(view,{childList:true});
 addEventListener("resize",function(){if(run)size()});
 d.addEventListener("visibilitychange",function(){if(d.hidden)stop();else enhance()});
