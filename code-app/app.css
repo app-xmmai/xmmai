@@ -106,3 +106,8 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
  .pt{height:52px}.pt button{min-height:38px}
  #brw .bwc{border-radius:24px;background:rgba(30,30,34,.75);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px)}
 }
+
+/* v1155: back to XMM */
+#top #xback{display:flex;align-items:center;gap:4px;width:auto;padding:5px 11px 5px 8px;border-radius:99px;font-weight:600;font-size:13px;color:var(--tx);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+#top #xback:hover{background:rgba(255,255,255,.16)}#top #xback svg{width:16px;height:16px}
+@media (max-width:760px){#top #xback{width:auto;height:40px;padding:0 13px 0 9px;border-radius:20px}}

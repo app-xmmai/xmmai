@@ -168,6 +168,7 @@ function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(fi
 var STD=matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
+(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://xllm.xmm-ai.com/"}})();
 (function(){var app=$("#app"),mb=$("#mbtn"),sc=$("#scrim");if(!app||!mb)return;
  function sb(x){app.classList.toggle("sb",x)}
  mb.onclick=function(){sb(!app.classList.contains("sb"))};if(sc)sc.onclick=function(){sb(false)};
