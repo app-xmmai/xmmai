@@ -121,3 +121,12 @@ html body.xdesk:not(#_x) #app .comp.dglow::after{filter:blur(8px);padding:4px;in
 @keyframes dgfade2{0%{opacity:0}22%{opacity:.85}72%{opacity:.85}100%{opacity:0}}
 
 @media (min-width:761px){html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send{background:#fff!important;color:#0a0a0b!important}html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send svg{stroke-width:2.4!important}}
+
+/* v1181: PC send button expands on hover and slides out a "Send" label */
+@media (min-width:761px){
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]{display:inline-flex!important;align-items:center;justify-content:center;gap:0;overflow:hidden;white-space:nowrap;width:32px!important;border-radius:999px!important;padding:0!important;transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .2s,transform .18s cubic-bezier(.3,1.5,.4,1)!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send] svg{flex:none}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]::after{content:"Send";max-width:0;margin-left:0;opacity:0;font:600 13.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;transition:max-width .3s cubic-bezier(.2,.8,.2,1),margin-left .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover{width:84px!important;transform:none}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover::after{max-width:44px;margin-left:6px;opacity:1;transition-delay:0s,0s,.06s}
+}
