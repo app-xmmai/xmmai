@@ -93,3 +93,12 @@ html body:not(#_x) #app .comp:not(.xended) .ib.send svg{stroke:#fff!important;co
 html body:not(#_x) #app .comp:not(.xended) .ib:not(.send){color:#fff!important}
 html body:not(#_x) #top .ttl{position:static!important;transform:none!important;text-align:left!important;max-width:none!important;flex:1 1 auto!important;order:0!important;margin:0!important;padding:0 14px!important}
 html body [data-a="search"],html body .f-s,html body #xnav .xn[data-k="search"]{display:none!important}
+
+/* v1160: phone pages are full screen above the nav bar, no X buttons */
+@media (max-width:760px){
+ html body:not(#_x) #modal:has(.set){padding:0 0 calc(92px + env(safe-area-inset-bottom,0px))!important;place-items:stretch!important;background:#171717!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html body:not(#_x) #modal:has(.set) .card{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 16px!important;box-sizing:border-box;animation:none!important}
+ html body:not(#_x) #app #panel:not([hidden]){border-radius:0!important;margin:0!important;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+ html body:not(#_x) #mcat{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+ html body:not(#_x) .set .hd [data-a="mclose"],html body:not(#_x) #panel [aria-label="Close"],html body:not(#_x) #panel [data-a="mclose"]{display:none!important}
+}
