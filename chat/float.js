@@ -9,7 +9,6 @@ var IC={nw:S+'<path d="M12 5v14M5 12h14"/></svg>',chat:S+'<path d="M20 12a8 8 0 
 var nav=d.createElement("nav");nav.id="xnav";nav.setAttribute("aria-label","Main");
 nav.innerHTML='<i class="xn-hl" aria-hidden="true"></i>'+
  '<button type="button" class="xn" data-k="chat" aria-label="Chats">'+IC.chat+'<span>Chats</span></button>'+
- '<button type="button" class="xn" data-k="search" data-a="search" aria-label="Search">'+IC.search+'<span>Search</span></button>'+
  '<button type="button" class="xn" data-k="new" aria-label="New chat">'+IC.nw+'<span>New</span></button>'+
  '<button type="button" class="xn" data-k="user" data-a="user" aria-label="Account"><i class="av">A</i><span>Account</span></button>';
 b.appendChild(nav);

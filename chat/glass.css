@@ -75,15 +75,21 @@ html body:not(#_x) #pop .it,html body:not(#_x) #modal .card .it{
  box-shadow:none!important}
 html body:not(#_x) #xnav .xn{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* v1158: plus + voice + send live inside one big input row */
-html body:not(#_x) #app .comp:not(.xended){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;min-height:72px;padding:10px 12px!important;border-radius:36px!important;max-width:720px}
-html body:not(#_x) #app .comp:not(.xended) .atts{order:-1;width:100%;flex:0 0 100%}
+/* v1159: one big input pill (plus + text + voice + send inside), visible send, left title, no search */
+html body:not(#_x) #app .comp:not(.xended){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:720px;min-height:72px;padding:10px 12px!important;margin:0 auto!important;border-radius:36px!important;box-sizing:border-box}
+html body:not(#_x) #app .comp:not(.xended) .atts{order:-2!important;flex:0 0 100%!important}
 html body:not(#_x) #app .comp:not(.xended) .bar{display:contents!important}
-html body:not(#_x) #app .comp:not(.xended) .bar .sp{display:none!important}
-html body:not(#_x) #app .comp:not(.xended) #plus{order:0}
-html body:not(#_x) #app .comp:not(.xended) textarea{order:1;flex:1 1 0;width:auto!important;min-width:0;min-height:48px;padding:13px 8px!important;font-size:18px!important;line-height:1.4}
-html body:not(#_x) #app .comp:not(.xended) .bar>:not(#plus){order:2}
-html body:not(#_x) #app .comp:not(.xended) #go{order:3}
+html body:not(#_x) #app .comp:not(.xended) .bar .sp,html body:not(#_x) #app .comp:not(.xended) .chev{display:none!important}
+html body:not(#_x) #app .comp:not(.xended) .mdl{order:-1!important;flex:0 0 100%!important;align-self:flex-start!important;justify-content:flex-start!important;height:28px!important;padding:0 8px!important;margin:0!important;background:transparent!important;font-size:13px!important}
+html body:not(#_x) #app .comp:not(.xended) #plus{order:0!important}
+html body:not(#_x) #app .comp:not(.xended) textarea{order:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:52px!important;height:auto;align-self:center!important;padding:14px 8px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:18px!important;line-height:1.4!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_x) #app .comp:not(.xended) [data-a=voice]{order:2!important}
+html body:not(#_x) #app .comp:not(.xended) #go{order:3!important;display:contents!important}
 html body:not(#_x) #app .comp:not(.xended) .vptt{order:1;flex:1 1 0}
-html body:not(#_x) #app .comp:not(.xended) .ib{width:48px;height:48px;flex:none}
-html body:not(#_x) #app .comp:not(.xended) .ib svg{width:26px;height:26px}
+html body:not(#_x) #app .comp:not(.xended) .ib{order:2;width:48px!important;height:48px!important;flex:none}
+html body:not(#_x) #app .comp:not(.xended) .ib svg{width:26px!important;height:26px!important}
+html body:not(#_x) #app .comp:not(.xended) .ib.send{order:3!important;display:grid!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important;background:rgba(255,255,255,.12)!important}
+html body:not(#_x) #app .comp:not(.xended) .ib.send svg{stroke:#fff!important;color:#fff!important}
+html body:not(#_x) #app .comp:not(.xended) .ib:not(.send){color:#fff!important}
+html body:not(#_x) #top .ttl{position:static!important;transform:none!important;text-align:left!important;max-width:none!important;flex:1 1 auto!important;order:0!important;margin:0!important;padding:0 14px!important}
+html body [data-a="search"],html body .f-s,html body #xnav .xn[data-k="search"]{display:none!important}
