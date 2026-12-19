@@ -132,7 +132,7 @@ h1{font-size:clamp(40px,8vw,84px);font-weight:900;line-height:1.05;letter-spacin
 /* sections */
 .cream,.green{padding:88px 0}
 .sh{text-align:center;margin-bottom:36px}.sh p{color:var(--m);margin-top:6px;font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}.grid>.card{flex:0 1 360px;width:min(360px,100%)}
 .card{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);padding:10px;transition:translate .3s}
 .card:hover{translate:0 -6px}
 .card .im{position:relative;height:250px;border-radius:17px;overflow:hidden;background:var(--alt,#eceff5)}
@@ -167,7 +167,6 @@ footer{background:var(--g9);color:#aab2c0;padding:60px 0 32px;font-size:14px}
 footer h5{color:#fff;font-size:16px;margin-bottom:10px}footer p{margin-bottom:6px}footer a{display:block;margin-bottom:8px}footer a:hover{color:var(--y)}
 .fbot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:34px;padding-top:22px;border-top:1px solid #ffffff1c}
 .fbot a{display:inline;text-decoration:underline}.fbot b{color:var(--y)}
-.bar{display:none}
 .totop{position:fixed;bottom:22px;right:22px;z-index:90;width:48px;height:48px;border-radius:50%;border:0;background:var(--y);color:#2b1d00;font-size:22px;font-weight:800;cursor:pointer;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:.3s}
 .totop.show{opacity:1;pointer-events:auto}
 /* cookies */
@@ -197,7 +196,7 @@ nav.dn{display:none}.burger{display:flex}.nav{justify-content:space-between}
 @media(max-width:640px){
 .wrap{padding:0 16px}.brand{font-size:16px}
 .pillbtn{padding:0 16px}
-.hero{padding-bottom:104px}.hero .cta .btn{flex:1 1 100%}
+.hero{padding-bottom:56px}.hero .cta .btn{flex:1 1 100%}
 .bh img{top:0;height:100%;object-position:50% 30%;transform:translate3d(calc(var(--px,0)*10px),calc(-13% + var(--py,0)*8px),0) scale(1.08)}
 .eggs{padding:44px 0}.cream,.green,.plain{padding:60px 0}.gem{padding:80px 0 90px}
 .icons{gap:10px}.icons>div{padding:20px 10px}
@@ -205,10 +204,7 @@ nav.dn{display:none}.burger{display:flex}.nav{justify-content:space-between}
 .grid,.tl,.fcols{grid-template-columns:1fr}
 .ybar .btn,.fin .btn{flex:1}
 footer{padding-bottom:120px}
-.bar{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:95;padding:7px;border-radius:99px;background:#05070deb;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px -10px #000a}
-.bar a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;color:#fff;font-weight:700;font-size:14px}
-.bar a.y{background:var(--y);color:#2b1d00}
-.totop{bottom:88px;right:14px}
+.totop{bottom:calc(18px + env(safe-area-inset-bottom,0px));right:14px}
 .cookie{bottom:88px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.anim .rv:not(.in),.anim .card:not(.in){opacity:1;transform:none}.bh img{filter:none;opacity:1}}
@@ -320,7 +316,6 @@ footer{padding-bottom:120px}
 <div class="fbot"><div>&copy; 2026 XMM AI. All rights reserved.</div><div>Made by <b><a href="https://dev.xmm-ai.com">Mohammad Yasin Bayat</a></b></div></div>
 </div></footer>
 
-<div class="bar"><a class="y" href="https://xllm.xmm-ai.com">Go to XLLM</a><a href="https://simplelauncher.xmm-ai.com">Launcher</a></div>
 <button id="totop" class="totop" aria-label="Back to top">↑</button>
 <button class="cookie" type="button" id="ckbtn">Cookie Preferences</button>
 <div class="ck" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckt">
