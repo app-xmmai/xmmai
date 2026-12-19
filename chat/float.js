@@ -8,9 +8,9 @@ var IC={nw:S+'<path d="M12 5v14M5 12h14"/></svg>',chat:S+'<path d="M20 12a8 8 0 
  code:S+'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>'};
 var nav=d.createElement("nav");nav.id="xnav";nav.setAttribute("aria-label","Main");
 nav.innerHTML='<i class="xn-hl" aria-hidden="true"></i>'+
- '<button type="button" class="xn" data-k="chat" aria-label="Chats">'+IC.chat+'<span>Chats</span></button>'+
- '<button type="button" class="xn" data-k="new" aria-label="New chat">'+IC.nw+'<span>New</span></button>'+
- '<button type="button" class="xn" data-k="user" data-a="settings" aria-label="Account"><i class="av">A</i><span>Account</span></button>';
+ '<button type="button" class="xn" data-k="chat" aria-label="Chats">'+IC.chat+'</button>'+
+ '<button type="button" class="xn" data-k="new" aria-label="New chat">'+IC.nw+'</button>'+
+ '<button type="button" class="xn" data-k="user" data-a="settings" aria-label="Account"><i class="av">A</i></button>';
 b.appendChild(nav);
 var hl=nav.querySelector(".xn-hl"),on="",last="chat",tm=0,raf=0;
 function fire(a){var x=d.createElement("button");x.setAttribute("data-a",a);x.style.display="none";b.appendChild(x);x.click();x.remove()}

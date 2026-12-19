@@ -107,3 +107,9 @@ html body [data-a="search"],html body .f-s,html body #xnav .xn[data-k="search"]{
 html body:not(#_x) #ios-fab .f-top{left:16px!important}
 @media (min-width:700px){html body:not(#_x) #ios-fab .f-top{left:16px!important}}
 html body:not(#_x) #modal .card button.r{background:transparent}
+
+/* v1171: model switcher/menus above the floating nav; nav icons without text */
+html body:not(#_x) #pop,html body:not(#_x) .sub{z-index:100}
+html body:not(#_x) #modal{z-index:95}
+html body #xnav .xn span{display:none!important}
+html body #xnav .xn{gap:0}
