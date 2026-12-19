@@ -22,7 +22,8 @@ html body #top{position:sticky;top:0;z-index:10;height:auto!important;min-height
 html body #top:not(.line){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
 html body #top .ib,html body #top .share{width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:rgba(120,120,128,.26);display:inline-grid;place-items:center;flex:none;color:#fff;gap:0}
 html body #top .share b{display:none}
-html body #top .sp,html body #top .mob{display:none!important}
+html body #top .sp{display:none!important}
+html body #top .ib.mob{display:inline-grid!important;order:1}
 html body #top .ttl{position:absolute;left:50%;transform:translateX(-50%);max-width:46%!important;padding:0!important;font-weight:700;font-size:17px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 html body #top #burger{order:0;margin-inline-end:auto}
 html body #top [data-a=preview]{order:3}html body #top .share{order:4}html body #top [data-a=cmenu]{order:5}

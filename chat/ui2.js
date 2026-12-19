@@ -537,5 +537,9 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */
- await route();if(cur&&cur.m.length)setUrl(true);drawSide()})();
+ await route();if(cur&&cur.m.length)setUrl(true);drawSide();
+ /* new account: start a first chat on its own (user says hi, the AI answers) */
+ try{const wk="xmm.welcomed."+userName();
+  if(!localStorage.getItem(wk)){localStorage.setItem(wk,"1");
+   if(!cur&&!chats.some(c=>c.m&&c.m.length)&&!/^#|\/s\//.test(location.hash||""))send("Hi, what can you do?")}}catch(e){}})();
 })();
