@@ -31,8 +31,7 @@ function enhance(){
  var hi=home&&home.querySelector(".hi");if(!hi||hi.classList.contains("xh"))return;
  hi.classList.add("xh");
  var img=hi.querySelector("img"),sp=hi.querySelector("span");if(!sp)return;
- var tag=d.createElement("em");tag.className="xh-tag";tag.innerHTML="XMM AI XLLM";
- var top=d.createElement("div");top.className="xh-top";if(img)top.appendChild(img);top.appendChild(tag);hi.insertBefore(top,hi.firstChild);
+  var top=d.createElement("div");top.className="xh-top";if(img)top.appendChild(img);hi.insertBefore(top,hi.firstChild);
  var gt=d.createElement("div");gt.className="xh-gt";hi.insertBefore(gt,sp);gt.appendChild(sp);}
 var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;enhance()})}).observe(view,{childList:true});
 addEventListener("resize",function(){if(run)size()});
