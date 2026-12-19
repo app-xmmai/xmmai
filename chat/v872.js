@@ -24,7 +24,7 @@ function close(){if(pop){pop.classList.remove("on");var p=pop;pop=null;setTimeou
 function applyUpdate(c){
  var done=0,fin=function(){if(done)return;done=1;if(c){s("xmm.inst",c.sha);s("xmm.just",JSON.stringify({title:c.title,body:c.body,short:c.short}))}del("xmm.pend");location.reload()};setTimeout(fin,1200);
  try{Promise.all([w.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(fin,fin)}catch(e){fin()}}
-function show(c){
+function show(c){return;
  if(w.XMM_SCREEN)w.XMM_SCREEN.update(c,function(){applyUpdate(c)})}
 function check(manual,out){
  return latest(manual).then(function(c){

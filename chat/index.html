@@ -14,7 +14,7 @@ var t=d.createElement("div");t.textContent="XLLM could not start.";t.style.cssTe
 var p=d.createElement("pre");p.style.cssText="max-width:min(640px,90vw);white-space:pre-wrap;color:#ffb4a8;font:12px ui-monospace,monospace;margin:0";p.textContent=E.length?E.join("\n"):"(no script error was reported)";o.appendChild(p);
 var b=d.createElement("button");b.textContent="Clear cache and reload";b.style.cssText="padding:10px 22px;border-radius:99px;border:0;background:#ffc94d;color:#2b1d00;font:700 15px system-ui;cursor:pointer";
 b.onclick=function(){var go=function(){location.reload()};try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(go,go)}catch(e){go()}};o.appendChild(b);d.body.appendChild(o)},8000)})();</script>
-<script src="/chat/splash886.js?v=1082"></script>
+<script src="/chat/splash886.js?v=1130"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>XMM AI</title>
 <meta name="description" content="xllm by XMM AI, your free AI assistant.">
@@ -29,6 +29,7 @@ b.onclick=function(){var go=function(){location.reload()};try{Promise.all([windo
 <link rel="stylesheet" href="/chat/slide.css?v=1081">
 <link rel="stylesheet" href="/chat/ios27.css?v=1120">
 <link rel="stylesheet" href="/chat/simple.css?v=1126">
+<link rel="stylesheet" href="/chat/home.css?v=1130">
 <meta name="apple-mobile-web-app-title" content="xllm">
 <style>/* iPhone home-screen app: fixed full-screen layers stop short of the bottom; size them with 100vh instead */
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
@@ -58,7 +59,6 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <script src="/chat/mcp.js?v=1005"></script>
 <script src="/chat/plugins.js?v=1005"></script>
 <script src="/chat/donate.js?v=698"></script>
-<script src="/chat/imagerules.js?v=1129"></script><script src="/chat/freegen.js?v=1126"></script>
 <script src="/chat/ui2.js?v=1127"></script>
 <script src="/chat/v872.js?v=1005"></script>
 <script src="/chat/dropglow.js?v=1058"></script>
@@ -66,6 +66,7 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <script src="/chat/ios27.js?v=1119"></script>
 <script src="/chat/mobinstall.js?v=1"></script>
 <script src="/chat/features.js?v=1"></script>
+<script src="/chat/home.js?v=1130"></script>
 
 </body>
 </html>

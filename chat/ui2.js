@@ -155,7 +155,8 @@ const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>k==="auto"?t("auto"):MODELS[k][0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."}};
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
-const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents, web pages, and generate images. Never say you cannot create images. There is no keyword, slash command, or auto prompt that turns image generation on. Read the user's whole message and decide yourself whether they actually want a picture created. The word image, picture, draw, photo, or /image is not enough: questions, explanations, code, and chat that merely mention those words stay normal text. Only when you decide a picture should be made, reply with ONLY this and nothing else: [[image]]a detailed English visual prompt[[/image]] That visual prompt must name the subject, composition, lighting, palette, style, and background. No people, faces, or human-like figures. If you are unsure, answer in text and do not output that line.";
+const NOIMG="I can't generate images, but I can create SVG code.";
+const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You can NOT generate images or pictures. If the user asks you to make, draw, generate or create an image, picture, photo or artwork, reply with exactly: I can't generate images, but I can create SVG code. Then give the SVG as code in a fenced ```svg block. Never output [[image]] tags. Questions, explanations and chat that merely mention images stay normal text. You are XMM AI (xllm): a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xllm, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys;
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
@@ -216,9 +217,7 @@ function openCatalog(){if($("#mcat"))return;const o=document.createElement("div"
  L.onclick=e=>{if(e.target.closest(".mcrt")){catStat="";L.innerHTML='<div class="mce">Loading models\u2026</div>';catLoad().then(draw,draw);return}const b=e.target.closest(".mcr");if(!b)return;if(b.dataset.x){prefs.model=b.dataset.x;prefs.pk=null}else{const m=catList[+b.dataset.i],k=catKey(m);catReg(m,k);prefs.model=k;prefs.pk=Object.assign({key:k},m)}savePrefs();drawDock();close()};
  draw();catLoad().then(draw,draw)}
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
-async function genImage(pr,sig,paint){
- if(!window.XMM_GEN)throw new Error(GENERR);
- try{return await XMM_GEN.image(pr,{signal:sig,status:paint})}catch(e){if(sig.aborted)throw e;throw new Error(e&&e.code==="busy"?e.message:GENERR)}}
+async function genImage(){throw new Error(NOIMG)}
 const IMGRE=/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i;
 function imagePromptOf(s){const m=String(s||"").trim().match(/^\[\[image\]\]([\s\S]*?)\[\[\/image\]\]$/i);return m?m[1].replace(/\s+/g," ").trim().slice(0,900):""}
 function stripImageTag(s){return String(s||"").replace(IMGRE,"").replace(/^\s+|\s+$/g,"")}
@@ -244,10 +243,10 @@ async function send(text,retry){if(busy)return;text=(text||"").trim();
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
-   if(ip||imagePending(chunk)){armImage(a);const rest=stripImageTag(chunk).replace(/\[\[image\]\][\s\S]*$/i,"");a.content=rest;status(rest||"Switching to image mode…");return}
+   if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
    paint(chunk)},ac.signal);
   const ip=imagePromptOf(raw);
-  if(ip){armImage(a);try{status("Drawing your picture…");a.img=await XMM_APP.imageMode(ip,{signal:ac.signal,status});a.content=""}catch(e){if(ac.signal.aborted)throw e;a.content=e.message||GENERR}}
+  if(ip){a.content=NOIMG}
   else a.content=raw}
  catch(e){if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
@@ -382,8 +381,8 @@ function render(){drawSide();drawTop();const v=$("#view");
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
-function previewDoc(list){const f=list.find(x=>/\.(html?|svg|md)$/i.test(x.name));if(!f)return null;
- if(/\.svg$/i.test(f.name))return f.body;if(/\.md$/i.test(f.name))return`<meta charset="utf-8"><body style="font:16px/1.6 system-ui;padding:24px">${md(f.body)}`;
+function previewDoc(list){const f=list.find(x=>/\.(html?|md)$/i.test(x.name));if(!f)return null;
+if(/\.md$/i.test(f.name))return`<meta charset="utf-8"><body style="font:16px/1.6 system-ui;padding:24px">${md(f.body)}`;
  const get=n=>list.find(x=>x.name===n.replace(/^\.?\//,""));
  return f.body.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(a,n)=>get(n)?`<style>${get(n).body}</style>`:a).replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,(a,n)=>get(n)?`<script>${get(n).body.replace(/<\/script/gi,"<\\/script")}<\/script>`:a)}
 let shownKey="";
