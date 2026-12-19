@@ -38,8 +38,8 @@ function sky(){
  if(!still){next=performance.now()+4000;requestAnimationFrame(loop);
   d.addEventListener("visibilitychange",function(){go=!d.hidden;if(go)requestAnimationFrame(loop)})}
 }
-function icon(){var i=d.querySelector("#x815 h1 img");if(i&&(i.getAttribute("src")||"").indexOf("planet897")<0){i.removeAttribute("width");i.removeAttribute("height");i.src="/chat/planet897.png?v=1021"}}
-function tiles(){var l=d.querySelectorAll("#x825s img,#x825p img,#x847w img,.x827w img");for(var k=0;k<l.length;k++){var u=l[k].getAttribute("src")||"";if(u.indexOf("planet897")<0&&/pwa-|icon/.test(u)){l[k].removeAttribute("width");l[k].removeAttribute("height");l[k].src="/chat/planet897.png?v=1021"}}}
+function icon(){var i=d.querySelector("#x815 h1 img");if(i&&(i.getAttribute("src")||"").indexOf("planet897")<0){i.removeAttribute("width");i.removeAttribute("height");i.src="/chat/planet897.png?v=1137"}}
+function tiles(){var l=d.querySelectorAll("#x825s img,#x825p img,#x847w img,.x827w img");for(var k=0;k<l.length;k++){var u=l[k].getAttribute("src")||"";if(u.indexOf("planet897")<0&&/pwa-|icon/.test(u)){l[k].removeAttribute("width");l[k].removeAttribute("height");l[k].src="/chat/planet897.png?v=1137"}}}
 
 /* uploaded files: small preview tiles with the file name (no emoji) above the text box */
 var LIST=[];
