@@ -283,7 +283,7 @@ function vlisten(){}
 function vpttLabel(t){d.querySelectorAll(".vptt").forEach(b=>{b.textContent=t})}
 function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
  try{V.unlock()}catch{}
- voiceMode=true;d.body.classList.add("vmode");drawDock();toast("Voice mode. Hold the button to talk.")}
+ voiceMode=true;d.body.classList.add("vmode");drawDock()}
 function closeVoice(){voiceMode=false;vstop();vHold=null;try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
  d.body.classList.remove("vmode");drawDock()}
 function vspeak(x){const V=window.XMM_VOICE;if(!V||!voiceMode)return;try{V.speak(x)}catch{}}
