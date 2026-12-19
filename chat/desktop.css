@@ -130,3 +130,19 @@ html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]::after{co
 html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover{width:84px!important;transform:none}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover::after{max-width:44px;margin-left:6px;opacity:1;transition-delay:0s,0s,.06s}
 }
+
+/* v1182: PC: every chat input button expands on hover with a sliding label (Attach, Voice, Stop) */
+@media (min-width:761px){
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice],html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]{display:inline-flex!important;align-items:center;justify-content:center;gap:0;overflow:hidden;white-space:nowrap;border-radius:999px!important;padding:0!important;transition:width .3s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib svg,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice] svg,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop] svg{flex:none}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]::after{max-width:0;margin-left:0;opacity:0;font:600 13.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;transition:max-width .3s cubic-bezier(.2,.8,.2,1),margin-left .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib::after{content:"Attach"}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]::after{content:"Voice"}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]::after{content:"Stop"}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover{width:84px!important;background:#1b1a21!important;color:#eceaf3!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]:hover{width:78px!important;background:#1b1a21!important;color:#eceaf3!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]:hover{width:76px!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]:hover::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]:hover::after{max-width:48px;margin-left:6px;opacity:1}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .dmdl{transition:background-color .2s ease,padding .3s cubic-bezier(.2,.8,.2,1)}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .dmdl:hover{padding:0 16px}
+}
