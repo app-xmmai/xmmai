@@ -78,9 +78,9 @@ function finish(){
  /* wait (a little) for the update check so an update never slips by */
  if(!S.checked&&Date.now()-S.t0<TOTAL+MAXWAIT)return setTimeout(finish,100);
  clearInterval(S.tk);
- if(S.upd)return toUpdate();
+ 
  var j=null;try{j=JSON.parse(ls("xmm.map.just")||"null")}catch(e){}
- if(j){lsd("xmm.map.just");return toSuccess(j)}
+ if(j){lsd("xmm.map.just")}
  leave()}
 
 function leave(){
@@ -134,8 +134,7 @@ function checkUpdate(){
 /* ---------- API ---------- */
 w.XMM_MAPSCREEN={
  update:function(c,apply){
-  S.upd={c:c,apply:apply};
-  if(S.done||!S.root){S.done=false;S.instant=true;S.shownUpdate=false;var r=build(true);r.classList.remove("out");toUpdate()}},
+  S.upd=null;},
  checked:function(){S.checked=true},
  version:VERSION};
 

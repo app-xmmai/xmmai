@@ -82,7 +82,7 @@ function run(el,lang,code){var py=/^py/.test(lang);el.innerHTML='<button type="b
    f.srcdoc='<script>var L=[];function f(a){try{return typeof a==="object"?JSON.stringify(a):String(a)}catch(e){return String(a)}}["log","info","warn","error"].forEach(function(k){console[k]=function(){L.push([].map.call(arguments,f).join(" "))}});function end(){parent.postMessage({xdone:1,out:L.join("\\n")},"*")}addEventListener("message",function(e){try{var AF=Object.getPrototypeOf(async function(){}).constructor;new AF(e.data)().then(function(r){if(r!==undefined)L.push(f(r));end()},function(x){L.push("Error: "+x);end()})}catch(x){L.push("Error: "+x);end()}});<\/script>';
    f.onload=function(){f.contentWindow.postMessage(code,"*")};document.body.appendChild(f)}}}
 /* ---------- end of conversation ---------- */
-function endchat(el){el.className="xend";el.textContent="This conversation has ended. Start a new chat to continue.";lock(true)}
+function endchat(el){el.className="xend";el.style.display="none";lock(true)}
 function lock(on){document.querySelectorAll(".comp textarea,#comp textarea").forEach(function(t){t.disabled=on;t.placeholder=on?"This conversation has ended":t.placeholder})}
 /* ---------- hydrate ---------- */
 function hydrate(el){el.dataset.h=1;var t=el.dataset.t,b="";try{b=decodeURIComponent(el.dataset.b||"")}catch(e){}var i=el.dataset.i||"";
