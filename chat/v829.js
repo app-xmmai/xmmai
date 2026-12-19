@@ -24,7 +24,7 @@ var I={
 /* ---------- welcome block on the login screen ---------- */
 function welcome(){
  var f=d.querySelector("#xl.xc .xk-form");if(!f||f.querySelector(".x827w"))return;
- var b=el("div","x827w",'<img src="/chat/planet897.png?v=1147" alt=""><h1>Welcome to<br>XMM AI</h1>'+
+ var b=el("div","x827w",'<img src="/chat/planet897.png?v=1148" alt=""><h1>Welcome to<br>XMM AI</h1>'+
   '');
  f.insertBefore(b,f.firstChild)}
 function social(){

@@ -195,8 +195,8 @@ function xkArt(cv){
 function screen(kind,note){
  xcCss();var claim=kind==="claim",su=kind==="signup";
  var sub=claim?"Signed in. Pick a username and password to finish.":su?"Create your account":"Log in to continue";
- var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1147" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1147" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XLLM</b></p></div><div class="xk-form">'+
-  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1147" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
+ var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1148" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1148" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XLLM</b></p></div><div class="xk-form">'+
+  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1148" alt=""><span>XLLM</span></div><p class="xk-sub">'+sub+'</p>'+
   '<form novalidate><div class="xk-f"><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Username"></div>'+
   '<div class="xk-f"><input type="password" name="pw" autocomplete="'+(claim||su?"new-password":"current-password")+'" placeholder="'+(claim||su?"Password (8+ characters)":"Password")+'"><button type="button" class="eye">Show</button></div>'+
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+
