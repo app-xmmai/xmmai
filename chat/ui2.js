@@ -263,7 +263,7 @@ async function send(text,retry){if(busy||ended(cur))return;text=(text||"").trim(
  catch(e){rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pm=MODELS[prefs.model]||[],pv=pm[7]||(/^gemini/.test(pm[4]||"")?"gemini":(/^(llama|openai|qwen|moonshotai|meta)/.test(pm[4]||"")?"groq":""));a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(voiceMode&&cur===c){if(a.content)vspeak(a.content);else vlisten()}}
+ render();if(voiceMode&&cur===c&&a.content)vspeak(a.content)}
 
 /* ---------- voice ---------- */
 let rec=null;
@@ -274,39 +274,31 @@ function dictate(auto){const R=window.SpeechRecognition||window.webkitSpeechReco
  rec.onresult=e=>{draft=(before?before+" ":"")+[...e.results].map(r=>r[0].transcript).join("");const ta=$("#ta");if(ta){ta.value=draft;grow(ta);drawSend()}};
  rec.onend=()=>{rec=null;drawDock();if(auto&&draft.trim())send(draft);else if(auto)voiceMode=false};rec.onerror=()=>{voiceMode=false};rec.start();drawDock()}
 
-/* ---------- voice mode (new screen) ---------- */
-let vo=null,vTick=0,vT0=0,vCC=false,vMute=false,vText="",vrec=null;
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-function vstate(x){if(vo)vo.dataset.s=x}
-function vcap(x){vText=x;const e=vo&&vo.querySelector(".vcap");if(e)e.textContent=vCC?x:""}
-function openVoice(){if(vo)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
- try{V.unlock()}catch{}
- voiceMode=true;vMute=false;vCC=false;vText="";
- vo=d.createElement("div");vo.id="vo";vo.dataset.s="listen";
- vo.innerHTML=`<div class="vt">0:00</div><div class="vtr"><button class="cc" data-a="vcc" aria-label="Captions">CC</button><button data-a="vset2" aria-label="${t("language")}">${ic("sliders")}</button></div><div class="dots">${[0,1,2,3,4,5,6].map(n=>`<i style="--n:${n}"></i>`).join("")}</div><div class="vcap" aria-live="polite"></div><div class="vbar"><button class="rb" data-a="vplus" aria-label="${t("attach")}">${ic("plus")}</button><div class="pill"><button data-a="vkb" aria-label="Keyboard">${ic("kb")}</button><button data-a="vcam" aria-label="Camera">${ic("cam")}</button><button data-a="vmic" aria-label="Microphone">${ic("mic")}</button></div><button class="rb vx" data-a="vclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
- d.body.appendChild(vo);vT0=Date.now();
- vTick=setInterval(()=>{const n=Math.floor((Date.now()-vT0)/1000),e=vo&&vo.querySelector(".vt");if(e)e.textContent=Math.floor(n/60)+":"+String(n%60).padStart(2,"0")},500);
- vlisten()}
+/* ---------- voice mode: normal chat, hold to talk, X to exit, replies are spoken ---------- */
+let vo=null,vTick=0,vT0=0,vCC=false,vMute=false,vText="",vrec=null,vHold=null,vHoldT=0;
+function vstate(x){}
+function vcap(x){}
 function vstop(){if(vrec){const r=vrec;vrec=null;try{r.cancel()}catch{}}}
-function closeVoice(){voiceMode=false;clearInterval(vTick);vstop();try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
- if(vo){const o=vo;vo=null;o.classList.add("out");setTimeout(()=>o.remove(),260)}}
-/* hears you: records with WebAudio (works on old iPhones), stops when you pause, Whisper turns it into text */
-function vlisten(){if(!voiceMode||vMute||vrec||busy)return;
- let l;try{l=XMM_VOICE.listen()}catch{toast("Microphone is not available");return closeVoice()}
- vrec=l;vstate("listen");let spoke=0,quiet=0;const t0=Date.now();
- const fin=()=>{if(vrec!==l)return;vrec=null;
-  if(spoke<3){l.cancel();setTimeout(vlisten,200);return}
-  vstate("think");
-  l.stop().then(x=>{x=String(x||"").trim();if(!voiceMode)return;if(x){vcap(x);draft="";send(x)}else vlisten()}).catch(()=>{if(voiceMode)setTimeout(vlisten,700)})};
- const iv=setInterval(()=>{if(vrec!==l){clearInterval(iv);return}
-  const lv=window.XMM_VLEVEL||0;if(lv>.2){spoke++;quiet=0}else if(spoke>2)quiet++;
-  const el=Date.now()-t0;if((spoke>2&&quiet>=8)||el>55000||(!spoke&&el>20000)){clearInterval(iv);fin()}},150);
- l.ready.catch(()=>{if(vrec===l){clearInterval(iv);vrec=null;toast("Microphone is blocked. Allow it in Settings, Safari, Microphone.");closeVoice()}})}
-/* talks back with the Worker voice (works on iPhone), then listens again */
-function vspeak(x){const V=window.XMM_VOICE;if(!V){vlisten();return}
- vstate("speak");vcap(x.slice(0,320));V.speak(x);let n=0;
- const iv=setInterval(()=>{n++;if(!voiceMode){clearInterval(iv);return}
-  if(!window.XMM_SPEAKING&&n>3){clearInterval(iv);vcap("");vstate("listen");setTimeout(vlisten,400)}},250)}
+function vlisten(){}
+function vpttLabel(t){d.querySelectorAll(".vptt").forEach(b=>{b.textContent=t})}
+function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
+ try{V.unlock()}catch{}
+ voiceMode=true;d.body.classList.add("vmode");drawDock();toast("Voice mode. Hold the button to talk.")}
+function closeVoice(){voiceMode=false;vstop();vHold=null;try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
+ d.body.classList.remove("vmode");drawDock()}
+function vspeak(x){const V=window.XMM_VOICE;if(!V||!voiceMode)return;try{V.speak(x)}catch{}}
+function vdown(e){const b=e.target.closest&&e.target.closest(".vptt");if(!b||!voiceMode||vHold)return;e.preventDefault();
+ try{b.setPointerCapture(e.pointerId)}catch{}
+ try{window.XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
+ let l;try{l=XMM_VOICE.listen()}catch{return toast("Microphone is not available")}
+ vHold=l;vHoldT=Date.now();b.classList.add("on");vpttLabel("Listening…");
+ l.ready.catch(()=>{if(vHold===l){vHold=null;b.classList.remove("on");vpttLabel("Hold to talk");toast("Microphone is blocked. Allow it in your browser settings.")}})}
+function vup(){const l=vHold;if(!l)return;vHold=null;d.querySelectorAll(".vptt").forEach(b=>b.classList.remove("on"));
+ if(Date.now()-vHoldT<350){try{l.cancel()}catch{}vpttLabel("Hold to talk");return}
+ vpttLabel("Thinking…");
+ l.stop().then(x=>{vpttLabel("Hold to talk");x=String(x||"").trim();if(!voiceMode||!x)return;draft="";send(x)}).catch(()=>vpttLabel("Hold to talk"))}
+d.addEventListener("pointerdown",vdown);d.addEventListener("pointerup",vup);d.addEventListener("pointercancel",vup);
+d.addEventListener("contextmenu",e=>{if(voiceMode&&e.target.closest&&e.target.closest(".vptt"))e.preventDefault()});
 
 /* ---------- settings (the old Settings sheet) ---------- */
 const FS=["Small","Standard","Large","Extra large"],FV=[.92,1,1.1,1.2];
@@ -374,12 +366,13 @@ function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggl
  ${has?`<button class="ib" data-a="preview" title="${t("preview")}" aria-label="${t("preview")}">${ic("right")}</button><button class="share" data-a="share" aria-label="${t("share")}">${ic("share")}<b style="font-weight:400">${t("share")}</b></button>`:""}`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${prefs.model!=="auto"&&MODELS[prefs.model]?mico(prefs.model):""}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp">${attsHtml()}<textarea id="ta" rows="1" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><div class="bar">
+function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp">${attsHtml()}<textarea id="ta" rows="1" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><button type="button" class="vptt">Hold to talk</button><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" aria-haspopup="menu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
  <span class="sp"></span>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button>
  <span id="go"></span></div></div>`}
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
+ if(voiceMode){g.innerHTML=`<button class="ib send" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button>`;return}
  g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${ic("send2")}</button>`:""}
 function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+``}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span></div>`;const ta=$("#ta");if(ta)grow(ta);drawSend();fitMdl()}
 function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelector("#plus"),mb=c.querySelector(".mdl");if(pl&&mb){const h=pl.offsetHeight;if(h)mb.style.height=h+"px"}})}

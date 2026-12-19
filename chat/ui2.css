@@ -567,3 +567,13 @@ body.pnl button[data-a="preview"]:not(#panel *){display:none}
 .sv-card .gtag{width:58px;height:58px}.sv-card .gtag::before{top:12px;left:-20px;width:82px;font:800 8px/15px system-ui,sans-serif}
 .gw{position:relative;display:inline-block;max-width:100%;border-radius:14px;overflow:hidden;line-height:0;vertical-align:top}
 .gw>img.gen,.gw>video.gen{display:block;max-width:100%;border-radius:inherit!important}
+
+/* voice mode: normal chat, hold to talk, glow at bottom */
+.vptt{display:none}
+body.vmode .comp textarea{display:none!important}
+body.vmode .comp .vptt{display:block;width:100%;margin:2px 0 6px;padding:16px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:600 15px var(--ui,system-ui);text-align:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background-color .15s,transform .12s}
+body.vmode .comp .vptt.on{background:#0b6fe8;color:#fff;transform:scale(.985)}
+body.vmode .comp [data-a=voice]{display:none!important}
+body.vmode .comp [data-a=vclose]{background:#0b6fe8;color:#fff;border-radius:50%}
+body.vmode::after{content:"";position:fixed;left:0;right:0;bottom:0;height:200px;pointer-events:none;z-index:30;background:radial-gradient(ellipse 70% 100% at 50% 100%,rgba(90,150,255,.55),rgba(170,110,255,.28) 45%,transparent 75%);filter:blur(14px);animation:vglow 3.4s ease-in-out infinite}
+@keyframes vglow{0%,100%{opacity:.55}50%{opacity:1}}
