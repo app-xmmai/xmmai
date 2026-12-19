@@ -26,7 +26,7 @@ function sync(){raf=0;
  try{var a=d.querySelector("#side .pfp .av")||d.querySelector("#pill .av"),m=nav.querySelector(".av");if(a&&m&&m.textContent!==a.textContent)m.textContent=a.textContent}catch(e){}
  if(!ph())return;var k=key();if(k!==on||!hl.style.getPropertyValue("--w"))place(k,!on);}
 function q(){if(!raf)raf=requestAnimationFrame(sync)}
-nav.addEventListener("pointerdown",function(e){var x=e.target.closest(".xn");if(!x)return;last=x.getAttribute("data-k");
+nav.addEventListener("pointerdown",function(e){var x=e.target.closest(".xn");if(!x)return;last=x.getAttribute("data-k");if(last!=="search"){var mo=d.getElementById("modal");if(mo&&!mo.hidden)mo.hidden=true}
  if(last==="chat"||last==="code"){place(last)}else place(last)},true);
 nav.addEventListener("click",function(e){var x=e.target.closest(".xn");if(!x)return;var k=x.getAttribute("data-k");if(k!=="chat"&&k!=="new")return;
  if(codeOpen()){window.XMM_CODE&&XMM_CODE.close();if(k==="chat"){q();return}}
