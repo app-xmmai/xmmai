@@ -4,4 +4,7 @@ html body:not(#_x):not(.empty) #top{position:relative!important;left:auto!import
 html body:not(#_x):not(.empty) #top .ttl{flex:0 1 auto!important;min-width:0!important;max-width:60%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;padding:0 6px!important;margin:0!important;font-size:15px!important;font-weight:600!important}
 html body:not(#_x):not(.empty) #top .sp{display:block!important;flex:1 1 0!important;min-width:8px!important}
 html body:not(#_x):not(.empty) #top .ib,html body:not(#_x):not(.empty) #top .share{flex:none!important}
+html body:not(#_x):not(.empty) #top .ttl{order:1!important}
+html body:not(#_x):not(.empty) #top .sp{order:2!important}
+html body:not(#_x):not(.empty) #top .ib,html body:not(#_x):not(.empty) #top .share{order:3!important}
 }

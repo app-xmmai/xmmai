@@ -676,9 +676,11 @@ html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
 .xdbg{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);max-width:520px;word-break:break-word}
 .xdbg b{color:inherit;font-weight:600}.xdbg .bad{color:#ff7a7a}
 /* result card */
-.xgc{margin:12px 0 6px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);max-width:520px}
-.xgh{font-weight:600;font-size:14.5px;margin-bottom:6px}
-.xgt{font-size:13.5px;line-height:1.45;color:var(--mut)}
 .xgr{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .xgb{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13.5px;padding:8px 18px;border-radius:999px;cursor:pointer;text-decoration:none}
 .xgb.pri{background:#c04cf0;border-color:#c04cf0;color:#fff}
+
+/* result text is normal text, links are blue */
+.xgc{margin:10px 0 4px}
+.xgt{font-size:inherit;line-height:1.6;color:inherit}
+.md a,.md a:visited,.md a:hover{color:#4da3ff!important;text-decoration:underline!important;cursor:pointer}
