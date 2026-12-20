@@ -5,5 +5,4 @@
 User-agent: *
 Allow: /
 
-# AI-readable summary of this site: https://www.xmm-ai.com/llms.txt
 Sitemap: https://www.xmm-ai.com/sitemap.xml
