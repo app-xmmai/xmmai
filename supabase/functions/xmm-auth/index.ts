@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? "";
   const headers: Record<string, string> = {
     "Content-Type": "application/json", "Vary": "Origin",
-    "Access-Control-Allow-Origin": ORIGIN.test(origin) ? origin : "https://xllm.xmm-ai.com",
+    "Access-Control-Allow-Origin": ORIGIN.test(origin) ? origin : "https://www.xmm-ai.com",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
   };

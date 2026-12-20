@@ -205,7 +205,7 @@ function screen(kind,note){
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+
   '<button type="submit" class="xk-go"><i class="sp"></i><span>'+(claim?"Continue":su?"Create account":"Log in")+'</span></button></form>'+
   (claim?'<p class="xk-sw"><button type="button" class="bk">Cancel</button></p>':
-   '<div class="xk-or">OR</div><button type="button" class="xk-gg gg"><i class="sp"></i>'+GG+'<span>Continue with Google</span></button><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
+   '<div class="xk-or">OR</div><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
   '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</span></label></div></div>';
