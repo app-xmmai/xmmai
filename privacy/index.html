@@ -86,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
 <meta name="twitter:image:alt" content="xmmgpt, the free AI assistant by XMM AI">
 </head><body>
 <header><div class="w"><a href="/"><img src="/chat/planet897.png?v=1151" alt="" style="width:46px;height:auto;border-radius:0;background:transparent;object-fit:contain">XMM AI</a></div></header><main class="w"><div class="en"><h1>Privacy Policy</h1><p class="up">Last updated: 20 December 2026</p><p><b>About the names:</b> XMM AI is the company. xmmgpt is the AI assistant made by XMM AI (previously called xllm). In this document, “xmmgpt” means that assistant and “XMM AI”, “we” and “us” mean the company.</p>
-<p>This page explains what XMM AI stores, which services your data passes through, and what you can control. XMM AI is an AI assistant with chat, web search, image creation, file and image analysis, a code builder, notebooks and a voice mode.</p>
+<p>This page explains what XMM AI stores, which services your data passes through, and what you can control. XMM AI is an AI assistant with chat, web search, SVG image drawing, file and image analysis, a code builder, notebooks and a voice mode.</p>
 <h2>Summary: data we collect and why</h2>
 <table><tr><th>Data</th><th>Why we collect it</th><th>Kept</th></tr>
 <tr><td>Account details: username, password (or Google / GitHub sign-in profile: name, email address, profile picture)</td><td>To create your account and let you sign in</td><td>Until you delete your account</td></tr>
@@ -111,7 +111,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
 <table><tr><th>Feature</th><th>What is sent and to whom</th></tr>
 <tr><td>Chat replies</td><td>Your messages go through our Cloudflare Worker proxy to the AI model providers (Gemini API and Groq API).</td></tr>
 <tr><td>Images and files you attach</td><td>Sent the same way so the AI can read them. Text and code files are read in your browser and sent as part of your message.</td></tr>
-<tr><td>Image creation</td><td>Your image description goes to our Cloudflare image Worker (FLUX). If it is unavailable, fallback providers such as Pollinations, Hugging Face or AI Horde receive the description.</td></tr>
+<tr><td>Image creation</td><td>The AI draws pictures as SVG code inside the chat reply, and your browser displays them. No separate image service receives your description beyond the normal chat request to the AI providers above.</td></tr>
 <tr><td>Web search and links</td><td>Your search or the link is sent to search and page-reading services (for example Groq search, You.com, r.jina.ai), only when you use those features.</td></tr>
 <tr><td>Voice mode</td><td>The microphone is used only while you hold or tap the talk button. Speech is turned into text by your browser’s speech recognition, or the short recording is sent through our Worker to Groq Whisper for transcription. We do not keep the recordings. The AI’s spoken reply uses a voice on your device; if none is available, the reply text is sent to an online text-to-speech service.</td></tr>
 <tr><td>Code builder</td><td>Your request goes to the AI provider like a chat. The live preview runs in your browser, and ZIP or .html exports are created on your device.</td></tr>
@@ -131,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
 <h2>7. Changes and contact</h2>
 <p>We may update this policy; the date above shows the latest version. Contact: <a href="/support">Support</a> · <a href="mailto:support@xmm-ai.com">support@xmm-ai.com</a>.</p></div>
 <div class="de"><h1>Datenschutzerklärung</h1><p class="up">Stand: 9. Dezember 2026</p>
-<p>Hier steht, was XMM AI speichert, über welche Dienste deine Daten laufen und was du steuern kannst. XMM AI ist ein KI-Assistent mit Chat, Websuche, Bilderstellung, Datei- und Bildanalyse, Code-Builder, Notizbüchern und Sprachmodus.</p>
+<p>Hier steht, was XMM AI speichert, über welche Dienste deine Daten laufen und was du steuern kannst. XMM AI ist ein KI-Assistent mit Chat, Websuche, SVG-Bildzeichnen, Datei- und Bildanalyse, Code-Builder, Notizbüchern und Sprachmodus.</p>
 <h2>1. Dein Konto</h2>
 <ul><li>Du meldest dich mit Benutzername und Passwort oder mit „Weiter mit Google“ bzw. „Weiter mit GitHub“ an. Bei Google oder GitHub teilt der Anbieter dein Basisprofil mit unserem Datenbankanbieter.</li><li>Konto, synchronisierte Chats und Notizbücher liegen bei unserem Datenbankanbieter Supabase (Server in den USA). Eine Kopie liegt in deinem Browser, solange du angemeldet bist.</li><li>Chats, die älter als 7 Tage sind, werden automatisch gelöscht. Das lässt sich nicht abschalten.</li><li>Die KI bezieht ihre Modelle über die Gemini API und die Groq API. Deine Nachrichten werden zur Erstellung der Antworten an diese Anbieter gesendet.</li><li>Beim Abmelden werden die lokal gespeicherten Daten auf dem Gerät gelöscht. „Konto löschen“ entfernt Konto und Chats.</li><li>Gegen Missbrauch speichern wir deine IP-Adresse gehasht zu Konto und Anmeldeversuchen.</li></ul>
 <h2>Anmeldung mit Google (Google-Nutzerdaten)</h2>
@@ -141,7 +141,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}td,th{bor
 <table><tr><th>Funktion</th><th>Was an wen gesendet wird</th></tr>
 <tr><td>Chat-Antworten</td><td>Deine Nachrichten gehen über unseren Cloudflare-Worker-Proxy an die KI-Anbieter (Gemini API und Groq API).</td></tr>
 <tr><td>Angehängte Bilder und Dateien</td><td>Werden genauso gesendet, damit die KI sie lesen kann. Text- und Code-Dateien werden im Browser gelesen und als Teil deiner Nachricht gesendet.</td></tr>
-<tr><td>Bilder erstellen</td><td>Deine Beschreibung geht an unseren Cloudflare-Bild-Worker (FLUX). Fällt er aus, erhalten Ersatzanbieter wie Pollinations, Hugging Face oder AI Horde die Beschreibung.</td></tr>
+<tr><td>Bilder erstellen</td><td>Die KI zeichnet Bilder als SVG-Code direkt in der Chat-Antwort, dein Browser zeigt sie an. Kein separater Bilddienst erhält deine Beschreibung, außer der normalen Chat-Anfrage an die oben genannten KI-Anbieter.</td></tr>
 <tr><td>Websuche und Links</td><td>Suche oder Link gehen an Such- und Lesedienste (z. B. Groq-Suche, You.com, r.jina.ai), nur wenn du diese Funktionen nutzt.</td></tr>
 <tr><td>Sprachmodus</td><td>Das Mikrofon wird nur genutzt, während du die Sprechtaste hältst oder antippst. Sprache wird von der Spracherkennung deines Browsers in Text umgewandelt, oder die kurze Aufnahme geht über unseren Worker an Groq Whisper zur Transkription. Aufnahmen speichern wir nicht. Die gesprochene Antwort nutzt eine Stimme deines Geräts; gibt es keine, wird der Antworttext an einen Online-Sprachdienst gesendet.</td></tr>
 <tr><td>Code-Builder</td><td>Deine Anfrage geht wie ein Chat an den KI-Anbieter. Die Live-Vorschau läuft im Browser, ZIP- und .html-Exporte entstehen auf deinem Gerät.</td></tr>
