@@ -30,6 +30,7 @@ html.xfull body:not(#_x) .comp:not(.xended){position:fixed!important;left:0!impo
 html.xfull body:not(#_x) .comp:not(.xended) textarea{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;font-size:17px!important;padding:8px 18px!important;resize:none}
 html.xfull body:not(#_x) .comp:not(.xended) .bar{flex:none}
 }
+html.xfull #xnav,html.xfull #top,html.xfull #scrim,html.xfull #xsync,html.xfull #side{visibility:hidden!important}
 /* v1220: blank typing screen - only the text box and Send */
 @media (max-width:760px){
 html.xfull body:not(#_x) .comp:not(.xended){background:var(--bg,var(--panel,#fff))!important;padding-bottom:0!important}
