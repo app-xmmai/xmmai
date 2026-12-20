@@ -72,7 +72,7 @@ async function pull(){
 function sync(full){
  if(!S||leaving)return Promise.resolve();
  if(running)return running.then(function(){return sync(full)});
- running=(async function(){if(full)await pull();await push()})().then(function(){flag(null)},function(e){flag(e);throw e}).finally(function(){running=null});
+ running=(async function(){if(full){var X=window.XMM_SYNC;try{X&&X.loading&&X.loading(true);await pull()}finally{X&&X.loading&&X.loading(false)}}await push()})().then(function(){flag(null)},function(e){flag(e);throw e}).finally(function(){running=null});
  return running}
 /* visible sync status: a small pill appears when chats could not be saved/loaded, tap to retry */
 function flag(e){

@@ -610,3 +610,13 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 
 /* v1184: Thinking row stays at the bottom of the model list */
 #pop .it.think{position:sticky;bottom:-6px;margin-top:4px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;background:var(--pop);z-index:2}
+
+/* v1188: skeleton loading (sidebar list + chat view), PC and mobile */
+.sk{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.06) 75%);background-size:220% 100%;animation:skm 1.3s ease-in-out infinite}
+@keyframes skm{from{background-position:120% 0}to{background-position:-120% 0}}
+.skr{padding:10px 12px}.skr .sk{height:14px}
+.skchat{display:flex;flex-direction:column;gap:26px;padding-top:28px;padding-bottom:28px;width:100%}
+.skm{display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%}
+.skm.u{align-items:flex-end}.skm.u .sk{width:34%;height:38px;border-radius:16px}
+.skm .sk{height:13px}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}

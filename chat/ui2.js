@@ -55,7 +55,11 @@ const db=(mode,fn)=>new Promise(res=>{try{const q=indexedDB.open("xllm-chats",1)
 const lite=c=>Object.assign({},c,{m:(c.m||[]).map(m=>{if(!m.imgs&&!m.img)return m;const r=Object.assign({},m);delete r.imgs;delete r.img;return r})});
 function store(){const all=chats.slice(0,200),l=all.map(lite);if(!ls.set("xmm5.chats",l))ls.set("xmm5.chats",l.slice(0,30));db("readwrite",s=>s.put(all,"chats"))}
 function save(c){if(c){c.t=Date.now();if(!chats.includes(c))chats.unshift(c);chats.sort((a,b)=>(b.t||0)-(a.t||0))}store();try{window.XMMACC&&XMMACC.dirty()}catch{}}
-window.XMM_SYNC={get:()=>chats,
+let skelOn=false,skelT=0,skelShared=false;
+const SK_ROW='<div class="skr"><i class="sk"></i></div>',SK_SIDE=Array.from({length:7},(_,i)=>`<div class="skr"><i class="sk" style="width:${[78,62,88,54,72,66,48][i]}%"></i></div>`).join("");
+const SK_CHAT='<div class="col skchat" aria-busy="true" aria-label="Loading chat"><div class="skm u"><i class="sk"></i></div><div class="skm"><i class="sk" style="width:92%"></i><i class="sk" style="width:84%"></i><i class="sk" style="width:60%"></i></div><div class="skm u"><i class="sk" style="width:46%"></i></div><div class="skm"><i class="sk" style="width:88%"></i><i class="sk" style="width:95%"></i><i class="sk" style="width:70%"></i><i class="sk" style="width:38%"></i></div></div>';
+const urlChat=()=>/^\/(chat\/[^/]*-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})\/?$/.test(location.pathname);
+window.XMM_SYNC={get:()=>chats,loading(b){skelOn=!!b;clearTimeout(skelT);if(b)skelT=setTimeout(()=>{skelOn=false;if(!busy)render()},15000);if(!busy)render()},
  merge(got,keep){got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0)chats.push(c);else if(!(busy&&busy.chat===chats[i])){const old=chats[i];chats[i]=c;if(cur===old)cur=c}});
   chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
  async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
@@ -89,9 +93,9 @@ async function pull(){const c=cur;if(!c||!c.shared||pulling)return;pulling=true;
    if(busy&&busy.chat===c){next.forEach(x=>{if(!mine.has(x.id))c.m.splice(Math.max(0,c.m.length-1),0,x)})}else{c.m=next;c.rev=r.rev;store();if(cur===c){drawMsgs();drawPanel()}}}}
  catch{}finally{pulling=false}}
 setInterval(()=>{if(!d.hidden)pull()},3000);
-async function openShared(sid){let c=chats.find(x=>x.sid===sid);
- if(!c){try{const r=await rpc("xmm_share_get",{p_id:sid,p_rev:0});if(!r)throw 0;c={id:uid(),sid,shared:true,name:String(r.title),m:r.messages.map(clean),rev:r.rev,t:Date.now()};save(c)}catch{toast(t("missing"));cur=null;return render()}}
- c.shared=true;cur=c;render();pull()}
+async function openShared(sid){skelShared=true;render();let c=chats.find(x=>x.sid===sid);
+ if(!c){try{const r=await rpc("xmm_share_get",{p_id:sid,p_rev:0});if(!r)throw 0;c={id:uid(),sid,shared:true,name:String(r.title),m:r.messages.map(clean),rev:r.rev,t:Date.now()};save(c)}catch{skelShared=false;toast(t("missing"));cur=null;return render()}}
+ skelShared=false;c.shared=true;cur=c;render();pull()}
 async function share(c){if(!c||!c.m.length)return toast(t("empty"));if(!c.sid)c.sid=code();
  try{await push(c)}catch{return toast(t("failed"))}
  c.shared=true;save(c);setUrl();render();
@@ -315,7 +319,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  ${item("new","plus2",t("new"),cur?"":"on")}
  
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
- <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
+ <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${skelOn&&!shown.length?SK_SIDE:""}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
  <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
@@ -347,6 +351,7 @@ const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHei
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
+ else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
  else{const h=new Date().getHours();v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1151" alt=""><span>${t(h<12?"morning":h<18?"afternoon":"evening")}, ${esc(userName())}</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
