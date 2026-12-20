@@ -149,3 +149,8 @@ html body:not(#_x) #xnav,html body:not(#_x) #app .comp,html body:not(#_x) #app .
  80%{border-radius:44% 56% 62% 38%/60% 44% 56% 40%;transform:rotate(288deg) scale(.97)}
  100%{border-radius:50% 50% 50% 50%/50% 50% 50% 50%;transform:rotate(360deg) scale(1)}}
 }
+
+/* v1190: when the message box grows taller, + / mic / send stay at the bottom row (like Claude) instead of floating in the middle */
+html body:not(#_x) #app .comp:not(.xended){align-items:flex-end!important}
+html body:not(#_x) #app .comp:not(.xended) .ib,html body:not(#_x) #app .comp:not(.xended) .send,html body:not(#_x) #app .comp:not(.xended) [data-a=voice]{align-self:flex-end!important}
+html body:not(#_x) #app .comp:not(.xended) textarea{align-self:flex-end!important}

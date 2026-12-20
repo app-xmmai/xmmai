@@ -92,6 +92,15 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
     const path = new URL(request.url).pathname.replace(/\/+$/, "");
+    if (path === "/tts" && request.method === "GET") {
+      const u = new URL(request.url);
+      const q = (u.searchParams.get("q") || "").slice(0, 200);
+      const tl = (u.searchParams.get("tl") || "en").replace(/[^a-zA-Z-]/g, "").slice(0, 10);
+      if (!q) return json(request, 400, { error: { message: "No text" } });
+      const r = await fetch("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + tl + "&q=" + encodeURIComponent(q), { headers: { "User-Agent": "Mozilla/5.0" } });
+      if (!r.ok) return json(request, 502, { error: { message: "Voice server said " + r.status } });
+      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
+    }
     if (path === "/image" && request.method === "POST") return imageRoute(request, env);
     if (path === "/video") return videoRoute(request, env);
     if (path === "/keys" && request.method === "GET") return json(request, 200, keysStatus(env));
