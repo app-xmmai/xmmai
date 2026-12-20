@@ -21,7 +21,7 @@ chev:SV+'<path d="m6 9 6 6 6-6"/></svg>',
 info:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>'};
 function uname(){var p=$("#side .pfp");var n=p&&p.getAttribute("title");return n||""}
 function pref(){var p=ls("xmm.ui2",{});return p&&typeof p==="object"?p:{}}
-function mname(){var m=pref().model,n={helium:"Gemini Helium",hydrogen:"Gemini Hydrogen",f38:"Gemini 3.8 Flash",f36:"Gemini 3.6 Flash",f35l:"Gemini 3.5 Flash Lite",g31:"Gemma 4 31B",g26:"Gemma 4 26B A4B",l33:"Llama 3.3 70B",oss:"GPT-OSS 120B",l4s:"Llama 4 Scout"};return n[m]||"Gemini Helium"}
+function mname(){var m=pref().model,n={auto:"Auto",helium:"Gemini Helium",hydrogen:"Gemini Hydrogen",f38:"Gemini 3.8 Flash",f36:"Gemini 3.6 Flash",f35l:"Gemini 3.5 Flash Lite",g31:"Gemma 4 31B",g26:"Gemma 4 26B A4B",l33:"Llama 3.3 70B",oss:"GPT-OSS 120B",l4s:"Llama 4 Scout"};return n[m]||"Gemini Helium"}
 var FLS='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 function effIdx(){var k=["low","medium","high","xhigh","ultra","ultraskibidi"].indexOf(pref().effort||"medium");return k<0?1:k}
 function eff(){var e=pref().effort||"medium",n={low:"Low",medium:"Medium",high:"High",xhigh:"XHigh",ultra:"Ultra",ultraskibidi:"Ultra Skibidi"};return n[e]||"Medium"}
