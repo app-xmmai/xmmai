@@ -36,11 +36,11 @@ html.xfull #xnav,html.xfull #top,html.xfull #scrim,html.xfull #xsync,html.xfull 
 html.xfull body:not(#_x) .comp:not(.xended){background:var(--bg,var(--panel,#fff))!important;padding-bottom:0!important}
 html.xfull .xsh,html.xfull .comp .atts,html.xfull .comp .vptt,html.xfull .comp .bar .sp{display:none!important}
 html.xfull .comp .bar{gap:10px!important;align-items:center!important}
-html.xfull .comp .bar #go{order:0;display:inline-flex}
-html.xfull .comp .bar .xsend{order:0;display:inline-flex!important;opacity:.4}
+html.xfull .comp .bar #go{order:2}
+html.xfull .comp .bar .xsend{display:none!important}
 html.xfull .comp .bar:has(#go .send) .xsend{display:none!important}
 html.xfull .comp .bar #plus{order:1;display:inline-flex!important}
-html.xfull .comp .bar [data-a=voice]{order:2;display:inline-flex!important}
+html.xfull .comp .bar:has(#go .send) [data-a=voice]{display:none!important}
 html.xfull body:not(#_x) .comp:not(.xended) textarea{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 8px!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
 html.xfull body:not(#_x) .comp:not(.xended) .bar{display:flex!important;justify-content:flex-end!important;padding:8px 14px 10px!important}
 }
