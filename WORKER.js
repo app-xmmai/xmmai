@@ -10,7 +10,7 @@
  * in the same chat format, so the site needs no other changes.
  *
  * Only the models in MODELS below can ever be called. Default: gemini-helium.
- * Optional variable: MAX_OUT (max output tokens, default 32768).
+ * Optional variable: MAX_OUT (max output tokens, default and hard cap 65536 for Gemini; Groq is capped at 6000).
  */
 
 // public name (what the site sends)  ->  real Gemini API model id
@@ -37,7 +37,9 @@ const GROQ_MODELS = {
 // tried in this order when the picked Gemini model is rate limited (429) or down
 const GEMINI_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-26b-a4b-it"];
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
-const MAX_OUT_DEFAULT = 32768;
+const MAX_OUT_DEFAULT = 65536;
+const GEMINI_MAX_OUT = 65536; // hard limit: Gemini answers
+const GROQ_MAX_OUT = 6000;    // hard limit: Groq answers
 
 export default {
   async fetch(request, env) {
@@ -91,7 +93,7 @@ export default {
     if (!contents.length) return json(request, 400, { error: { message: "No user message", type: "bad_request" } });
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
 
-    const ceiling = Number(env.MAX_OUT) || MAX_OUT_DEFAULT;
+    const ceiling = Math.min(Number(env.MAX_OUT) || MAX_OUT_DEFAULT, GEMINI_MAX_OUT);
     const asking = Number(body.max_tokens || body.max_completion_tokens) || 2048;
     const gen = { maxOutputTokens: Math.max(16, Math.min(asking, ceiling)) };
     if (typeof body.temperature === "number") gen.temperature = Math.max(0, Math.min(2, body.temperature));
@@ -120,7 +122,7 @@ export default {
         if (typeof content === "string" ? !content.trim() : !content || !content.length) continue;
         msgs.push({ role, content });
       }
-      const gb = { model, messages: msgs, stream, max_tokens: Math.max(16, Math.min(asking, 8192)) };
+      const gb = { model, messages: msgs, stream, max_tokens: Math.max(16, Math.min(asking, GROQ_MAX_OUT)) };
       if (typeof body.temperature === "number") gb.temperature = Math.max(0, Math.min(2, body.temperature));
       if (typeof body.top_p === "number") gb.top_p = Math.max(0, Math.min(1, body.top_p));
       if (body.stop) gb.stop = [].concat(body.stop).map(String).slice(0, 4);
