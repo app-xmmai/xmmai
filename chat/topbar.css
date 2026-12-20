@@ -8,3 +8,8 @@ html body:not(#_x):not(.empty) #top .ttl{order:1!important}
 html body:not(#_x):not(.empty) #top .sp{order:2!important}
 html body:not(#_x):not(.empty) #top .ib,html body:not(#_x):not(.empty) #top .share{order:3!important}
 }
+/* v1207: keep the "open sidebar" pill visible above the solid top bar when the sidebar is closed */
+@media(min-width:761px){
+html body.xdesk.sbc:not(#_x):not(.empty) #top{padding-inline-start:168px!important}
+html body.xdesk.sbc:not(#_x) #main>#pill{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:40!important}
+}
