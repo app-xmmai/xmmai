@@ -21,7 +21,7 @@ chev:SV+'<path d="m6 9 6 6 6-6"/></svg>',
 info:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>'};
 function uname(){var p=$("#side .pfp");var n=p&&p.getAttribute("title");return n||""}
 function pref(){var p=ls("xmm.ui2",{});return p&&typeof p==="object"?p:{}}
-function mname(){var m=pref().model,n={helium:"Gemini Helium",hydrogen:"Gemini Hydrogen",f38:"Gemini 3.8 Flash",f36:"Gemini 3.6 Flash",f35l:"Gemini 3.5 Flash Lite",g31:"Gemma 4 31B",g26:"Gemma 4 26B A4B"};return n[m]||"Gemini Helium"}
+function mname(){var m=pref().model,n={helium:"Gemini Helium",hydrogen:"Gemini Hydrogen",f38:"Gemini 3.8 Flash",f36:"Gemini 3.6 Flash",f35l:"Gemini 3.5 Flash Lite",g31:"Gemma 4 31B",g26:"Gemma 4 26B A4B",l33:"Llama 3.3 70B",oss:"GPT-OSS 120B",l4s:"Llama 4 Scout"};return n[m]||"Gemini Helium"}
 function eff(){var e=pref().effort||"medium",n={low:"Low",medium:"Medium",high:"High",xhigh:"XHigh",ultra:"Ultra",ultraskibidi:"Ultra Skibidi"};return n[e]||"Medium"}
 var gs=0,GD=1900;
 function glow(){gs=Date.now()}
