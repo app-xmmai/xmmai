@@ -11,7 +11,11 @@ XMM AI — Cloudflare setup (Pages + Worker)
    a. Create a Worker (e.g. xmmai) and paste the code from WORKER.js
    b. Add the secret:   wrangler secret put GEMINI_API_KEY
       (free key: https://aistudio.google.com/apikey)
-   c. wrangler deploy, then copy the Worker URL
+   c. (web search) Add the You.com key:   wrangler secret put YDC_API_KEY
+      (get a key at https://you.com/platform, docs: https://you.com/docs/guides/search)
+      Search runs only inside the Worker, for every model (Gemini, Gemma, Groq). The key never goes in frontend files.
+      Without this secret the AI answers normally and the search button says search is not set up.
+   d. wrangler deploy, then copy the Worker URL
 
 3) CONNECT THEM
    - Open chat/config.js and set  API_PROXY: "https://YOUR-WORKER-URL.workers.dev"

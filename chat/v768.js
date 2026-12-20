@@ -73,7 +73,8 @@ if(wsb){wsb.addEventListener("click",function(){T2.setSearch(!T2.search);paintWs
 function arg(t,k){var a=t&&t.arguments,o=null;if(a&&typeof a==="object")o=a;else if(a){try{o=JSON.parse(a)}catch(e){var m=String(a).match(new RegExp('"'+k+'"\\s*:\\s*"([^"]*)'));if(m)return m[1]}}return o&&o[k]||""}
 function stepsOf(tools){var out=[];(tools||[]).forEach(function(t){if(!t)return;var ty=String(t.type||"").toLowerCase();
  if(ty.indexOf("search")>=0){var q=arg(t,"query"),rs=(t.search_results&&t.search_results.results)||t.results||[];
-  out.push({i:"search",x:"Searching the web"+(q?": "+q:"")});if(rs.length)out.push({i:"page",x:"Found "+rs.length+" web pages",s:rs.slice(0,4).map(function(r){return host(r.url)}).join(" · ")})}
+  if(t.error){out.push({i:"search",x:"Web search unavailable",s:String(t.message||"Answered without it.")});return}
+  out.push({i:"search",x:"Searching the web"+(q?": "+q:""),b:rs.slice(0,8).filter(function(r){return r&&/^https?:\/\//i.test(r.url||"")}).map(function(r){return{u:r.url,t:host(r.url)}})});if(rs.length)out.push({i:"page",x:"Found "+rs.length+" web pages"})}
  else if(ty.indexOf("visit")>=0||ty.indexOf("browse")>=0||ty.indexOf("website")>=0){var u=arg(t,"url");out.push({i:"site",x:"Reading "+(u?host(u):"a website"),s:u})}
  else if(ty.indexOf("python")>=0||ty.indexOf("code")>=0)out.push({i:"code",x:"Running code"});
  else if(ty)out.push({i:"tool",x:"Using "+ty})});return out}
@@ -82,7 +83,7 @@ function panel(open){var p=mk("div","k768tr"+(open?" open":""),'<button type="bu
  $(".h",p).addEventListener("click",function(){p.classList.toggle("open")});return p}
 function fill(p,tr,done){var bd=$(".bd",p),h=$(".t",p),st=tr.s||[];
  var html="";if(tr.r)html+='<div class="rs">'+esc(tr.r)+'</div>';
- html+=st.map(function(x){return'<div class="st"><i class="'+x.i+'"></i><span>'+esc(x.x)+(x.s?'<small>'+esc(x.s)+'</small>':"")+'</span></div>'}).join("");
+ html+=st.map(function(x){return'<div class="st"><i class="'+x.i+'"></i><span>'+esc(x.x)+(x.b&&x.b.length?'<span class="srcs">'+x.b.map(function(b){return'<a class="src" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">'+esc(b.t)+'</a>'}).join("")+'</span>':"")+(x.s?'<small>'+esc(x.s)+'</small>':"")+'</span></div>'}).join("");
  bd.innerHTML=html;p.classList.toggle("live",!done);
  if(done){var sr=st.some(function(x){return x.i==="search"}),sv=st.some(function(x){return x.i==="site"});
   h.textContent=tr.r||!st.length?"Thinking complete":(sr?"Searched the web":sv?"Read a website":"Used tools");
