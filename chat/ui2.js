@@ -391,9 +391,25 @@ function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerH
 function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelector("#plus"),mb=c.querySelector(".mdl");if(pl&&mb){const h=pl.offsetHeight;if(h)mb.style.height=h+"px"}})}
 addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});
 const plusObs=()=>{const p=$("#pop");if(!p||p.__po)return;p.__po=1;new MutationObserver(()=>{if(p.hidden)d.querySelectorAll("#plus.x").forEach(b=>b.classList.remove("x"))}).observe(p,{attributes:true,attributeFilter:["hidden"]})};setTimeout(plusObs,0);setTimeout(plusObs,800);setTimeout(fitMdl,300);
+/* result card: Preview + Download + what it did, for code, voice and other generations */
+const XGL={audio:"voice recording",gif:"animated GIF",xlsx:"spreadsheet",pdf:"PDF",docx:"Word document",pptx:"slide deck",zip:"zip file",chart:"chart",mermaid:"diagram"};
+function genCard(m,i){if(m.role!=="assistant"||m.err||!cur)return"";const um=cur.m[i-1],ask=um&&um.role==="user"?String(um.content||"").replace(/\s+/g," ").trim().slice(0,90):"";
+ const code=[],kinds=[],voice=[];let n=0;
+ String(m.content||"").replace(FENCE,(_,a,b,info,body)=>{const l=(info.trim().split(/\s+/)[0]||"").toLowerCase();if(XGL[l]){kinds.push(l);if(l==="audio")voice.push(body.replace(/\s+/g," ").trim().slice(0,80));return""}if(XF.has(l))return"";if(!info.trim()&&body.length<80)return"";code.push({name:fileName(info,++n),lines:body.split("\n").length});return""});
+ const q=ask?` for "${esc(ask)}"`:"";let title="",txt="",btn="";
+ if(code.length){const names=code.map(f=>f.name),lines=code.reduce((x,f)=>x+f.lines,0),web=names.some(x=>/\.html?$/i.test(x));
+  title=names.length===1?names[0]:names.length+" files";
+  txt=`I wrote ${names.length===1?"one file":names.length+" files"}${q}: ${names.map(esc).join(", ")} (${lines} lines). ${web?"It is a web page, so Preview runs it right here.":"Preview shows the code."} Download saves ${names.length===1?"it":"them"} to your device.`;
+  btn=`<button class="xgb pri" data-a="gpv" data-v="${esc(names[0])}">Preview</button><button class="xgb" data-a="gdl" data-v="${esc(names.join("|"))}">Download</button>`}
+ else if(kinds.length){const k=kinds[0];title=XGL[k][0].toUpperCase()+XGL[k].slice(1);
+  txt=k==="audio"?`I turned your text into a voice recording${q}${voice[0]?`: "${esc(voice[0])}${voice[0].length>=80?"…":""}"`:""}. Press play on the player above to listen to it.`:`I made a ${XGL[k]}${q}. You can open it from the block above.`}
+ else if(m.img){title="Image";txt=`I generated an image${q}.`;btn=`<a class="xgb pri" href="${esc(m.img)}" target="_blank" rel="noopener">Preview</a><a class="xgb" href="${esc(m.img)}" download="xmm-image.png">Download</a>`}
+ else if(m.vid){title="Video";txt=`I generated a video${q}.`;btn=`<a class="xgb pri" href="${esc(m.vid)}" target="_blank" rel="noopener">Preview</a><a class="xgb" href="${esc(m.vid)}" download="xmm-video.mp4">Download</a>`}
+ else return"";
+ return`<div class="xgc"><div class="xgh">${esc(title)}</div><div class="xgt">${txt}</div>${btn?`<div class="xgr">${btn}</div>`:""}</div>`}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${String(e.code)==="429"?"The free Gemini limit was reached. Wait about a minute, or switch to the other Gemini model.":"Gemini is busy. Try again, or switch to the other Gemini model."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
@@ -520,7 +536,9 @@ const A={
  file(v){panel={mode:"files",name:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={mode:"files",name:v};drawPanel()},
  pclose(){panel=null;drawPanel()},
- fcopy(){copy(curFile().body)},
+ fcopy(){copy(curFile().body)},gpv(v){const web=files(cur).some(x=>/\.(html?|md)$/i.test(x.name));if(web){panel={mode:"preview"}}else{panel={mode:"files",name:v}}drawPanel()},
+ gdl(v){const l=files(cur);String(v||"").split("|").forEach((nm,k)=>{const f=l.find(x=>x.name===nm);if(!f)return;setTimeout(()=>{const a=d.createElement("a");a.href=URL.createObjectURL(new Blob([f.body]));a.download=f.name.split("/").pop();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},k*300)})},
+ 
  fdl(){const f=curFile(),a=d.createElement("a");a.href=URL.createObjectURL(new Blob([f.body]));a.download=f.name.split("/").pop();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
  mclose,cp(v){copy(v)}
 };

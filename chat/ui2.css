@@ -667,3 +667,11 @@ html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
 .xst-c.ok i::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #000;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 @keyframes xstIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes xstSpin{to{transform:rotate(360deg)}}
+
+/* result card */
+.xgc{margin:12px 0 6px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);max-width:520px}
+.xgh{font-weight:600;font-size:14.5px;margin-bottom:6px}
+.xgt{font-size:13.5px;line-height:1.45;color:var(--mut)}
+.xgr{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.xgb{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13.5px;padding:8px 18px;border-radius:999px;cursor:pointer;text-decoration:none}
+.xgb.pri{background:#c04cf0;border-color:#c04cf0;color:#fff}
