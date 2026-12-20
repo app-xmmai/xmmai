@@ -37,10 +37,8 @@ html body.xdesk:not(#_x) #app .comp .dmdl{grid-area:2/3!important;justify-self:e
 html body.xdesk:not(#_x) #app .comp .dmdl b{color:#dedede!important;font-weight:500}
 html body.xdesk:not(#_x) #app .comp .dmdl i{color:#7a7a7a!important}
 html body.xdesk:not(#_x) #app .comp .dmdl svg{display:none!important}
-html body.xdesk:not(#_x) #app .comp .dmdl:hover{background:#2a2a2a!important;padding:0 12px!important}
-html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send::after{display:none!important}
-html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]:hover{width:32px!important;background:#2a2a2a!important}
-html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]:hover{width:32px!important}
+html body.xdesk:not(#_x) #app .comp .dmdl:hover{background:#2a2a2a!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]:hover{background:#2a2a2a!important}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send{background:#5a5a5a!important;color:#fff!important}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send:not([disabled]):hover{background:#7a7a7a!important}
 html body.xdesk:not(#_x) #dock .foot{color:#6a6a6a}

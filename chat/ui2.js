@@ -170,7 +170,7 @@ const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, w
 const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
 const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+memI()+thinkI();
-function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
+function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 let XDBG={tries:[],chosen:""};
 let THK=null;
@@ -237,8 +237,9 @@ const stepsHtml=m=>m.steps&&m.steps.length?`<details class="xst"><summary>Ran ${
 /* v1210: reasoning card ("Thinking complete") and the memory step shown when the AI saves, updates or forgets a memory */
 const MEMV={save:["Saving memory","Memory saved"],update:["Updating memory","Memory updated"],forget:["Removing memory","Memory removed"]};
 const memRows=(m,busyIdx)=>(m.mem||[]).map((o,i)=>`<div class="xthk-s${busyIdx===i?"":" ok"}" data-k="${o.k}"><i></i><span><b>${MEMV[o.k][busyIdx===i?0:1]}</b>${o.text?`<em>${esc(o.text)}</em>`:""}</span></div>`).join("");
-function rsnHtml(m,live){const hasM=m.mem&&m.mem.length;if(!m.think&&!hasM)return"";const sec=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
- return`<details class="xthk${live?" live":""}"${live?" open":""}><summary><i class="xthk-i"></i><span class="xthk-t">${live?"Thinking":"Thinking complete"}</span>${!live&&sec?`<em>${sec}s</em>`:""}</summary><div class="xthk-b">${m.think?`<div class="xthk-p">${esc(m.think)}</div>`:""}${memRows(m)}</div></details>`}
+function rsnHtml(m,live){const hasM=m.mem&&m.mem.length;if(!m.think&&!hasM&&!m.thinkMs)return"";const sec=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
+ return`<details class="xthk${live?" live":""}"${live?" open":""}><summary><i class="xthk-i"></i><span class="xthk-t">${live?"Thinking":"Thinking complete"}</span>${!live&&sec?`<em>${sec}s</em>`:""}</summary><div class="xthk-b">${m.think?`<div class="xthk-p">${esc(m.think)}</div>`:(m.thinkMs&&!hasM?`<div class="xthk-p">This model answered without sharing its reasoning.</div>`:"")}${memRows(m)}</div></details>`}
+function thinkStart(a){const root=document.querySelector('[data-id="'+a.id+'"]');if(!root||root.querySelector(".xthk"))return;const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"…"},true);const el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
 function thinkLive(a,x){if(!x)return;a.think=x;const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xthk");
  if(!el){const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"…"},true);el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
  const p=el.querySelector(".xthk-p");if(p){p.textContent=x;const b=el.querySelector(".xthk-b");if(b)b.scrollTop=b.scrollHeight}}
@@ -265,6 +266,7 @@ async function send(text,retry){if(ended(cur))return;
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
  const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
+ thinkStart(a);
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
@@ -275,7 +277,7 @@ async function send(text,retry){if(ended(cur))return;
   if(ip){a.content=NOIMG}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
  catch(e){THK=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
- THK=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
+ THK=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else{delete a.think;if(a.content&&!a.err&&!a.img&&!a.vid&&!ac.signal.aborted)a.thinkMs=Date.now()-tk0}
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}

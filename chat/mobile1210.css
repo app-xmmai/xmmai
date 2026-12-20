@@ -1,0 +1,32 @@
+/* v1210: phone polish + writing sheet. Everything is inside max-width:760px; the PC layout is not touched. */
+.xsh{display:none}
+@media (max-width:760px){
+html body:not(#_x){-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* reading: calmer rhythm, 16px keeps iOS from zooming the page */
+html body:not(#_x) .msg .md{line-height:1.68;font-size:calc(16px*var(--fs,1))}
+html body:not(#_x) .msg.u .b{border-radius:20px 20px 6px 20px;padding:10px 15px;font-size:calc(16px*var(--fs,1));line-height:1.5}
+html body:not(#_x) .msg .md p{margin:0 0 .85em}
+html body:not(#_x) .msg .md pre{border-radius:12px}
+html body:not(#_x) .msg .acts{gap:2px;margin-top:6px}
+html body:not(#_x) .msg .acts .ib{opacity:.62}
+html body:not(#_x) .msg .acts .ib:active,html body:not(#_x) .msg .acts .ib.on{opacity:1}
+html body:not(#_x) .comp textarea{font-size:16px!important;line-height:1.45}
+html body:not(#_x) .xthk{margin-bottom:12px}
+html body:not(#_x) .xthk-b{max-height:200px}
+/* writing sheet: the message box while the keyboard is up */
+html.kbd:not(.xfull) body:not(#_x) #view{opacity:.5;transition:opacity .2s ease}
+html.kbd body:not(#_x) .comp:not(.xended){border-top-left-radius:24px!important;border-top-right-radius:24px!important;box-shadow:0 -14px 44px rgba(0,0,0,.38)!important}
+html.kbd body:not(#_x) .comp:not(.xended) textarea{min-height:96px!important;max-height:36vh!important}
+html.kbd .xsh,html.xfull .xsh{display:flex;align-items:center;gap:8px;padding:12px 16px 2px}
+.xsh-t{flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:.01em}
+.xsh-n{font-size:12px;opacity:.55;white-space:nowrap}
+.xsh-x,.xsh-d{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:32px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);font-size:13.5px;font-weight:600}
+.xsh-x{width:32px}.xsh-x svg{width:16px;height:16px}
+.xsh-d{padding:0 14px}
+.xsh-x:active,.xsh-d:active{background:color-mix(in srgb,currentColor 22%,transparent)}
+/* full-screen editor above the keyboard */
+html.xfull body:not(#_x) .comp:not(.xended){position:fixed!important;left:0!important;right:0!important;top:var(--xvt,0px)!important;height:var(--xvh,100dvh)!important;max-width:none!important;width:auto!important;margin:0!important;z-index:80!important;display:flex!important;flex-direction:column!important;border-radius:0!important;box-shadow:none!important;padding-top:env(safe-area-inset-top,0px)!important;box-sizing:border-box!important}
+html.xfull body:not(#_x) .comp:not(.xended) textarea{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;font-size:17px!important;padding:8px 18px!important;resize:none}
+html.xfull body:not(#_x) .comp:not(.xended) .bar{flex:none}
+}
+@media (prefers-reduced-motion:reduce){html.kbd body:not(#_x) #view{transition:none}}
