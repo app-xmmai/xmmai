@@ -287,13 +287,15 @@ async function signedIn(s){
  put(OK,s.user.id);put(SK,s);
  var a=get("xmm5.auth",null)||{type:"free"};a.type="free";delete a.key;delete a.base;delete a.model;
  a.name=s.user.name;put("xmm5.auth",a);put("xmm.name",a.name);
+ try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
  location.reload()}
 
 function start(){
  var ret=oauthReturn();
  if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
- if(!S){screen("login");try{new MutationObserver(function(){if(!S&&!d.getElementById("xl"))screen("login")}).observe(d.body,{childList:true})}catch(e){}return}
+ if(!S){try{if(location.pathname==="/"||location.pathname==="/chat/"||location.pathname==="/chat")history.replaceState(null,"","/login")}catch(e){}screen("login");try{new MutationObserver(function(){if(!S&&!d.getElementById("xl"))screen("login")}).observe(d.body,{childList:true})}catch(e){}return}
+ try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
  sync(true).catch(quiet);
  setInterval(function(){if(!d.hidden)sync(true).catch(quiet)},60000);
  d.addEventListener("visibilitychange",function(){sync(!d.hidden).catch(quiet)})}

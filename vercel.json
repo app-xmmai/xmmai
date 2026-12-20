@@ -93,17 +93,6 @@
       "permanent": false
     },
     {
-      "source": "/login",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(www\\.)?xmm-ai\\.com$"
-        }
-      ],
-      "destination": "/?signin=1",
-      "permanent": false
-    },
-    {
       "source": "/login/",
       "has": [
         {
@@ -111,7 +100,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "/?signin=1",
+      "destination": "/login",
       "permanent": false
     },
     {

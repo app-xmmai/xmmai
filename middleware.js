@@ -47,6 +47,10 @@ export default function middleware(request) {
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
     }
+    // /login is its own address for the login screen (no redirect, so the URL keeps saying "login")
+    if (url.pathname === '/login') {
+      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
+    }
     return new Response(null, { headers: { 'x-middleware-next': '1' } });
   }
 
