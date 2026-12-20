@@ -658,16 +658,23 @@ html body.xdesk:not(#_x) #app .comp .dmdl i.lvt{color:var(--tc)}
 html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
 @media (prefers-reduced-motion:reduce){.tk,.tk *,.lvt,.lvt *{animation:none!important}}
 
-/* step cards */
-.xst{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px;align-items:flex-start}
-.xst-c{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:13.5px;animation:xstIn .25s ease both}
-.xst-c i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#c04cf0;animation:xstSpin .8s linear infinite;flex:none;box-sizing:border-box;position:relative}
+/* step cards (Claude-style group) */
+.xst{margin:4px 0 12px;max-width:520px;display:block}
+.xst>summary{list-style:none;cursor:pointer;color:var(--mut);font-size:14px;display:flex;align-items:center;gap:8px;padding:4px 0}
+.xst>summary::-webkit-details-marker{display:none}
+.xst>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.xst[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.xst-b{border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;margin-top:6px}
+.xst-c{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:14px;animation:xstIn .25s ease both}
+.xst-c+.xst-c{border-top:1px solid rgba(255,255,255,.1)}
 .xst-c.ok{color:var(--mut)}
+.xst-c i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#c04cf0;animation:xstSpin .8s linear infinite;flex:none;box-sizing:border-box;position:relative}
 .xst-c.ok i{animation:none;border-color:#6fdc8c;background:#6fdc8c}
 .xst-c.ok i::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #000;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 @keyframes xstIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes xstSpin{to{transform:rotate(360deg)}}
-
+.xdbg{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.18);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);max-width:520px;word-break:break-word}
+.xdbg b{color:inherit;font-weight:600}.xdbg .bad{color:#ff7a7a}
 /* result card */
 .xgc{margin:12px 0 6px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);max-width:520px}
 .xgh{font-weight:600;font-size:14.5px;margin-bottom:6px}

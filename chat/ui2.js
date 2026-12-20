@@ -168,24 +168,25 @@ const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, w
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys;
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
-async function stream(url,body,onText,signal){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal});if(!r.ok){const er=new Error("HTTP "+r.status);er.code=r.status;throw er}
+let XDBG={tries:[],chosen:""};
+async function stream(url,body,onText,signal){const att={model:body&&body.model,t:Date.now()};XDBG.tries.push(att);let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal})}catch(e){att.err="network";throw e}if(!r.ok){att.err=r.status;const er=new Error("HTTP "+r.status);er.code=r.status;throw er}att.p=r.headers.get("x-xmm-provider");att.m=r.headers.get("x-xmm-model");
  let full="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
  if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||""}
  else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split("\n");buf=l.pop();
   for(const x of l){if(!x.startsWith("data:"))continue;try{const c=JSON.parse(x.slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch{}}}}
- if(!clean())throw new Error("empty");return clean()}
+ if(!clean()){att.err="empty";throw new Error("empty")}att.ok=1;att.ms=Date.now()-att.t;return clean()}
 let errFirst=null;
 /* Auto mode: tries Gemini and Groq models in turn; a model that hits a limit (429) or fails is skipped for a while */
-const AUTO=["gemini-helium","groq","gemini-3.5-flash-lite","groq-llama-3.3-70b","gemini-3.6-flash","groq-llama-4-scout"],AUTOC={};let autoI=0;
+const AUTO=["gemini-helium","groq-llama-3.3-70b","gemini-3.6-flash","groq-gpt-oss-120b","gemini-3.5-flash-lite","groq-llama-4-scout"],AUTOC={};let autoI=0;
 async function askAuto(base,onText,signal){let last=null;
  for(let pass=0;pass<2;pass++){if(pass===1){await new Promise(r=>setTimeout(r,3000));if(signal.aborted)throw last||new Error("aborted")}
   for(let k=0;k<AUTO.length;k++){const i=(autoI+k)%AUTO.length,m=AUTO[i];if(pass===0&&(AUTOC[m]||0)>Date.now())continue;
-   try{const r=await stream(CFG.API_PROXY,Object.assign({model:m},base),onText,signal);autoI=i;return r}
+   try{const r=await stream(CFG.API_PROXY,Object.assign({model:m},base),onText,signal);autoI=(i+1)%AUTO.length;return r}
    catch(err){if(signal.aborted)throw err;last=err;AUTOC[m]=Date.now()+(String(err&&err.code)==="429"?60000:20000)}}}
  errFirst=last;throw last||new Error("empty")}
 
 async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
-async function askMsgs(messages,onText,signal,opt){errFirst=null;opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
+async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],chosen:prefs.model};opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
  if(prefs.model==="auto")return askAuto(base,onText,signal);
  const pm=MODELS[prefs.model]||MODELS.helium,go=()=>stream(CFG.API_PROXY,Object.assign({model:pm[4]},base),onText,signal);
  try{return await go()}catch(err){if(signal.aborted)throw err;errFirst=err;
@@ -215,16 +216,18 @@ function RV(a,sig,chat){let full="",shown=0,timer=0,fin=false,res=null;
 const ended=c=>!!(c&&c.m.some(m=>m.role==="assistant"&&/\[\[end_conversation\]\]/.test(m.content||"")));
 const endedHtml=()=>`<div class="comp xended"><div class="xe-t">Sorry, I can't help with that. Start a new chat and let's try something else.</div><button type="button" class="xe-b" data-a="new">New chat</button></div>`;
 
-/* step cards: voice and code requests show Thinking, Thought, Request, Generating, Presenting */
+/* step cards: collapsible "Ran N steps" group (like Claude). Voice and code requests, or any reply that turns out to contain code */
 const XST_V=["Thinking","Thought","Request","Generating voice","Presenting voice"],XST_C=["Thinking","Thought","Request","Generating code","Presenting code"];
-function xstKind(x){x=String(x||"");if(/\b(voice|audio|speak|tts|aloud|text to speech|narrat\w*)\b/i.test(x))return"voice";if(/\b(code|coding|script|program|function|html|css|javascript|python|website|web ?page|app|bug|component|api|sql|bash|react|java|c\+\+)\b/i.test(x))return"code";return""}
-function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,t0=Date.now(),tm=0,stopped=false,wait=null;
- const paint=()=>{const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xst");if(!el){el=document.createElement("div");el.className="xst";const md=root.querySelector(".md");root.insertBefore(el,md)}
-  const have=el.children.length;for(let i=have;i<=idx&&i<L.length;i++){const c=document.createElement("div");c.className="xst-c";c.innerHTML="<i></i><span>"+L[i]+"</span>";el.appendChild(c)}
-  [...el.children].forEach((c,i)=>{c.classList.toggle("ok",i<idx||(i===idx&&idx>=L.length-1&&target>=L.length))})};
- const step=()=>{if(stopped)return;if(idx<target&&idx<L.length-1){idx++}else if(target>=L.length&&idx>=L.length-1){paint();if(wait){const r=wait;wait=null;setTimeout(r,500)}return}paint()};
+function xstKind(x){x=String(x||"");if(/\b(voice|audio|speak|tts|aloud|text to speech|narrat\w*)\b/i.test(x))return"voice";if(/\b(code|coding|script|program|function|html|css|javascript|python|website|site|web ?page|page|landing|app|game|calculator|tool|bot|extension|plugin|mod|ui|design|build|develop|clone|bug|component|api|sql|bash|react|java|c\+\+)\b/i.test(x))return"code";return""}
+function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,tm=0,stopped=false,wait=null,fin=false;
+ const paint=()=>{const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xst");if(!el){el=document.createElement("details");el.className="xst";el.open=true;el.innerHTML="<summary></summary><div class=\"xst-b\"></div>";const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
+  el.querySelector("summary").textContent=fin?"Ran "+L.length+" steps":"Working… step "+(idx+1)+" of "+L.length;
+  const b=el.querySelector(".xst-b");for(let i=b.children.length;i<=idx&&i<L.length;i++){const c=document.createElement("div");c.className="xst-c";c.innerHTML="<span>"+L[i]+"</span><i></i>";b.appendChild(c)}
+  [...b.children].forEach((c,i)=>c.classList.toggle("ok",i<idx||(i===idx&&fin)))};
+ const step=()=>{if(stopped)return;if(idx<L.length-1&&idx<target)idx++;else if(target>=L.length&&idx>=L.length-1&&!fin){fin=true;a.steps=L.slice()}paint();if(fin&&wait){const r=wait;wait=null;setTimeout(r,500)}};
  paint();tm=setInterval(step,700);
  return{chunk(){if(target<3)target=3},finish(){target=L.length;return new Promise(r=>{wait=r;setTimeout(()=>{if(wait){const q=wait;wait=null;q()}},2600)})},stop(){stopped=true;clearInterval(tm);if(wait){const r=wait;wait=null;r()}}}}
+const stepsHtml=m=>m.steps&&m.steps.length?`<details class="xst"><summary>Ran ${m.steps.length} steps</summary><div class="xst-b">${m.steps.map(x=>`<div class="xst-c ok"><span>${esc(x)}</span><i></i></div>`).join("")}</div></details>`:"";
 const QUEUE=[];
 async function send(text,retry){if(ended(cur))return;
  if(busy){if(retry)return;const tx=(text||"").trim();if(!tx)return;const ta0=$("#ta");
@@ -242,17 +245,18 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user"),xs=xstInit(a,xstKind(xum&&xum.content));
+ const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user"),let xs=xstInit(a,xstKind(xum&&xum.content));
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(xs)xs.chunk();paint(chunk)},ac.signal);
+   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk)},ac.signal);
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{a.content=raw;if(xs)await xs.finish();rv.feed(raw);await rv.finish()}}
  catch(e){if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+ if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c&&a.content)vspeak(a.content);
@@ -303,7 +307,7 @@ const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
- <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}</div>
+ <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
@@ -328,6 +332,7 @@ function sset(v,el){
  if(v==="lang")pickList("Language",FL,lang,k=>{setLang(k);render();settings()});
  else if(v==="mlang")pickList("Main language",FL,prefs.voiceLang||lang,k=>{prefs.voiceLang=k;savePrefs();settings()});
  else if(v==="font")pickList("Font size",FS.map((n,i)=>[String(i),n]),String(fsI()),i=>{ls.set("x847.fs",+i);applyFont();settings()});
+ else if(v==="dbg")pickList("Debug mode",[["off","Off"],["on","On · show which model answered and if Groq was reached"]],prefs.debug?"on":"off",k=>{prefs.debug=k==="on";savePrefs();if(prefs.debug)dbgTest();settings()});
  else if(v==="eff")pickList("Thinking effort",EFFK.map(k=>[k,EFFN[k]+" · "+EFFD[k]]),prefs.effort||"medium",k=>{prefs.effort=k;savePrefs();drawDock();settings()});
  else if(v==="ntfm")toggles("Notifications",[["snd","Sound when a reply finishes"],["ntf","Desktop notification when away"]]);
  else if(v==="brw")toggles("Browser",[["newtab","Open links in a new tab"],["spell","Spell check in the message box"]],[["inst","Install the app"],["cache","Clear cache and reload"]]);
@@ -417,9 +422,11 @@ function genCard(m,i){if(m.role!=="assistant"||m.err||!cur)return"";const um=cur
  else if(m.vid){title="Video";txt=`I generated a video${q}.`;btn=`<a class="xgb pri" href="${esc(m.vid)}" target="_blank" rel="noopener">Preview</a><a class="xgb" href="${esc(m.vid)}" download="xmm-video.mp4">Download</a>`}
  else return"";
  return`<div class="xgc"><div class="xgh">${esc(title)}</div><div class="xgt">${txt}</div>${btn?`<div class="xgr">${btn}</div>`:""}</div>`}
+const dbgHtml=m=>{if(!prefs.debug||!m.dbg)return"";const D=m.dbg,rows=D.tries.map(t=>{const w=t.err?`<b class="bad">${esc(String(t.err))}</b>`:t.ok?`OK${t.p?` via <b>${esc(t.p)}</b>${t.m?" · "+esc(t.m):""}`:" · provider not reported"}`:"cut off";return`<div>${esc(String(t.model))} → ${w}${t.ms?` · ${(t.ms/1000).toFixed(1)}s`:""}</div>`}).join(""),ok=D.tries.filter(t=>t.ok),gq=ok.some(t=>t.p==="groq"),gm=ok.some(t=>t.p==="gemini"),unk=ok.some(t=>!t.p),v=gq?"Groq reached: yes":gm?"Groq reached: no (the Worker answered with Gemini)":unk?"Groq reached: unknown (redeploy WORKER.js so it reports the provider)":"No answer";return`<div class="xdbg"><div>Chosen: <b>${esc(mname(D.chosen))}</b></div>${rows}<div><b>${v}</b></div></div>`};
+async function dbgTest(){try{const ac=new AbortController(),r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"groq-llama-3.3-70b",messages:[{role:"user",content:"Say ok"}],stream:true,max_tokens:8}),signal:ac.signal}),pv=r.headers.get("x-xmm-provider");ac.abort();toast(!r.ok?"Groq test failed: HTTP "+r.status:pv==="groq"?"Groq reached ✓":pv?"Worker answered with "+pv+" instead of Groq. Check GROQ_API_KEY on the Worker.":"Worker answered but does not report the provider. Redeploy WORKER.js.")}catch(e){toast("Groq test failed: "+(e&&e.message||e))}}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?"":stepsHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${String(e.code)==="429"?"The free Gemini limit was reached. Wait about a minute, or switch to the other Gemini model.":"Gemini is busy. Try again, or switch to the other Gemini model."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};

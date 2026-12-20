@@ -138,18 +138,18 @@ export default {
       GEMINI_BACKUPS.filter((x) => MODELS[x] !== MODELS[asked] && !(hasImage && /^gemma/.test(x))).forEach((x) => order.push({ k: "gemini", m: MODELS[x] }));
       order.push({ k: "groq", m: hasImage ? GROQ_VISION : GROQ_MODELS.groq });
     }
-    let r = null, kind = "", firstErr = null;
+    let r = null, kind = "", used = "", firstErr = null;
     for (const it of order) {
       if (it.k === "gemini" && !env.GEMINI_API_KEY) continue;
       if (it.k === "groq" && !env.GROQ_API_KEY) continue;
       let x = null;
       try { x = it.k === "gemini" ? await callGemini(it.m) : await callGroq(it.m); } catch { x = null; }
-      if (x && x.ok) { r = x; kind = it.k; break; }
+      if (x && x.ok) { r = x; kind = it.k; used = it.m; break; }
       if (x && !firstErr) firstErr = x;
     }
     if (!r) return firstErr ? upstreamError(request, firstErr) : json(request, 502, { error: { message: "Could not reach the AI servers", type: "network" } });
     if (kind === "groq") {
-      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": r.headers.get("content-type") || (stream ? "text/event-stream" : "application/json"), "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": r.headers.get("content-type") || (stream ? "text/event-stream" : "application/json"), "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-XMM-Provider": kind, "X-XMM-Model": used } });
     }
 
     const id = "chatcmpl-" + crypto.randomUUID();
@@ -207,7 +207,7 @@ export default {
         try { await send({ error: { message: "Stream interrupted", type: "stream" } }); await send("[DONE]"); } catch {}
       } finally { try { await w.close(); } catch {} }
     })();
-    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+    return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-XMM-Provider": kind, "X-XMM-Model": used } });
   }
 };
 
@@ -287,7 +287,7 @@ function cors(request) {
     "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Expose-Headers": "X-XMM-Notice",
+    "Access-Control-Expose-Headers": "X-XMM-Notice, X-XMM-Provider, X-XMM-Model",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
   };
