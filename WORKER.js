@@ -67,7 +67,7 @@ const MAX_OUT_DEFAULT = 65536;
 const GEMINI_MAX_OUT = 65536; // hard limit: Gemini answers
 const GROQ_MAX_OUT = 6000;    // hard limit: Groq answers
 
-export default {
+const WORKER = {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
     const path = new URL(request.url).pathname;
@@ -117,9 +117,10 @@ export default {
 
     // ---- web search (You.com): same for every model, runs before the provider is chosen ----
     let searchInfo = null; // { query, results, error, message, note }
+    let origMessages = null;
     if (body.xmm_search && Array.isArray(body.messages) && !JSON.stringify(body.messages).includes('"image_url"')) {
       try { searchInfo = await runSearch(env, body, ctx); } catch { searchInfo = null; }
-      if (searchInfo && searchInfo.note) body.messages = withSystem(body.messages, searchInfo.note);
+      if (searchInfo && searchInfo.note) { origMessages = body.messages; body.messages = withSystem(body.messages, searchInfo.note); }
     }
 
     // ---- messages -> Gemini contents / systemInstruction ----
@@ -181,6 +182,10 @@ export default {
       try { x = it.k === "gemini" ? await callGemini(it.m) : await callGroq(it.m); } catch { x = null; }
       if (x && x.ok) { r = x; kind = it.k; used = it.m; break; }
       if (x && !firstErr) firstErr = x;
+    }
+    // a model that refuses the request (HTTP 400) while search text was added: try once more, without the search text (one retry, no loop)
+    if (!r && firstErr && firstErr.status === 400 && origMessages && !body.xmm_retry) {
+      return WORKER.fetch(new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ ...body, messages: origMessages, xmm_search: false, xmm_retry: true }) }), env, ctx);
     }
     if (!r) return firstErr ? upstreamError(request, firstErr) : json(request, 502, { error: { message: "Could not reach the AI servers", type: "network" } });
     if (kind === "groq") {
@@ -256,6 +261,8 @@ export default {
     return new Response(readable, { status: 200, headers: { ...cors(request), "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-XMM-Provider": kind, "X-XMM-Model": used } });
   }
 };
+
+export default WORKER;
 
 const finish = (f) => (f === "MAX_TOKENS" ? "length" : f === "SAFETY" || f === "RECITATION" || f === "BLOCKLIST" ? "content_filter" : "stop");
 
