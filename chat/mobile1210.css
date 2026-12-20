@@ -29,4 +29,17 @@ html.xfull body:not(#_x) .comp:not(.xended){position:fixed!important;left:0!impo
 html.xfull body:not(#_x) .comp:not(.xended) textarea{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;font-size:17px!important;padding:8px 18px!important;resize:none}
 html.xfull body:not(#_x) .comp:not(.xended) .bar{flex:none}
 }
+/* phone settings: even rows, sized icons, calmer group titles */
+@media (max-width:760px){
+html body:not(#_x) .set .hd{margin-bottom:10px}
+html body:not(#_x) .set .hd h2{font-size:20px;font-weight:600}
+html body:not(#_x) .set .sc{font-size:13px;font-weight:500;margin:22px 6px 8px;opacity:.8}
+html body:not(#_x) .set .nt{font-size:13px;line-height:1.45;margin:8px 6px 0}
+html body:not(#_x) .set .gp{border-radius:16px}
+html body:not(#_x) .set .gp .r{min-height:54px;padding:0 16px;font-size:16px;gap:14px}
+html body:not(#_x) .set .gp .r>svg:first-child{width:22px;height:22px;flex:none;opacity:.8}
+html body:not(#_x) .set .gp .r .v{font-size:14px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body:not(#_x) .set .gp .r svg:last-child{width:14px;height:14px;flex:none}
+html body:not(#_x) .set .gp.sp{margin-top:16px}
+}
 @media (prefers-reduced-motion:reduce){html.kbd body:not(#_x) #view{transition:none}}

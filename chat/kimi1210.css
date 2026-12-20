@@ -48,14 +48,15 @@ html body.xdesk:not(#_x) .msg.u .b{background:#2a2a2a;border-radius:14px;padding
 html body.xdesk:not(#_x) .msg .md{color:#e6e6e6;font-size:15px;line-height:1.75}
 /* settings: a full page, not a floating card */
 html body.xdesk:not(#_x) #modal:has(.dcard){background:#141414!important;padding:0!important;align-items:stretch;justify-content:stretch}
-html body.xdesk:not(#_x) #modal .card.dcard{width:100vw!important;max-width:none!important;height:100dvh!important;background:#141414!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body.xdesk:not(#_x) #modal:has(.dcard){display:block!important}
+html body.xdesk:not(#_x) #modal .card.dcard{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;animation:none!important;background:#141414!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
 .dset{color:#e6e6e6}
 .dsl{width:240px;background:#141414;border-right:1px solid #262626;padding:12px 8px 0}
 .dback{color:#a8a8a8!important;margin-bottom:10px}.dback:hover{color:#fff!important}
 .dgl{text-transform:lowercase;letter-spacing:0;font-size:13.5px;color:#7d7d7d;padding:18px 10px 6px}.dgl::first-letter{text-transform:uppercase}
 .dn{padding:9px 10px;border-radius:10px;color:#dcdcdc}.dn svg{color:#b5b5b5}.dn:hover{background:#1f1f1f}.dn.on{background:#262626;color:#fff}
 .dacc{border-top:1px solid #262626}.dacc:hover{background:#1c1c1c}
-.dsr{padding:64px 32px 48px;display:flex;justify-content:center}
+.dsr{padding:64px 32px 48px;display:flex;justify-content:center;align-items:flex-start;height:100%;box-sizing:border-box}
 .dpg{width:min(640px,100%);max-width:640px}
 .dpg h1{font-size:22px;font-weight:600;color:#f2f2f2}.dsub{color:#8a8a8a}.dpg h3{color:#dcdcdc;font-size:14px}
 .dgrp{background:#1f1f1f;border:0;border-radius:14px}.drow{border-top:1px solid #2b2b2b;color:#e6e6e6}.dlink:hover{background:#262626}
