@@ -10,6 +10,7 @@ function count(){var t=ta(),c=comp(),n=c&&c.querySelector(".xsh-n");if(n&&t){var
 function ensure(){if(!phone())return;var c=comp();if(!c||c.classList.contains("xended"))return;
  if(!c.querySelector(".xsh")){var s=d.createElement("div");s.className="xsh";
   s.innerHTML='<span class="xsh-t">New message</span><span class="xsh-n"></span><button type="button" class="xsh-x" aria-label="Full screen">'+EXP+'</button><button type="button" class="xsh-d">Done</button>';c.insertBefore(s,c.firstChild)}
+ var b=c.querySelector(".bar");if(b&&!b.querySelector(".xsend")){var g=d.createElement("button");g.type="button";g.className="ib xsend";g.setAttribute("aria-label","Send");g.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';b.insertBefore(g,b.firstChild)}
  count()}
 function full(on){h.classList.toggle("xfull",on);var x=d.querySelector(".xsh-x");if(x){x.innerHTML=on?COL:EXP;x.setAttribute("aria-label",on?"Exit full screen":"Full screen")}fit();if(on){var t=ta();if(t)t.focus()}}
 function fit(){if(!vv)return;h.style.setProperty("--xvt",vv.offsetTop+"px");h.style.setProperty("--xvh",vv.height+"px")}
