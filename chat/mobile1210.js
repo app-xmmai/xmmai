@@ -4,6 +4,7 @@
 var SEND='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 var VOICE='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>';
 var PLUS='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+(function(){var st=d.createElement("style");st.textContent="@media (max-width:760px){html:not(#_a):not(#_b) body:not(#_c):not(#_d):not(#_e) .comp #go button.send[data-a=send]{display:none!important}}";d.head.appendChild(st)})();
 function real(){return d.getElementById("ta")}
 function phone(){return mq.matches}
 function colors(){var cs=getComputedStyle(d.body),bg=cs.backgroundColor,fg=cs.color;if(!bg||/rgba\(0, 0, 0, 0\)|transparent/.test(bg))bg="#000";return{bg:bg,fg:fg||"#fff"}}

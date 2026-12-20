@@ -58,3 +58,6 @@ html body:not(#_x) .set .gp .r svg:last-child{width:14px;height:14px;flex:none}
 html body:not(#_x) .set .gp.sp{margin-top:16px}
 }
 @media (prefers-reduced-motion:reduce){html.kbd body:not(#_x) #view{transition:none}}
+
+/* v1231: phones - the main input has no Send button; sending happens from the typing screen */
+@media (max-width:760px){html body:not(#_x) .comp #go .send[data-a=send]{display:none!important}html body:not(#_x) .comp .bar [data-a=voice]{display:inline-flex!important}}
