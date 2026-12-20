@@ -279,9 +279,3 @@ html[data-theme="light"] body.k768 #in #vbtn,html[data-theme="light"] body.k768 
 body.k768 #sq,html body.k768 #side #sq{display:none!important}
 html body.k768 #in #thk{grid-auto-flow:column;gap:7px;align-items:center;font-size:15px;font-weight:550;white-space:nowrap}
 @media(min-width:900px){html body.k768 #in #thk{padding:0 14px!important}html body.k768 #xsugpc{justify-content:safe center}}
-
-/* web-search sources: buttons next to the "Searching the web" step */
-.k768tr .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.k768tr a.src{display:inline-block;max-width:100%;padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.3;color:var(--tx);text-decoration:none;background:rgba(74,157,255,.16);border:1px solid var(--gb);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s,transform .2s}
-.k768tr a.src:hover{background:rgba(74,157,255,.3)}
-.k768tr a.src:active{transform:scale(.96)}
