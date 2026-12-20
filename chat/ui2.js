@@ -48,7 +48,7 @@ const shareUrl=id=>origin+"/share/chat/"+id;
 
 /* ---------- storage (same keys as the old app) ---------- */
 let chats=ls.get("xmm5.chats",[])||[],cur=null,busy=null,atts=[],showAll=false,panel=null,draft="",voiceMode=false;
-let prefs=Object.assign({model:"helium",effort:"medium",mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
+let prefs=Object.assign({model:"helium",effort:"medium",search:false,mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
 const savePrefs=()=>ls.set("xmm.ui2",prefs);
 const db=(mode,fn)=>new Promise(res=>{try{const q=indexedDB.open("xllm-chats",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onerror=()=>res(null);
  q.onsuccess=()=>{const x=q.result,tx=x.transaction("s",mode),r=fn(tx.objectStore("s"));tx.oncomplete=()=>{x.close();res(r.result)};tx.onerror=tx.onabort=()=>{x.close();res(null)}}}catch{res(null)}});
@@ -173,12 +173,12 @@ const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are x
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err&&!m.app).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 let XDBG={tries:[],chosen:""};
-let THK=null;
-async function stream(url,body,onText,signal){if(body&&body.max_tokens)body.max_tokens=Math.min(body.max_tokens,/^groq/.test(String(body.model))?6000:65536);const att={model:body&&body.model,t:Date.now()};XDBG.tries.push(att);let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal})}catch(e){att.err="network";throw e}if(!r.ok){att.err=r.status;const er=new Error("HTTP "+r.status);er.code=r.status;throw er}att.p=r.headers.get("x-xmm-provider");att.m=r.headers.get("x-xmm-model");
+let THK=null,SRCH=null;
+async function stream(url,body,onText,signal){if(body&&body.max_tokens)body.max_tokens=Math.min(body.max_tokens,/^groq/.test(String(body.model))?6000:65536);if(body&&/^gemini/.test(String(body.model))&&Array.isArray(body.messages))body.xmm_search=prefs.search?true:"auto";const att={model:body&&body.model,t:Date.now()};XDBG.tries.push(att);let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal})}catch(e){att.err="network";throw e}if(!r.ok){att.err=r.status;const er=new Error("HTTP "+r.status);er.code=r.status;throw er}att.p=r.headers.get("x-xmm-provider");att.m=r.headers.get("x-xmm-model");
  let full="",rsn="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,""),thk=()=>{let o="";full.replace(/<think>([\s\S]*?)(<\/think>|$)/g,(_,x)=>{o+=x;return""});return(rsn+o).trim()};
  if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||"";const jm=j.choices[0].message;rsn=jm.reasoning_content||jm.reasoning||"";if(THK&&thk())THK(thk())}
  else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split("\n");buf=l.pop();
-  for(const x of l){if(!x.startsWith("data:"))continue;try{const dl=JSON.parse(x.slice(5)).choices[0].delta,c=dl.content,rc=dl.reasoning_content||dl.reasoning;if(rc){rsn+=rc;if(THK)THK(thk())}if(c){full+=c;if(THK&&thk())THK(thk());onText(clean())}}catch{}}}}
+  for(const x of l){if(!x.startsWith("data:"))continue;try{const dl=JSON.parse(x.slice(5)).choices[0].delta,c=dl.content,rc=dl.reasoning_content||dl.reasoning;if(dl.executed_tools&&SRCH)dl.executed_tools.forEach(SRCH);if(rc){rsn+=rc;if(THK)THK(thk())}if(c){full+=c;if(THK&&thk())THK(thk());onText(clean())}}catch{}}}}
  if(!clean()){att.err="empty";throw new Error("empty")}att.ok=1;att.ms=Date.now()-att.t;return clean()}
 let errFirst=null;
 /* Auto mode: tries Gemini and Groq models in turn; a model that hits a limit (429) or fails is skipped for a while */
@@ -236,9 +236,19 @@ const stepsHtml=m=>m.steps&&m.steps.length?`<details class="xst"><summary>Ran ${
 
 /* v1210: reasoning card ("Thinking complete") and the memory step shown when the AI saves, updates or forgets a memory */
 const MEMV={save:["Saving memory","Memory saved"],update:["Updating memory","Memory updated"],forget:["Removing memory","Memory removed"]};
+const srchRow=(q,src,live)=>`<div class="xthk-s srch${live?"":" ok"}"><i></i><span><b>${live?"Searching the web":"Searched the web"}${q?": "+esc(q):""}</b>${src&&src.length?`<span class="xsrcs">${src.map(b=>`<a class="xsrc" href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">${esc(b.t)}</a>`).join("")}</span>`:""}</span></div>`;
 const memRows=(m,busyIdx)=>(m.mem||[]).map((o,i)=>`<div class="xthk-s${busyIdx===i?"":" ok"}" data-k="${o.k}"><i></i><span><b>${MEMV[o.k][busyIdx===i?0:1]}</b>${o.text?`<em>${esc(o.text)}</em>`:""}</span></div>`).join("");
-function rsnHtml(m,live){const hasM=m.mem&&m.mem.length;if(!m.think&&!hasM&&!m.thinkMs)return"";const sec=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
- return`<details class="xthk${live?" live":""}"${live?" open":""}><summary><i class="xthk-i"></i><span class="xthk-t">${live?"Thinking":"Thinking complete"}</span>${!live&&sec?`<em>${sec}s</em>`:""}</summary><div class="xthk-b">${m.think?`<div class="xthk-p">${esc(m.think)}</div>`:(m.thinkMs&&!hasM?`<div class="xthk-p">This model answered without sharing its reasoning.</div>`:"")}${memRows(m)}</div></details>`}
+function rsnHtml(m,live){const hasM=m.mem&&m.mem.length;if(!m.think&&!hasM&&!m.thinkMs&&!m.srch)return"";const sec=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
+ return`<details class="xthk${live?" live":""}"${live?" open":""}><summary><i class="xthk-i"></i><span class="xthk-t">${live?"Thinking":"Thinking complete"}</span>${!live&&sec?`<em>${sec}s</em>`:""}</summary><div class="xthk-b">${m.think?`<div class="xthk-p">${esc(m.think)}</div>`:(m.thinkMs&&!hasM&&!m.srch?`<div class="xthk-p">This model answered without sharing its reasoning.</div>`:"")}${m.srch?srchRow(m.srch.q,m.srch.src,false):""}${memRows(m)}</div></details>`}
+function srchLive(a,x){if(!x||!/search/i.test(String(x.type||"")))return;let q="";try{const ar=typeof x.arguments==="string"?JSON.parse(x.arguments):x.arguments;q=(ar&&ar.query)||""}catch(e){}
+ const rs=(x.search_results&&x.search_results.results)||[],host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+ const src=rs.filter(r=>r&&/^https?:\/\//i.test(r.url||"")).slice(0,8).map(r=>({u:r.url,t:host(r.url)}));
+ a.srch={q:q||(a.srch&&a.srch.q)||"",src:src.length?src:(a.srch&&a.srch.src)||[]};
+ const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xthk");
+ if(!el){const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"",mem:[]},true).replace("</div></details>","</div></details>");el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
+ el.open=true;el.classList.add("live");const t=el.querySelector(".xthk-t");if(t)t.textContent="Searching the web";
+ const b=el.querySelector(".xthk-b");if(!b)return;const old=b.querySelector(".xthk-s.srch"),tmp2=document.createElement("div");tmp2.innerHTML=srchRow(a.srch.q,a.srch.src,true);
+ if(old)old.replaceWith(tmp2.firstChild);else b.insertBefore(tmp2.firstChild,b.firstChild)}
 function thinkStart(a){const root=document.querySelector('[data-id="'+a.id+'"]');if(!root||root.querySelector(".xthk"))return;const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"…"},true);const el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
 function thinkLive(a,x){if(!x)return;a.think=x;const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xthk");
  if(!el){const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"…"},true);el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
@@ -273,19 +283,19 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- let rsnP=null;const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
+ let rsnP=null;const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();delete a.srch;SRCH=x=>srchLive(a,x);THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
  thinkStart(a);
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;if(rsnP)await Promise.race([rsnP,new Promise(r=>setTimeout(r,4500))]);
+   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;SRCH=null;if(rsnP)await Promise.race([rsnP,new Promise(r=>setTimeout(r,4500))]);
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
- catch(e){THK=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
- THK=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else{delete a.think;if(a.content&&!a.err&&!a.img&&!a.vid&&!ac.signal.aborted)a.thinkMs=Date.now()-tk0}
+ catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+ THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else{delete a.think;if(a.content&&!a.err&&!a.img&&!a.vid&&!ac.signal.aborted)a.thinkMs=Date.now()-tk0}
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
@@ -436,6 +446,7 @@ const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}Mode
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp">${attsHtml()}<textarea id="ta" rows="1" placeholder="${t(home?"ask":"write")}" aria-label="${t("write")}">${esc(draft)}</textarea><button type="button" class="vptt">Hold to talk</button><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" aria-haspopup="menu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus2")}</button>
+ <button class="ib sbtn${prefs.search?" on":""}" data-a="srchtog" title="Web search" aria-label="Web search" aria-pressed="${!!prefs.search}">${ic("search")}</button>
  <span class="sp"></span>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button>
  <span id="go"></span></div></div>`}
@@ -574,9 +585,10 @@ const A={
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button><button class="it pm-m" data-a="srchtog">${ic("search")}<span>Web search</span><small>${prefs.search?"On":"Auto"}</small></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
  pupload(){closePop();$("#file").click()},
+ srchtog(){prefs.search=!prefs.search;savePrefs();document.querySelectorAll(".sbtn").forEach(b=>{b.classList.toggle("on",prefs.search);b.setAttribute("aria-pressed",String(prefs.search))});closePop();toast(prefs.search?"Web search is on: I will search the web for every answer.":"Web search is on auto: I search only when I am not sure.")},
  ptools(){closePop();if(window.XMM_MCP)XMM_MCP.open();else if(window.XMM_PLUGINS)XMM_PLUGINS.open();else toast("MCP is not available")},
  unatt(v){atts.splice(+v,1);drawDock()},
  send(){send(draft)},stop(){busy&&busy.ac.abort()},

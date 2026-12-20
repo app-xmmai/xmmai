@@ -118,3 +118,13 @@ html body.xdesk:not(#_x) #modal .card.dcard{position:fixed!important;inset:0!imp
 .xchip{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;border-radius:14px;font-size:14px;line-height:1.35;background:color-mix(in srgb,currentColor 9%,transparent);border:1px solid color-mix(in srgb,currentColor 14%,transparent)}
 .xchip:hover,.xchip:active{background:color-mix(in srgb,currentColor 16%,transparent)}
 .xempty{padding:18px 12px;font-size:13.5px;line-height:1.55;text-align:center;color:color-mix(in srgb,currentColor 50%,transparent)}
+
+/* web search: button in the chat input on PC, item in the plus menu on mobile */
+.comp .bar .sbtn{display:inline-flex;align-items:center;justify-content:center}
+.comp .bar .sbtn.on{color:#fff;background:linear-gradient(135deg,#4a9dff,#7b5cff)!important;box-shadow:0 0 18px rgba(74,157,255,.45)}
+@media(max-width:760px){html body .comp .bar .sbtn{display:none!important}}
+@media(min-width:761px){#pop .it.pm-m{display:none!important}}
+.xthk-s.srch .xsrcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.xthk-s.srch a.xsrc{display:inline-block;max-width:100%;padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.3;color:inherit;text-decoration:none;background:color-mix(in srgb,currentColor 11%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s,transform .2s}
+.xthk-s.srch a.xsrc:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
+.xthk-s.srch a.xsrc:active{transform:scale(.96)}
