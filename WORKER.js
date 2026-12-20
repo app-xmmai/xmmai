@@ -2,6 +2,7 @@
  * XMM AI — Gemini Developer API proxy (Free Tier) for Cloudflare Workers
  *
  * Deploy:   wrangler secret put GEMINI_API_KEY      (get a free key at https://aistudio.google.com/apikey)
+ *           wrangler secret put GROQ_API_KEY        (free key at https://console.groq.com/keys): automatic backup when Gemini says 429
  *           wrangler deploy
  *
  * The browser keeps talking in the usual chat format ({model, messages, stream, ...}).
@@ -24,6 +25,17 @@ const MODELS = {
   "gemma-4-26b-a4b-it": "gemma-4-26b-a4b-it"
 };
 const DEFAULT_MODEL = "gemini-helium";
+// Groq (OpenAI-compatible). Used as the automatic backup when Gemini answers 429, and when picked in the app.  Secret: GROQ_API_KEY (free: console.groq.com/keys)
+const GROQ_API = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
+const GROQ_MODELS = {
+  "groq": "llama-3.3-70b-versatile",
+  "groq-llama-3.3-70b": "llama-3.3-70b-versatile",
+  "groq-gpt-oss-120b": "openai/gpt-oss-120b",
+  "groq-llama-4-scout": GROQ_VISION
+};
+// tried in this order when the picked Gemini model is rate limited (429) or down
+const GEMINI_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-26b-a4b-it"];
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 const MAX_OUT_DEFAULT = 32768;
 
@@ -54,13 +66,14 @@ export default {
         ok: true,
         provider: "gemini",
         has_key: !!env.GEMINI_API_KEY,
+        has_groq: !!env.GROQ_API_KEY,
         default_model: DEFAULT_MODEL,
         models: Object.keys(MODELS).filter((m) => m !== "gemini-4-hydrogen")
       });
     }
     if (request.method !== "POST") return json(request, 405, { error: { message: "Method not allowed" } });
 
-    if (!env.GEMINI_API_KEY) return json(request, 500, { error: { message: "GEMINI_API_KEY is not set on the Worker. Run: wrangler secret put GEMINI_API_KEY", type: "config" } });
+    if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) return json(request, 500, { error: { message: "No API key on the Worker. Set GEMINI_API_KEY and/or GROQ_API_KEY (wrangler secret put ...).", type: "config" } });
 
     let body;
     try { body = await request.json(); } catch { return json(request, 400, { error: { message: "Body must be JSON", type: "bad_request" } }); }
@@ -68,37 +81,76 @@ export default {
 
     // ---- model allowlist (missing -> default; anything else not listed -> 400) ----
     const asked = body.model == null || body.model === "" ? DEFAULT_MODEL : String(body.model);
-    if (!Object.prototype.hasOwnProperty.call(MODELS, asked)) {
-      return json(request, 400, { error: { message: "Model not allowed: " + asked, type: "model_not_allowed", allowed: Object.keys(MODELS).filter((m) => m !== "gemini-4-hydrogen") } });
+    const groqAsked = Object.prototype.hasOwnProperty.call(GROQ_MODELS, asked);
+    if (!groqAsked && !Object.prototype.hasOwnProperty.call(MODELS, asked)) {
+      return json(request, 400, { error: { message: "Model not allowed: " + asked, type: "model_not_allowed", allowed: Object.keys(MODELS).filter((m) => m !== "gemini-4-hydrogen").concat(Object.keys(GROQ_MODELS)) } });
     }
-    const model = MODELS[asked];
 
     // ---- messages -> Gemini contents / systemInstruction ----
     const { system, contents } = toGemini(body.messages);
     if (!contents.length) return json(request, 400, { error: { message: "No user message", type: "bad_request" } });
+    const hasImage = JSON.stringify(body.messages).includes('"image_url"');
 
     const ceiling = Number(env.MAX_OUT) || MAX_OUT_DEFAULT;
-    const gen = { maxOutputTokens: Math.max(16, Math.min(Number(body.max_tokens || body.max_completion_tokens) || 2048, ceiling)) };
+    const asking = Number(body.max_tokens || body.max_completion_tokens) || 2048;
+    const gen = { maxOutputTokens: Math.max(16, Math.min(asking, ceiling)) };
     if (typeof body.temperature === "number") gen.temperature = Math.max(0, Math.min(2, body.temperature));
     if (typeof body.top_p === "number") gen.topP = Math.max(0, Math.min(1, body.top_p));
     if (body.stop) gen.stopSequences = [].concat(body.stop).map(String).slice(0, 5);
 
-    const payload = { contents, generationConfig: gen };
-    const isGemma = /^gemma/.test(model);
-    if (system && isGemma) { const f = contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
-    else if (system) payload.systemInstruction = { parts: [{ text: system }] };
-    if (body.xmm_search && !isGemma) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
-
     const stream = body.stream === true;
-    const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
 
-    let r;
-    try {
-      r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    } catch (e) {
-      return json(request, 502, { error: { message: "Could not reach Gemini", type: "network" } });
+    const callGemini = (model) => {
+      const payload = { contents: JSON.parse(JSON.stringify(contents)), generationConfig: gen };
+      const isGemma = /^gemma/.test(model);
+      if (system && isGemma) { const f = payload.contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
+      else if (system) payload.systemInstruction = { parts: [{ text: system }] };
+      if (body.xmm_search && !isGemma) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
+      const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    };
+    const callGroq = (model) => {
+      const vision = model === GROQ_VISION;
+      const msgs = [];
+      for (const m of Array.isArray(body.messages) ? body.messages : []) {
+        if (!m) continue;
+        const role = m.role === "model" ? "assistant" : m.role;
+        let content = m.content;
+        if (!vision && Array.isArray(content)) content = content.filter((p) => p && p.type === "text").map((p) => p.text).join("\n");
+        if (typeof content === "string" ? !content.trim() : !content || !content.length) continue;
+        msgs.push({ role, content });
+      }
+      const gb = { model, messages: msgs, stream, max_tokens: Math.max(16, Math.min(asking, 8192)) };
+      if (typeof body.temperature === "number") gb.temperature = Math.max(0, Math.min(2, body.temperature));
+      if (typeof body.top_p === "number") gb.top_p = Math.max(0, Math.min(1, body.top_p));
+      if (body.stop) gb.stop = [].concat(body.stop).map(String).slice(0, 4);
+      return fetch(GROQ_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.GROQ_API_KEY }, body: JSON.stringify(gb) });
+    };
+
+    // ---- try in order. A 429 (or any failure) just moves on to the next model, and finally to Groq ----
+    const order = [];
+    if (groqAsked) {
+      order.push({ k: "groq", m: hasImage ? GROQ_VISION : GROQ_MODELS[asked] });
+      order.push({ k: "gemini", m: MODELS[DEFAULT_MODEL] });
+      GEMINI_BACKUPS.forEach((x) => order.push({ k: "gemini", m: MODELS[x] }));
+    } else {
+      order.push({ k: "gemini", m: MODELS[asked] });
+      GEMINI_BACKUPS.filter((x) => MODELS[x] !== MODELS[asked] && !(hasImage && /^gemma/.test(x))).forEach((x) => order.push({ k: "gemini", m: MODELS[x] }));
+      order.push({ k: "groq", m: hasImage ? GROQ_VISION : GROQ_MODELS.groq });
     }
-    if (!r.ok) return upstreamError(request, r);
+    let r = null, kind = "", firstErr = null;
+    for (const it of order) {
+      if (it.k === "gemini" && !env.GEMINI_API_KEY) continue;
+      if (it.k === "groq" && !env.GROQ_API_KEY) continue;
+      let x = null;
+      try { x = it.k === "gemini" ? await callGemini(it.m) : await callGroq(it.m); } catch { x = null; }
+      if (x && x.ok) { r = x; kind = it.k; break; }
+      if (x && !firstErr) firstErr = x;
+    }
+    if (!r) return firstErr ? upstreamError(request, firstErr) : json(request, 502, { error: { message: "Could not reach the AI servers", type: "network" } });
+    if (kind === "groq") {
+      return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": r.headers.get("content-type") || (stream ? "text/event-stream" : "application/json"), "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });
+    }
 
     const id = "chatcmpl-" + crypto.randomUUID();
     const created = Math.floor(Date.now() / 1000);
