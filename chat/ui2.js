@@ -245,7 +245,7 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user"),let xs=xstInit(a,xstKind(xum&&xum.content));
+ const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
