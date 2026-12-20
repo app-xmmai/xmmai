@@ -167,15 +167,18 @@ if(!EFF[prefs.effort])prefs.effort="medium";
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const NOIMG="I can't generate images, but I can create SVG code.";
 const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You can NOT generate images or pictures, but you CAN make audio (mp3), animated GIFs from SVG frames, zip files and any other file except video. If the user asks you to make, draw, generate or create an image, picture, photo or artwork, reply with exactly: I can't generate images, but I can create SVG code. Then give the SVG as code in a fenced ```svg block. Never output [[image]] tags. Questions, explanations and chat that merely mention images stay normal text. If a request is clearly unsafe (weapons, sexual content involving minors, serious harm) refuse in one short friendly sentence and end that reply with [[end_conversation]]; never use it for anything else. You are XMM AI (xmmgpt): a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
-const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys;
+const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
+const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
+const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+memI()+thinkI();
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 let XDBG={tries:[],chosen:""};
+let THK=null;
 async function stream(url,body,onText,signal){if(body&&body.max_tokens)body.max_tokens=Math.min(body.max_tokens,/^groq/.test(String(body.model))?6000:65536);const att={model:body&&body.model,t:Date.now()};XDBG.tries.push(att);let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal})}catch(e){att.err="network";throw e}if(!r.ok){att.err=r.status;const er=new Error("HTTP "+r.status);er.code=r.status;throw er}att.p=r.headers.get("x-xmm-provider");att.m=r.headers.get("x-xmm-model");
- let full="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,"");
- if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||""}
+ let full="",rsn="";const clean=()=>full.replace(/<think>[\s\S]*?(<\/think>|$)/g,"").replace(/^\s+/,""),thk=()=>{let o="";full.replace(/<think>([\s\S]*?)(<\/think>|$)/g,(_,x)=>{o+=x;return""});return(rsn+o).trim()};
+ if(!(r.headers.get("content-type")||"").includes("event-stream")){const j=await r.json();full=j.choices[0].message.content||"";const jm=j.choices[0].message;rsn=jm.reasoning_content||jm.reasoning||"";if(THK&&thk())THK(thk())}
  else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const l=buf.split("\n");buf=l.pop();
-  for(const x of l){if(!x.startsWith("data:"))continue;try{const c=JSON.parse(x.slice(5)).choices[0].delta.content;if(c){full+=c;onText(clean())}}catch{}}}}
+  for(const x of l){if(!x.startsWith("data:"))continue;try{const dl=JSON.parse(x.slice(5)).choices[0].delta,c=dl.content,rc=dl.reasoning_content||dl.reasoning;if(rc){rsn+=rc;if(THK)THK(thk())}if(c){full+=c;if(THK&&thk())THK(thk());onText(clean())}}catch{}}}}
  if(!clean()){att.err="empty";throw new Error("empty")}att.ok=1;att.ms=Date.now()-att.t;return clean()}
 let errFirst=null;
 /* Auto mode: tries Gemini and Groq models in turn; a model that hits a limit (429) or fails is skipped for a while */
@@ -230,6 +233,20 @@ function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C
  paint();tm=setInterval(step,700);
  return{chunk(){if(target<3)target=3},finish(){target=L.length;return new Promise(r=>{wait=r;setTimeout(()=>{if(wait){const q=wait;wait=null;q()}},2600)})},stop(){stopped=true;clearInterval(tm);if(wait){const r=wait;wait=null;r()}}}}
 const stepsHtml=m=>m.steps&&m.steps.length?`<details class="xst"><summary>Ran ${m.steps.length} steps</summary><div class="xst-b">${m.steps.map(x=>`<div class="xst-c ok"><span>${esc(x)}</span><i></i></div>`).join("")}</div></details>`:"";
+
+/* v1210: reasoning card ("Thinking complete") and the memory step shown when the AI saves, updates or forgets a memory */
+const MEMV={save:["Saving memory","Memory saved"],update:["Updating memory","Memory updated"],forget:["Removing memory","Memory removed"]};
+const memRows=(m,busyIdx)=>(m.mem||[]).map((o,i)=>`<div class="xthk-s${busyIdx===i?"":" ok"}" data-k="${o.k}"><i></i><span><b>${MEMV[o.k][busyIdx===i?0:1]}</b>${o.text?`<em>${esc(o.text)}</em>`:""}</span></div>`).join("");
+function rsnHtml(m,live){const hasM=m.mem&&m.mem.length;if(!m.think&&!hasM)return"";const sec=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
+ return`<details class="xthk${live?" live":""}"${live?" open":""}><summary><i class="xthk-i"></i><span class="xthk-t">${live?"Thinking":"Thinking complete"}</span>${!live&&sec?`<em>${sec}s</em>`:""}</summary><div class="xthk-b">${m.think?`<div class="xthk-p">${esc(m.think)}</div>`:""}${memRows(m)}</div></details>`}
+function thinkLive(a,x){if(!x)return;a.think=x;const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xthk");
+ if(!el){const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"…"},true);el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
+ const p=el.querySelector(".xthk-p");if(p){p.textContent=x;const b=el.querySelector(".xthk-b");if(b)b.scrollTop=b.scrollHeight}}
+async function memStep(a){const root=document.querySelector('[data-id="'+a.id+'"]');if(!root||!a.mem||!a.mem.length)return;
+ let el=root.querySelector(".xthk");if(!el){const tmp=document.createElement("div");tmp.innerHTML=rsnHtml({think:"",mem:[]},true).replace("</div></details>","</div></details>");el=tmp.firstChild;const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
+ el.open=true;el.classList.add("live");const t=el.querySelector(".xthk-t");if(t)t.textContent="Thinking";
+ const b=el.querySelector(".xthk-b");const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<a.mem.length;i++){const o=a.mem[i];const row=document.createElement("div");row.className="xthk-s";row.dataset.k=o.k;row.innerHTML=`<i></i><span><b>${MEMV[o.k][0]}</b>${o.text?`<em>${esc(o.text)}</em>`:""}</span>`;b.appendChild(row);b.scrollTop=b.scrollHeight;await wait(850);row.classList.add("ok");row.querySelector("b").textContent=MEMV[o.k][1];await wait(250)}}
 const QUEUE=[];
 async function send(text,retry){if(ended(cur))return;
  if(busy){if(retry)return;const tx=(text||"").trim();if(!tx)return;const ta0=$("#ta");
@@ -247,17 +264,18 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
+ const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk)},ac.signal);
+   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk)},ac.signal);THK=null;
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
-  else{a.content=raw;if(xs)await xs.finish();rv.feed(raw);await rv.finish()}}
- catch(e){if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+  else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
+ catch(e){THK=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+ THK=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
@@ -311,6 +329,7 @@ function settings(){
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
  <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
+ <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>
  <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
@@ -322,6 +341,22 @@ function account(){modal(`<div class="set"><div class="hd"><button class="ib" da
  $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();drawSide()}}
 function dataCtl(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Data controls</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="gp">${row("exp","dl","Export data")}${row("all","trash","Delete all chats")}</div></div>`)}
+
+/* v1210: memory manager (phone settings). The PC version is the Memory page in desktop.js */
+function memUI(){const M=window.XMM_MEM;if(!M)return toast("Memory is not available");const it=M.items().slice().reverse();
+ modal(`<div class="set">${setHead("Memory")}<div class="gp"><button class="r" data-mt="1"><span class="l">Remember things about me</span><span class="v">${M.on()?"On":"Off"}</span></button></div><div class="nt">When this is on, the AI saves important things you tell it and uses them in later chats. Memories sync with your account.</div>
+ <div class="sc">Saved memories</div><div class="gp xmems">${it.length?it.map(x=>`<div class="r xmem"><span class="l">${esc(x.text)}</span><button type="button" class="xmb" data-me="${x.id}">Edit</button><button type="button" class="xmb" data-md="${x.id}">Remove</button></div>`).join(""):`<div class="nt" style="padding:12px 14px">Nothing saved yet.</div>`}</div>
+ <div class="gp sp"><button class="r" data-ma="1"><span class="l">Add a memory</span></button>${it.length?`<button class="r" data-mc="1"><span class="l">Clear all memories</span></button>`:""}</div></div>`);
+ const m=$("#modal");
+ m.querySelector("[data-mt]").onclick=()=>{M.setOn(!M.on());memUI()};
+ m.querySelector("[data-ma]").onclick=()=>memEdit("");
+ m.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>memEdit(b.dataset.me));
+ m.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{M.remove(b.dataset.md);memUI()});
+ const c=m.querySelector("[data-mc]");if(c)c.onclick=()=>modal(`<h2>Clear all memories?</h2><p style="font-size:14px;line-height:1.5">The AI will forget everything it saved about you.</p><div class="btns"><button class="btn" id="mno">${t("cancel")}</button><button class="btn pri" id="myes">Clear all</button></div>`)||($("#mno").onclick=memUI,$("#myes").onclick=()=>{M.clear();memUI()})}
+function memEdit(id){const M=window.XMM_MEM,cur=id?M.items().find(x=>x.id===id):null;
+ modal(`<div class="set">${setHead(cur?"Edit memory":"Add a memory").replace('data-a="settings"','data-a="noop" id="mback"')}<label>What should the AI remember?<textarea id="mi" rows="4" maxlength="300" placeholder="For example: I am a teacher and I like short answers.">${esc(cur?cur.text:"")}</textarea></label><div class="btns"><button class="btn pri" id="msv">Save memory</button></div></div>`);
+ $("#mback").onclick=memUI;const ta=$("#mi");ta.focus();
+ $("#msv").onclick=()=>{const v=ta.value.trim();if(!v)return toast("Write something to remember");if(cur)M.update(id,v);else M.add(v,"user");memUI()}}
 const S=()=>window.XMM_SETT||{dk:()=>({}),set(){},onToggle(a,b,f){f&&f(true)},clearCache(){location.reload()}};
 const setHead=h=>`<div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>${esc(h)}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
 function pickList(title,opts,cur,fn){modal(`<div class="set">${setHead(title)}<div class="gp">${opts.map(o=>`<button class="r" data-pk="${esc(o[0])}"><span class="l">${esc(o[1])}</span>${o[0]===cur?`<span class="v">\u2713</span>`:""}</button>`).join("")}</div></div>`);
@@ -341,6 +376,7 @@ function sset(v,el){
  else if(v==="inst")codeInstall();
  else if(v==="cache"){modal(`<h2>Clear cache and reload?</h2><p style="font-size:14px;line-height:1.5">This refreshes the app files. Your chats and settings stay.</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">Clear and reload</button></div>`);$("#yes").onclick=()=>S().clearCache()}
 
+ else if(v==="mem")memUI();
  else if(v==="mcp"){mclose();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")}
  else if(v==="plugins"){mclose();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")}
  else if(v==="acct")account();
@@ -429,7 +465,7 @@ const dbgHtml=m=>{if(!prefs.debug||!m.dbg)return"";const D=m.dbg,rows=D.tries.ma
 async function dbgTest(){try{const ac=new AbortController(),r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"groq-llama-3.3-70b",messages:[{role:"user",content:"Say ok"}],stream:true,max_tokens:8}),signal:ac.signal}),pv=r.headers.get("x-xmm-provider");ac.abort();toast(!r.ok?"Groq test failed: HTTP "+r.status:pv==="groq"?"Groq reached ✓":pv?"Worker answered with "+pv+" instead of Groq. Check GROQ_API_KEY on the Worker.":"Worker answered but does not report the provider. Redeploy WORKER.js.")}catch(e){toast("Groq test failed: "+(e&&e.message||e))}}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?"":stepsHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${String(e.code)==="429"?"The free Gemini limit was reached. Wait about a minute, or switch to the other Gemini model.":"Gemini is busy. Try again, or switch to the other Gemini model."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};

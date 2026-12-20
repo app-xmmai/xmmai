@@ -1,0 +1,110 @@
+/* v1210: PC look modelled on the reference screenshots (neutral dark, flat sidebar, wordmark home, rounded composer, full-page settings).
+   Everything PC-only is inside min-width:761px. Phones keep their own design. The reasoning card and memory styles at the bottom apply everywhere. */
+@media (min-width:761px){
+html body.xdesk:not(#_x),html body.xdesk:not(#_x) #app{background:#141414!important;color:#e6e6e6}
+/* sidebar */
+html body.xdesk:not(#_x) #app #side{width:240px!important;background:#141414!important;border:0!important;border-right:1px solid #262626!important;padding:14px 8px 8px!important}
+html body.xdesk:not(#_x) #side .brand{padding:2px 8px 14px!important}
+html body.xdesk:not(#_x) #side .brand b{font-size:15px;font-weight:600;opacity:1;color:#f0f0f0}
+html body.xdesk:not(#_x) #side .it[data-a=new]{border:0!important;background:transparent!important;height:38px;min-height:38px;padding:0 10px!important;margin:0 0 6px;font-size:14.5px;color:#e6e6e6;border-radius:10px!important;gap:10px}
+html body.xdesk:not(#_x) #side .it[data-a=new] svg{display:block!important;width:18px;height:18px;opacity:.85}
+html body.xdesk:not(#_x) #side .it[data-a=new]:hover{background:#232323!important}
+html body.xdesk:not(#_x) #side .lbl{font-size:13.5px!important;color:#7d7d7d!important;padding:14px 10px 6px!important}
+html body.xdesk:not(#_x) #side .row .it{border-radius:10px!important;padding:8px 10px!important;font-size:14.5px;color:#dcdcdc!important}
+html body.xdesk:not(#_x) #side .row .it.on,html body.xdesk:not(#_x) #side .row .it:hover{background:#242424!important;color:#fff!important}
+html body.xdesk:not(#_x) #side .dsetbtn{margin-top:6px;padding:10px;border-radius:10px;color:#dcdcdc;border-top:1px solid #262626;border-radius:0 0 10px 10px}
+html body.xdesk:not(#_x) #side .dsetbtn:hover{background:#232323}
+/* main: flat, no card */
+html body.xdesk:not(#_x) #app #main{background:#141414!important;border:0!important;border-radius:0!important;margin:0!important}
+html body.xdesk.sbc:not(#_x) #app #main{margin:0!important}
+html body.xdesk:not(#_x) #app #panel{margin:0!important;border:0!important;border-left:1px solid #262626!important;border-radius:0!important;background:#141414!important}
+html body.xdesk:not(#_x) #top{background:#141414!important}
+html body.xdesk:not(#_x):not(.empty) #top{background:#141414!important;border-bottom:0!important}
+html body.xdesk:not(#_x) #top .ttl{font-size:14.5px;font-weight:500;color:#e6e6e6}
+/* home: wordmark instead of the greeting */
+html body.xdesk:not(#_x) #view .dgreet{gap:0;min-height:0;flex:0 0 auto;margin-bottom:34px}
+html body.xdesk:not(#_x) #view .dgreet img{display:none!important}
+html body.xdesk:not(#_x) #view .dgt{font-size:0!important;line-height:1}
+html body.xdesk:not(#_x) #view .dgt::before{content:"XMM";font:700 76px/1 "Google Sans","Product Sans",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;color:#dedede}
+html body.xdesk:not(#_x) #view .col.home{justify-content:center!important}
+html body.xdesk:not(#_x) #view .col.home .hi{flex:0 0 auto!important;justify-content:flex-end!important}
+/* composer */
+html body.xdesk:not(#_x) #app .comp:not(.xended){max-width:768px;border-radius:20px!important;background:#1f1f1f!important;border:0!important;padding:6px 6px 8px!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended):focus-within{background:#1f1f1f!important;border:0!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) textarea{color:#e6e6e6!important;font-size:15px!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) textarea::placeholder{color:#7a7a7a!important}
+html body.xdesk:not(#_x) #app .comp .dmdl{grid-area:2/3!important;justify-self:end;margin:0 4px 8px 0!important;color:#7a7a7a!important;font-size:13.5px}
+html body.xdesk:not(#_x) #app .comp .dmdl b{color:#dedede!important;font-weight:500}
+html body.xdesk:not(#_x) #app .comp .dmdl i{color:#7a7a7a!important}
+html body.xdesk:not(#_x) #app .comp .dmdl svg{display:none!important}
+html body.xdesk:not(#_x) #app .comp .dmdl:hover{background:#2a2a2a!important;padding:0 12px!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]::after,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send::after{display:none!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib[data-a=voice]:hover{width:32px!important;background:#2a2a2a!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=send]:hover,html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send[data-a=stop]:hover{width:32px!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send{background:#5a5a5a!important;color:#fff!important}
+html body.xdesk:not(#_x) #app .comp:not(.xended) .ib.send:not([disabled]):hover{background:#7a7a7a!important}
+html body.xdesk:not(#_x) #dock .foot{color:#6a6a6a}
+/* chat */
+html body.xdesk:not(#_x) #view .col{max-width:728px}
+html body.xdesk:not(#_x) .msg.u .b{background:#2a2a2a;border-radius:14px;padding:12px 16px;font-size:15px;color:#ececec}
+html body.xdesk:not(#_x) .msg .md{color:#e6e6e6;font-size:15px;line-height:1.75}
+/* settings: a full page, not a floating card */
+html body.xdesk:not(#_x) #modal:has(.dcard){background:#141414!important;padding:0!important;align-items:stretch;justify-content:stretch}
+html body.xdesk:not(#_x) #modal .card.dcard{width:100vw!important;max-width:none!important;height:100dvh!important;background:#141414!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.dset{color:#e6e6e6}
+.dsl{width:240px;background:#141414;border-right:1px solid #262626;padding:12px 8px 0}
+.dback{color:#a8a8a8!important;margin-bottom:10px}.dback:hover{color:#fff!important}
+.dgl{text-transform:lowercase;letter-spacing:0;font-size:13.5px;color:#7d7d7d;padding:18px 10px 6px}.dgl::first-letter{text-transform:uppercase}
+.dn{padding:9px 10px;border-radius:10px;color:#dcdcdc}.dn svg{color:#b5b5b5}.dn:hover{background:#1f1f1f}.dn.on{background:#262626;color:#fff}
+.dacc{border-top:1px solid #262626}.dacc:hover{background:#1c1c1c}
+.dsr{padding:64px 32px 48px;display:flex;justify-content:center}
+.dpg{width:min(640px,100%);max-width:640px}
+.dpg h1{font-size:22px;font-weight:600;color:#f2f2f2}.dsub{color:#8a8a8a}.dpg h3{color:#dcdcdc;font-size:14px}
+.dgrp{background:#1f1f1f;border:0;border-radius:14px}.drow{border-top:1px solid #2b2b2b;color:#e6e6e6}.dlink:hover{background:#262626}
+.dl b{color:#ececec}.dl small{color:#8a8a8a}
+.dseg{background:#1a1a1a;border-color:#2b2b2b}.dseg button.on{background:#333}
+.dtg{background:#333}.dtg.on{background:#1b84ff}
+.dx:hover{background:#232323}
+.dacct{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 0 34px}
+.dacct .av{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#1f8a4c;color:#fff;font:600 34px/1 system-ui;font-style:normal}
+.dacct b{font-weight:500;font-size:17px;color:#ececec}
+.dsec{font-size:13.5px;color:#8a8a8a;margin:0 0 8px 4px}
+.dlogout{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:22px;border-radius:14px;background:#262626;color:#f0f0f0;font-size:15px;cursor:pointer}
+.dlogout:hover{background:#2e2e2e}
+.ddel{all:unset;display:block;margin:70px auto 0;color:#7d7d7d;font-size:13.5px;cursor:pointer}.ddel:hover{color:#bbb}
+}
+/* ---------- memory page (PC) ---------- */
+.dmadd{display:flex;gap:10px;margin:0 0 12px}
+.dmi{all:unset;box-sizing:border-box;flex:1;min-width:0;height:42px;padding:0 14px;border-radius:12px;background:#1f1f1f;color:#ececec;font-size:14px}
+.dmi::placeholder{color:#7a7a7a}.dmi:focus{outline:1px solid #3a3a3a}
+.dmadd button,.dma button,.dmclr{all:unset;box-sizing:border-box;cursor:pointer;padding:0 14px;height:34px;display:inline-flex;align-items:center;border-radius:9px;background:#2b2b2b;color:#ececec;font-size:13.5px}
+.dmadd button{height:42px;border-radius:12px;background:#1b84ff;color:#fff}
+.dma{display:flex;gap:6px;flex:none}.dma button:hover,.dmclr:hover{background:#363636}
+.dmr .dl b{font-weight:400;line-height:1.5;white-space:normal;word-break:break-word}
+.dmr .dmi{height:38px;background:#141414}
+.dmfoot{margin-top:18px;display:flex;justify-content:flex-end}.dmclr{background:transparent;color:#e5675f}.dmclr:hover{background:#2a1a19}
+/* ---------- reasoning card ("Thinking complete") and memory steps: phones and PC ---------- */
+.xthk{display:block;margin:2px 0 14px;max-width:100%}
+.xthk>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0;font-size:15px;color:color-mix(in srgb,currentColor 55%,transparent);user-select:none}
+.xthk>summary::-webkit-details-marker{display:none}
+.xthk>summary::after{content:"";width:7px;height:7px;margin-left:2px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s}
+.xthk[open]>summary::after{transform:rotate(45deg) translateY(-2px)}
+.xthk-i{width:18px;height:18px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#7db4ff,#2f6df0 70%);box-shadow:0 0 0 3px color-mix(in srgb,#2f6df0 18%,transparent)}
+.xthk.live .xthk-i{animation:xthkp 1.3s ease-in-out infinite}
+.xthk>summary em{font-style:normal;font-size:12.5px;opacity:.8}
+.xthk-b{position:relative;margin:4px 0 0 9px;padding:2px 0 2px 18px;border-left:1px solid color-mix(in srgb,currentColor 18%,transparent);max-height:230px;overflow-y:auto;scrollbar-width:thin}
+.xthk-p{font-size:13.5px;line-height:1.7;color:color-mix(in srgb,currentColor 52%,transparent);white-space:pre-wrap;word-break:break-word}
+.xthk-s{display:flex;align-items:flex-start;gap:10px;margin:10px 0 2px;font-size:13.5px;line-height:1.5}
+.xthk-s i{width:14px;height:14px;margin-top:3px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:#2f6df0;animation:xthks .8s linear infinite}
+.xthk-s.ok i{animation:none;border:0;background:#2fa866;position:relative}
+.xthk-s.ok i::after{content:"";position:absolute;left:4px;top:2px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.xthk-s b{display:block;font-weight:500;color:color-mix(in srgb,currentColor 75%,transparent)}
+.xthk-s em{display:block;font-style:normal;color:color-mix(in srgb,currentColor 50%,transparent)}
+@keyframes xthks{to{transform:rotate(360deg)}}
+@keyframes xthkp{50%{transform:scale(.82);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.xthk.live .xthk-i,.xthk-s i{animation:none}}
+/* phone memory list rows */
+.xmem{display:flex!important;align-items:center;gap:8px;cursor:default}
+.xmem .l{flex:1;min-width:0;white-space:normal;word-break:break-word;line-height:1.4}
+.xmb{all:unset;cursor:pointer;flex:none;padding:6px 10px;border-radius:8px;font-size:13px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.set textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;font:inherit;resize:vertical}
