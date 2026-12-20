@@ -1,7 +1,7 @@
 // Public settings. No API key here: GEMINI_API_KEY lives only in the Cloudflare Worker (wrangler secret put GEMINI_API_KEY).
 window.XMM_CONFIG = {
   // Your Cloudflare Worker URL (WORKER.js). Chat, images, voice and weather all go through it.
-  API_PROXY: "https://xmmai.xbm-bayat.workers.dev",
+  API_PROXY: "https://xllm-api-2.xbm-bayat.workers.dev",
 
   // Optional: free Hugging Face token (huggingface.co/settings/tokens, type "Read", starts with hf_).
   HF_TOKEN: "",
