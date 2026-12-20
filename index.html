@@ -85,6 +85,12 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
 @keyframes bn{50%{transform:translateY(4px)}}
 @media (max-width:820px){#install{padding:50px 22px 60px}.tabs button{padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){.bub{animation:none}#install{transition:none;opacity:1;transform:none}.hint svg{animation:none}}
+#about{max-width:880px;width:100%;margin:0 auto;padding:30px 6vw 10px}
+#about h3{font-size:clamp(26px,3.6vw,36px);font-weight:300;letter-spacing:-.02em;margin-bottom:14px}
+#about h4{font-size:18px;font-weight:500;margin:22px 0 8px}
+#about p,#about li{color:var(--mu);font-size:16px;line-height:1.6}#about ul{margin:12px 0 0 20px}#about li{margin-bottom:6px}
+#about b{color:var(--tx);font-weight:500}#about a{color:#8ab4f8;text-decoration:underline}
+@media (max-width:820px){#about{padding:20px 22px 0}}
 </style>
 </head>
 <body>
@@ -107,6 +113,19 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
     <div class="bub"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg><span>Hi there! XMM AI is ready to chat with you. Sign in to continue.</span></div>
   </section>
 </main>
+<section id="about" aria-labelledby="ab">
+  <h3 id="ab">What is XMM AI?</h3>
+  <p>XMM AI is a free AI assistant for the web, phones and computers. You can chat with it, get help writing and fixing code, build small apps and web pages, ask questions about images and files, create images, and use voice mode. It is free to use, shows no ads and has no tracking.</p>
+  <ul>
+    <li><b>Chat and research:</b> ask questions, get summaries, translations and web search answers.</li>
+    <li><b>Code and apps:</b> write, explain and debug code, and preview web pages in the built-in code builder.</li>
+    <li><b>Images and files:</b> attach images or text files for the AI to read, and create images from a description.</li>
+  </ul>
+  <h4>Signing in</h4>
+  <p>You can create an account with a username and password, or use <b>Continue with Google</b> or <b>Continue with GitHub</b>. We use Google sign-in only to identify you and create your XMM AI account. We do not use Google APIs for anything else, and we do not read your Gmail, Drive, contacts or any other Google data. You can browse this page, the <a href="/privacy/">Privacy Policy</a> and the <a href="/terms/">Terms of Use</a> without signing in.</p>
+  <h4>Safety</h4>
+  <p>XMM AI does not allow sexual or intimate imagery of real people, including AI-generated non-consensual intimate imagery (NCII), or any sexual content involving minors. See the <a href="/terms/">Terms of Use</a> and <a href="/child-safety/">Child Safety</a> page.</p>
+</section>
 <section id="install">
   <h3>Install XMM AI as an app</h3>
   <p class="sub" id="isub">Free, fast, and no app store needed.</p>
