@@ -331,7 +331,7 @@ async function ask_ai(onD,sig){
  if(auth.type=="own"){const T={"xmmgpt 7.0 lite":" MODE: fast. Answer directly.","xmmgpt pro 7.0":" MODE: smartest. Think carefully, double-check, give the most accurate and complete answer.","xmmgpt pro lite 7.0":" MODE: strong but quick. Give a clear, accurate answer."}[curModel()]||"";const m2=T?(ms.some(x=>x.role=="system")?ms.map(x=>x.role=="system"?{...x,content:x.content+T}:x):[{role:"system",content:T.trim()},...ms]):ms;return streamTo(auth.base+"/chat/completions",{Authorization:"Bearer "+auth.key},{model:auth.model,messages:m2,stream:true,max_tokens:curModel()=="xmmgpt 7.0 lite"?3000:8000},onD,sig)}
  if((searchOn||/https?:\/\/\S+/i.test(noDocs((ms[ms.length-1]||{}).content)))&&!liveImgs){try{return await streamTo(CFG.API_PROXY,{},{model:MC().id,xmm_search:true,messages:withSys(ms),stream:true,temperature:0.6,max_tokens:4000},onD,sig)}catch(e){if(sig.aborted)throw e;try{say("Web search failed, answering without it.","dim")}catch(_){}}}
  const px=ms.map((m,i)=>i==ms.length-1&&m.role=="user"&&typeof m.content=="string"?{...m,content:m.content}:m);
- try{return await streamTo(CFG.API_PROXY,{},{model:MC().id,messages:withSys(px),stream:true,temperature:MC().temp,...(MC().effort?{reasoning_effort:MC().effort}:{}),max_tokens:wantsCode()?MC().code:MC().txt},onD,sig)}
+ try{return await streamTo(CFG.API_PROXY,{},{model:MC().id,xmm_search:"auto",messages:withSys(px),stream:true,temperature:MC().temp,...(MC().effort?{reasoning_effort:MC().effort}:{}),max_tokens:wantsCode()?MC().code:MC().txt},onD,sig)}
  catch(e){if(sig.aborted)throw e;return freeFallback(ms,onD,sig)}}
 async function send(text,quiet,V){
  if(busy)return say("Still answering. Press Esc to stop.");

@@ -107,7 +107,11 @@ export default {
       const isGemma = /^gemma/.test(model);
       if (system && isGemma) { const f = payload.contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
       else if (system) payload.systemInstruction = { parts: [{ text: system }] };
-      if (body.xmm_search && !isGemma) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding)
+      if (body.xmm_search && !isGemma) payload.tools = [{ google_search: {} }]; // web search (Google Search grounding; with "auto" Gemini decides by itself when it is unsure)
+      if (body.xmm_search === "auto" && !isGemma) {
+        const hint = "If you are not sure about something, or it may be recent or changing (news, prices, versions, people, events), search the web with Google Search before answering. If you already know the answer well, just answer.";
+        payload.systemInstruction = { parts: [{ text: (system ? system + "\n\n" : "") + hint }] };
+      }
       const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
       return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     };
@@ -179,7 +183,7 @@ export default {
     const send = (o) => w.write(enc.encode("data: " + (typeof o === "string" ? o : JSON.stringify(o)) + "\n\n"));
     const chunk = (delta, fr) => ({ id, object: "chat.completion.chunk", created, model: asked, choices: [{ index: 0, delta, finish_reason: fr || null }] });
     (async () => {
-      let buf = "", fr = null;
+      let buf = "", fr = null, sentQ = false, sentSrc = 0;
       try {
         await send(chunk({ role: "assistant", content: "" }));
         const reader = r.body.getReader();
@@ -191,6 +195,13 @@ export default {
           let j; try { j = JSON.parse(d); } catch { return; }
           const cand = (j.candidates || [])[0];
           if (!cand) return;
+          const gm = cand.groundingMetadata;
+          if (gm) {
+            const qs = (gm.webSearchQueries || []).filter(Boolean);
+            const web = (gm.groundingChunks || []).map((g) => g && g.web).filter((x) => x && x.uri);
+            if (qs.length && !sentQ) { sentQ = true; await send(chunk({ executed_tools: [{ index: 0, type: "search", arguments: { query: qs.slice(0, 3).join(" · ") }, search_results: { results: [] } }] })); }
+            if (web.length && web.length !== sentSrc) { sentSrc = web.length; await send(chunk({ executed_tools: [{ index: 0, type: "search", arguments: { query: qs.slice(0, 3).join(" · ") }, search_results: { results: web.slice(0, 8).map((x) => ({ url: x.uri, title: x.title || "" })) } }] })); }
+          }
           const t = ((cand.content && cand.content.parts) || []).map((p) => p.text || "").join("");
           if (t) await send(chunk({ content: t }));
           if (cand.finishReason) fr = finish(cand.finishReason);
