@@ -1,0 +1,29 @@
+/* v1215: phone look = PC look. Solid surfaces and the PC dark palette, no glass, nothing floating.
+   The bottom nav bar stays, but it is docked to the bottom edge. Phones only (max-width:760px). */
+@media (max-width:760px){
+/* ---- bottom nav bar: docked, solid, full width ---- */
+html body:not(#_x) #xnav{left:0;right:0;bottom:0;max-width:none;margin:0;height:calc(60px + env(safe-area-inset-bottom,0px));padding:6px 8px env(safe-area-inset-bottom,0px);border-radius:0;
+ background:#131218!important;background-color:#131218!important;border:0!important;border-top:1px solid #26252d!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_x) #xnav .xn{align-self:flex-start;height:48px}
+html body:not(#_x) #xnav .xn-hl{top:6px;height:48px;border-radius:12px;background:#25242c;border:0;box-shadow:none}
+html body:not(#_x) #xnav .xn{color:#8d8c97}
+html body:not(#_x) #xnav .xn.on{color:#fff}
+/* ---- message box: solid card like the PC one ---- */
+html body:not(#_x) #app .comp:not(.xended),html body:not(#_x) #app .comp:not(.xended):focus-within{background:#101014!important;background-color:#101014!important;border:1px solid #2a2931!important;border-radius:22px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_x) #app .comp:not(.xended) #plus,html body:not(#_x) #app .comp:not(.xended) [data-a=voice]{border:0!important;background:transparent!important;color:#b2b1bb!important}
+html body:not(#_x) #app .comp:not(.xended) .ib.send{border:0!important;background:#2d2c34!important;color:#e9e8ee!important;box-shadow:none!important}
+/* ---- sidebar: PC colours, square edge, flat buttons ---- */
+html body:not(#_x) #app #side{background:#131218!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;border:0!important;border-right:1px solid #26252d!important;box-shadow:none!important;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}
+html body:not(#_x) #side .it[data-a=new]{border:1px solid #2f2e36!important;background:#1c1b22!important;border-radius:10px!important;box-shadow:none!important}
+html body:not(#_x) #side .row .it{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:9px!important}
+html body:not(#_x) #side .row .it.on{background:#25242c!important}
+html body:not(#_x) #app #side .ib,html body:not(#_x) #app #side .pfp,html body:not(#_x) #app #side .brand .ib{border:0!important;background:transparent!important}
+/* ---- top bar in a chat: solid strip like the PC one ---- */
+html body:not(#_x):not(:has(#view .col.home)) #top{background:#0a0a0b!important;border-bottom:1px solid #17161b!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_x) #top .ib{border:0!important;background:transparent!important}
+/* ---- menus, dialogs, toasts: solid, no blur ---- */
+html body:not(#_x) #pop,html body:not(#_x) #toast{background:#1c1b22!important;border:1px solid #2f2e36!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 8px 24px rgba(0,0,0,.4)!important}
+html body:not(#_x) #modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ---- every remaining little blur layer ---- */
+html body:not(#_x) :is(.ib,.it,.pfp,.fab,.pb,.f-m,.f-s,.f-c,.f-u,.f-x,.f-h){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
