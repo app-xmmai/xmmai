@@ -128,3 +128,18 @@ html body.xdesk:not(#_x) #modal .card.dcard{position:fixed!important;inset:0!imp
 .xthk-s.srch a.xsrc{display:inline-block;max-width:100%;padding:4px 11px;border-radius:999px;font-size:12.5px;line-height:1.3;color:inherit;text-decoration:none;background:color-mix(in srgb,currentColor 11%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s,transform .2s}
 .xthk-s.srch a.xsrc:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
 .xthk-s.srch a.xsrc:active{transform:scale(.96)}
+
+/* sources beneath the answer (You.com web search) */
+.xsrcl{margin:10px 0 4px;max-width:100%}
+.xsrcl-h{font-size:13px;font-weight:600;opacity:.65;margin:0 0 6px}
+.xsrcl-e{font-size:13px;opacity:.7;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,currentColor 7%,transparent)}
+a.xsrcl-i{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:0 0 6px;border-radius:14px;color:inherit;text-decoration:none;background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid color-mix(in srgb,currentColor 10%,transparent);transition:background .2s,transform .2s}
+a.xsrcl-i:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+a.xsrcl-i:active{transform:scale(.985)}
+.xsrcl-n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:color-mix(in srgb,currentColor 14%,transparent)}
+.xsrcl-t{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.xsrcl-t b{font-size:13px}
+.xsrcl-t>span{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xsrcl-t small{font-size:12px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xthk-s.srch.err b{opacity:.85}
+.xthk-s.srch em{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:2px}

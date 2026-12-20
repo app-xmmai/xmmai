@@ -73,6 +73,7 @@ if(wsb){wsb.addEventListener("click",function(){T2.setSearch(!T2.search);paintWs
 function arg(t,k){var a=t&&t.arguments,o=null;if(a&&typeof a==="object")o=a;else if(a){try{o=JSON.parse(a)}catch(e){var m=String(a).match(new RegExp('"'+k+'"\\s*:\\s*"([^"]*)'));if(m)return m[1]}}return o&&o[k]||""}
 function stepsOf(tools){var out=[];(tools||[]).forEach(function(t){if(!t)return;var ty=String(t.type||"").toLowerCase();
  if(ty.indexOf("search")>=0){var q=arg(t,"query"),rs=(t.search_results&&t.search_results.results)||t.results||[];
+  if(t.error){out.push({i:"search",x:"Web search unavailable",s:String(t.message||"Answered without it.")});return}
   out.push({i:"search",x:"Searching the web"+(q?": "+q:""),b:rs.slice(0,8).filter(function(r){return r&&/^https?:\/\//i.test(r.url||"")}).map(function(r){return{u:r.url,t:host(r.url)}})});if(rs.length)out.push({i:"page",x:"Found "+rs.length+" web pages"})}
  else if(ty.indexOf("visit")>=0||ty.indexOf("browse")>=0||ty.indexOf("website")>=0){var u=arg(t,"url");out.push({i:"site",x:"Reading "+(u?host(u):"a website"),s:u})}
  else if(ty.indexOf("python")>=0||ty.indexOf("code")>=0)out.push({i:"code",x:"Running code"});
