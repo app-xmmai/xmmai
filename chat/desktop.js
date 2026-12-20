@@ -1,9 +1,9 @@
 /* v1175: PC layout like the XMM desktop app (sidebar, greeting, composer, two-pane settings). Phones are untouched. */
-(function(){var d=document,b=d.body,mq=matchMedia("(min-width:761px)");if(!b)return;
+(function(){var w0=window,d=document,b=d.body,mq=matchMedia("(min-width:761px)");if(!b)return;
 var $=function(s,r){return(r||d).querySelector(s)};
 function ls(k,df){try{var v=localStorage.getItem(k);return v?JSON.parse(v):df}catch(e){return df}}
 function st(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function dk(){return Object.assign({send:"enter",queue:"queue",sleep:false,menubar:false,upd:true},ls("xmm.dk",{}))}
+function dk(){return Object.assign({send:"enter",queue:"queue",sleep:false,warn:false,upd:true,snd:false,ntf:false,newtab:true,spell:true},ls("xmm.dk",{}))}
 function on(){return mq.matches}
 function tog(){b.classList.toggle("xdesk",on());if(on())b.classList.remove("ios-grid")}
 var SV='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
@@ -49,13 +49,13 @@ function tg(key,val){return'<button type="button" class="dtg'+(val?" on":"")+'" 
 function rw(t,s,r){return'<div class="drow"><div class="dl"><b>'+t+"</b>"+(s?"<small>"+s+"</small>":"")+"</div>"+(r||"")+"</div>"}
 function lk(t,s,v){return'<button type="button" class="drow dlink" data-a="sset" data-v="'+v+'"><div class="dl"><b>'+t+"</b>"+(s?"<small>"+s+"</small>":"")+"</div>"+G.chev+"</button>"}
 function page(p){var o=dk(),h="";
- if(p==="general")h='<h1>General</h1><p class="dsub">Configure your interface layout, chat input, application behavior, and workspace defaults.</p><h3>Input Box</h3><div class="dgrp">'+rw("Queued messages","Configure when follow-up messages are sent.",seg("queue",[["queue","Queue"],["now","Send Immediately"]],o.queue))+rw("Send message","Choose which key sends a message in the chat composer.",seg("send",[["enter","Enter"],["ctrl","Ctrl+Enter"]],o.send))+'</div><h3>Application</h3><div class="dgrp">'+rw("Prevent sleep","Prevent the computer from sleeping while the app is running.",tg("sleep",o.sleep))+rw("Keep in menu bar","Keep the app accessible from the menu bar and running in the background when all windows are closed.",tg("menubar",o.menubar))+rw("Automatic check for updates","Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu.",tg("upd",o.upd))+'</div><h3>Version</h3><div class="dgrp">'+rw("App version","",'<span class="dmono">'+esc(window.XMM_VERSION||"")+"</span>")+"</div>";
+ if(p==="general")h='<h1>General</h1><p class="dsub">Configure your interface layout, chat input, application behavior, and workspace defaults.</p><h3>Input Box</h3><div class="dgrp">'+rw("Queued messages","Configure when follow-up messages are sent.",seg("queue",[["queue","Queue"],["now","Send Immediately"]],o.queue))+rw("Send message","Choose which key sends a message in the chat composer.",seg("send",[["enter","Enter"],["ctrl","Ctrl+Enter"]],o.send))+'</div><h3>Application</h3><div class="dgrp">'+rw("Prevent sleep","Prevent the computer from sleeping while the app is running.",tg("sleep",o.sleep))+rw("Warn before leaving","Ask for confirmation before closing or reloading the tab while a reply is running or a message is half written.",tg("warn",o.warn))+rw("Automatic check for updates","Automatically prompt you to restart the app when a new update is available. When disabled, you can check for updates manually from the app menu.",tg("upd",o.upd))+'</div><h3>Version</h3><div class="dgrp">'+rw("App version","",'<span class="dmono">'+esc(window.XMM_VERSION||"")+"</span>")+"</div>";
  else if(p==="appearance")h='<h1>Appearance</h1><p class="dsub">Language and text size.</p><div class="dgrp">'+lk("Language","","lang")+lk("Font size","","font")+lk("Main language (voice)","","mlang")+"</div>";
  else if(p==="keys")h='<h1>Keyboard Shortcuts</h1><p class="dsub">Shortcuts available in the chat.</p><div class="dgrp">'+rw("Send message","",'<span class="dmono">'+(o.send==="ctrl"?"Ctrl+Enter":"Enter")+"</span>")+rw("New line","",'<span class="dmono">Shift+Enter</span>')+rw("Close menus","",'<span class="dmono">Esc</span>')+"</div>";
- else if(p==="notif")h='<h1>Notifications</h1><p class="dsub">Nothing to configure here yet.</p>';
- else if(p==="models")h='<h1>Models &amp; Usage</h1><p class="dsub">Pick the model used for new messages.</p><div class="dgrp"><button type="button" class="drow dlink" data-a="models"><div class="dl"><b>Model</b><small>'+esc(mname())+"</small></div>"+G.chev+"</button></div>";
+ else if(p==="notif")h='<h1>Notifications</h1><p class="dsub">Know when a reply is ready.</p><div class="dgrp">'+rw("Sound when a reply finishes","Plays a short chime when the answer is done.",tg("snd",o.snd))+rw("Desktop notification","Shows a notification when a reply finishes while this tab is in the background.",tg("ntf",o.ntf))+"</div>";
+ else if(p==="models")h='<h1>Models &amp; Usage</h1><p class="dsub">Pick the model used for new messages.</p><div class="dgrp"><button type="button" class="drow dlink" data-a="models"><div class="dl"><b>Model</b><small>'+esc(mname())+"</small></div>"+G.chev+"</button>"+lk("Thinking effort",eff(),"eff")+"</div>";
  else if(p==="perm")h='<h1>Permissions</h1><p class="dsub">Your data and what the app can access.</p><div class="dgrp">'+lk("Data controls","","data")+lk("Account settings","","acct")+"</div>";
- else if(p==="browser")h='<h1>Browser</h1><p class="dsub">Nothing to configure here yet.</p>';
+ else if(p==="browser")h='<h1>Browser</h1><p class="dsub">How links, typing and the app files behave in this browser.</p><div class="dgrp">'+rw("Open links in a new tab","Links in answers open in a separate tab so your chat stays open.",tg("newtab",o.newtab))+rw("Spell check in the message box","Underline misspelled words while you type.",tg("spell",o.spell))+'</div><h3>Storage</h3><div class="dgrp">'+lk("Install the app","","inst")+lk("Clear cache and reload","Fixes a stuck or outdated version. Your chats stay.","cache")+"</div>";
  else if(p==="plugins")h='<h1>Plugins</h1><p class="dsub">Extend the assistant with plugins and MCP servers.</p><div class="dgrp">'+lk("Plugins","","plugins")+lk("MCP server","","mcp")+"</div>";
  else if(p==="env")h='<h1>Environments</h1><p class="dsub">App information.</p><div class="dgrp">'+lk("Check for updates","","upd")+lk("Service agreement","","tos")+"</div>";
  return h}
@@ -71,7 +71,7 @@ d.addEventListener("click",function(e){
  var s=e.target.closest&&e.target.closest("[data-dk]");
  if(s){var o=dk();o[s.getAttribute("data-dk")]=s.getAttribute("data-val");st("xmm.dk",o);var pg2=$("#dpg");if(pg2)pg2.innerHTML=page("general");return}
  var t=e.target.closest&&e.target.closest("[data-dkt]");
- if(t){var o2=dk(),k=t.getAttribute("data-dkt");o2[k]=!o2[k];st("xmm.dk",o2);t.classList.toggle("on",!!o2[k]);t.setAttribute("aria-pressed",!!o2[k])}
+ if(t){var o2=dk(),k=t.getAttribute("data-dkt");o2[k]=!o2[k];st("xmm.dk",o2);t.classList.toggle("on",!!o2[k]);t.setAttribute("aria-pressed",!!o2[k]);if(w0.XMM_SETT)w0.XMM_SETT.onToggle(k,!!o2[k],function(ok,msg){if(!ok){t.classList.remove("on");t.setAttribute("aria-pressed","false");if(msg)w0.XMM_SETT.toast(msg)}})}
 },true);
 /* Send key: Enter or Ctrl+Enter (chosen in Settings > General) */
 d.addEventListener("keydown",function(e){if(!on()||!e.target||e.target.id!=="ta"||e.key!=="Enter"||e.isComposing||e.shiftKey)return;if(dk().send!=="ctrl")return;

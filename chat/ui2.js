@@ -205,7 +205,12 @@ function RV(a,sig,chat){let full="",shown=0,timer=0,fin=false,res=null;
 const ended=c=>!!(c&&c.m.some(m=>m.role==="assistant"&&/\[\[end_conversation\]\]/.test(m.content||"")));
 const endedHtml=()=>`<div class="comp xended"><div class="xe-t">Sorry, I can't help with that. Start a new chat and let's try something else.</div><button type="button" class="xe-b" data-a="new">New chat</button></div>`;
 
-async function send(text,retry){if(busy||ended(cur))return;text=(text||"").trim();
+const QUEUE=[];
+async function send(text,retry){if(ended(cur))return;
+ if(busy){if(retry)return;const tx=(text||"").trim();if(!tx)return;const ta0=$("#ta");
+  if(S().dk().queue==="now"){busy.ac.abort();draft="";if(ta0){ta0.value="";grow(ta0)}let n=0;const wt=setInterval(()=>{if(!busy||++n>80){clearInterval(wt);if(!busy)send(tx)}},50);return}
+  QUEUE.push(tx);draft="";if(ta0){ta0.value="";grow(ta0)}drawSend();toast("Queued. It sends when the answer is done.");return}
+ text=(text||"").trim();
  if(!retry&&!text&&!atts.length)return;
  if(!cur){cur={id:uid(),sid:code(),name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
  const c=cur;
@@ -230,7 +235,9 @@ async function send(text,retry){if(busy||ended(cur))return;text=(text||"").trim(
  catch(e){rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
  busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(voiceMode&&cur===c&&a.content)vspeak(a.content)}
+ render();if(voiceMode&&cur===c&&a.content)vspeak(a.content);
+ try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
+ if(ac.signal.aborted)QUEUE.length=0;else if(QUEUE.length)setTimeout(()=>send(QUEUE.shift()),60)}
 
 /* ---------- voice ---------- */
 let rec=null;
@@ -276,7 +283,8 @@ const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
- <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}</div>
+ <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}</div>
+ <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
@@ -288,10 +296,23 @@ function account(){modal(`<div class="set"><div class="hd"><button class="ib" da
  $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();drawSide()}}
 function dataCtl(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Data controls</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="gp">${row("exp","dl","Export data")}${row("all","trash","Delete all chats")}</div></div>`)}
+const S=()=>window.XMM_SETT||{dk:()=>({}),set(){},onToggle(a,b,f){f&&f(true)},clearCache(){location.reload()}};
+const setHead=h=>`<div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>${esc(h)}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>`;
+function pickList(title,opts,cur,fn){modal(`<div class="set">${setHead(title)}<div class="gp">${opts.map(o=>`<button class="r" data-pk="${esc(o[0])}"><span class="l">${esc(o[1])}</span>${o[0]===cur?`<span class="v">\u2713</span>`:""}</button>`).join("")}</div></div>`);
+ $("#modal").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>fn(b.dataset.pk))}
+function toggles(title,list,links){const o=S().dk();
+ modal(`<div class="set">${setHead(title)}<div class="gp">${list.map(x=>`<button class="r" data-tk="${x[0]}"><span class="l">${esc(x[1])}</span><span class="v">${o[x[0]]?"On":"Off"}</span></button>`).join("")}</div>${links?`<div class="gp sp">${links.map(x=>row(x[0],"info",x[1])).join("")}</div>`:""}</div>`);
+ $("#modal").querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const k=b.dataset.tk,on=!S().dk()[k],v=b.querySelector(".v");S().set(k,on);v.textContent=on?"On":"Off";S().onToggle(k,on,(ok,msg)=>{if(!ok){v.textContent="Off";if(msg)toast(msg)}})})}
 function sset(v,el){
- if(v==="lang"){const k=Object.keys(LANGS);setLang(k[(k.indexOf(lang)+1)%k.length]);render();settings()}
- else if(v==="mlang"){const k=Object.keys(LANGS),c=prefs.voiceLang||lang;prefs.voiceLang=k[(k.indexOf(c)+1)%k.length];savePrefs();settings()}
- else if(v==="font"){ls.set("x847.fs",(fsI()+1)%4);applyFont();settings()}
+ const FL=Object.keys(LANGS).map(k=>[k,LANGS[k]]);
+ if(v==="lang")pickList("Language",FL,lang,k=>{setLang(k);render();settings()});
+ else if(v==="mlang")pickList("Main language",FL,prefs.voiceLang||lang,k=>{prefs.voiceLang=k;savePrefs();settings()});
+ else if(v==="font")pickList("Font size",FS.map((n,i)=>[String(i),n]),String(fsI()),i=>{ls.set("x847.fs",+i);applyFont();settings()});
+ else if(v==="eff")pickList("Thinking effort",EFFK.map(k=>[k,EFFN[k]+" · "+EFFD[k]]),prefs.effort||"medium",k=>{prefs.effort=k;savePrefs();drawDock();settings()});
+ else if(v==="ntfm")toggles("Notifications",[["snd","Sound when a reply finishes"],["ntf","Desktop notification when away"]]);
+ else if(v==="brw")toggles("Browser",[["newtab","Open links in a new tab"],["spell","Spell check in the message box"]],[["inst","Install the app"],["cache","Clear cache and reload"]]);
+ else if(v==="inst")codeInstall();
+ else if(v==="cache"){modal(`<h2>Clear cache and reload?</h2><p style="font-size:14px;line-height:1.5">This refreshes the app files. Your chats and settings stay.</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">Clear and reload</button></div>`);$("#yes").onclick=()=>S().clearCache()}
 
  else if(v==="mcp"){mclose();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")}
  else if(v==="plugins"){mclose();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")}

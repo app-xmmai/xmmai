@@ -27,6 +27,7 @@ function applyUpdate(c){
 function show(c){return;
  if(w.XMM_SCREEN)w.XMM_SCREEN.update(c,function(){applyUpdate(c)})}
 function check(manual,out){
+ if(!manual){try{var _o=JSON.parse(localStorage.getItem("xmm.dk"))||{};if(_o.upd===false)return Promise.resolve()}catch(e){}}
  return latest(manual).then(function(c){
   if(!c){if(out)out.textContent="Offline";return}
   var inst=g("xmm.inst");
