@@ -205,7 +205,7 @@ function screen(kind,note){
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+
   '<button type="submit" class="xk-go"><i class="sp"></i><span>'+(claim?"Continue":su?"Create account":"Log in")+'</span></button></form>'+
   (claim?'<p class="xk-sw"><button type="button" class="bk">Cancel</button></p>':
-   '<div class="xk-or">OR</div><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
+   '<div class="xk-or">OR</div><button type="button" class="xk-gg gg"><i class="sp"></i>'+GG+'<span>Continue with Google</span></button><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
   '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</span></label></div></div>';
@@ -241,8 +241,8 @@ function screen(kind,note){
   if(action!=="login"&&pw.length<8){er.textContent="Password must be at least 8 characters.";return}
   if(!agreed())return;
   busy(true,btn);var run;
-  if(claim)run=authCall({action:"claim",username:username,password:pw,website:web},pend.t).then(function(){return authCall({action:"login",username:username,password:pw})});
-  else run=authCall({action:action,username:username,password:pw,website:web});
+  if(claim)run=authCall({action:"claim",username:username,password:pw,website:web},pend.t).then(function(){put("xmm.newacct",1);return authCall({action:"login",username:username,password:pw})});
+  else run=authCall({action:action,username:username,password:pw,website:web}).then(function(r){if(action==="register")put("xmm.newacct",1);return r});
   run.then(signedIn).catch(function(err){er.textContent=err.message;busy(false,btn)})}
  form.onsubmit=function(e){e.preventDefault();if(btn.disabled)return;
   username=form.user.value.trim().toLowerCase();
@@ -279,7 +279,7 @@ function oauthReturn(){
 function finishOauth(ret){
  wait("Signing you in…");
  authCall({action:"oauth"},ret.t).then(function(r){
-  if(r.claimed)return signedIn({access_token:ret.t,refresh_token:ret.r,expires_at:ret.e,user:{id:r.id,name:r.name,hasPw:r.hasPw}});
+  if(r.claimed){if(r.created)put("xmm.newacct",1)}if(r.claimed)return signedIn({access_token:ret.t,refresh_token:ret.r,expires_at:ret.e,user:{id:r.id,name:r.name,hasPw:r.hasPw}});
   pend=ret;screen("claim")})
  .catch(function(err){screen("login",err.message)})}
 async function signedIn(s){

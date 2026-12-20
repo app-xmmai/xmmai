@@ -120,7 +120,7 @@ async function handle(req: Request, b: any) {
       const ins0 = await admin.from("xmm_accounts").insert({ user_id: u.id, ip_hash: ip });
       if (ins0.error) throw new Fail("Server error", 500);
       await admin.auth.admin.updateUserById(u.id, { user_metadata: { ...m, name: nm.length >= 3 ? nm : nm + "_user" } });
-      return { claimed: true, id: u.id, name: nm.length >= 3 ? nm : nm + "_user", hasPw: false };
+      return { claimed: true, created: true, id: u.id, name: nm.length >= 3 ? nm : nm + "_user", hasPw: false };
     }
 
     if (b.website) throw new Fail("Sign-up blocked.");

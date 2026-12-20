@@ -170,7 +170,7 @@ const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, w
 const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
 const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+memI()+thinkI();
-function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
+function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err&&!m.app).slice(-20);return[{role:"system",content:sys()},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 let XDBG={tries:[],chosen:""};
 let THK=null;
@@ -248,6 +248,14 @@ async function memStep(a){const root=document.querySelector('[data-id="'+a.id+'"
  el.open=true;el.classList.add("live");const t=el.querySelector(".xthk-t");if(t)t.textContent="Thinking";
  const b=el.querySelector(".xthk-b");const wait=ms=>new Promise(r=>setTimeout(r,ms));
  for(let i=0;i<a.mem.length;i++){const o=a.mem[i];const row=document.createElement("div");row.className="xthk-s";row.dataset.k=o.k;row.innerHTML=`<i></i><span><b>${MEMV[o.k][0]}</b>${o.text?`<em>${esc(o.text)}</em>`:""}</span>`;b.appendChild(row);b.scrollTop=b.scrollHeight;await wait(850);row.classList.add("ok");row.querySelector("b").textContent=MEMV[o.k][1];await wait(250)}}
+
+/* v1214: the welcome for brand-new accounts is written by the app itself, not by the AI */
+const WELCOME="Welcome to XMM AI! I am xmmgpt, a free AI assistant. Here is what I can help with:\n\n- **Write and edit:** emails, essays, summaries, translations and rewrites\n- **Code and build:** web pages, apps, games and scripts you can preview and download\n- **Learn and research:** explanations, step by step help and web search\n- **Files and voice:** read documents, make charts, spreadsheets and audio\n- **Remember you:** I can save important things you tell me, and you can manage them in Settings → Memory\n\nPick an idea below or just type what you need.";
+const WCHIPS=["Write a polite email asking for a deadline extension","Make me a small web page with a to-do list","Explain how the internet works in simple words","Remember that I prefer short answers"];
+const appHead=()=>`<div class="xapp"><img src="/chat/icon-192.png?v=1151" alt=""><b>XMM AI</b></div>`;
+const appChips=()=>`<div class="xchips">${WCHIPS.map(x=>`<button type="button" class="xchip" data-a="starter" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+function welcomeApp(){const c={id:uid(),sid:code(),name:"Welcome to XMM AI",m:[{id:uid(),role:"assistant",app:true,content:WELCOME,at:Date.now()}],t:Date.now()};save(c);cur=c;setUrl();render()}
+async function sideThink(q){const x=await XMM_API.ai([{role:"system",content:"Write the short private reasoning an assistant would think before answering the user's message: 2 to 4 plain first-person sentences about what is being asked and how you will answer it. Same language as the message. Do not answer the message itself and add no preamble."},{role:"user",content:String(q||"").slice(0,700)}],{maxTokens:170});return String(x||"").replace(/<\/?think>/g,"").trim()}
 const QUEUE=[];
 async function send(text,retry){if(ended(cur))return;
  if(busy){if(retry)return;const tx=(text||"").trim();if(!tx)return;const ta0=$("#ta");
@@ -265,14 +273,14 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
+ let rsnP=null;const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
  thinkStart(a);
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk)},ac.signal);THK=null;
+   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;if(rsnP)await Promise.race([rsnP,new Promise(r=>setTimeout(r,4500))]);
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
@@ -419,7 +427,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  ${item("new","plus2",t("new"),cur?"":"on")}
  
  <div id="list">${pinned.length?`<div class="lbl">${t("pinned")}</div>`+pinned.map(chatRow).join(""):""}${grouped("project",prefs.projects)}${grouped("section",prefs.sections)}
- <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${skelOn&&!shown.length?SK_SIDE:""}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
+ <div class="lbl">${t("recents")}</div>${shown.map(chatRow).join("")}${!vis.length&&!skelOn?`<div class="xempty">No conversations yet.<br>Start a new chat and it will show up here.</div>`:""}${skelOn&&!shown.length?SK_SIDE:""}${rec_.length>12?item("all","",showAll?t("less"):t("more"),"lbl"):""}</div>
  <div class="grow"></div><div class="dockrow"><button class="pfp" data-a="user" title="${esc(userName())}" aria-label="${t("settings")}"><i class="av">${esc(userName()[0].toUpperCase())}</i></button><button class="fab" data-a="explore" title="${t("explore")}" aria-label="${t("explore")}">${ic("down")}</button><button class="fab" data-a="search" title="${t("search")}" aria-label="${t("search")}">${ic("search")}</button><button class="fab don" data-a="donate" title="Donate" aria-label="Donate">${ic("heart")}</button></div>`}
 function drawTop(){const has=cur&&cur.m.length,top=$("#top");top.classList.toggle("line",!!has);
  top.innerHTML=`<button class="ib" id="burger" data-a="burger" aria-label="Menu">${ic("side")}</button>${has?`<span class="ttl">${esc(title(cur))}</span><button class="ib" data-a="cmenu" data-v="${cur.id}" aria-label="More">${ic("dots")}</button>`:""}<span class="sp"></span><button class="ib mob" data-a="new" title="${t("new")}" aria-label="${t("new")}">${ic("plus2")}</button>
@@ -467,7 +475,7 @@ const dbgHtml=m=>{if(!prefs.debug||!m.dbg)return"";const D=m.dbg,rows=D.tries.ma
 async function dbgTest(){try{const ac=new AbortController(),r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"groq-llama-3.3-70b",messages:[{role:"user",content:"Say ok"}],stream:true,max_tokens:8}),signal:ac.signal}),pv=r.headers.get("x-xmm-provider");ac.abort();toast(!r.ok?"Groq test failed: HTTP "+r.status:pv==="groq"?"Groq reached ✓":pv?"Worker answered with "+pv+" instead of Groq. Check GROQ_API_KEY on the Worker.":"Worker answered but does not report the provider. Redeploy WORKER.js.")}catch(e){toast("Groq test failed: "+(e&&e.message||e))}}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img class="gen" style="max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){const g=e.prov==="gemini";return`<div class="ecard"><div class="ech"><span class="ecn">Error ${esc(String(e.code))}</span></div><div class="ect">Try again later, or switch to another model.</div><div class="ect">${String(e.code)==="429"?"The free Gemini limit was reached. Wait about a minute, or switch to the other Gemini model.":"Gemini is busy. Try again, or switch to the other Gemini model."}</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
@@ -627,13 +635,12 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1213";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1214";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */
  await route();if(cur&&cur.m.length)setUrl(true);drawSide();
  /* new account: start a first chat on its own (user says hi, the AI answers) */
- try{const wk="xmm.welcomed."+userName();
-  if(!localStorage.getItem(wk)){localStorage.setItem(wk,"1");
-   if(!cur&&!chats.some(c=>c.m&&c.m.length)&&!/^#|\/s\//.test(location.hash||""))send("Hi, what can you do?")}}catch(e){}})();
+ try{if(localStorage.getItem("xmm.newacct")){localStorage.removeItem("xmm.newacct");
+   if(!cur&&!chats.some(c=>c.m&&c.m.length)&&!/^#|\/s\//.test(location.hash||""))welcomeApp()}}catch(e){}})();
 })();
