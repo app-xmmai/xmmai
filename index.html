@@ -24,6 +24,8 @@
 <meta property="og:url" content="https://www.xmm-ai.com/">
 <meta property="og:image" content="https://www.xmm-ai.com/img/og-banner.png">
 <meta name="twitter:card" content="summary_large_image">
+<script>/* GitHub/Google sign-in came back to the main page: hand the token to the login page */
+try{if(/[#&](access_token|error_description)=/.test(location.hash))location.replace("/login"+location.hash)}catch(e){}</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>/* signed in on this browser but the cookie is missing: set it and load the app */
@@ -89,7 +91,7 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
 <nav>
   <a class="l h" href="https://support.xmm-ai.com/">Support</a>
   <a class="l h" href="https://status.xmm-ai.com/">Status</a>
-  <a class="btn" href="/?signin=1">Sign in</a>
+  <a class="btn" href="/login">Sign in</a>
 </nav>
 <main>
   <section class="txt">
@@ -97,7 +99,7 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
     <h2>Supercharge your creativity and productivity</h2>
     <p class="s">Chat, code, build apps, make audio, GIFs and files with a free AI assistant.</p>
     <p class="n">Free forever. No ads, no tracking.</p>
-    <a class="btn" href="/?signin=1">Sign in</a>
+    <a class="btn" href="/login">Sign in</a>
     <a class="hint" href="#install"><span>Scroll down to see how to install the app</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
   </section>
   <section class="hero" aria-hidden="true">

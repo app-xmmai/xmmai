@@ -11,7 +11,7 @@ function drop(k){try{localStorage.removeItem(k)}catch(e){}}
 var S=get(SK,null),leaving=false,timer=0,running=null;
 function cookie(on){try{document.cookie="xmm_in="+(on?"1":"")+"; path=/; max-age="+(on?31536000:0)+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch(e){}}
 cookie(!!S);
-if(!S&&location.pathname==="/"&&/(^|[?&])signin=1/.test(location.search)===false)location.replace("/");
+if(!S&&location.pathname==="/")location.replace("/"+location.hash);
 if(S)document.documentElement.classList.add("xok"); /* the app stays hidden (see index.html) until a login session exists */
 
 /* ---------- server ---------- */
@@ -222,7 +222,7 @@ function screen(kind,note){
  function busy(on,b){[btn,gh,gg].forEach(function(x){if(x){x.disabled=on;x.classList.remove("xk-ld")}});if(on&&b)b.classList.add("xk-ld")}
  function agreed(){if(ag.checked)return true;agl.classList.add("bad");er.textContent="Please agree to the Terms of Service and Privacy Policy.";return false}
  function oa(b,prov){if(!b)return;b.onclick=function(){ag.checked=true;agl.classList.remove("bad"); /* one tap: continuing accepts the terms (said in the label) */
-  var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/chat/");
+  var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/login");
   /* open the popup first, in the same tap, so the browser allows it */
   var w=oauthPopup(u);busy(true,b);oGot=false;
   if(!w){location.href=u;return}
@@ -249,7 +249,7 @@ function screen(kind,note){
   go(claim?"claim":su?"register":"login")}}
 function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-/* "Continue with GitHub" comes back to /chat/ with the session in the URL hash */
+/* "Continue with GitHub" comes back to /login with the session in the URL hash */
 /* v837: Google / GitHub open in a popup window. The popup comes back to /chat/ with the session in its hash,
    hands it to this window over a same-origin channel and closes itself. No popup allowed -> normal redirect. */
 var oGot=false,oc=null,pw=null,PM="xmm.oauthpop";

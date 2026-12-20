@@ -2,7 +2,7 @@
 //   www.xmm-ai.com     -> main site (canonical, served directly)
 //   xmm-ai.com         -> 308 redirect to https://www.xmm-ai.com (same path + query)  [WWW IS FORCED, owner request v698]
 //   v1185: the main app now lives on www.xmm-ai.com itself:
-//     www "/" + cookie xmm_in=1 (set by chat/account.js when signed in) or ?signin=1 -> app (/chat/index.html, rewrite)
+//     www "/" + cookie xmm_in=1 (set by chat/account.js when signed in) -> app; /login -> app (login screen) (/chat/index.html, rewrite)
 //     www "/" signed out -> landing page (index.html) with a Sign in button
 //   app. / xllm. / web. / xllm-pwa. / auth. -> 308 to www.xmm-ai.com (same path + query)
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
@@ -42,7 +42,7 @@ export default function middleware(request) {
     if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '');
-      if (signedIn || url.searchParams.get('signin') === '1') {
+      if (signedIn) {
         return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
@@ -56,7 +56,7 @@ export default function middleware(request) {
 
   // official subdomains
   const sub = host.endsWith('.' + ROOT) ? host.slice(0, -(ROOT.length + 1)) : '';
-  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: MAIN + '/?signin=1', 'Cache-Control': 'no-store' } });
+  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: MAIN + '/login', 'Cache-Control': 'no-store' } });
   if (OLD[sub]) return new Response(null, { status: 308, headers: { Location: MAIN + url.pathname + url.search, 'Cache-Control': 'no-store' } });
   if (PAGES[sub]) {
     if (url.pathname === '/') {

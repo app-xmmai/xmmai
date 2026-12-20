@@ -136,7 +136,7 @@ function screen(kind,note){
  var form=o.querySelector("form"),er=o.querySelector(".xl-er"),btn=o.querySelector(".go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg");
  form.user.value=username;if(note)er.textContent=note;
  function oa(b,prov){if(!b)return;b.onclick=function(){b.disabled=true;b.classList.add("ld");btn.disabled=true;if(gh)gh.disabled=true;if(gg)gg.disabled=true;
-  location.href=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/chat/")}}
+  location.href=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/login")}}
  oa(gh,"github");oa(gg,"google");
  o.querySelector(".ln").onclick=function(){if(claim){pend=null;screen("login");return}username=form.user.value.trim();screen(login?"signup":"login")};
  form.onsubmit=function(e){e.preventDefault();if(btn.disabled)return;er.textContent="";username=form.user.value.trim().toLowerCase();
