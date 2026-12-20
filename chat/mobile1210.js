@@ -1,4 +1,4 @@
-/* v1210: phones. While the keyboard is up the message box becomes a writing sheet (title, character count, Full screen, Done).
+/* v1220: typing on a phone shows a blank screen with only the text box and Send above the keyboard. v1210: phones. While the keyboard is up the message box becomes a writing sheet (title, character count, Full screen, Done).
    "Full screen" turns it into a whole-screen editor above the keyboard. PC is untouched. */
 (function(){"use strict";var d=document,h=d.documentElement,mq=matchMedia("(max-width:760px)"),vv=window.visualViewport,had=false;
 var EXP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
@@ -17,10 +17,11 @@ d.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
  if(t.closest(".xsh-d")){full(false);var a=ta();if(a)a.blur();return}
  if(t.closest(".xsh-x")){full(!h.classList.contains("xfull"));return}
  if(t.closest(".send[data-a=send]"))setTimeout(function(){full(false)},0)},true);
-d.addEventListener("focusin",function(e){if(e.target&&e.target.id==="ta"){ensure();count()}});
+var saw=false;
+d.addEventListener("focusin",function(e){if(e.target&&e.target.id==="ta"){ensure();count();if(phone()&&!h.classList.contains("xfull")){saw=h.classList.contains("kbd");full(true)}}});
 d.addEventListener("input",function(e){if(e.target&&e.target.id==="ta"){count();if(h.classList.contains("xfull"))had=true}});
 /* the keyboard went away (back gesture, tap outside): leave full screen */
-new MutationObserver(function(){if(!h.classList.contains("kbd")&&h.classList.contains("xfull"))full(false)}).observe(h,{attributes:true,attributeFilter:["class"]});
+new MutationObserver(function(){var k=h.classList.contains("kbd");if(k)saw=true;if(!k&&saw&&h.classList.contains("xfull")){saw=false;full(false)}}).observe(h,{attributes:true,attributeFilter:["class"]});
 /* message was sent or cleared while full screen */
 function chk(){ensure();var t=ta();if(h.classList.contains("xfull")){if(!t||!t.value){if(had){had=false;full(false)}}else had=true}}
 var q=0;function sch(){if(q)return;q=requestAnimationFrame(function(){q=0;chk()})}
