@@ -620,3 +620,40 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 .skm.u{align-items:flex-end}.skm.u .sk{width:34%;height:38px;border-radius:16px}
 .skm .sk{height:13px}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* v1196: thinking panel changes color, flames and animation with the level */
+.tk,.lvt,.dmdl i.lvt{--tc:#5ac8fa;--tc2:#bfeeff;--glow:rgba(90,200,250,.38);--spd:2.6s;--sz:20px}
+.tk[data-lv="1"],.lvt[data-lv="1"]{--tc:#34d399;--tc2:#b6f5da;--glow:rgba(52,211,153,.42);--spd:1.9s;--sz:15px}
+.tk[data-lv="2"],.lvt[data-lv="2"]{--tc:#fbbf24;--tc2:#fff0b3;--glow:rgba(251,191,36,.46);--spd:1.45s;--sz:17px}
+.tk[data-lv="3"],.lvt[data-lv="3"]{--tc:#fb923c;--tc2:#ffe0b8;--glow:rgba(251,146,60,.52);--spd:1.1s;--sz:20px}
+.tk[data-lv="4"],.lvt[data-lv="4"]{--tc:#ef4444;--tc2:#ffb4a8;--glow:rgba(239,68,68,.58);--spd:.8s;--sz:24px}
+.tk[data-lv="5"],.lvt[data-lv="5"]{--tc:#d946ef;--tc2:#ffffff;--glow:rgba(217,70,239,.66);--spd:.55s;--sz:27px}
+.tk{position:relative;border-radius:16px;animation:tkpulse var(--spd) ease-in-out infinite}
+.tk[data-lv="5"]{animation:tkpulse var(--spd) ease-in-out infinite,tkshake .28s linear infinite}
+@keyframes tkpulse{0%,100%{box-shadow:0 0 8px -3px var(--glow),inset 0 0 14px -9px var(--glow)}50%{box-shadow:0 0 22px 0 var(--glow),inset 0 0 24px -6px var(--glow)}}
+@keyframes tkshake{0%,100%{transform:translate(0,0)}25%{transform:translate(.8px,-.6px)}50%{transform:translate(-.8px,.6px)}75%{transform:translate(.6px,.8px)}}
+.tkfx{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:3px;height:46px;margin-top:2px}
+.fl{display:block;transform-origin:50% 100%;animation:tkflick var(--spd) ease-in-out infinite;animation-delay:calc(var(--j,0)*-.23s)}
+.fl svg{display:block;overflow:visible;width:var(--sz);height:calc(var(--sz)*1.33)}
+.fl .fo{fill:var(--tc);filter:drop-shadow(0 0 5px var(--glow))}.fl .fi{fill:var(--tc2)}
+.fl:nth-child(2n){transform:translateY(-2px)}
+.fl.st{animation:tkstar var(--spd) ease-in-out infinite}.fl.st svg{width:24px;height:24px}
+@keyframes tkflick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.93,1.1) skewX(-4deg)}50%{transform:scale(1.05,.92) skewX(3deg)}75%{transform:scale(.97,1.07) skewX(-2deg)}}
+@keyframes tkstar{0%,100%{transform:scale(.85) rotate(0);opacity:.7}50%{transform:scale(1.1) rotate(18deg);opacity:1}}
+.sp{position:absolute;bottom:16px;left:calc(50% + (var(--j) - 3) * 15px);width:3px;height:3px;border-radius:50%;background:var(--tc2);box-shadow:0 0 6px var(--tc);opacity:0;animation:tkrise calc(var(--spd)*2.4) linear infinite;animation-delay:calc(var(--j)*-.37s)}
+@keyframes tkrise{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(6px,-38px) scale(.2);opacity:0}}
+.tk .tkv{background:linear-gradient(90deg,var(--tc),var(--tc2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px var(--glow))}
+.tk[data-lv="5"] .tkv{background-image:linear-gradient(90deg,#ff3df2,#ffd23d,#3dffb5,#3db8ff,#ff3df2);background-size:200% 100%;animation:tkrb 1.1s linear infinite}
+@keyframes tkrb{to{background-position:-200% 0}}
+.tk .tkv.pop{animation:tkpop .35s cubic-bezier(.2,.9,.3,1.4)}.tk[data-lv="5"] .tkv.pop{animation:tkpop .35s cubic-bezier(.2,.9,.3,1.4),tkrb 1.1s linear infinite}
+@keyframes tkpop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+.tk input[type=range]{background:linear-gradient(90deg,var(--tc) var(--p,0%),rgba(255,255,255,.16) var(--p,0%))}
+.tk input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--glow),0 2px 8px rgba(0,0,0,.45)}
+.tk input[type=range]::-moz-range-thumb{box-shadow:0 0 0 4px var(--glow)}
+.tkt i.on{background:var(--tc);box-shadow:0 0 6px var(--glow)}
+.lvt{display:inline-flex;align-items:center;gap:3px;color:var(--tc)!important}
+.lvt .fl.mini svg{width:9px;height:12px}.lvt .fl.mini{animation-duration:var(--spd)}
+.lvt[data-lv="5"]{background:linear-gradient(90deg,#ff3df2,#ffd23d,#3dffb5,#3db8ff,#ff3df2);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:tkrb 1.1s linear infinite}
+html body.xdesk:not(#_x) #app .comp .dmdl i.lvt{color:var(--tc)}
+html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
+@media (prefers-reduced-motion:reduce){.tk,.tk *,.lvt,.lvt *{animation:none!important}}
