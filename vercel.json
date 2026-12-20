@@ -78,7 +78,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "/",
       "permanent": false
     },
     {
@@ -89,7 +89,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "/",
       "permanent": false
     },
     {
@@ -100,7 +100,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "/?signin=1",
       "permanent": false
     },
     {
@@ -111,7 +111,7 @@
           "value": "^(www\\.)?xmm-ai\\.com$"
         }
       ],
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "/?signin=1",
       "permanent": false
     },
     {
@@ -290,7 +290,7 @@
     },
     {
       "source": "/app",
-      "destination": "https://app.xmm-ai.com/",
+      "destination": "/",
       "permanent": false
     }
   ],

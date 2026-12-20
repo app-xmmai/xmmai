@@ -1,6 +1,6 @@
-/* xmmgpt v802: Agent Mode popup. Shows ONLY on app.xmm-ai.com, once per visitor. Tapping X removes it for good. */
+/* xmmgpt v802: Agent Mode popup. Shows ONLY on www.xmm-ai.com, once per visitor. Tapping X removes it for good. */
 (function(){
-if(location.hostname!=="app.xmm-ai.com")return;
+if(location.hostname!=="www.xmm-ai.com")return;
 var K="xmm.agpop.v802",gone=false;
 try{if(localStorage.getItem(K))return}catch(e){}
 try{if(sessionStorage.getItem(K))return}catch(e){}

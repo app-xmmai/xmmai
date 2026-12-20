@@ -1,5 +1,5 @@
 /* =====================================================================================
-   xmmgpt v756: "How to install" screen on app.xmm-ai.com (xllm-pwa was merged into xmmgpt)
+   xmmgpt v756: "How to install" screen on www.xmm-ai.com (xllm-pwa was merged into xmmgpt)
    * Shows in a normal browser tab. NEVER shows when running as an installed app (PWA).
    * Has a "Skip, continue in browser" button. Skip is remembered for 7 days (localStorage xmm.installSkip).
    * Steps: edit STEPS below. Test locally with  /chat/index.html?forceinstall=1  (localhost only).
@@ -10,7 +10,7 @@ var ID="xforce";
 var host=location.hostname;
 var local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
 var forced=false;try{forced=local&&/[?&]forceinstall=1(&|$)/.test(location.search)}catch(e){}
-if(host!=="app.xmm-ai.com"&&!forced)return;           /* app.xmm-ai.com only */
+if(host!=="www.xmm-ai.com"&&!forced)return;           /* www.xmm-ai.com only */
 var SKEY="xmm.installSkip";
 try{if(/[?&]skipinstall=1(&|$)/.test(location.search)){localStorage.setItem(SKEY,String(Date.now()));return}}catch(e){}
 try{var sk=+localStorage.getItem(SKEY)||0;if(!forced&&sk&&Date.now()-sk<6048e5)return}catch(e){}
@@ -42,13 +42,13 @@ var ICON={
  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
  check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 var STEPS={
- ios:[["globe","Open <b>app.xmm-ai.com</b> in <b>Safari</b>","Safari gives the most reliable install on iPhone and iPad."],
+ ios:[["globe","Open <b>www.xmm-ai.com</b> in <b>Safari</b>","Safari gives the most reliable install on iPhone and iPad."],
       ["share","Tap the <b>Share</b> button","The square with an arrow, at the bottom (or top) of Safari."],
       ["plus","Tap <b>Add to Home Screen</b>, then <b>Add</b>","Scroll down in the share sheet if you do not see it."]],
- android:[["globe","Open <b>app.xmm-ai.com</b> in <b>Chrome</b>","Other browsers may word the option differently."],
+ android:[["globe","Open <b>www.xmm-ai.com</b> in <b>Chrome</b>","Other browsers may word the option differently."],
       ["dots","Tap the <b>\u22EE</b> menu","The three dots at the top right."],
       ["down","Tap <b>Install app</b> (or <b>Add to Home screen</b>)","Confirm when Chrome asks."]],
- pc:[["globe","Open <b>app.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Safari on Mac: <b>File \u2192 Add to Dock</b>."],
+ pc:[["globe","Open <b>www.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Safari on Mac: <b>File \u2192 Add to Dock</b>."],
       ["down","Click the <b>install icon</b> in the address bar","It sits at the right end of the address bar."],
       ["plus","Click <b>Install</b>","xmmgpt opens in its own window."]]};
 

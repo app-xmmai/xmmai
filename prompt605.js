@@ -1,4 +1,4 @@
-/* XMM AI v607: every link to app.xmm-ai.com first asks "Install the app?"; also the Download platform picker. */
+/* XMM AI v607: every link to www.xmm-ai.com first asks "Install the app?"; also the Download platform picker. */
 (function(){
 "use strict";
 if(window.__xmmPrompt)return;window.__xmmPrompt=1;
@@ -31,16 +31,16 @@ function ask(href,blank){
  +'<button class="xdx" type="button" data-a="browser">No thanks, continue in browser</button>';
  m.classList.add("on")}
 var HOW={
- ios:["iPhone / iPad",["Open <b>app.xmm-ai.com</b> in <b>Safari</b>","Tap the <b>Share</b> button","Tap <b>Add to Home Screen</b>, then <b>Add</b>"]],
- android:["Android",["Open <b>app.xmm-ai.com</b> in <b>Chrome</b>","Tap the <b>\u22EE</b> menu (top right)","Tap <b>Install app</b> (or <b>Add to Home screen</b>)"]],
- pc:["Computer",["Open <b>app.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Click the <b>install icon</b> at the right end of the address bar","Click <b>Install</b>"]]};
+ ios:["iPhone / iPad",["Open <b>www.xmm-ai.com</b> in <b>Safari</b>","Tap the <b>Share</b> button","Tap <b>Add to Home Screen</b>, then <b>Add</b>"]],
+ android:["Android",["Open <b>www.xmm-ai.com</b> in <b>Chrome</b>","Tap the <b>\u22EE</b> menu (top right)","Tap <b>Install app</b> (or <b>Add to Home screen</b>)"]],
+ pc:["Computer",["Open <b>www.xmm-ai.com</b> in <b>Chrome, Edge or Brave</b>","Click the <b>install icon</b> at the right end of the address bar","Click <b>Install</b>"]]};
 function myOS(){var ios=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);return ios?"ios":/Android/.test(UA)?"android":"pc"}
 function pick(os){
  os=HOW[os]?os:myOS();var h=HOW[os];
- b.innerHTML='<h3>Install XMM AI</h3><p>Go to <b>app.xmm-ai.com</b> and do what it shows:</p><ol class="xds">'
+ b.innerHTML='<h3>Install XMM AI</h3><p>Go to <b>www.xmm-ai.com</b> and do what it shows:</p><ol class="xds">'
  +h[1].map(function(x){return'<li>'+x+'</li>'}).join("")+'</ol>'
  +'<div class="xdg" style="margin:14px 0 0">'+Object.keys(HOW).map(function(k){return'<button class="xdo" type="button" data-a="os" data-os="'+k+'" style="padding:8px 4px;font-size:12px'+(k===os?';background:#d97757;color:#1f1e1d':'')+'">'+HOW[k][0]+'</button>'}).join("").replace(/<button/g,'<button')+'</div>'
- +'<a class="xdp" href="https://app.xmm-ai.com/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px">Open app.xmm-ai.com</a>'
+ +'<a class="xdp" href="https://www.xmm-ai.com/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px">Open www.xmm-ai.com</a>'
  +'<button class="xdx" type="button" data-a="close">Close</button>';
  b.querySelector(".xdg").style.gridTemplateColumns="1fr 1fr 1fr";
  m.classList.add("on")}

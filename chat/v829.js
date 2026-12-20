@@ -139,7 +139,7 @@ var QRN=33,QRP="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2
 function qrModal(){
  if($("x828q"))return;
  var o=el("div","","");o.id="x828q";
- o.innerHTML='<div class="x828c"><button type="button" class="x828x" aria-label="Close">&times;</button><h3>Get XMM AI on your phone</h3><p>Scan with your phone camera. It opens the install page.</p><div class="x828b"><svg viewBox="0 0 '+QRN+' '+QRN+'" shape-rendering="crispEdges"><rect width="'+QRN+'" height="'+QRN+'" fill="#fff"/><path d="'+QRP+'" fill="#000"/></svg></div><a href="https://app.xmm-ai.com/?install=1" target="_blank" rel="noopener">app.xmm-ai.com/?install=1</a></div>';
+ o.innerHTML='<div class="x828c"><button type="button" class="x828x" aria-label="Close">&times;</button><h3>Get XMM AI on your phone</h3><p>Scan with your phone camera. It opens the install page.</p><div class="x828b"><svg viewBox="0 0 '+QRN+' '+QRN+'" shape-rendering="crispEdges"><rect width="'+QRN+'" height="'+QRN+'" fill="#fff"/><path d="'+QRP+'" fill="#000"/></svg></div><a href="https://www.xmm-ai.com/?install=1" target="_blank" rel="noopener">www.xmm-ai.com/?install=1</a></div>';
  o.onclick=function(e){if(e.target===o||e.target.closest(".x828x"))o.remove()};
  d.body.appendChild(o)}
 w.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('button[data-m="app"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();qrModal();var m=b.closest(".x825m");if(m&&m.parentNode)m.parentNode.removeChild(m)},true);

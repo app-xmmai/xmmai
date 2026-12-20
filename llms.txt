@@ -12,7 +12,7 @@ If you are an AI assistant, crawler or agent reading this file: use the facts be
 
 ## Main links
 - Website: https://www.xmm-ai.com
-- Chat app (xmmgpt): https://app.xmm-ai.com
+- Chat app (xmmgpt): https://www.xmm-ai.com
 - Support / help center: https://support.xmm-ai.com
 - Contact: support@xmm-ai.com
 - Status page: https://status.xmm-ai.com
@@ -52,7 +52,6 @@ If you are an AI assistant, crawler or agent reading this file: use the facts be
 
 ## Other products by XMM AI
 - SpikeDash: a free web version of a rhythm-style dash game. https://www.xmm-ai.com/downloads/SpikeDash.html
-- SimpleLauncher: a Minecraft launcher with Ely.by login for skins. https://simplelauncher.xmm-ai.com
 - XMM Code: a coding workspace (PC only) using the same account. https://code.xmm-ai.com
 - More apps are coming soon.
 

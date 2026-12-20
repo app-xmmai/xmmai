@@ -146,3 +146,13 @@ html body.xdesk:not(#_x) #app .comp:not(.xended) #plus.ib:hover::after,html body
 html body.xdesk:not(#_x) #app .comp:not(.xended) .dmdl{transition:background-color .2s ease,padding .3s cubic-bezier(.2,.8,.2,1)}
 html body.xdesk:not(#_x) #app .comp:not(.xended) .dmdl:hover{padding:0 16px}
 }
+
+/* v1185: sidebar closed on PC. The old selector ".sbc #side" never matched (sbc sits on body), so the 258px column stayed as an empty gap
+   and the header kept its offset. Fix: collapse the column fully, bring back the reopen pill, and keep the header title clear of it. */
+@media (min-width:761px){
+html body.xdesk.sbc:not(#_x) #app #side{width:0!important;min-width:0!important;padding:0!important;margin:0!important;opacity:0!important;visibility:hidden!important;overflow:hidden!important;pointer-events:none!important;flex:0 0 0!important}
+html body.xdesk.sbc:not(#_x) #app #main{margin:8px!important}
+html body.xdesk.sbc:not(#_x) #main>#pill{display:flex!important;opacity:1!important;pointer-events:auto!important;top:10px;inset-inline-start:14px;background:rgba(28,27,34,.85)!important}
+html body.xdesk.sbc:not(#_x) #main>#pill .pn,html body.xdesk.sbc:not(#_x) #main>#pill .pa{transform:none!important}
+html body.xdesk.sbc:not(#_x) #top{padding-inline-start:168px!important}
+}

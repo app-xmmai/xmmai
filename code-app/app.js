@@ -1,7 +1,7 @@
 /* XMM Code (code.xmm-ai.com): PC only. Login comes from xmmgpt through /sync.html (no second login), chats sync to Supabase (xmm_projects, ids cc_*). */
 (function(){"use strict";
 var API="https://xllm-api-2.xbm-bayat.workers.dev",SB="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
-var PROD=/\.xmm-ai\.com$/.test(location.hostname),SYNC=PROD?"https://app.xmm-ai.com/sync.html":"/sync.html",XMMGPT=PROD?"https://app.xmm-ai.com/":"/chat/";
+var PROD=/\.xmm-ai\.com$/.test(location.hostname),SYNC=PROD?"https://www.xmm-ai.com/sync.html":"/sync.html",XMMGPT=PROD?"https://www.xmm-ai.com/":"/chat/";
 var LS="xmm.code.chats",FIRST="xmm.code.first",d=document;
 var $=function(s,r){return(r||d).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 function ls(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.parse(v)}catch(e){return df}}
@@ -168,7 +168,7 @@ function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(fi
 var STD=matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://app.xmm-ai.com/"}})();
+(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://www.xmm-ai.com/"}})();
 (function(){var app=$("#app"),mb=$("#mbtn"),sc=$("#scrim");if(!app||!mb)return;
  function sb(x){app.classList.toggle("sb",x)}
  mb.onclick=function(){sb(!app.classList.contains("sb"))};if(sc)sc.onclick=function(){sb(false)};

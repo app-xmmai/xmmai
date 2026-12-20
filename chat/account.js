@@ -9,6 +9,9 @@ function get(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.pars
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function drop(k){try{localStorage.removeItem(k)}catch(e){}}
 var S=get(SK,null),leaving=false,timer=0,running=null;
+function cookie(on){try{document.cookie="xmm_in="+(on?"1":"")+"; path=/; max-age="+(on?31536000:0)+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch(e){}}
+cookie(!!S);
+if(!S&&location.pathname==="/"&&/(^|[?&])signin=1/.test(location.search)===false)location.replace("/");
 if(S)document.documentElement.classList.add("xok"); /* the app stays hidden (see index.html) until a login session exists */
 
 /* ---------- server ---------- */
@@ -17,7 +20,7 @@ async function authCall(body,token){
  catch(e){throw new Error("No connection. Try again.")}
  var j=await r.json().catch(function(){return{}});
  if(!r.ok)throw new Error(j.error||"Something went wrong.");return j}
-function expired(){if(leaving)return;leaving=true;drop(SK);location.reload()}
+function expired(){if(leaving)return;leaving=true;drop(SK);cookie(false);location.reload()}
 var refreshing=null;
 function token(){
  if(!S)return Promise.reject(new Error("signed out"));
@@ -94,12 +97,12 @@ async function logout(){
  catch(e){if(!confirm("Some recent chats are not saved to your account yet. Log out anyway?"))return}
  leaving=true;
  try{var t=await token();await fetch(URL_+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t}})}catch(e){}
- await wipeLocal();drop(SK);location.reload()}
+ await wipeLocal();drop(SK);cookie(false);location.reload()}
 function deleteAccount(){
  var o=modal('<h2>Delete account</h2><p>This permanently deletes your account and all your chats. It cannot be undone.</p><form>'+(S&&S.user&&S.user.hasPw===false?"":'<input type="password" name="pw" placeholder="Your password" autocomplete="current-password" required>')+'<div class="er" role="alert"></div><button class="dg">Delete my account</button><button type="button" class="ln">Cancel</button></form>');
  o.querySelector(".ln").onclick=function(){o.remove()};
  o.querySelector("form").onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector(".dg");b.disabled=true;
-  token().then(function(t){return authCall({action:"delete",password:f.pw?f.pw.value:""},t)}).then(async function(){leaving=true;await wipeLocal();drop(SK);location.reload()})
+  token().then(function(t){return authCall({action:"delete",password:f.pw?f.pw.value:""},t)}).then(async function(){leaving=true;await wipeLocal();drop(SK);cookie(false);location.reload()})
   .catch(function(err){b.disabled=false;f.querySelector(".er").textContent=err.message})}}
 
 /* ---------- screens ---------- */
