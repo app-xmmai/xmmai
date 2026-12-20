@@ -205,6 +205,16 @@ function RV(a,sig,chat){let full="",shown=0,timer=0,fin=false,res=null;
 const ended=c=>!!(c&&c.m.some(m=>m.role==="assistant"&&/\[\[end_conversation\]\]/.test(m.content||"")));
 const endedHtml=()=>`<div class="comp xended"><div class="xe-t">Sorry, I can't help with that. Start a new chat and let's try something else.</div><button type="button" class="xe-b" data-a="new">New chat</button></div>`;
 
+/* step cards: voice and code requests show Thinking, Thought, Request, Generating, Presenting */
+const XST_V=["Thinking","Thought","Request","Generating voice","Presenting voice"],XST_C=["Thinking","Thought","Request","Generating code","Presenting code"];
+function xstKind(x){x=String(x||"");if(/\b(voice|audio|speak|tts|aloud|text to speech|narrat\w*)\b/i.test(x))return"voice";if(/\b(code|coding|script|program|function|html|css|javascript|python|website|web ?page|app|bug|component|api|sql|bash|react|java|c\+\+)\b/i.test(x))return"code";return""}
+function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,t0=Date.now(),tm=0,stopped=false,wait=null;
+ const paint=()=>{const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xst");if(!el){el=document.createElement("div");el.className="xst";const md=root.querySelector(".md");root.insertBefore(el,md)}
+  const have=el.children.length;for(let i=have;i<=idx&&i<L.length;i++){const c=document.createElement("div");c.className="xst-c";c.innerHTML="<i></i><span>"+L[i]+"</span>";el.appendChild(c)}
+  [...el.children].forEach((c,i)=>{c.classList.toggle("ok",i<idx||(i===idx&&idx>=L.length-1&&target>=L.length))})};
+ const step=()=>{if(stopped)return;if(idx<target&&idx<L.length-1){idx++}else if(target>=L.length&&idx>=L.length-1){paint();if(wait){const r=wait;wait=null;setTimeout(r,500)}return}paint()};
+ paint();tm=setInterval(step,700);
+ return{chunk(){if(target<3)target=3},finish(){target=L.length;return new Promise(r=>{wait=r;setTimeout(()=>{if(wait){const q=wait;wait=null;q()}},2600)})},stop(){stopped=true;clearInterval(tm);if(wait){const r=wait;wait=null;r()}}}}
 const QUEUE=[];
 async function send(text,retry){if(ended(cur))return;
  if(busy){if(retry)return;const tx=(text||"").trim();if(!tx)return;const ta0=$("#ta");
@@ -222,18 +232,18 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};
+ const rv=RV(a,ac.signal,c);const paint=x=>{a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user"),xs=xstInit(a,xstKind(xum&&xum.content));
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   paint(chunk)},ac.signal);
+   if(xs)xs.chunk();paint(chunk)},ac.signal);
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
-  else{a.content=raw;rv.feed(raw);await rv.finish()}}
- catch(e){rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
- busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
+  else{a.content=raw;if(xs)await xs.finish();rv.feed(raw);await rv.finish()}}
+ catch(e){if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv};a.content="Error "+a.err.code}}
+ if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();if(voiceMode&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
@@ -412,7 +422,10 @@ const curFile=()=>{const l=files(cur);return l.find(x=>x.name===panel.name)||l[0
 
 /* ---------- menus and dialogs ---------- */
 let anchor=null,mTrig=null;
-function menu(el,html){anchor=el;d.querySelectorAll("#plus").forEach(b=>b.classList.toggle("x",!!el&&el.id==="plus"));const p=$("#pop");p.style.maxHeight="";p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth;let h=p.offsetHeight;
+function tkDock(){const p=$("#pop"),c=d.querySelector(".comp");if(!p||!c)return;const r=c.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vh=(window.visualViewport?visualViewport.height:innerHeight);let x,y=Math.max(8,Math.min(r.bottom-h,vh-h-8));
+ if(r.right+10+w<=innerWidth-8)x=r.right+10;else if(r.left-10-w>=8)x=r.left-10-w;else{x=Math.max(8,Math.min(r.right-w,innerWidth-w-8));y=Math.max(8,r.top-h-8)}
+ p.style.left=x+"px";p.style.top=y+"px";p.dataset.tk="1"}
+function menu(el,html){anchor=el;delete $("#pop").dataset.tk;d.querySelectorAll("#plus").forEach(b=>b.classList.toggle("x",!!el&&el.id==="plus"));const p=$("#pop");p.style.maxHeight="";p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth;let h=p.offsetHeight;
  const vh=(window.visualViewport?visualViewport.height:innerHeight),below=vh-r.bottom-12,above=r.top-12;let y;
  if(h<=below)y=r.bottom+4;else if(h<=above)y=r.top-h-4;else{const up=above>below,room=Math.max(120,up?above:below);p.style.maxHeight=room+"px";h=p.offsetHeight;y=up?r.top-h-4:r.bottom+4}
  let x=d.documentElement.dir==="rtl"?r.right-w:r.left;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
@@ -473,9 +486,9 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
- models(v,el){if(el&&el.closest&&el.closest("#pop")){$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
+ models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
- think(){$("#pop").innerHTML=thinkHtml()},
+ think(){const p=$("#pop");p.innerHTML=thinkHtml();tkDock()},
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},

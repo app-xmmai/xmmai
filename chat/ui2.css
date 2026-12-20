@@ -657,3 +657,13 @@ body.vmode #view{touch-action:pan-y;overflow-y:auto}
 html body.xdesk:not(#_x) #app .comp .dmdl i.lvt{color:var(--tc)}
 html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
 @media (prefers-reduced-motion:reduce){.tk,.tk *,.lvt,.lvt *{animation:none!important}}
+
+/* step cards */
+.xst{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px;align-items:flex-start}
+.xst-c{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-size:13.5px;animation:xstIn .25s ease both}
+.xst-c i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#c04cf0;animation:xstSpin .8s linear infinite;flex:none;box-sizing:border-box;position:relative}
+.xst-c.ok{color:var(--mut)}
+.xst-c.ok i{animation:none;border-color:#6fdc8c;background:#6fdc8c}
+.xst-c.ok i::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #000;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+@keyframes xstIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes xstSpin{to{transform:rotate(360deg)}}
