@@ -420,7 +420,7 @@ function sset(v,el){
 /* ---------- drawing ---------- */
 function rpOpen(on,term){let p=$("#rp");if(!p){p=d.createElement("aside");p.id="rp";d.body.appendChild(p)}d.body.classList.toggle("xrp",on);if(!on)return;
  if(term){p.innerHTML=`<div class="rph"><button class="it" data-a="rpback">← Back</button><button class="xb" data-a="xright" aria-label="Close">✕</button></div><iframe title="Terminal" src="/terminal/"></iframe>`;return}
- p.innerHTML=`<div class="rph"><span style="flex:1"></span><button class="xb rpx" data-a="xright" aria-label="Close">✕</button></div><button class="it" data-a="xfile">${ic("file")}<span>Open File</span></button><button class="it" data-a="xterm">${ic("term")}<span>Terminal</span></button>`;
+ p.innerHTML=`<div class="rph"><span style="flex:1"></span><button class="xb rpx" data-a="xright" aria-label="Close">✕</button></div><button class="it" data-a="xfile">${ic("file")}<span>Open File</span></button>`;
 }
 d.addEventListener("input",e=>{const x=e.target;if(x.id!=="ta")return;if(x.value==="/"||x.value==="@"){const k=x.value;x.value=draft="";const el=$(k==="/"?"#plus":".xproj");if(el)el.click()}});
 prefs.search=false;if(prefs.zoom)d.body.style.zoom=prefs.zoom;
