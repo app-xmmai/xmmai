@@ -420,8 +420,8 @@ function sset(v,el){
 /* ---------- drawing ---------- */
 function rpOpen(on,term){let p=$("#rp");if(!p){p=d.createElement("aside");p.id="rp";d.body.appendChild(p)}d.body.classList.toggle("xrp",on);if(!on)return;
  if(term){p.innerHTML=`<div class="rph"><button class="it" data-a="rpback">← Back</button><button class="xb" data-a="xright" aria-label="Close">✕</button></div><iframe title="Terminal" src="/terminal/"></iframe>`;return}
- p.innerHTML=`<div class="rph"><input id="rpq" placeholder="Search tabs, files and more" autocomplete="off"><button class="xb rpx" data-a="xright" aria-label="Close">✕</button></div><button class="it" data-a="xfile">${ic("file")}<span>Open File</span></button><button class="it" data-a="xterm">${ic("term")}<span>Terminal</span></button><div id="rpr"></div>`;
- $("#rpq").oninput=e=>{const q=e.target.value.toLowerCase();$("#rpr").innerHTML=q?chats.filter(c=>c.m.length&&!c.hidden&&(title(c)+" "+c.m.map(m=>m.content+" "+(m.docs||"")).join(" ")).toLowerCase().includes(q)).slice(0,30).map(c=>item("open","chat",title(c),"",`data-v="${c.id}"`)).join("")||"<p>No results</p>":""}}
+ p.innerHTML=`<div class="rph"><span style="flex:1"></span><button class="xb rpx" data-a="xright" aria-label="Close">✕</button></div><button class="it" data-a="xfile">${ic("file")}<span>Open File</span></button><button class="it" data-a="xterm">${ic("term")}<span>Terminal</span></button>`;
+}
 d.addEventListener("input",e=>{const x=e.target;if(x.id!=="ta")return;if(x.value==="/"||x.value==="@"){const k=x.value;x.value=draft="";const el=$(k==="/"?"#plus":".xproj");if(el)el.click()}});
 prefs.search=false;if(prefs.zoom)d.body.style.zoom=prefs.zoom;
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon&&P[icon]?ic(icon):""}<span>${esc(label)}</span></button>`;
@@ -463,7 +463,7 @@ const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class=
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const p=cur?cur.project:prefs.curProj;return`<div class="comp"><button class="xproj" data-a="xpick">${esc(p||"No Project")}${XI.down}</button><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="${phone()?"Ask anything":"Ask anything, @ to mention, / for actions"}" aria-label="Message">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
  <button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])}${XI.down}</button><span class="sp"></span>
- <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><span id="go"></span></div></div></div>`}
+ <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt">Hold to talk</button><span id="go"></span></div></div></div>`}
 const modelsHtml=()=>{const cur=prefs.model;return Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")+`<button class="it think" data-a="think">${ic("sliders")}<span>Thinking</span>${lvSmall()}${ic("next")}</button>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
@@ -555,7 +555,6 @@ function chatAct(a,c){if(!c)return;closePop();
  if(a==="hide"){c.hidden=true;save(c);render()}
  if(a==="del")remove(c)}
 function groupMenu(key){const list=prefs[key+"s"];menu(anchor,list.map(n=>`<button class="it" data-a="setg" data-k="${key}" data-v="${esc(n)}"><span>${esc(n)}</span></button>`).join("")+`<button class="it" data-a="setg" data-k="${key}" data-v=""><span>${t("none")}</span></button><hr>${item("newg","plus",t(key==="section"?"newsec":"newproj"),"",`data-k="${key}"`)}`)}
-function search(){return;modal(`<h2>${t("search")}</h2><input id="q" placeholder="${t("search")}…"><div id="qr"></div>`);const q=$("#q"),draw=()=>{const v=q.value.toLowerCase();$("#qr").innerHTML=chats.filter(c=>c.m.length&&(title(c)+" "+c.m.map(m=>m.content).join(" ")).toLowerCase().includes(v)).slice(0,30).map(c=>item("open","chat",title(c),"",`data-v="${c.id}"`)).join("")||`<p>${t("empty")}</p>`};q.oninput=draw;draw();q.focus()}
 function library(){const imgs=[],fl=[];chats.forEach(c=>{c.m.forEach(m=>{if(m.role==="assistant"&&m.img)imgs.push(m.img)});files(c).forEach(f=>fl.push([c,f]))});
  modal(`<h2>${t("library")}</h2><div class="gal">${imgs.slice(0,30).map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>${fl.slice(0,60).map(([c,f])=>item("libfile","file",f.name+" · "+title(c),"",`data-v="${esc(f.name)}" data-c="${c.id}"`)).join("")}${imgs.length||fl.length?"":`<p>${t("empty")}</p>`}`)}
 
@@ -589,7 +588,7 @@ const A={
  mcp(){closePop();window.XMM_MCP?XMM_MCP.open():toast("MCP is not available")},
  plugins(){closePop();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")},
  go(v){closePop();window.open(v,"_blank","noopener")},
- library,search,
+ library,
  user(v,el){menu(el,item("settings","gear",t("settings"))+item("languages","globe",t("language"))+item("help","help",t("help"))+"<hr>"+item("apps","apps",t("apps"))+(window.XMMACC&&XMMACC.signedIn?"<hr>"+item("logout","out",t("logout")):""))},
  donate(){closePop();window.XMM_DONATE?XMM_DONATE():toast("Donate is not available")}, settings(){closePop();settings()},
  languages(){menu(anchor,Object.entries(LANGS).map(([k,v])=>opt("lang",k,v,k===lang)).join(""))},
@@ -614,10 +613,9 @@ const A={
  efforts(){menu(anchor,Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button><button class="it pm-m" data-a="srchtog">${ic("globe")}<span>Web search</span><small>${prefs.search?"On":"Auto"}</small></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
  pupload(){closePop();$("#file").click()},
- srchtog(){prefs.search=!prefs.search;savePrefs();document.querySelectorAll(".sbtn").forEach(b=>{b.classList.toggle("on",prefs.search);b.setAttribute("aria-pressed",String(prefs.search))});closePop();toast(prefs.search?"Web search is on: I will search the web for every answer.":"Web search is on auto: I search only when I am not sure.")},
  ptools(){closePop();if(window.XMM_MCP)XMM_MCP.open();else if(window.XMM_PLUGINS)XMM_PLUGINS.open();else toast("MCP is not available")},
  unatt(v){atts.splice(+v,1);drawDock()},
  send(){send(draft)},stop(){busy&&busy.ac.abort()},

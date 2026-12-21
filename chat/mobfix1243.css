@@ -1,0 +1,14 @@
+/* v1243: mobile sidebar, settings and voice mode */
+@media (max-width:760px){
+ html body #side{width:100vw!important;max-width:none!important;bottom:auto!important;height:calc(100vh - 48px - env(safe-area-inset-top,0px))!important;height:calc(100dvh - 48px - env(safe-area-inset-top,0px))!important;box-sizing:border-box!important;overflow:hidden!important;border:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+ html body #side #list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
+ html body #side .xset{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;margin-bottom:0!important}
+ html body #modal{padding:0!important;place-items:stretch!important}
+ html body #modal>.card{width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow-y:auto!important;padding-top:calc(14px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+}
+html body.vmode .comp{flex-direction:column!important;align-items:stretch!important}
+html body.vmode .comp .xbox{width:100%!important;box-sizing:border-box!important}
+html body.vmode .comp .xbox .bar{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important}
+html body.vmode .comp .xmodel,html body.vmode .comp .sp{display:none!important}
+html body.vmode .comp .vptt{display:block!important;flex:1 1 0!important;min-width:0!important;min-height:48px!important;border-radius:99px!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html body.vmode .comp #go{display:flex!important;flex:none!important}
