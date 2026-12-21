@@ -54,3 +54,11 @@ html body .comp #ta{font-size:16px}
 html body .home .hi{font-size:21px!important;padding:0 16px}
 html body #rp{left:0;right:0;bottom:0;width:auto;border:0;border-radius:0;padding:14px}
 }
+/* v1240: PC chat-row "..." button matches the mobile one (plain, always visible, 30px circle, same spacing) */
+@media(min-width:761px){
+html body .row>.more{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:.65!important;transform:translateY(-50%)!important;top:50%!important;width:30px!important;height:30px!important;inset-inline-end:4px!important;padding:0!important;border-radius:50%!important}
+html body .row>.more:hover,html body .row>.more:active{background:rgba(255,255,255,.12)!important;opacity:1!important}
+html body .row>.more svg{width:16px!important;height:16px!important}
+html body .row>.it,html body .row:hover>.it{padding-inline-end:42px!important;min-width:0!important}
+html body .row>.it>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
