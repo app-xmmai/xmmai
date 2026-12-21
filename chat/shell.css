@@ -29,7 +29,7 @@ html body #view .col.home{height:100%;display:flex;flex-direction:column;box-siz
 html body .home .hi{margin:auto!important;display:flex!important;flex-direction:column;align-items:center;gap:36px;font:400 24px/1.35 system-ui,sans-serif!important;text-align:center;color:#eee}
 .home .hi img{width:80px!important;height:80px!important;filter:grayscale(1) brightness(.6);opacity:.55}
 html body #homec{width:100%;padding-bottom:12px}
-html body .comp{max-width:760px;width:calc(100% - 20px);margin:0 auto 10px!important;padding:6px 5px 5px!important;background:#0e0d12!important;border:1px solid #1f1f25!important;border-radius:24px!important;box-shadow:none!important;box-sizing:border-box;display:block!important}
+html body .comp{max-width:760px;width:calc(100% - 20px);margin:0 auto 10px!important;padding:6px 5px 5px!important;background:#0e0d12!important;border:1px solid #1f1f25!important;border-radius:24px!important;box-shadow:none;box-sizing:border-box;display:block!important}
 html body .xproj,html body .xmodel{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#8d8d95;font:14px system-ui,sans-serif;cursor:pointer;padding:4px 10px}
 html body .xmodel{color:#b4b4bb}.xproj svg,.xmodel svg{width:14px;height:14px}
 .xbox{margin-top:6px;background:#17151c;border:1px solid #2a2830;border-radius:20px;padding:6px 6px 6px}
