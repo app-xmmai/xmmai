@@ -1,8 +1,9 @@
 /* v1243: mobile sidebar, settings and voice mode */
 @media (max-width:760px){
- html body #side{width:100vw!important;max-width:none!important;bottom:auto!important;height:calc(100vh - 48px - env(safe-area-inset-top,0px))!important;height:calc(100dvh - 48px - env(safe-area-inset-top,0px))!important;box-sizing:border-box!important;overflow:hidden!important;border:0!important;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
- html body #side #list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
- html body #side .xset{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;margin-bottom:0!important}
+ html,body,html body #app,html body #top,html body #main,html body #view{background:#101012!important}
+ html body #main{left:0!important;right:0!important;bottom:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;box-sizing:border-box!important}
+ html body #top{border:0!important;box-shadow:none!important}
+ html body #top .xlogo{display:none!important}
  html body #modal{padding:0!important;place-items:stretch!important}
  html body #modal>.card{width:100%!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow-y:auto!important;padding-top:calc(14px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 }
@@ -12,3 +13,9 @@ html body.vmode .comp .xbox .bar{display:flex!important;align-items:center!impor
 html body.vmode .comp .xmodel,html body.vmode .comp .sp{display:none!important}
 html body.vmode .comp .vptt{display:block!important;flex:1 1 0!important;min-width:0!important;min-height:48px!important;border-radius:99px!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html body.vmode .comp #go{display:flex!important;flex:none!important}
+/* projects, topics, thinking */
+html body #side .pbox{border:1px solid #2e2e34;background:#19191d;border-radius:12px;padding:4px;margin:0 0 8px}
+#side .xtopic{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8b93;padding:10px 10px 2px}
+#side .pempty{display:block;padding:6px 10px;color:#77777e}
+html body .xthk{border-left:2px solid #8b7cf6!important;padding-left:10px!important;margin:4px 0 10px!important}
+html body .xthk summary,html body .xthk .xthk-b,html body .xthk .xthk-p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important;font-style:italic;color:#9a96b8!important;line-height:1.55!important}

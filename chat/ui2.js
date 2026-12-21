@@ -449,14 +449,17 @@ let byName=false;const NAV={s:[""],i:0};
 function track(){const id=cur&&cur.id||"";if(NAV.s[NAV.i]!==id){NAV.s.splice(NAV.i+1);NAV.s.push(id);NAV.i++}}
 function goNav(n){const i=NAV.i+n;if(i<0||i>=NAV.s.length)return;NAV.i=i;cur=chats.find(c=>c.id===NAV.s[i])||null;NAV.s[i]=cur?cur.id:"";atts=[];panel=null;d.body.classList.remove("open");setUrl();render()}
 function xrow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}"><span>${esc(title(c))}</span><small>${busy&&busy.chat===c?"…":ago(c.t)}</small></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="More">${ic("dots")}</button></div>`}
+const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|website|git|github|linux|api)\b/i],["Study",/\b(math|homework|study|explain|science|history|exam|solve)\b/i],["Writing",/\b(write|essay|story|email|letter|translate|poem)\b/i],["Images & video",/\b(image|picture|photo|draw|logo|video)\b/i]];
+const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
+const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned));
  const ps=projects(),shut=prefs.shut||[];
  $("#side").innerHTML=`<button class="it xnew" data-a="new">${ic("plus")}<span>New Conversation</span></button>
- <div id="list">${ps.length?`<div class="xh"><b>Projects</b></div>`+ps.map(n=>`<div class="xp"><button class="it" data-a="ptog" data-v="${esc(n)}">${XI.folder}<span>${esc(n)}</span></button><button class="ib" data-a="pnew" data-v="${esc(n)}" aria-label="New chat in project">${ic("plus")}</button></div>`+(shut.includes(n)?"":`<div class="xin">${vis.filter(c=>c.project===n).map(xrow).join("")}</div>`)).join(""):""}
+ <button class="it xset" data-a="settings">${ic("gear")}<span>${t("settings")}</span></button>
+ <div id="list">${ps.length?`<div class="xh"><b>Projects</b></div>`+ps.map(n=>{const cs=vis.filter(c=>c.project===n);return`<section class="pbox"><div class="xp"><button class="it" data-a="ptog" data-v="${esc(n)}">${XI.folder}<span>${esc(n)}</span><small>${cs.length}</small></button><button class="ib" data-a="pnew" data-v="${esc(n)}" aria-label="New chat in project">${ic("plus")}</button></div>`+(shut.includes(n)?"":`<div class="xin">${byTopic(cs)||`<small class="pempty">No chats yet</small>`}</div>`)+`</section>`}).join(""):""}
  <div class="xh"><b>Conversations</b>${xb("xsort","sort","Sort")}${xb("projnew","folder","New project")}</div>
- ${vis.filter(c=>!c.project).map(xrow).join("")}${skelOn&&!vis.length?SK_SIDE:""}</div>
- <button class="it xset" data-a="settings">${ic("gear")}<span>${t("settings")}</span></button>`}
+ ${byTopic(vis.filter(c=>!c.project))}${skelOn&&!vis.length?SK_SIDE:""}</div>`}
 function drawTop(){track();$("#top").innerHTML=`<button class="xb xlogo" data-a="appmenu" aria-label="Menu"><img src="/chat/icon-192.png?v=1151" alt="">${XI.down}</button>${xb("xside","sbl","Sidebar")}${xb("xback","left","Back",NAV.i?"":"disabled")}${xb("xfwd","right","Forward",NAV.i<NAV.s.length-1?"":"disabled")}<span class="sp"></span>${cur&&cur.m.length?`<button class="xb" data-a="share" aria-label="Share">${ic("share")}</button><button class="xb" data-a="preview" aria-label="Preview">${ic("eye")}</button>`:""}${xb("xfull","full","Full screen")}${xb("xright","sbr","Side panel")}<button class="xb xmnew" data-a="new" aria-label="New chat">${ic("plus")}</button>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
