@@ -17,6 +17,14 @@ html body.vmode .comp #go{display:flex!important;flex:none!important}
 html body #side .pbox{border:1px solid #2e2e34;background:#19191d;border-radius:12px;padding:4px;margin:0 0 8px}
 #side .xtopic{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8b8b93;padding:10px 10px 2px}
 #side .pempty{display:block;padding:6px 10px;color:#77777e}
-html body .xthk{border-left:2px solid #8b7cf6!important;padding-left:10px!important;margin:4px 0 10px!important}
-html body .xthk summary,html body .xthk .xthk-b,html body .xthk .xthk-p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important;font-style:italic;color:#9a96b8!important;line-height:1.55!important}
+html body .xthk{border-left:2px solid #55555c!important;padding-left:10px!important;margin:4px 0 10px!important}
+html body .xthk summary,html body .xthk .xthk-b,html body .xthk .xthk-p{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important;font-style:italic;color:#9b9ba1!important;line-height:1.55!important}
 @media (max-width:760px){html body #top .xb[data-a="xfull"]{display:none!important}}
+/* v1248: grey thinking animation */
+html body .xthk .xthk-i{display:inline-block!important;width:9px!important;height:9px!important;margin:0 9px 0 1px!important;border:0!important;border-radius:50%!important;background:#9b9ba1!important;box-shadow:none!important;animation:none!important}
+html body .xthk .xthk-i::before,html body .xthk .xthk-i::after{content:none!important}
+html body .xthk.live .xthk-i{animation:xmorph 1.6s ease-in-out infinite!important}
+html body .xthk.live .xthk-t{background:linear-gradient(90deg,#6f6f76 35%,#f1f1f3 50%,#6f6f76 65%) 0 0/250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:xshine 1.8s linear infinite!important}
+@keyframes xmorph{0%,100%{transform:scale(.65) rotate(0);border-radius:50%}50%{transform:scale(1.2) rotate(180deg);border-radius:25%}}
+@keyframes xshine{from{background-position:100% 0}to{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){html body .xthk.live .xthk-i,html body .xthk.live .xthk-t{animation:none!important;color:#9b9ba1!important;-webkit-text-fill-color:#9b9ba1!important}}
