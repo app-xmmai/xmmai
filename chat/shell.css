@@ -1,0 +1,56 @@
+/* v1239: desktop-agent style shell */
+html:root{--bg:#111114;--side:#111114;--box:#17151c;--pop:#1c1c20;--hov:#222226;--sel:#222226;--line:#232327;--line2:#2e2e34;--tx:#e8e8ea;--mut:#85858c}
+html body{background:#111114!important}
+html body svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body #app{display:block!important;position:fixed!important;inset:0!important;height:auto!important}
+html body #top{position:fixed!important;inset:0 0 auto 0!important;height:calc(48px + env(safe-area-inset-top,0px))!important;padding:env(safe-area-inset-top,0px) 10px 0!important;display:flex!important;align-items:center;gap:4px;background:#111114!important;border:0!important;z-index:30}
+#top .sp{flex:1}
+html body .xb{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:32px;height:32px;border:0;border-radius:8px;background:none;color:#cfcfd4;cursor:pointer;padding:0 6px;touch-action:manipulation}
+.xb:hover{background:#222226!important}.xb:disabled{opacity:.35}.xb svg{width:18px;height:18px}.xlogo img{width:20px;height:20px;filter:grayscale(1) brightness(1.6)}.xlogo svg{width:12px}
+html body .xmnew{display:none}
+html body #side{position:fixed!important;left:0!important;top:calc(48px + env(safe-area-inset-top,0px))!important;bottom:0!important;width:256px!important;height:auto!important;display:flex!important;flex-direction:column;box-sizing:border-box;padding:0 8px 8px!important;margin:0!important;border:0!important;border-radius:0!important;background:#111114!important;transform:none;z-index:25;visibility:visible}
+html body.sbc #side{display:none!important}
+html body #side .it,html body #rp .it{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:#d4d4d8;font:inherit;text-align:left;cursor:pointer}
+#side .it:hover,#side .it.on,#rp .it:hover{background:#1d1d21!important}
+#side .it span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#side .it svg,#rp .it svg{width:16px;height:16px;flex:none}
+html body #side .xnew{border:1px solid #2e2e34;background:#222226;min-height:32px;flex:none}
+html body #side #list{flex:1;overflow:auto;min-height:0;padding:0}
+.xh{display:flex;align-items:center;margin:14px 0 4px;padding-left:8px;color:#85858c}.xh b{flex:1;font-weight:500;font-size:13px}
+.xidle{display:flex;gap:8px;align-items:center;padding:6px 10px;color:#85858c}.xidle svg{width:15px;height:15px}
+#side .row{display:flex;align-items:center}#side .row .it{padding-left:30px}#side .it small{color:#77777e}
+html body #side .row .more{opacity:.6;flex:none;width:26px}#side .more svg{width:16px}
+.xp{display:flex}.xp .ib{width:28px;background:none;border:0;color:#aaa}.xp .ib svg{width:15px}.xin{padding-left:6px}
+html body #side .xset{flex:none}
+html body #main{position:fixed!important;top:calc(48px + env(safe-area-inset-top,0px))!important;bottom:8px!important;left:256px!important;right:8px!important;height:auto!important;margin:0!important;width:auto!important;display:flex!important;flex-direction:column;background:#070708!important;border:1px solid #1f1f23;border-radius:12px;overflow:hidden;padding:0!important}
+html body.sbc #main{left:8px!important}
+html body #view{flex:1;min-height:0;overflow:auto;padding-top:12px}
+html body #view .col.home{height:100%;display:flex;flex-direction:column;box-sizing:border-box}
+html body .home .hi{margin:auto!important;display:flex!important;flex-direction:column;align-items:center;gap:36px;font:400 24px/1.35 system-ui,sans-serif!important;text-align:center;color:#eee}
+.home .hi img{width:80px!important;height:80px!important;filter:grayscale(1) brightness(.6);opacity:.55}
+html body #homec{width:100%;padding-bottom:12px}
+html body .comp{max-width:760px;width:calc(100% - 20px);margin:0 auto 10px!important;padding:6px 5px 5px!important;background:#0e0d12!important;border:1px solid #1f1f25!important;border-radius:24px!important;box-shadow:none!important;box-sizing:border-box;display:block!important}
+html body .xproj,html body .xmodel{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#8d8d95;font:14px system-ui,sans-serif;cursor:pointer;padding:4px 10px}
+html body .xmodel{color:#b4b4bb}.xproj svg,.xmodel svg{width:14px;height:14px}
+.xbox{margin-top:6px;background:#17151c;border:1px solid #2a2830;border-radius:20px;padding:6px 6px 6px}
+html body .comp #ta{width:100%;box-sizing:border-box;background:none!important;border:0!important;outline:0;resize:none;color:#eee;padding:8px 8px!important;font-size:15px;min-height:36px}
+html body .comp .bar{display:flex;align-items:center;gap:4px;padding:0!important}.comp .bar .sp{flex:1}
+html body #rp{position:fixed;top:calc(49px + env(safe-area-inset-top,0px));bottom:9px;right:9px;width:min(40vw,540px);display:none;flex-direction:column;gap:2px;box-sizing:border-box;padding:28px 22px;background:#070708;border-left:1px solid #1f1f23;border-radius:0 12px 12px 0;z-index:24;overflow:auto}
+body.xrp #rp{display:flex!important}
+@media(min-width:1000px){html body.xrp #main{right:calc(min(40vw,540px) + 8px)!important;border-radius:12px 0 0 12px}}
+.rph{display:flex;gap:8px;align-items:center;margin-bottom:14px}.rph .it{width:auto!important}.rph input{flex:1;min-width:0;background:none;border:1px solid #222228;border-radius:99px;color:#eee;padding:8px 14px;font-size:15px}
+#rp iframe{flex:1;border:0;min-height:300px}
+html body #scrim{display:none}
+@media(max-width:760px){
+html body #side{width:min(82vw,320px)!important;transform:translateX(-105%)!important;transition:transform .14s ease;border-right:1px solid #232327!important}
+html body.open #side{transform:none!important}
+html body.open #scrim{display:block!important;position:fixed;inset:calc(48px + env(safe-area-inset-top,0px)) 0 0;background:rgba(0,0,0,.55);z-index:23;opacity:1;visibility:visible}
+html body.sbc #side{display:flex!important}
+html body #side .it{min-height:42px;font-size:16px}
+html body #main{left:4px!important;right:4px!important;bottom:max(4px,env(safe-area-inset-bottom,0px))!important}
+html body .xb{min-width:38px;height:38px;padding:0 2px}html body #top{gap:0;padding-left:4px!important;padding-right:4px!important}
+html body .xmnew{display:inline-flex}
+html body .comp #ta{font-size:16px}
+html body .home .hi{font-size:21px!important;padding:0 16px}
+html body #rp{left:0;right:0;bottom:0;width:auto;border:0;border-radius:0;padding:14px}
+}

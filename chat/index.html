@@ -23,22 +23,6 @@ b.onclick=function(){var go=function(){location.reload()};try{Promise.all([windo
 <link rel="icon" href="/chat/favicon.ico?v=1151">
 <link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1151">
 <link rel="stylesheet" href="/chat/ui2.css?v=1210">
-<link rel="stylesheet" href="/chat/dropglow.css?v=1058">
-<link rel="stylesheet" href="/chat/layer.css?v=1069">
-<link rel="stylesheet" href="/chat/round.css?v=1081">
-<link rel="stylesheet" href="/chat/slide.css?v=1081">
-<link rel="stylesheet" href="/chat/ios27.css?v=1153">
-<link rel="stylesheet" href="/chat/simple.css?v=1126">
-<link rel="stylesheet" href="/chat/home.css?v=1130">
-<link rel="stylesheet" href="/chat/glass.css?v=1190">
-<link rel="stylesheet" href="/chat/desktop.css?v=1185">
-<link rel="stylesheet" href="/chat/topbar.css?v=1207">
-<link rel="stylesheet" href="/chat/kimi1210.css?v=1238">
-<link rel="stylesheet" href="/chat/mobile1210.css?v=1231">
-<link rel="stylesheet" href="/chat/mobile1215.css?v=1215">
-<script>/* PC: use the base layout + the dedicated desktop layer only; phones keep every mobile style */
-(function(){var m=matchMedia("(min-width:761px)");function f(){var on=m.matches;document.documentElement.classList.toggle("xdesk-h",on);[].forEach.call(document.querySelectorAll('link[rel=stylesheet]'),function(l){if(/\/chat\/(dropglow|layer|round|slide|ios27|simple|home|glass)\.css/.test(l.getAttribute("href")||""))l.disabled=on})}
-f();m.addEventListener&&m.addEventListener("change",f)})();</script>
 <meta name="apple-mobile-web-app-title" content="xmmgpt">
 <style>/* iPhone home-screen app: fixed full-screen layers stop short of the bottom; size them with 100vh instead */
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
@@ -61,6 +45,7 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <meta name="twitter:description" content="xmmgpt is a free AI assistant by XMM AI. Chat, search the web, use voice, upload files and build apps and games. No ads, no subscriptions, no tracking.">
 <meta name="twitter:image" content="https://www.xmm-ai.com/img/og-banner.png">
 <meta name="twitter:image:alt" content="xmmgpt, the free AI assistant by XMM AI">
+<link rel="stylesheet" href="/chat/shell.css?v=1239">
 </head>
 <body>
 <div id="app">
@@ -83,18 +68,11 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <script src="/chat/plugins.js?v=1005"></script>
 <script src="/chat/donate.js?v=698"></script>
 <script src="/chat/mem1210.js?v=1210"></script>
-<script src="/chat/ui2.js?v=1238"></script>
+<script src="/chat/ui2.js?v=1239"></script>
 <script src="/chat/v872.js?v=1195"></script>
-<script src="/chat/dropglow.js?v=1058"></script>
-<script src="/chat/slide.js?v=1081"></script>
-<script src="/chat/ios27.js?v=1157"></script>
 <script src="/chat/mobinstall.js?v=1"></script>
 <script src="/chat/features.js?v=1190"></script>
-<script src="/chat/home.js?v=1138"></script>
-<script src="/chat/float.js?v=1175"></script>
-<script src="/chat/desktop.js?v=1210"></script>
 <script src="/chat/v1195.js?v=1195"></script>
-<script src="/chat/mobile1210.js?v=1231"></script>
 
 </body>
 </html>
