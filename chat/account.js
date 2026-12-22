@@ -155,7 +155,10 @@ function xcCss(){
  X+".xk-er{min-height:20px;margin:10px 0;color:#ff8a82;font-size:13.5px}"+
  X+".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
  X+".xk-ft{margin-top:30px;font-size:12px;color:#aaa}"+X+".xk-ft img{display:block;margin:0 auto 16px;border-radius:5px}"+
- X+".xk-ag{display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;line-height:1.5}"+X+".xk-ag input{all:revert;margin:2px 0 0;accent-color:#ededed}"+X+".xk-ag a{color:#ececec;text-decoration:underline}"+X+".xk-ag.bad{color:#ff8a82}"+
+ X+".xk-pop{position:fixed;inset:0;z-index:5;display:flex;padding:20px;overflow:auto;background:rgba(0,0,0,.75)}"+
+ X+".xk-card{margin:auto;width:min(380px,100%);padding:24px;border:1px solid #333;border-radius:20px;background:#111;text-align:left;font-size:14px;line-height:1.55}"+
+ X+".xk-card h2{margin:0 0 10px;font-size:19px;font-weight:600}"+X+".xk-card p{margin:0 0 18px;color:#bbb}"+X+".xk-card a{color:#ececec;text-decoration:underline}"+
+ X+".xk-card button{width:100%;height:48px;margin-top:8px;border-radius:999px;border:1px solid #333;background:none;color:#ececec;font:inherit;cursor:pointer}"+X+".xk-card .ok{border:0;background:#ededed;color:#0d0d0d}"+
  "@media(max-width:600px){"+X+".xk-brand{left:18px;top:16px;font-size:19px}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
@@ -186,20 +189,30 @@ function screen(kind,note){
   (claim?'<p class="xk-sw"><button type="button" class="bk">Cancel</button></p>':
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
-  '<div class="xk-ft"><img src="/chat/icon-192.png?v=1151" alt="" width="24" height="24"><label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</span></label></div></div>';
+  '<div class="xk-ft"><img src="/chat/icon-192.png?v=1151" alt="" width="24" height="24"></div></div>';
  var o=shell(inner);o.classList.add("xc");
- var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),ag=o.querySelector(".ag"),agl=o.querySelector(".xk-ag"),eye=o.querySelector(".eye");
+ var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),eye=o.querySelector(".eye");
  var xcv=o.querySelector("canvas");if(xcv)xkArt(xcv);
  if(note)er.textContent=note;
  form.user.value=username||"";
  function ready(){btn.classList.toggle("rdy",!!(form.user.value.trim()&&form.pw.value))}
  form.user.addEventListener("input",ready);form.pw.addEventListener("input",ready);ready();
- ag.addEventListener("change",function(){agl.classList.remove("bad")});
  eye.onclick=function(){var s=form.pw.type==="password";form.pw.type=s?"text":"password";eye.textContent=s?"Hide":"Show"};
  setTimeout(function(){(form.user.value?form.pw:form.user).focus()},80);
  function busy(on,b){[btn,gh,gg].forEach(function(x){if(x){x.disabled=on;x.classList.remove("xk-ld")}});if(on&&b)b.classList.add("xk-ld")}
- function agreed(){if(ag.checked)return true;agl.classList.add("bad");er.textContent="Please agree to the Terms of Service and Privacy Policy.";return false}
- function oa(b,prov){if(!b)return;b.onclick=function(){ag.checked=true;agl.classList.remove("bad"); /* one tap: continuing accepts the terms (said in the label) */
+ /* terms pop-up: nothing is sent until "I agree" */
+ function askTerms(yes){
+  if(o.querySelector(".xk-pop"))return;
+  var back=d.activeElement,m=d.createElement("div");m.className="xk-pop";
+  m.innerHTML='<div class="xk-card" role="dialog" aria-modal="true" aria-labelledby="xkTt"><h2 id="xkTt">Agree to continue</h2><p>By choosing \u201cI agree\u201d you accept the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</p><button type="button" class="ok">I agree</button><button type="button" class="no">Cancel</button></div>';
+  var kids=[].slice.call(o.children);o.appendChild(m);kids.forEach(function(k){k.inert=true});
+  function close(){m.remove();kids.forEach(function(k){k.inert=false});if(back&&back.focus)back.focus()}
+  m.querySelector(".ok").onclick=function(){close();yes()};
+  m.querySelector(".no").onclick=close;
+  m.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();close()}});
+  m.querySelector(".ok").focus()}
+ function oa(b,prov){if(!b)return;b.onclick=function(){askTerms(function(){start(b,prov)})}}
+ function start(b,prov){
   var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/login");
   /* open the popup first, in the same tap, so the browser allows it */
   var w=oauthPopup(u);busy(true,b);oGot=false;
@@ -208,7 +221,7 @@ function screen(kind,note){
   oauthListen();er.textContent="Finish signing in in the popup window.";
   /* popup closed or abandoned: let the buttons work again */
   var back=function(){setTimeout(function(){if(oGot)return;window.removeEventListener("focus",back);try{localStorage.removeItem(PM)}catch(e){}er.textContent="";busy(false)},1200)};
-  window.addEventListener("focus",back)}}
+  window.addEventListener("focus",back)}
  oa(gh,"github");oa(gg,"google");
  if(sw)sw.onclick=function(){username=form.user.value.trim().toLowerCase();screen(su?"login":"signup")};
  if(bk)bk.onclick=function(){pend=null;screen("login")};
@@ -217,7 +230,8 @@ function screen(kind,note){
   if(!/^[a-z0-9_]{3,20}$/.test(username)){er.textContent="Username: 3-20 letters, numbers or _.";return}
   if(!pw){er.textContent="Please enter your password.";return}
   if(action!=="login"&&pw.length<8){er.textContent="Password must be at least 8 characters.";return}
-  if(!agreed())return;
+  if(claim)send(action,pw,web);else askTerms(function(){send(action,pw,web)})}
+ function send(action,pw,web){
   busy(true,btn);var run;
   if(claim)run=authCall({action:"claim",username:username,password:pw,website:web},pend.t).then(function(){put("xmm.newacct",1);return authCall({action:"login",username:username,password:pw})});
   else run=authCall({action:action,username:username,password:pw,website:web}).then(function(r){if(action==="register")put("xmm.newacct",1);return r});
