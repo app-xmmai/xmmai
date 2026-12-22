@@ -158,7 +158,8 @@ function xcCss(){
  X+".xk-pop{position:fixed;inset:0;z-index:5;display:flex;padding:20px;overflow:auto;background:rgba(0,0,0,.75)}"+
  X+".xk-card{margin:auto;width:min(380px,100%);padding:24px;border:1px solid #333;border-radius:20px;background:#111;text-align:left;font-size:14px;line-height:1.55}"+
  X+".xk-card h2{margin:0 0 10px;font-size:19px;font-weight:600}"+X+".xk-card p{margin:0 0 18px;color:#bbb}"+X+".xk-card a{color:#ececec;text-decoration:underline}"+
- X+".xk-card button{width:100%;height:48px;margin-top:8px;border-radius:999px;border:1px solid #333;background:none;color:#ececec;font:inherit;cursor:pointer}"+X+".xk-card .ok{border:0;background:#ededed;color:#0d0d0d}"+
+ X+".xk-card button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin:10px 0 0;padding:0 16px;border:1px solid #333;border-radius:999px;font:500 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:normal;text-transform:none;text-indent:0;white-space:nowrap;text-align:center;color:#ececec;cursor:pointer}"+
+ X+".xk-card button.ok{border-color:#ededed;background:#ededed;color:#0d0d0d}"+X+".xk-card button:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}"+
  "@media(max-width:600px){"+X+".xk-brand{left:18px;top:16px;font-size:19px}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
@@ -204,7 +205,7 @@ function screen(kind,note){
  function askTerms(yes){
   if(o.querySelector(".xk-pop"))return;
   var back=d.activeElement,m=d.createElement("div");m.className="xk-pop";
-  m.innerHTML='<div class="xk-card" role="dialog" aria-modal="true" aria-labelledby="xkTt"><h2 id="xkTt">Agree to continue</h2><p>By choosing \u201cI agree\u201d you accept the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</p><button type="button" class="ok">I agree</button><button type="button" class="no">Cancel</button></div>';
+  m.innerHTML='<div class="xk-card" role="dialog" aria-modal="true" aria-labelledby="xkTt"><h2 id="xkTt">Agree to continue</h2><p>By choosing \u201cI agree\u201d you accept the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</p><button type="button" class="ok">I agree</button><button type="button" class="no">Decline</button></div>';
   var kids=[].slice.call(o.children);o.appendChild(m);kids.forEach(function(k){k.inert=true});
   function close(){m.remove();kids.forEach(function(k){k.inert=false});if(back&&back.focus)back.focus()}
   m.querySelector(".ok").onclick=function(){close();yes()};
