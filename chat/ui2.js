@@ -381,7 +381,8 @@ function settings(){
  <div class="gp sp">${row("help","help","Help & Feedback")}</div>${signed()?`<div class="gp sp">${row("out","out","Log out")}</div>`:""}</div>`)}
 function account(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Account settings</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <label>${t("name")}<input id="sn" value="${esc(userName())}" maxlength="40"></label>
- ${signed()?`<div class="gp">${row("pw","lock",XMMACC.hasPassword?"Change password":"Add a password")}${row("out","out","Log out")}</div><div class="gp sp">${row("del","trash","Delete account")}</div>`:""}</div>`);
+ ${signed()?`<div class="gp">${row("pw","lock",XMMACC.hasPassword?"Change password":"Add a password")}${row("out","out","Log out")}<button type="button" class="r" id="ts"><span class="l">2-step verification</span><span class="v">…</span></button></div><div class="nt">When on, password logins also need a login code from a signed-in device. Google and GitHub logins are not affected.</div><div class="gp sp">${row("del","trash","Delete account")}</div>`:""}</div>`);
+ const b=$("#ts");if(b){const v=b.querySelector(".v");let on=false;const show=()=>v.textContent=on?"On":"Off";XMMACC.status().then(r=>{on=!!r.twoStep;show()}).catch(()=>v.textContent="Unavailable");b.onclick=()=>XMMACC.twoStep(!on).then(r=>{on=r.on;show()}).catch(e=>toast(e.message))}
  $("#sn").oninput=e=>{prefs.name=e.target.value.trim().slice(0,40);savePrefs();drawSide()}}
 function dataCtl(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Data controls</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="gp">${row("exp","dl","Export data")}${row("all","trash","Delete all chats")}</div></div>`)}

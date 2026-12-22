@@ -59,7 +59,7 @@ async function handle(req: Request, b: any) {
     const u = who.user;
     if (!u) throw new Fail("Please log in again.", 401);
     const hasPw = (u.email ?? "").endsWith("@u.xmm-ai.com");
-    if (b.action === "status") return { hasPassword: hasPw, name: u.user_metadata?.name ?? "" };
+    if (b.action === "status") return { hasPassword: hasPw, twoStep: u.app_metadata?.two_step === true, name: u.user_metadata?.name ?? "" };
     await limit("ip:" + ip, 30, "Too many attempts from your network.");
     if (b.action === "addpw") {
       // Google / GitHub accounts have no password. This adds one (and a username to log in with).

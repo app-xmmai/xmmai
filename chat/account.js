@@ -328,6 +328,6 @@ async function avatar(){
  var c=get("xmm.avatar",null);if(c&&c.u===(S&&S.user.id))return c.a||"";
  try{var t=await token(),r=await fetch(URL_+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+t}}),j=await r.json(),m=j.user_metadata||{},a=m.avatar_url||m.picture||"";put("xmm.avatar",{u:S.user.id,a:a});return a}catch(e){return""}}
 
-window.XMMACC={desktop:DESK,twoStep:async function(on){return authCall({action:"twostep",on:on},await token())},deviceCode:async function(){return authCall({action:"device_code"},await token())},rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
+window.XMMACC={desktop:DESK,status:async function(){return authCall({action:"status"},await token())},twoStep:async function(on){return authCall({action:"twostep",on:on},await token())},deviceCode:async function(){return authCall({action:"device_code"},await token())},rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",start);else start();
 })();
