@@ -107,9 +107,9 @@ async function share(c){if(!c||!c.m.length)return toast(t("empty"));if(!c.sid)c.
 const FENCE=/(^|\n)[ \t]*(`{3,})([^\n]*)\n([\s\S]*?)(?:\n[ \t]*\2[ \t]*(?=\n|$)|$)/g;
 const XF=new Set(["chart","mermaid","quiz","recipe","itinerary","weather","xlsx","pdf","docx","pptx","audio","gif","file","zip","endchat"]),RUN=new Set(["python","py","javascript","js"]);
 const FEAT=" You can show rich blocks by writing a fenced code block with one of these languages: chart (JSON {\"type\":\"bar|line|pie\",\"title\":\"\",\"labels\":[],\"series\":[{\"name\":\"\",\"data\":[]}]}); mermaid (diagram code); quiz (JSON {\"title\":\"\",\"questions\":[{\"q\":\"\",\"options\":[],\"answer\":0,\"explanation\":\"\"}]}); recipe (JSON {\"title\":\"\",\"servings\":4,\"ingredients\":[{\"amount\":1,\"unit\":\"\",\"name\":\"\"}],\"steps\":[\"\"]}); itinerary (JSON {\"title\":\"\",\"days\":[{\"label\":\"Day 1\",\"stops\":[{\"time\":\"\",\"name\":\"\",\"note\":\"\"}]}]}); weather (only a city name inside); xlsx NAME.xlsx (CSV rows inside); pdf NAME.pdf (plain text, # for headings); docx NAME.docx (text, # for headings); pptx NAME.pptx (JSON [{\"title\":\"\",\"bullets\":[\"\"]}]); audio NAME.mp3 LANGCODE (the exact text to speak, the app turns it into a real mp3 with a player and Download button, LANGCODE like en, de, fa, ar, es is optional); gif NAME.gif (JSON {\"w\":320,\"h\":320,\"fps\":10,\"bg\":\"#ffffff\",\"frames\":[\"<svg ...>\",\"<svg ...>\"]} with 2 to 60 complete SVG frames, the app makes an animated GIF); file NAME.ext (the full text of ANY text-based file such as txt, csv, json, html, css, js, py, md, svg, xml, srt, ics; for binary files put base64: and then the base64 data); zip NAME.zip (several files, each starting with a line === path/name.ext === followed by its content). You can create any kind of file except video files. Python and JavaScript code blocks get a Run button, so write runnable code when the user wants to try it. Use these blocks only when they help, and keep the JSON valid. If a user keeps being abusive after clear warnings, you may write [[end_conversation]] to end the chat; never do this if the user may be in crisis or at risk of harm.";
-const EXT={html:"html",css:"css",javascript:"js",js:"js",python:"py",py:"py",json:"json",markdown:"md",md:"md",svg:"svg",typescript:"ts",bash:"sh",sh:"sh",java:"java",c:"c",cpp:"cpp"};
+const EXT={html:"html",css:"css",javascript:"js",js:"js",python:"py",py:"py",json:"json",markdown:"md",md:"md",svg:"svg",typescript:"ts",bash:"sh",sh:"sh",lua:"lua",luau:"lua",jsx:"jsx",tsx:"tsx",ts:"ts",java:"java",c:"c",cpp:"cpp"};
 function fileName(info,n){const [l="",...r]=info.trim().split(/\s+/);const f=r.join(" ").replace(/["'`]/g,"");if(/^[\w./ -]+\.\w{1,8}$/.test(f))return f;if(/^[\w./-]+\.\w{1,8}$/.test(l))return l;const e=EXT[l.toLowerCase()]||"txt";return e==="html"?"index.html":e==="css"?"style.css":e==="js"?"script.js":"file"+(n||"")+"."+e}
-function files(c){const out=new Map();let n=0;(c?c.m:[]).forEach(m=>{if(m.role!=="assistant")return;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";const name=fileName(info,++n);const v=out.get(name);out.delete(name);out.set(name,{name,body,v:(v?v.v:0)+1});return""})});return[...out.values()].reverse()}
+function files(c){const out=new Map();let n=0;(c?c.m:[]).forEach(m=>{if(m.role!=="assistant")return;n=0;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";const name=fileName(info,XF.has(info.trim().split(/\s+/)[0].toLowerCase())?n:++n);const v=out.get(name);out.delete(name);out.set(name,{name,body,v:(v?v.v:0)+1});return""})});return[...out.values()].reverse()}
 function inline(s){const k=[];s=esc(s).replace(/`([^`]+)`/g,(_,c)=>"\u0001"+(k.push("<code>"+c+"</code>")-1)+"\u0001")
  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,a,u)=>"\u0001"+(k.push(`<a href="${u}" target="_blank" rel="noopener">${a}</a>`)-1)+"\u0001")
  .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(_,pre,u)=>{const t=u.match(/[.,;:!?]+$/);const tail=t?t[0]:"";const url=tail?u.slice(0,-tail.length):u;return pre+"\u0001"+(k.push(`<a href="${url}" target="_blank" rel="noopener">${url}</a>`)-1)+"\u0001"+tail})
@@ -117,7 +117,7 @@ function inline(s){const k=[];s=esc(s).replace(/`([^`]+)`/g,(_,c)=>"\u0001"+(k.p
  return s.replace(/\u0001(\d+)\u0001/g,(_,i)=>k[i])}
 const visCode=x=>String(x||"").replace(FENCE,(all,a,b,info,body)=>{const l=(info.trim().split(/\s+/)[0]||"").toLowerCase();if(XF.has(l))return all;if(!info.trim()&&body.length<80)return all;return body.split("\n").length>=12?a:all});
 function md(src){const blocks=[];let n=0;
- src=String(src||"").replace(/\[\[end_conversation\]\]/g,"\n```endchat\nx\n```\n").replace(FENCE,(_,a,b,info,body)=>{const lang=(info||"").trim().split(/\s+/)[0].toLowerCase();if(XF.has(lang)){blocks.push(`<div class="xf" data-t="${lang}" data-i="${esc(info)}" data-b="${encodeURIComponent(body)}"></div>`);return a+"\n\u0002"+(blocks.length-1)+"\n"}const name=fileName(info,++n),lines=body.split("\n").length;
+ src=String(src||"").replace(/\[\[end_conversation\]\]/g,"\n```endchat\nx\n```\n").replace(FENCE,(_,a,b,info,body)=>{const lang=(info||"").trim().split(/\s+/)[0].toLowerCase();if(XF.has(lang)){blocks.push(`<div class="xf" data-t="${lang}" data-i="${esc(info)}" data-b="${encodeURIComponent(body)}"></div>`);return a+"\n\u0002"+(blocks.length-1)+"\n"}const name=!info.trim()&&body.length<80?"":fileName(info,++n),lines=body.split("\n").length;
   const bar=`<div class="cbar"><span>${esc((info||"code").trim().split(/\s+/)[0]||"code")}</span><button type="button" class="ccp" data-a="ccode">Copy</button></div>`;
   const pre=`<pre class="${lines>18?"coff":""}"><code>${esc(body)}</code></pre>`;
   const card=lines>18?`<button class="fcard" data-a="file" data-v="${esc(name)}">${ic("file")}<span>${esc(name)}</span><small>${lines}</small></button>`:"";
@@ -184,6 +184,15 @@ async function stream(url,body,onText,signal){if(body&&body.max_tokens)body.max_
   for(const x of l){if(!x.startsWith("data:"))continue;try{const dl=JSON.parse(x.slice(5)).choices[0].delta,c=dl.content,rc=dl.reasoning_content||dl.reasoning;if(dl.executed_tools&&SRCH)dl.executed_tools.forEach(SRCH);if(rc){rsn+=rc;if(THK)THK(thk())}if(c){full+=c;if(THK&&thk())THK(thk());onText(clean())}}catch{}}}}
  if(!clean()){att.err="empty";throw new Error("empty")}att.ok=1;att.ms=Date.now()-att.t;return clean()}
 let errFirst=null;
+const CODEY=/```|\b(code|coding|script|lua|luau|roblox|html|css|javascript|js|python|bug|debug|error|traceback|function|website|web ?app|game)\b|کد|اسکریپت/i;
+const CODEGUIDE=`
+CODING STANDARD (applies to programming requests):
+- Deliver complete, runnable files with no placeholders. Name each file in the fence. Say where it goes and how to run it.
+- Debugging: find the root cause from the exact error and code, explain it in a sentence or two, then give the fix. Never guess at APIs; say when unsure.
+- Before answering, trace the code once for syntax errors, undefined names, nil/null cases and event or async ordering.
+- Roblox/Luau: state each script's type (Script, LocalScript, ModuleScript) and its location in Explorer. The server is authoritative: validate every RemoteEvent/RemoteFunction argument, type, range and cooldown; never trust client values. Use game:GetService, task.wait/spawn/delay (not wait/spawn/delay), WaitForChild where replication matters, typed Luau (--!strict when practical), pcall with retries for DataStore calls, UpdateAsync for saves, PlayerRemoving plus BindToClose, and disconnect connections to avoid leaks.
+- HTML/CSS/JS: semantic, responsive, accessible, no unnecessary libraries; web pages meant to run in Preview go in one self-contained html block.
+- Python: Python 3, clear names, type hints where helpful, specific exceptions, standard library first.`;
 /* Auto mode: tries Gemini and Groq models in turn; a model that hits a limit (429) or fails is skipped for a while */
 const AUTO=["gemini-helium","groq-llama-3.3-70b","gemini-3.6-flash","groq-gpt-oss-120b","gemini-3.5-flash-lite","groq-llama-4-scout"],AUTOC={};let autoI=0;
 async function askAuto(base,onText,signal){let last=null;
@@ -194,7 +203,9 @@ async function askAuto(base,onText,signal){let last=null;
  errFirst=last;throw last||new Error("empty")}
 
 async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
-async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],chosen:prefs.model};opt=opt||{};const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||0.6,max_tokens:opt.max||EFF[e].max};
+async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],chosen:prefs.model};opt=opt||{};const code=!opt.max&&messages.filter(m=>m.role==="user").slice(-3).some(m=>CODEY.test(typeof m.content==="string"?m.content:JSON.stringify(m.content.filter?m.content.filter(x=>x.type==="text"):"")));
+ if(code&&messages[0]&&messages[0].role==="system")messages=[{...messages[0],content:messages[0].content+CODEGUIDE},...messages.slice(1)];
+ const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||(code?0.3:0.6),max_tokens:opt.max||(code?Math.max(8000,EFF[e].max):EFF[e].max)};
  if(prefs.model==="auto")return askAuto(base,onText,signal);
  const pm=MODELS[prefs.model]||MODELS.helium,go=()=>stream(CFG.API_PROXY,Object.assign({model:pm[4]},base),onText,signal);
  try{return await go()}catch(err){if(signal.aborted)throw err;errFirst=err;
@@ -492,7 +503,7 @@ function genCard(m,i){if(m.role!=="assistant"||m.err||!cur)return"";const um=cur
  if(code.length){const names=code.map(f=>f.name),lines=code.reduce((x,f)=>x+f.lines,0),web=names.some(x=>/\.html?$/i.test(x));
   title=names.length===1?names[0]:names.length+" files";
   txt=`I wrote ${names.length===1?"one file":names.length+" files"}${q}: ${names.map(esc).join(", ")} (${lines} lines). ${web?"It is a web page, so Preview runs it right here.":"Preview shows the code."} Download saves ${names.length===1?"it":"them"} to your device.`;
-  btn=`<button class="xgb pri" data-a="gpv" data-v="${esc(names[0])}">Preview</button><button class="xgb" data-a="gdl" data-v="${esc(names.join("|"))}">Download</button>`}
+  btn=`<button class="xgb pri" data-a="gpv" data-v="${esc(names.find(x=>/\.html?$/i.test(x))||names.find(x=>/\.(svg|md|csv)$/i.test(x))||names[0])}">Preview</button><button class="xgb" data-a="gdl" data-v="${esc(names.join("|"))}">Download</button>`}
  else if(kinds.length){const k=kinds[0];title=XGL[k][0].toUpperCase()+XGL[k].slice(1);
   txt=k==="audio"?`I turned your text into a voice recording${q}${voice[0]?`: "${esc(voice[0])}${voice[0].length>=80?"…":""}"`:""}. Press play on the player above to listen to it.`:`I made a ${XGL[k]}${q}. You can open it from the block above.`}
  else if(m.img){title="Image";txt=`I generated an image${q}.`;btn=`<button class="xgb pri" data-a="gpv" data-v="${esc(pfiles({m:cur.m.slice(0,i+1)}).find(f=>f.url===m.img).name)}">Preview</button><a class="xgb" href="${esc(m.img)}" download="xmm-image.png">Download</a>`}
@@ -520,14 +531,19 @@ function render(){drawSide();drawTop();const v=$("#view");
 function previewDoc(list){const f=list[0];
 if(/\.md$/i.test(f.name))return`<meta charset="utf-8"><body style="font:16px/1.6 system-ui;padding:24px">${md(f.body)}`;
  const get=n=>list.find(x=>x.name===n.replace(/^\.?\//,""));
- return f.body.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(a,n)=>get(n)?`<style>${get(n).body}</style>`:a).replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,(a,n)=>get(n)?`<script>${get(n).body.replace(/<\/script/gi,"<\\/script")}<\/script>`:a)}
+ const late=[];const html=f.body.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi,(a,n)=>get(n)?`<style>${get(n).body}</style>`:a).replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*>\s*<\/script>/gi,(a,n)=>{if(!get(n))return a;const js=`<script${/type=["']module/i.test(a)?' type="module"':''}>${get(n).body.replace(/<\/script/gi,"<\\/script")}<\/script>`;if(/\sdefer\b/i.test(a)){late.push(js);return""}return js});
+ const end=html.search(/<\/body>(?![\s\S]*<\/body>)/i);return withShim(end<0?html+late.join(""):html.slice(0,end)+late.join("")+html.slice(end))}
+const PVSHIM=`<script>(()=>{for(const k of ["localStorage","sessionStorage"]){try{window[k].length}catch(e){const m=new Map();Object.defineProperty(window,k,{value:{getItem:x=>m.has(x)?m.get(x):null,setItem:(x,v)=>{m.set(x,String(v))},removeItem:x=>{m.delete(x)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}})}}
+addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;e.preventDefault();const t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView({behavior:"smooth"})});
+addEventListener("submit",e=>e.preventDefault())})()</script>`;
+const withShim=h=>{const m=/<head[^>]*>|<!doctype[^>]*>/i.exec(h);const i=m?m.index+m[0].length:0;return h.slice(0,i)+PVSHIM+h.slice(i)};
 /* every file in the chat (code, uploads, generated images and videos), newest first */
 function pfiles(c){const out=new Map();let n=0;const add=f=>{const o=out.get(f.name);out.delete(f.name);f.v=(o?o.v:0)+1;out.set(f.name,f)};
  (c?c.m:[]).forEach((m,i)=>{(m.imgs||(m.img?[m.img]:[])).forEach((u,k)=>add({name:(m.role==="user"?"upload-":"image-")+(i+1)+(k?"-"+(k+1):"")+(/^data:image\/gif/.test(u)?".gif":/^data:image\/jpe?g/.test(u)?".jpg":".png"),url:u,kind:"image"}));
   if(m.vid)add({name:"video-"+(i+1)+".mp4",url:m.vid,kind:"video"});
   (m.files||[]).forEach(f=>add({name:f.name,url:f.url,kind:f.kind}));
   (m.docs||[]).forEach(x=>{const r=/^\n\nAttached file (.+?):\n([\s\S]*)$/.exec(x);if(r)add({name:r[1],body:r[2]})});
-  if(m.role==="assistant")String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";add({name:fileName(info,++n),body});return""})});
+  if(m.role==="assistant"){n=0;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";add({name:fileName(info,XF.has(info.trim().split(/\s+/)[0].toLowerCase())?n:++n),body});return""})}});
  return[...out.values()].reverse()}
 const kindOf=f=>f.kind||(/\.(html?|svg)$/i.test(f.name)?"web":/\.(md|markdown)$/i.test(f.name)?"md":/\.(csv|tsv)$/i.test(f.name)?"table":"code");
 function tableDoc(f){const sep=/\.tsv$/i.test(f.name)?"\t":",",rows=[];let row=[],c="",q=false;const t=f.body;
