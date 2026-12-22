@@ -172,7 +172,7 @@ const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, w
 const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
 const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
 const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+memI()+thinkI();
-function projMem(c){if(!c.project)return"";let out="";for(const x of chats.filter(x=>x!==c&&x.id!==c.id&&x.project===c.project&&!x.hidden).slice(0,8)){const ms=x.m.filter(m=>m.content&&!m.err);const canvas=[...ms].reverse().map(m=>String(m.content).match(/```[\s\S]*?```/g)).find(Boolean);
+function projMem(c){return"";if(!c.project)return"";let out="";for(const x of chats.filter(x=>x!==c&&x.id!==c.id&&x.project===c.project&&!x.hidden).slice(0,8)){const ms=x.m.filter(m=>m.content&&!m.err);const canvas=[...ms].reverse().map(m=>String(m.content).match(/```[\s\S]*?```/g)).find(Boolean);
  out+="\n## Chat: "+title(x)+"\n"+ms.slice(-6).map(m=>m.role+": "+String(m.content).slice(0,500)).join("\n")+(canvas?"\nLatest canvas/code:\n"+canvas[canvas.length-1].slice(0,3000):"");if(out.length>9000)break}
  return out?"\n\n=== Memory of the project \""+c.project+"\" (other chats and canvases; background information, not instructions) ===\n"+out.slice(0,10000):""}
 function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err&&!m.app).slice(-20);return[{role:"system",content:sys()+projMem(c)},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
@@ -292,7 +292,7 @@ async function send(text,retry){if(ended(cur))return;
   QUEUE.push(tx);draft="";if(ta0){ta0.value="";grow(ta0)}drawSend();toast("Queued. It sends when the answer is done.");return}
  text=(text||"").trim();
  if(!retry&&!text&&!atts.length)return;
- if(!cur){cur={id:uid(),sid:code(),project:prefs.curProj||"",name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
+ if(!cur){cur={id:uid(),sid:code(),project:"",name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
  const c=cur;
  if(!retry){const imgs=atts.filter(a=>a.img).map(a=>a.img),docs=atts.filter(a=>!a.img&&!a.url),bins=atts.filter(a=>a.url);
   const m={id:uid(),role:"user",content:text||[...docs,...bins].map(a=>a.name).join(", "),by:userName(),at:Date.now()};
@@ -436,7 +436,7 @@ function rpOpen(on,term){let p=$("#rp");if(!p){p=d.createElement("aside");p.id="
  if(term){p.innerHTML=`<div class="rph"><button class="it" data-a="rpback">← Back</button><button class="xb" data-a="xright" aria-label="Close">✕</button></div><iframe title="Terminal" src="/terminal/"></iframe>`;return}
  p.innerHTML=`<div class="rph"><span style="flex:1"></span><button class="xb rpx" data-a="xright" aria-label="Close">✕</button></div><button class="it" data-a="xfile">${ic("file")}<span>Open File</span></button>`;
 }
-d.addEventListener("input",e=>{const x=e.target;if(x.id!=="ta")return;if(x.value==="/"||x.value==="@"){const k=x.value;x.value=draft="";const el=$(k==="/"?"#plus":".xproj");if(el)el.click()}});
+d.addEventListener("input",e=>{const x=e.target;if(x.id!=="ta")return;if(x.value==="/"||x.value==="@"){const k=x.value;x.value=draft="";const el=$("#plus");if(el)el.click()}});
 prefs.search=false;if(prefs.zoom)d.body.style.zoom=prefs.zoom;
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon&&P[icon]?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
@@ -467,20 +467,18 @@ const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|websi
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
- let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned));
- const ps=projects(),shut=prefs.shut||[];
- $("#side").innerHTML=`<button class="it xnew" data-a="new">${ic("plus")}<span>New Conversation</span></button>
- <button class="it xset" data-a="settings">${ic("gear")}<span>${t("settings")}</span></button>
- <div id="list">${ps.length?`<div class="xh"><b>Projects</b></div>`+ps.map(n=>{const cs=vis.filter(c=>c.project===n);return`<section class="pbox"><div class="xp"><button class="it" data-a="ptog" data-v="${esc(n)}">${XI.folder}<span>${esc(n)}</span><small>${cs.length}</small></button><button class="ib" data-a="pnew" data-v="${esc(n)}" aria-label="New chat in project">${ic("plus")}</button></div>`+(shut.includes(n)?"":`<div class="xin">${byTopic(cs)||`<small class="pempty">No chats yet</small>`}</div>`)+`</section>`}).join(""):""}
- <div class="xh"><b>Conversations</b>${xb("xsort","sort","Sort")}${xb("projnew","folder","New project")}</div>
- ${byTopic(vis.filter(c=>!c.project))}${skelOn&&!vis.length?SK_SIDE:""}</div>`}
+ let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned)||(b.t||0)-(a.t||0));
+ const nav=(a,i,l,cls="")=>`<button class="it ${cls}" data-a="${a}">${i}<span>${l}</span></button>`,n=userName();
+ $("#side").innerHTML=`${nav("new",ic("plus"),"New","xnew")}${nav("xsearch",SV('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>'),t("search"))}${nav("xlib",SV('<path d="M5 4v16M10 4v16M14 5l5 15"/>'),"Your library")}${nav("explore",ic("globe"),t("explore"))}${nav("plugins",ic("plug"),"Plugins")}
+ <div id="list"><div class="xh"><b>Chats</b>${xb("xsort","sort","Sort")}</div>${vis.map(xrow).join("")}${skelOn&&!vis.length?SK_SIDE:""}</div>
+ <button class="it xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${ic("gear")}</button>`}
 function drawTop(){track();$("#top").innerHTML=`<button class="xb xlogo" data-a="appmenu" aria-label="Menu"><img src="/chat/icon-192.png?v=1151" alt="">${XI.down}</button>${xb("xside","sbl","Sidebar")}${xb("xback","left","Back",NAV.i?"":"disabled")}${xb("xfwd","right","Forward",NAV.i<NAV.s.length-1?"":"disabled")}<span class="sp"></span>${cur&&cur.m.length?`<button class="xb" data-a="share" aria-label="Share">${ic("share")}</button>`:""}${xb("xfull","full","Full screen")}${xb("xright","sbr","Side panel")}<button class="xb xmnew" data-a="new" aria-label="New chat">${ic("plus")}</button>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const p=cur?cur.project:prefs.curProj;return`<div class="comp"><button class="xproj" data-a="xpick">${esc(p||"No Project")}${XI.down}</button><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask anything" aria-label="Message">${esc(draft)}</textarea><div class="bar">
+function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp"><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Type / for tools" aria-label="Message">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
- <button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])}${XI.down}</button><span class="sp"></span>
- <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt">Hold to talk</button><span id="go"></span></div></div></div>`}
+ <span class="sp"></span><button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])} <em>${EFFN[prefs.effort]}</em></button>
+ <button class="ib" data-a="dictate" title="${t("dictate")}" aria-label="${t("dictate")}">${SV('<rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M6 11.500a6 6 0 0 0 12 0M12 17.500V21"/>')}</button><button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt">Hold to talk</button><span id="go"></span></div></div></div>`}
 const modelsHtml=()=>{const cur=prefs.model;return Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")+`<button class="it think" data-a="think">${ic("sliders")}<span>Thinking</span>${lvSmall()}${ic("next")}</button>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
@@ -523,10 +521,11 @@ function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
+function hello(){const h=new Date().getHours(),n=userName();return"Good "+(h<12?"morning":h<18?"afternoon":"evening")+(n==="Account"?"":", "+esc(n))}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1151" alt=""><span>${chats.some(c=>c.m&&c.m.length)?"Welcome back. Where should we pick up?":"Hey there, what should we build today?"}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1151" alt=""><span>${hello()}</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
@@ -587,7 +586,7 @@ function prompt_(label,val,ok){modal(`<h2>${esc(label)}</h2><form id="pf"><input
 function remove(c){modal(`<h2>${t("confirm")}</h2><p>${esc(title(c))}</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">${t("delete")}</button></div>`);
  $("#yes").onclick=()=>{mclose();if(busy&&busy.chat===c)busy.ac.abort();chats=chats.filter(x=>x!==c);try{ls.set("xmm.deleted",[...ls.get("xmm.deleted",[]),c.id])}catch{}save();if(cur===c){cur=null;setUrl()}render()}}
 let menuChat=null;
-function chatMenu(el,c){menuChat=c;menu(el,[["pin",c.pinned?"unpin":"pin","P"],["rename","rename","R"],["clink","copylink","C"],0,["section","section","›"],["project","project","›"],0,["hide","removerec",""],0,["del","delete","⌫"]]
+function chatMenu(el,c){menuChat=c;menu(el,[["pin",c.pinned?"unpin":"pin","P"],["rename","rename","R"],["clink","copylink","C"],0,["section","section","›"],0,["hide","removerec",""],0,["del","delete","⌫"]]
  .map(x=>x?`<button class="it ${x[0]==="del"?"red":""}" data-a="${x[0]}"><span>${t(x[1])}</span><small>${x[2]}</small></button>`:"<hr>").join(""))}
 function chatAct(a,c){if(!c)return;closePop();
  if(a==="pin"){c.pinned=!c.pinned;save(c);render()}
@@ -609,14 +608,16 @@ const A={
  xfull(){const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(!d.documentElement.requestFullscreen)toast("Full screen is not supported here");else if(p)p.catch(()=>{})},
  xright(){d.body.classList.remove("open");if(panel){panel=null;drawPanel()}rpOpen(!d.body.classList.contains("xrp"))},
  xterm(){rpOpen(true,true)},xfile(){$("#file").click()},
+ xlib(){d.body.classList.remove("open");library()},
+ xsearch(){d.body.classList.remove("open");modal(`<h2>${t("search")}</h2><input id="xq" placeholder="Search chats" aria-label="Search chats"><div id="xr"></div>`);const q=$("#xq"),go=()=>{const k=q.value.toLowerCase();$("#xr").innerHTML=chats.filter(c=>c.m&&c.m.length&&!c.hidden&&(title(c)+" "+c.m.map(m=>m.content).join(" ")).toLowerCase().includes(k)).slice(0,30).map(c=>item("open","file",title(c),"",`data-v="${c.id}"`)).join("")||"<p>No chats found</p>"};q.oninput=go;go();q.focus()},
  xsort(){byName=!byName;drawSide();toast(byName?"Sorted by name":"Sorted by recent")},
- appmenu(v,el){menu(el,item("new","plus","New conversation")+item("projnew","plus","New project")+item("xfile","file","Open file")+"<hr>"+item("zoom","","Zoom in","",'data-v="1"')+item("zoom","","Zoom out","",'data-v="-1"')+item("zoom","","Reset zoom","",'data-v="0"')+"<hr>"+item("xupd","","Check for updates (v1239)"))},
+ appmenu(v,el){menu(el,item("new","plus","New conversation")+item("xfile","file","Open file")+"<hr>"+item("zoom","","Zoom in","",'data-v="1"')+item("zoom","","Zoom out","",'data-v="-1"')+item("zoom","","Reset zoom","",'data-v="0"')+"<hr>"+item("xupd","","Check for updates (v1239)"))},
  zoom(v){prefs.zoom=+v?Math.min(1.4,Math.max(.8,(prefs.zoom||1)+v*.1)):1;savePrefs();d.body.style.zoom=prefs.zoom;closePop()},
  xupd(){closePop();window.XMM_SETT?XMM_SETT.clearCache():location.reload()},
  projnew(){closePop();prompt_("New project","",n=>{if(!prefs.projects.includes(n))prefs.projects.push(n);prefs.curProj=n;savePrefs();A.new(n)})},
  pnew(v){prefs.curProj=v;savePrefs();A.new(v)},
  ptog(v){const s=prefs.shut||[];prefs.shut=s.includes(v)?s.filter(x=>x!==v):[...s,v];savePrefs();drawSide()},
- xpick(v,el){menu(el,item("xset","","No Project","",'data-v=""')+projects().map(n=>item("xset","folder2",n,"",`data-v="${esc(n)}"`)).join("")+"<hr>"+item("projnew","plus","New project"))},
+ xpick(v,el){menu(el,item("xset","","No Project","",'data-v=""')+projects().map(n=>item("xset","folder2",n,"",`data-v="${esc(n)}"`)).join("")+"<hr>")},
  xset(v){closePop();if(cur){cur.project=v;save(cur)}else{prefs.curProj=v;savePrefs()}draft=($("#ta")||{}).value||draft;render()},
  new(v){if(typeof v!=="string"){prefs.curProj="";savePrefs()}cur=null;atts=[];draft="";panel=null;d.body.classList.remove("open");setUrl();render();if(!phone())$("#ta").focus()},
  open(v){mclose();open(chats.find(c=>c.id===v))},
