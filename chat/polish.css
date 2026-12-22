@@ -110,3 +110,12 @@ html body .comp .xmodel svg{display:inline;vertical-align:middle}
 @media(max-width:360px){html body .comp .xmodel{font-size:12px;padding:4px}html body #view .col.home .hi{font-size:18px!important}html body #view .col.home #homec{padding-left:2px!important;padding-right:2px!important}}
 @media(max-width:760px){html body #view .col.home{padding-left:0!important;padding-right:0!important}html body .comp{width:calc(100% - 12px)!important}html body #view .col.home #homec{padding-left:0!important;padding-right:0!important}}
 html body:not(#_x) .comp #ta{max-height:max(44px,calc(var(--xh,100dvh)*.28))!important}
+
+/* v1341: phone - smaller buttons, settings button pinned to the bottom of the sidebar */
+@media(max-width:760px){
+html body:not(#_x):not(#_y) button{zoom:.85}
+html body:not(#_x):not(#_y) #side{display:flex!important;flex-direction:column!important;top:0!important;bottom:auto!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important}
+html body:not(#_x):not(#_y) #side>.it{flex:0 0 auto!important}
+html body:not(#_x):not(#_y) #side>#list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
+html body:not(#_x):not(#_y) #side>.xuser{display:flex!important;visibility:visible!important;opacity:1!important;margin-top:auto!important}
+}
