@@ -1,4 +1,4 @@
-const { app, BrowserWindow, protocol, net, shell, session } = require("electron");
+const { app, BaseWindow, WebContentsView, ipcMain, protocol, net, shell, session } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 const HOST = "www.xmm-ai.com", ROOT = path.join(__dirname, "web");
 
@@ -19,9 +19,30 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
   protocol.handle("https", serve);
   session.defaultSession.setUserAgent(session.defaultSession.getUserAgent() + " XMMDesktop");
-  const w = new BrowserWindow({ width: 1200, height: 800, minWidth: 420, title: "XMM AI", autoHideMenuBar: true, backgroundColor: "#05040f", icon: path.join(__dirname, "icon.png") });
-  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  w.loadURL("https://" + HOST + "/chat/");
+  // Frameless window: our own title bar in one view, the chat app in another.
+  const w = new BaseWindow({ width: 1200, height: 800, minWidth: 420, minHeight: 400, frame: false, title: "XMM AI", backgroundColor: "#000000", icon: path.join(__dirname, "icon.png") });
+  const bar = new WebContentsView({ webPreferences: { preload: path.join(__dirname, "preload.js") } });
+  const page = new WebContentsView();
+  w.contentView.addChildView(bar); w.contentView.addChildView(page);
+  const layout = () => {
+    const { width, height } = w.contentView.getBounds(), h = w.isFullScreen() ? 0 : 36;
+    bar.setBounds({ x: 0, y: 0, width, height: h });
+    page.setBounds({ x: 0, y: h, width, height: height - h });
+  };
+  ["resize", "maximize", "unmaximize", "enter-full-screen", "leave-full-screen"].forEach((e) => w.on(e, () => setImmediate(layout)));
+  layout();
+  ipcMain.on("win", (e, a) => {
+    if (e.sender !== bar.webContents) return;
+    if (a === "min") w.minimize();
+    else if (a === "max") w.isMaximized() ? w.unmaximize() : w.maximize();
+    else if (a === "close") w.close();
+  });
+  page.webContents.on("enter-html-full-screen", () => w.setFullScreen(true));
+  page.webContents.on("leave-html-full-screen", () => w.setFullScreen(false));
+  page.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  bar.webContents.loadFile(path.join(__dirname, "bar.html"));
+  page.webContents.loadURL("https://" + HOST + "/chat/");
+  w.on("closed", () => app.quit());
   app.on("second-instance", () => { w.restore(); w.focus(); });
 });
 app.on("window-all-closed", () => app.quit());

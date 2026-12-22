@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{margin:0;height:36px;display:flex;align-items:center;background:#000;color:#eee;font:600 13px system-ui;user-select:none;-webkit-app-region:drag}
+span{flex:1;padding-left:14px}
+button{-webkit-app-region:no-drag;width:28px;height:28px;margin-right:8px;border:0;border-radius:50%;background:#1d1d21;color:#eee;font:15px system-ui;cursor:pointer}
+button:hover{background:#34343a}button.x:hover{background:#e5484d}
+</style>
+<span>XMM AI</span>
+<button onclick="win('min')" aria-label="Minimize">&#8211;</button>
+<button onclick="win('max')" aria-label="Maximize">&#9633;</button>
+<button class="x" onclick="win('close')" aria-label="Close">&#10005;</button>

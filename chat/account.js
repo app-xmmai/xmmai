@@ -286,10 +286,13 @@ async function signedIn(s){
 /* desktop app: log in with a one-time code made on the website */
 var DESK=/XMMDesktop/.test(navigator.userAgent);
 function deskScreen(){
- var o=shell('<form style="margin:auto;max-width:360px;width:calc(100% - 32px);text-align:center;font:15px/1.5 system-ui;color:#eee"><img src="/chat/icon-192.png" alt="" width="64" height="64"><h1 style="font-size:24px">Log in to XMM AI</h1><p>Go to the web version at <b>www.xmm-ai.com</b>, open <b>Settings</b> and tap <b>Set up desktop app</b>. Type the code here.</p><input id="dc" autocomplete="off" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font:600 24px monospace;text-align:center;text-transform:uppercase"><button style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#eee;color:#111;font-weight:600">Log in</button><p id="de" role="alert" style="color:#ff8a80"></p></form>');
- var f=o.querySelector("form"),i=o.querySelector("#dc"),e=o.querySelector("#de");
- f.onsubmit=function(ev){ev.preventDefault();e.textContent="";authCall({action:"device_login",code:i.value}).then(signedIn).catch(function(x){e.textContent=x.message})};
- i.focus()}
+ xcCss();
+ var o=shell('<div class="xk-brand">XMM AI</div><div class="xk-form"><h1>Log in</h1><p style="text-align:center;margin:0 0 20px">On <b>www.xmm-ai.com</b> open <b>Settings</b>, tap <b>Set up desktop app</b> and type the code here.</p><form novalidate><div class="xk-f"><input name="code" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Login code" style="text-transform:uppercase"></div><button type="submit" class="xk-go rdy"><i class="sp"></i><span>Continue</span></button></form><div class="xk-er" aria-live="polite"></div><div class="xk-ft"><img src="/chat/icon-192.png" alt="" width="24" height="24"></div></div>');
+ o.classList.add("xc");
+ var f=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go");
+ f.onsubmit=function(ev){ev.preventDefault();if(btn.disabled)return;er.textContent="";btn.disabled=true;btn.classList.add("xk-ld");
+  authCall({action:"device_login",code:f.code.value}).then(signedIn).catch(function(x){er.textContent=x.message;btn.disabled=false;btn.classList.remove("xk-ld")})};
+ setTimeout(function(){f.code.focus()},80)}
 
 function start(){
  if(!S&&DESK){deskScreen();return}
