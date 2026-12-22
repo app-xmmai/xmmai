@@ -20,9 +20,14 @@ nav a.l,p.s2 a,#about a,.hint{color:#e8e8ec}
 footer{background:#000}
 @media(max-width:820px){.intro{flex-direction:column;justify-content:space-between;padding:6vh 16px}.bar{grid-template-columns:1fr 34px}.bar span{grid-column:1/-1}}
 #coding{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center}#coding h2{font-size:clamp(56px,11vw,140px)}#coding p.s{font-size:clamp(20px,2.6vw,28px)}
-/* v1320: stars only show in the intro and the two shape stages; text sits on solid ground */
+/* v1321: stars everywhere, under the text; a soft dark halo keeps the text readable */
+html,body{height:auto}
+body>*{flex-shrink:0}
 .stage{height:90vh}
-.say,#coding,#bench,#about,#install{background:#03060b;box-shadow:0 0 0 100vmax #03060b;clip-path:inset(0 -100vmax);border-radius:0;backdrop-filter:none}
+.say,#coding,#bench,#about,#install{background:none;border-radius:0;backdrop-filter:none}
+.say,#bench,#about,#install,.intro,nav{text-shadow:0 0 4px #03060b,0 0 10px #03060b,0 1px 2px #03060b}
+.btn,.tabs button,.steps li{text-shadow:none}
+.bar b,.bar span,#bench p,#about p,#about li,p.s,p.s2{color:#e4e7f2}
 #coding{min-height:0;padding-bottom:110px}
 .intro{justify-content:space-between}
 .bar em{grid-column:2/-1;color:#80838c;font-style:normal}
