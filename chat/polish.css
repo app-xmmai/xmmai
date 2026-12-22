@@ -1,0 +1,24 @@
+/* v1260 chat polish: one accent, calmer surfaces, clearer touch targets (layout untouched) */
+html body{--ac:#93a6ff}
+html body .comp{border:1px solid #2b3050!important;border-radius:24px!important;box-shadow:0 14px 40px #0007;transition:border-color .2s,box-shadow .2s}
+html body .comp:focus-within{border-color:#93a6ff!important;box-shadow:0 0 0 3px #93a6ff2e,0 14px 40px #0007}
+html body .ib.send{background:#93a6ff!important;color:#0a0e1f!important;border-radius:50%}
+html body .xgb{min-height:38px;border-radius:999px}
+html body .xgb.pri{background:#93a6ff!important;border-color:#93a6ff!important;color:#0a0e1f!important;font-weight:600}
+html body .msg.u .b{background:#1b2040!important;border-radius:20px 20px 6px 20px}
+html body .msg .md{line-height:1.7}
+html body .cblk{border:1px solid #262b47;border-radius:14px;overflow:hidden}
+html body .cblk pre{margin:0}
+html body #panel .pvt button{min-height:34px;padding:0 16px;border-radius:999px}
+html body #panel .pvt button.on{background:#93a6ff;color:#0a0e1f}
+html body .home .hi{letter-spacing:-.025em;text-wrap:balance}
+html body :focus-visible{outline:2px solid #93a6ff;outline-offset:2px}
+html body .comp :focus-visible{outline:none}
+html body .comp button:focus-visible{outline:2px solid #93a6ff}
+@media(max-width:760px){
+html body .xgb{min-height:44px;padding:0 20px}
+html body .comp{border-radius:28px!important}
+html body .msg .md{font-size:16.5px}
+html body #panel .pvt button{min-height:42px;flex:1}
+}
+@media(prefers-reduced-motion:reduce){html body .comp{transition:none}}
