@@ -97,22 +97,24 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/landing.css?v=1270">
-<link rel="stylesheet" href="/space.css?v=1291">
+<link rel="stylesheet" href="/space.css?v=1320">
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
 <nav><a class="nm" href="/">XMM AI</a><a class="l h" href="#about">Features</a><a class="l h" href="#bench">Benchmarks</a><a class="l h" href="#install">Install</a><a class="l" href="/privacy/">Privacy Policy</a><a class="btn" href="/login">Sign in</a></nav>
-<header class="intro"><h1>XMM</h1><span>AI</span></header>
-<div class="gap"></div><div class="gap"></div>
+<header class="intro" id="s-intro"><h1>XMM</h1><span>AI</span></header>
+<div class="stage" id="s-icon"></div>
 <section class="say"><h2>Supercharge your creativity and productivity</h2>
 <p class="s">XMM AI is a free AI assistant. Use it to chat and get answers, write and fix code, build small apps and web pages, understand images and files, and draw pictures as SVG graphics.</p>
 <p class="n">Free forever. No ads, no tracking.</p>
 <p class="s2">You can read about the app, our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms</a> without signing in. An account is only needed to use the assistant.</p>
 <a class="btn" href="/login">Sign in</a>
 <video controls playsinline preload="none" poster="/media/tour.jpg" src="/media/tour.mp4"></video></section>
+<div class="stage" id="s-code"></div>
 <section class="say" id="coding"><h2>Coding?</h2><p class="s">Gemini Helium and Gemini Hydrogen are free with unlimited use. When servers are busy, you may need to wait a minute.</p><a class="btn" href="/login">Start coding</a></section>
 <section class="say" id="star"><h2>XMM AI 1.5 Star</h2><p class="s">Our default model. It is unlimited because it routes through our models: when one reaches its limit, it switches to another by itself.</p><a class="btn" href="/login">Try 1.5 Star</a></section>
-<section id="bench"><h3>Some of our models’ benchmarks</h3><p>Artificial Analysis Intelligence Index v5, higher is better, best reasoning setting.</p><div class="bar"><span>Gemini 3.8 Flash (XMM AI)</span><i style="--w:100%"></i><b>31</b></div><div class="bar"><span>Gemini 3.5 Flash Lite (XMM AI)</span><i style="--w:39%"></i><b>12</b></div><div class="bar"><span>GPT-OSS 120B (XMM AI)</span><i style="--w:13%"></i><b>4</b></div><div class="bar"><span>Gemma 4 31B (XMM AI)</span><i style="--w:13%"></i><b>4</b></div><p>Models by Google and OpenAI. Source: <a href="https://www.benchmarkalmanac.com/benchmarks/artificial-analysis-intelligence-index/">Benchmark Almanac</a>.</p></section>
+<section id="bench"><h3>We have more models!</h3><div class="star15"><b>XMM AI 1.5 Star</b><p>Routes across 10 models, the most of any choice in XMM AI. It has no score of its own: each answer comes from one of these models.</p></div>
+<p>Artificial Analysis Intelligence Index v5, higher is better.</p><div class="bar"><span>Gemini Hydrogen (Gemini 4)</span><i style="--w:100%"></i><b>54</b></div><div class="bar"><span>Gemini 3.8 Flash</span><i style="--w:57%"></i><b>31</b></div><div class="bar"><span>Gemini 3.5 Flash Lite</span><i style="--w:22%"></i><b>12</b></div><div class="bar"><span>Gemma 4 31B</span><i style="--w:7%"></i><b>4</b></div><div class="bar"><span>Gemma 4 26B</span><i style="--w:7%"></i><b>4</b></div><div class="bar"><span>GPT-OSS 120B (Groq)</span><i style="--w:7%"></i><b>4</b></div><div class="bar"><span>Gemini Helium</span><em>no current score</em></div><div class="bar"><span>Gemini 3.6 Flash</span><em>no current score</em></div><div class="bar"><span>Llama 3.3 70B (Groq)</span><em>no current score</em></div><div class="bar"><span>Llama 4 Scout (Groq)</span><em>no current score</em></div><p>Models by Google, Meta and OpenAI. Sources: <a href="https://qquantum.ai/technology/models/gemini/gemini-3-5-flash-lite">Gemini scores</a>, <a href="https://www.benchmarkalmanac.com/benchmarks/artificial-analysis-intelligence-index/">other scores</a>.</p></section>
 <section id="about" aria-labelledby="ab">
   <h3 id="ab">What is XMM AI?</h3>
   <p>XMM AI is a free AI assistant for the web, phones and computers. You can chat with it, get help writing and fixing code, build small apps and web pages, ask questions about images and files, draw pictures as SVG graphics, and use voice mode. It is free to use, shows no ads and has no tracking.</p>
@@ -141,7 +143,7 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
   <span class="sp"></span>
   <a href="https://dev.xmm-ai.com/">Made by Mohammad Yasin Bayat</a>
 </footer>
-<script src="/space.js?v=1290" defer></script>
+<script src="/space.js?v=1320" defer></script>
 <script>(function(){
 var ua=navigator.userAgent||"",ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
 var dev=ios?"ios":and?"android":"pc";
