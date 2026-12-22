@@ -27,7 +27,49 @@ const PAGES = {
 const OLD = { app: 1, xllm: 1, web: 1, 'xllm-pwa': 1 };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
-export default function middleware(request) {
+/* Human check (Cloudflare Turnstile): asked on page load, passes for 20 minutes.
+   The secret lives only in the Vercel env var TURNSTILE_SECRET. Without it the check is off. */
+const SITE_KEY = '0x4AAAAAAG7yqGT3R8kWa73V';
+const TTL = 20 * 60;
+const BOTS = /googlebot|bingbot|duckduckbot|applebot|twitterbot|facebookexternalhit|linkedinbot|telegrambot|whatsapp|discordbot|slackbot/i;
+
+async function sign(text, secret) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, enc.encode('human.' + text));
+  return Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function passed(request, secret) {
+  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)xmm_human=(\d+)\.([0-9a-f]{64})(?:;|$)/);
+  return !!m && Number(m[1]) * 1000 > Date.now() && (await sign(m[1], secret)) === m[2];
+}
+
+async function verify(request, secret) {
+  let ok = false;
+  try {
+    const form = new URLSearchParams({ secret, response: (await request.text()).slice(0, 2048) });
+    const ip = request.headers.get('x-real-ip');
+    if (ip) form.set('remoteip', ip);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    ok = (await r.json()).success === true;
+  } catch (e) {}
+  if (!ok) return new Response('failed', { status: 403, headers: { 'Cache-Control': 'no-store' } });
+  const exp = String(Math.floor(Date.now() / 1000) + TTL);
+  return new Response('ok', { headers: { 'Cache-Control': 'no-store', 'Set-Cookie': `xmm_human=${exp}.${await sign(exp, secret)}; Path=/; Max-Age=${TTL}; HttpOnly; Secure; SameSite=Lax` } });
+}
+
+function challenge() {
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>XMM AI</title>
+<style>body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000;color:#ececec;font:16px system-ui,sans-serif;text-align:center;padding:20px;box-sizing:border-box}img{border-radius:18px}h1{font-size:26px;font-weight:300;margin:0}p{margin:0;color:#999;min-height:20px}</style></head><body>
+<img src="/chat/icon-512.png?v=1151" alt="XMM AI" width="76" height="76"><h1>Check that you are human</h1><div id="w"></div><p id="m" role="status"></p>
+<script>function fail(){document.getElementById("m").textContent="The check failed. Refresh the page to try again."}
+function go(){turnstile.render("#w",{sitekey:"${SITE_KEY}",theme:"dark","error-callback":fail,callback:function(t){fetch("/__human",{method:"POST",body:t}).then(function(r){if(r.ok)location.reload();else fail()}).catch(fail)}})}</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=go&render=explicit" async defer></script></body></html>`,
+    { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+export default async function middleware(request) {
   let url;
   try { url = new URL(request.url); } catch (e) { return new Response(null, { headers: { 'x-middleware-next': '1' } }); }
 
@@ -40,6 +82,12 @@ export default function middleware(request) {
   // main domain
   if (host === ROOT || host === 'www.' + ROOT) {
     if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
+    const secret = process.env.TURNSTILE_SECRET;
+    if (secret) {
+      if (url.pathname === '/__human' && request.method === 'POST') return verify(request, secret);
+      const page = /^\/(?:|index\.html|login|chat\/index\.html|chat\/[^/.]+-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})$/.test(url.pathname);
+      if (page && !BOTS.test(request.headers.get('user-agent') || '') && !(await passed(request, secret))) return challenge();
+    }
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '');
       if (signedIn) {

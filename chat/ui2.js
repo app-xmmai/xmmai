@@ -716,7 +716,7 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1214";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1325";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */

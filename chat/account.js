@@ -137,47 +137,26 @@ function shell(inner){
 function wait(msg){shell('<div class="xl-wait"><div class="xl-wr"><img src="/chat/icon-512.png?v=1151" alt="" width="52" height="52"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="a" cx="50" cy="50" r="46"/></svg></div><b>'+msg+'</b><small>This only takes a moment</small></div>')}
 function xcCss(){
  if(d.getElementById("xcCss"))return;var s=d.createElement("style");s.id="xcCss";
- s.textContent="#xl.xc{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(6,6,6,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f2f2f2;font:16px/1.4 -apple-system,'Segoe UI',system-ui,Roboto,sans-serif;opacity:0;transition:opacity .25s}#xl.xc.in{opacity:1}"+
- "#xl.xc *{box-sizing:border-box}"+
- ".xk-card{display:flex;width:min(840px,100%);min-height:600px;padding:8px;gap:8px;border-radius:22px;background:#161616;box-shadow:0 30px 90px rgba(0,0,0,.6);margin:auto}"+
- ".xk-art{position:relative;flex:1 1 50%;min-width:0;border-radius:15px;background:#1b1b1b;overflow:hidden}.xk-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}"+
- ".xk-art p{position:absolute;left:22px;right:22px;bottom:20px;margin:0;font-size:13px;letter-spacing:.02em;color:#8c8c8c}"+
- ".xk-form{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:26px 34px}"+
- ".xk-logo{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 6px;font:800 34px/1 -apple-system,'Segoe UI',system-ui,sans-serif;letter-spacing:.06em;color:#fff}.xk-logo img{width:34px;height:34px;border-radius:9px}"+
- ".xk-sub{text-align:center;margin:0 0 26px;color:#8e8e8e;font-size:14px;min-height:20px}"+
- ".xk-f{display:flex;align-items:center;height:44px;margin:0 0 14px;padding:0 16px;border-radius:12px;background:#262626;border:1px solid transparent}.xk-f:focus-within{border-color:#505050}"+
- ".xk-f input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#f2f2f2;font:16px system-ui,sans-serif}.xk-f input::placeholder{color:#8a8a8a}"+
- ".xk-f button{flex:none;border:0;background:none;color:#8a8a8a;font:15px system-ui,sans-serif;cursor:pointer;padding:0 0 0 12px}.xk-f button:hover{color:#ddd}"+
- ".xk-go,.xk-gg,.xk-hb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:44px;border:0;border-radius:12px;font:500 16px system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}"+
- ".xk-go{margin:6px 0 0;background:#3a3a3a;color:#8a8a8a}.xk-go.rdy{background:#f2f2f2;color:#111}.xk-go.rdy:hover{background:#fff}"+
- ".xk-go:disabled,.xk-gg:disabled,.xk-hb:disabled{cursor:default;opacity:.7}"+
- ".xk-or{text-align:center;margin:18px 0;font-size:14px;color:#a0a0a0}"+
- ".xk-gg,.xk-hb{margin:0 0 10px;background:#262626;color:#f2f2f2}.xk-gg:hover,.xk-hb:hover{background:#303030}"+
- ".xk-sw{text-align:center;margin:8px 0 0;font-size:14px;color:#9a9a9a}.xk-sw button{border:0;background:none;color:#f2f2f2;font:inherit;font-weight:600;cursor:pointer;padding:2px 4px}.xk-sw button:hover{text-decoration:underline}"+
- ".xk-er{min-height:20px;margin:10px 0 0;text-align:center;color:#ff8a82;font-size:13.5px}"+
- ".xk-ag{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:auto 0 0;padding-top:16px;font-size:12.5px;line-height:1.5;color:#8a8a8a;text-align:left}"+
- ".xk-ag input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:1px 0 0;border:1.5px solid #6a6a6a;border-radius:50%;background:none;cursor:pointer;position:relative}.xk-ag input:checked{background:#f2f2f2;border-color:#f2f2f2}.xk-ag input:checked:after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:7px;border:solid #111;border-width:0 2px 2px 0;transform:rotate(45deg)}"+
- ".xk-ag a{color:#e6e6e6;text-decoration:none}.xk-ag a:hover{text-decoration:underline}.xk-ag.bad{color:#ff8a82}.xk-ag.bad input{border-color:#ff8a82}"+
- ".xk-go .sp,.xk-gg .sp,.xk-hb .sp{display:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:xksp .7s linear infinite}.xk-ld .sp{display:inline-block}@keyframes xksp{to{transform:rotate(360deg)}}"+
- "#xl.xc .xk-f input{all:unset;box-sizing:border-box!important;flex:1!important;min-width:0!important;height:100%!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#f2f2f2!important;font:16px system-ui,sans-serif!important;outline:0!important}#xl.xc .xk-f input::placeholder{color:#8a8a8a}"+
- ".xk-f{overflow:hidden}#xl.xc .xk-f button.eye{all:unset;flex:none;padding:0 0 0 12px!important;color:#8a8a8a;font:15px system-ui,sans-serif;cursor:pointer}"+
- "#xl.xc .xk-ag input{all:unset;box-sizing:border-box!important;display:block!important;flex:none!important;width:16px!important;height:16px!important;min-width:16px!important;margin:1px 0 0!important;border:1.5px solid #6a6a6a!important;border-radius:50%!important;background:none!important;position:relative!important;cursor:pointer}#xl.xc .xk-ag input:checked{background:#f2f2f2!important;border-color:#f2f2f2!important}#xl.xc .xk-ag input:before{display:none!important}#xl.xc .xk-ag input:after{content:''!important;position:absolute!important;left:4.5px!important;top:1.5px!important;width:4px!important;height:7px!important;border:solid #111!important;border-width:0 2px 2px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:rotate(45deg)!important;transition:none!important;opacity:0!important}#xl.xc .xk-ag input:checked:after{opacity:1!important}"+
- "#xl.xc .xk-er{all:unset;display:block;min-height:20px;margin:10px 0 0;text-align:center;color:#ff8a82;font-size:13.5px}"+
- "#xl.xc .xk-card{background:#161616}"+
- ".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
- "@media(max-width:760px){#xl.xc{padding:12px;align-items:flex-start}.xk-art{display:none}.xk-card{min-height:0;padding:0;background:#161616;border-radius:20px}.xk-form{padding:30px 22px 22px}}"+
- /* v840: the login card is a popup dialog, centered over a dimmed page */
- "#xl.xc{background:#0b0b0b!important;align-items:center!important;justify-content:center!important}"+
- 
- "#xl.xc .xk-card{width:min(900px,100%)!important;min-height:0!important;padding:0!important;border-radius:28px!important;border:1px solid rgba(255,255,255,.1);background:#0d0d0e!important;display:flex!important;flex-wrap:wrap!important;gap:0!important;overflow:hidden}"+
- "#xl.xc .xk-form{padding:36px 36px 28px!important;flex:1 1 50%!important}"+
- "#xl.xc .xk-hd{flex:0 0 100%;display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.14);font:500 15px system-ui,sans-serif;color:#c8c8cc}#xl.xc .xk-hd img{border-radius:6px}"+
-"#xl.xc .xk-art{display:block!important;position:static!important;flex:1 1 50%!important;background:transparent!important;border-radius:0!important;padding:36px 36px 28px;overflow:visible!important}#xl.xc .xk-art canvas{display:none!important}"+
-"#xl.xc .xk-art .xk-big{width:48px;height:48px;border-radius:10px;display:block;margin:0 0 28px}#xl.xc .xk-art h1{all:unset;display:block;font:400 40px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;color:#e6e6ea;margin:0 0 18px}#xl.xc .xk-art p{all:unset;position:static!important;display:block;font:400 16px/1.4 system-ui,sans-serif;color:#c8c8cc}#xl.xc .xk-art p b{color:#8ab4f8;font-weight:500}"+
-"#xl.xc .xk-logo{display:none!important}#xl.xc .xk-sub{display:none!important}"+
-"@media(max-width:760px){#xl.xc{align-items:flex-start!important}#xl.xc .xk-art{flex:0 0 100%!important;padding:24px 22px 0}#xl.xc .xk-art h1{font-size:30px}#xl.xc .xk-art .xk-big{margin-bottom:16px}#xl.xc .xk-form{flex:0 0 100%!important;padding:20px 22px 22px!important}}"+
-"@media(max-width:760px){#xl.xc{padding:12px!important}}"+
- "@media(prefers-reduced-motion:reduce){#xl.xc .xk-card{animation:none}}";
+ var X="#xl.xc ";
+ s.textContent="#xl.xc{position:fixed;inset:0;z-index:2147482000;display:flex;overflow:auto;background:#000!important;color:#ececec;font:16px/1.4 Ubuntu,-apple-system,'Segoe UI',system-ui,Roboto,sans-serif;opacity:0;transition:opacity .25s}#xl.xc.in{opacity:1}#xl.xc *{box-sizing:border-box}"+
+ X+".xk-brand{position:absolute;left:32px;top:20px;font-size:23px;font-weight:600;color:#ececec}"+
+ X+".xk-form{width:min(424px,100%);margin:auto;padding:76px 20px 28px;text-align:center}"+
+ X+"h1{all:unset;display:block;font-size:30px;font-weight:300;margin:0 0 22px;color:#ececec}"+
+ X+".xk-gg,"+X+".xk-hb,"+X+".xk-go,"+X+".xk-f{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border-radius:999px;margin:0 0 12px;font:inherit;cursor:pointer}"+
+ X+".xk-gg,"+X+".xk-hb{height:52px;background:#000;color:#ececec;border:1px solid #2a2a2a}"+X+".xk-gg:hover,"+X+".xk-hb:hover{background:#141414}"+
+ X+".xk-or{display:flex;align-items:center;gap:24px;margin:24px 0;font-size:12px;color:#aaa}"+X+".xk-or:before,"+X+".xk-or:after{content:'';flex:1;height:1px;background:#262626}"+
+ X+".xk-f{height:56px;padding:0 20px;border:1px solid #333;cursor:text;overflow:hidden}"+X+".xk-f:focus-within{border-color:#777}"+
+ X+".xk-f input{all:unset;flex:1;min-width:0;height:100%;text-align:left;font-size:16px;color:#ececec}"+X+".xk-f input::placeholder{color:#999}"+
+ X+".xk-f button{all:unset;cursor:pointer;color:#999;font-size:14px}"+
+ X+".xk-go{height:52px;border:0;background:#ededed;color:#0d0d0d;margin-top:8px}"+X+".xk-go:hover{background:#fff}"+
+ X+"button:disabled{cursor:default;opacity:.65}"+X+"button:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}"+
+ X+".sp{display:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:xksp .7s linear infinite}"+X+".xk-ld .sp{display:inline-block}@keyframes xksp{to{transform:rotate(360deg)}}"+
+ X+".xk-sw{margin:8px 0 0;font-size:14px;color:#aaa}"+X+".xk-sw button{border:0;background:none;color:#ececec;font:inherit;text-decoration:underline;cursor:pointer}"+
+ X+".xk-er{min-height:20px;margin:10px 0;color:#ff8a82;font-size:13.5px}"+
+ X+".xk-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}"+
+ X+".xk-ft{margin-top:30px;font-size:12px;color:#aaa}"+X+".xk-ft img{display:block;margin:0 auto 16px;border-radius:5px}"+
+ X+".xk-ag{display:flex;gap:8px;align-items:flex-start;justify-content:center;text-align:left;line-height:1.5}"+X+".xk-ag input{all:revert;margin:2px 0 0;accent-color:#ededed}"+X+".xk-ag a{color:#ececec;text-decoration:underline}"+X+".xk-ag.bad{color:#ff8a82}"+
+ "@media(max-width:600px){"+X+".xk-brand{left:18px;top:16px;font-size:19px}}";
  d.head.appendChild(s)}
 /* artwork: a dotted ring of light, drawn on a canvas (own design) */
 function xkArt(cv){
@@ -198,17 +177,16 @@ function xkArt(cv){
 function screen(kind,note){
  xcCss();var claim=kind==="claim",su=kind==="signup";
  var sub=claim?"Signed in. Pick a username and password to finish.":su?"Create your account":"Log in to continue";
- var inner='<div class="xk-card"><div class="xk-hd"><img src="/chat/icon-192.png?v=1151" alt="" width="24" height="24"><span>Sign in with XMM AI</span></div><div class="xk-art"><img class="xk-big" src="/chat/icon-192.png?v=1151" alt="" width="48" height="48"><h1>'+(claim?"Choose a username":su?"Create account":"Sign in")+'</h1><p>to continue to <b>XMMGPT</b></p></div><div class="xk-form">'+
-  '<div class="xk-logo"><img src="/chat/icon-512.png?v=1151" alt=""><span>XMMGPT</span></div><p class="xk-sub">'+sub+'</p>'+
+ var inner='<div class="xk-brand">XMM AI</div><div class="xk-form"><h1>'+(claim?"Choose a username":su?"Create your account":"Log in or sign up")+'</h1>'+
+  (claim?'':'<button type="button" class="xk-gg gg"><i class="sp"></i>'+GG+'<span>Continue with Google</span></button><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button><div class="xk-or">OR</div>')+
   '<form novalidate><div class="xk-f"><input name="user" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Username"></div>'+
   '<div class="xk-f"><input type="password" name="pw" autocomplete="'+(claim||su?"new-password":"current-password")+'" placeholder="'+(claim||su?"Password (8+ characters)":"Password")+'"><button type="button" class="eye">Show</button></div>'+
   '<input class="xk-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'+
-  '<button type="submit" class="xk-go"><i class="sp"></i><span>'+(claim?"Continue":su?"Create account":"Log in")+'</span></button></form>'+
+  '<button type="submit" class="xk-go"><i class="sp"></i><span>'+(su?"Create account":"Continue")+'</span></button></form>'+
   (claim?'<p class="xk-sw"><button type="button" class="bk">Cancel</button></p>':
-   '<div class="xk-or">OR</div><button type="button" class="xk-gg gg"><i class="sp"></i>'+GG+'<span>Continue with Google</span></button><button type="button" class="xk-hb hb"><i class="sp"></i>'+GH+'<span>Continue with GitHub</span></button>'+
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
-  '<label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</span></label></div></div>';
+  '<div class="xk-ft"><img src="/chat/icon-192.png?v=1151" alt="" width="24" height="24"><label class="xk-ag"><input type="checkbox" class="ag"><span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a>. Continuing with Google or GitHub also accepts them. Chats older than 7 days are deleted. The AI gets its models from the Gemini API.</span></label></div></div>';
  var o=shell(inner);o.classList.add("xc");
  var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),ag=o.querySelector(".ag"),agl=o.querySelector(".xk-ag"),eye=o.querySelector(".eye");
  var xcv=o.querySelector("canvas");if(xcv)xkArt(xcv);
