@@ -36,3 +36,6 @@ body>*{flex-shrink:0}
 .bar em{grid-column:2/-1;color:#80838c;font-style:normal}
 .star15{border:1px solid #fff;border-radius:18px;padding:18px 20px;margin:18px 0 28px}.star15 b{font-size:22px}
 @media(max-width:820px){.bar em{grid-column:1/-1}}
+.star15 .badge{display:inline-block;margin-left:12px;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,#93a6ff,#ffc2a8);color:#0a0e1f;font-weight:700;font-size:15px;text-shadow:none;vertical-align:3px;white-space:nowrap}
+.star15 p{margin-top:8px}
+@media(max-width:420px){.star15 .badge{display:table;margin:8px 0 0}}
