@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+import os,threading,zipfile,mimetypes,urllib.request,urllib.error
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+import gi
+gi.require_version('Gtk','3.0')
+try: gi.require_version('WebKit2','4.1')
+except ValueError: gi.require_version('WebKit2','4.0')
+from gi.repository import Gtk,WebKit2,GLib
+HERE=os.path.dirname(os.path.abspath(__file__)); Z=zipfile.ZipFile(HERE+'/site.zip'); L=threading.Lock()
+API='https://xllm-api-2.xbm-bayat.workers.dev'; PORT=47821
+class H(BaseHTTPRequestHandler):
+    def log_message(*a): pass
+    def send(s,code,type,body):
+        s.send_response(code); s.send_header('Content-Type',type); s.end_headers(); s.wfile.write(body)
+    def proxy(s):
+        data=s.rfile.read(int(s.headers.get('Content-Length',0))) or None
+        h={k:v for k,v in s.headers.items() if k.lower() in('content-type','authorization','accept')}
+        h.update({'Origin':'https://www.xmm-ai.com','User-Agent':'XMMDesktop'})
+        try: r=urllib.request.urlopen(urllib.request.Request(API+s.path[2:],data,h,method=s.command),timeout=120)
+        except urllib.error.HTTPError as e: r=e
+        except Exception: return s.send(502,'text/plain',b'Offline')
+        s.send_response(r.status); s.send_header('Content-Type',r.headers.get('Content-Type','application/json')); s.end_headers()
+        while c:=r.read1(4096): s.wfile.write(c); s.wfile.flush()
+    def do_POST(s):
+        if s.headers.get('Host')!=f'localhost:{PORT}' or not s.path.startswith('/_w'): return s.send(403,'text/plain',b'')
+        s.proxy()
+    def do_GET(s):
+        if s.headers.get('Host')!=f'localhost:{PORT}': return s.send(403,'text/plain',b'')
+        if s.path.startswith('/_w'): return s.proxy()
+        p=s.path.split('?')[0].lstrip('/')
+        if p not in Z.namelist(): p='chat/index.html'
+        with L: b=Z.read(p)
+        if p.endswith('.js'): b=b.replace(API.encode(),b'/_w')
+        s.send(200,mimetypes.guess_type(p)[0] or 'application/octet-stream',b)
+srv=ThreadingHTTPServer(('127.0.0.1',PORT),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+GLib.set_prgname('xmm-ai')
+data=os.path.expanduser('~/.local/share/xmm-ai')
+ctx=WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager(base_data_directory=data,base_cache_directory=data+'/cache'))
+v=WebKit2.WebView.new_with_context(ctx)
+v.get_settings().set_user_agent(v.get_settings().get_user_agent()+' XMMDesktop')
+w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
+w.add(v); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()

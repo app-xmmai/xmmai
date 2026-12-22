@@ -224,6 +224,7 @@ function screen(kind,note){
   var back=function(){setTimeout(function(){if(oGot)return;window.removeEventListener("focus",back);try{localStorage.removeItem(PM)}catch(e){}er.textContent="";busy(false)},1200)};
   window.addEventListener("focus",back)}
  oa(gh,"github");oa(gg,"google");
+ if(!su&&!claim){var lc=d.createElement("button");lc.type="button";lc.className="xk-go rdy";lc.textContent="Log in with login code";lc.onclick=deskScreen;o.querySelector("form").after(lc)}
  if(sw)sw.onclick=function(){username=form.user.value.trim().toLowerCase();screen(su?"login":"signup")};
  if(bk)bk.onclick=function(){pend=null;screen("login")};
  function go(action){er.textContent="";
@@ -235,8 +236,8 @@ function screen(kind,note){
  function send(action,pw,web){
   busy(true,btn);var run;
   if(claim)run=authCall({action:"claim",username:username,password:pw,website:web},pend.t).then(function(){put("xmm.newacct",1);return authCall({action:"login",username:username,password:pw})});
-  else run=authCall({action:action,username:username,password:pw,website:web}).then(function(r){if(action==="register")put("xmm.newacct",1);return r});
-  run.then(signedIn).catch(function(err){er.textContent=err.message;busy(false,btn)})}
+  else run=authCall({action:action,username:username,password:pw,website:web,code:form.code?form.code.value:""}).then(function(r){if(action==="register")put("xmm.newacct",1);return r});
+  run.then(signedIn).catch(function(err){er.textContent=err.message;if(/2-step/.test(err.message)&&!form.code)btn.insertAdjacentHTML("beforebegin",'<div class="xk-f"><input name="code" maxlength="9" placeholder="Login code" autocomplete="off"></div>');busy(false,btn)})}
  form.onsubmit=function(e){e.preventDefault();if(btn.disabled)return;
   username=form.user.value.trim().toLowerCase();
   go(claim?"claim":su?"register":"login")}}
@@ -287,11 +288,12 @@ async function signedIn(s){
 var DESK=/XMMDesktop/.test(navigator.userAgent);
 function deskScreen(){
  xcCss();
- var o=shell('<div class="xk-brand">XMM AI</div><div class="xk-form"><h1>Log in</h1><p style="text-align:center;margin:0 0 20px">On <b>www.xmm-ai.com</b> open <b>Settings</b>, tap <b>Set up desktop app</b> and type the code here.</p><form novalidate><div class="xk-f"><input name="code" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Login code" style="text-transform:uppercase"></div><button type="submit" class="xk-go rdy"><i class="sp"></i><span>Continue</span></button></form><div class="xk-er" aria-live="polite"></div><div class="xk-ft"><img src="/chat/icon-192.png" alt="" width="24" height="24"></div></div>');
+ var o=shell('<div class="xk-brand">XMM AI</div><div class="xk-form"><h1>Log in</h1><p style="text-align:center;margin:0 0 20px">On a device that is already signed in, open <b>Settings</b>, tap <b>Login code</b> and type the code here.</p><form novalidate><div class="xk-f"><input name="code" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Login code" style="text-transform:uppercase"></div><button type="submit" class="xk-go rdy"><i class="sp"></i><span>Continue</span></button></form><div class="xk-er" aria-live="polite"></div><div class="xk-ft"><img src="/chat/icon-192.png" alt="" width="24" height="24"></div></div>');
  o.classList.add("xc");
  var f=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go");
  f.onsubmit=function(ev){ev.preventDefault();if(btn.disabled)return;er.textContent="";btn.disabled=true;btn.classList.add("xk-ld");
   authCall({action:"device_login",code:f.code.value}).then(signedIn).catch(function(x){er.textContent=x.message;btn.disabled=false;btn.classList.remove("xk-ld")})};
+ if(!DESK){var b=d.createElement("button");b.type="button";b.className="ln";b.textContent="Use password instead";b.onclick=function(){screen("login")};f.after(b)}
  setTimeout(function(){f.code.focus()},80)}
 
 function start(){
@@ -326,6 +328,6 @@ async function avatar(){
  var c=get("xmm.avatar",null);if(c&&c.u===(S&&S.user.id))return c.a||"";
  try{var t=await token(),r=await fetch(URL_+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+t}}),j=await r.json(),m=j.user_metadata||{},a=m.avatar_url||m.picture||"";put("xmm.avatar",{u:S.user.id,a:a});return a}catch(e){return""}}
 
-window.XMMACC={desktop:DESK,deviceCode:async function(){return authCall({action:"device_code"},await token())},rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
+window.XMMACC={desktop:DESK,twoStep:async function(on){return authCall({action:"twostep",on:on},await token())},deviceCode:async function(){return authCall({action:"device_code"},await token())},rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",start);else start();
 })();

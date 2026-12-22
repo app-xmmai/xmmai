@@ -1,0 +1,68 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	_ "embed"
+	"io"
+	"mime"
+	"net"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"os"
+	"path"
+	"strings"
+	"github.com/jchv/go-webview2"
+)
+
+//go:embed site.zip
+var site []byte
+
+const addr, api = "localhost:47821", "https://xllm-api-2.xbm-bayat.workers.dev"
+
+func main() {
+	z, _ := zip.NewReader(bytes.NewReader(site), int64(len(site)))
+	u, _ := url.Parse(api)
+	px := &httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
+		r.SetURL(u)
+		r.Out.URL.Path = strings.TrimPrefix(r.Out.URL.Path, "/_w")
+		r.Out.URL.RawPath = ""
+		r.Out.Header.Set("Origin", "https://www.xmm-ai.com")
+	}}
+	l, err := net.Listen("tcp", addr)
+	if err != nil {
+		return
+	}
+	go http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != addr {
+			w.WriteHeader(403)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/_w") {
+			px.ServeHTTP(w, r)
+			return
+		}
+		p := strings.TrimPrefix(r.URL.Path, "/")
+		f, err := z.Open(p)
+		if err != nil || p == "" || strings.HasSuffix(p, "/") {
+			p = "chat/index.html"
+			f, _ = z.Open(p)
+		}
+		b, _ := io.ReadAll(f)
+		if path.Ext(p) == ".js" {
+			b = bytes.ReplaceAll(b, []byte(api), []byte("/_w"))
+		}
+		w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(p)))
+		w.Write(b)
+	}))
+	w := webview2.NewWithOptions(webview2.WebViewOptions{DataPath: os.Getenv("LOCALAPPDATA") + `\XMM-AI`, AutoFocus: true,
+		WindowOptions: webview2.WindowOptions{Title: "XMM AI", Width: 1200, Height: 800, IconId: 1, Center: true}})
+	if w == nil {
+		return
+	}
+	defer w.Destroy()
+	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop"})`)
+	w.Navigate("http://" + addr + "/chat/")
+	w.Run()
+}

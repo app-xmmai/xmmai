@@ -365,12 +365,13 @@ const applyFont=()=>d.documentElement.style.setProperty("--fs",FV[fsI()]);applyF
 const row=(k,icon,label,val)=>`<button class="r" data-a="sset" data-v="${k}">${ic(icon)}<span class="l">${esc(label)}</span>${val!=null?`<span class="v">${esc(val)}</span>`:""}${ic("next")}</button>`;
 const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
 function deskCode(){
- modal(`<div class="set">${setHead("Set up desktop app")}<p>Type this code in the desktop app. It works once and expires in 5 minutes.</p><p id="dkc" style="font:600 32px monospace;text-align:center">…</p><p id="dkt" style="text-align:center"></p></div>`);
+ modal(`<div class="set">${setHead("Login code")}<p>Type this code on the login screen of the app or website. It works once and expires in 5 minutes.</p><p id="dkc" style="font:600 32px monospace;text-align:center">…</p><p id="dkt" style="text-align:center"></p><p style="text-align:center"><button id="ts1">Turn on 2-step verification</button> <button id="ts0">Turn off</button></p><p id="tsm" style="text-align:center"></p></div>`);
+ for(const on of [true,false])d.getElementById(on?"ts1":"ts0").onclick=()=>XMMACC.twoStep(on).then(()=>{d.getElementById("tsm").textContent=on?"2-step is on. Password logins now also need a login code.":"2-step is off."}).catch(e=>{d.getElementById("tsm").textContent=e.message});
  const c=d.getElementById("dkc"),tm=d.getElementById("dkt");
  XMMACC.deviceCode().then(r=>{c.textContent=r.code;const end=Date.now()+r.expires_in*1000;const tick=()=>{if(!c.isConnected)return;const s=Math.max(0,Math.round((end-Date.now())/1000));tm.textContent=s?`Expires in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Expired. Open this again for a new code.";if(!s){c.textContent="";return}setTimeout(tick,1000)};tick()}).catch(e=>{c.textContent="";tm.textContent=e.message})}
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
- <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${signed()&&!XMMACC.desktop?row("desk","sliders","Set up desktop app"):""}</div>
+ <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${signed()&&!XMMACC.desktop?row("desk","sliders","Login code"):""}</div>
  <div class="sc">App</div><div class="gp">${row("dl","dl","Download app")}${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>

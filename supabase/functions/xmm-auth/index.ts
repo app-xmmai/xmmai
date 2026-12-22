@@ -167,6 +167,14 @@ async function handle(req: Request, b: any) {
     if (ins.error) throw new Fail("Server error", 500);
     return { code: c.slice(0, 4) + "-" + c.slice(4), expires_in: 300 };
   }
+  if (b.action === "twostep") {
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
+    const { data } = await admin.auth.getUser(token);
+    if (!data.user) throw new Fail("Please log in again.", 401);
+    const r = await admin.auth.admin.updateUserById(data.user.id, { app_metadata: { two_step: b.on === true } });
+    if (r.error) throw new Fail("Server error", 500);
+    return { on: b.on === true };
+  }
   if (b.action === "device_login") {
     await limit("dev:" + ip, 10, "Too many tries.");
     const c = String(b.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -184,7 +192,16 @@ async function handle(req: Request, b: any) {
 
   if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Fail("Username: 3-20 letters, numbers or _.");
 
-  if (b.action === "login") return session(await checkPassword(email, password, ip));
+  if (b.action === "login") {
+    const s: any = await checkPassword(email, password, ip);
+    if (s.user.app_metadata?.two_step) {
+      await limit("two:" + s.user.id, 10, "Too many tries.");
+      const c = String(b.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const got = await admin.from("xmm_device_codes").delete().eq("code_hash", await sha(c)).eq("user_id", s.user.id).gt("expires_at", new Date().toISOString()).select("user_id").maybeSingle();
+      if (!got.data) throw new Fail("2-step verification: enter a login code from a signed-in device.", 401);
+    }
+    return session(s);
+  }
 
   if (b.action === "register") {
     if (b.website) throw new Fail("Sign-up blocked."); // honeypot: only bots fill the hidden field
