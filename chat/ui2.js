@@ -605,7 +605,7 @@ const A={
  xside(){if(phone())d.body.classList.toggle("open");else{prefs.mini=!prefs.mini;savePrefs();drawSide()}},
  xback(){goNav(-1)},xfwd(){goNav(1)},
  xfull(){const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(!d.documentElement.requestFullscreen)toast("Full screen is not supported here");else if(p)p.catch(()=>{})},
- xright(){d.body.classList.remove("open");rpOpen(!d.body.classList.contains("xrp"))},
+ xright(){d.body.classList.remove("open");if(panel){panel=null;drawPanel()}rpOpen(!d.body.classList.contains("xrp"))},
  xterm(){rpOpen(true,true)},xfile(){$("#file").click()},
  xsort(){byName=!byName;drawSide();toast(byName?"Sorted by name":"Sorted by recent")},
  appmenu(v,el){menu(el,item("new","plus","New conversation")+item("projnew","plus","New project")+item("xfile","file","Open file")+"<hr>"+item("zoom","","Zoom in","",'data-v="1"')+item("zoom","","Zoom out","",'data-v="-1"')+item("zoom","","Reset zoom","",'data-v="0"')+"<hr>"+item("xupd","","Check for updates (v1239)"))},
