@@ -59,7 +59,7 @@ html body .msg{margin-block:18px}
 }
 /* v1280: galaxy home screen and a layout that fits */
 html body .comp,html body .comp *:not(.send){border-color:#333339}
-html body #main::before{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#0000 45%,#0b0b0de6 100%),url(/chat/galaxy.jpg?v=1280) center/cover no-repeat!important;animation:xfade 1.8s ease both}
+html body #main::before{content:""!important;display:block!important;position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#0000 45%,#0b0b0de6 100%),url(/chat/stars.jpg?v=1310) center/cover no-repeat!important;animation:xfade 1.8s ease both}
 #xstars{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important;pointer-events:none;-webkit-mask-image:linear-gradient(0deg,#000 55%,#0000);mask-image:linear-gradient(0deg,#000 55%,#0000);animation:xfade 1.8s ease both}
 html body:not(.xhome) #main::before,html body:not(.xhome) #xstars{opacity:.55}
 html body #view{background:transparent!important}
