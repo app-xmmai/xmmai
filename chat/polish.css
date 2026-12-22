@@ -75,3 +75,9 @@ html body:not(#_x):not(#_y) #view .col.home .hi{margin-left:auto!important;margi
 html body:not(#_x):not(#_y) #view .col.home{display:flex!important;flex-direction:column!important}
 html body:not(#_x):not(#_y) #view .col.home .hi{margin-top:auto!important;margin-bottom:auto!important}
 html body:not(#_x):not(#_y) #view .col.home #homec{margin-top:0!important;margin-bottom:0!important;width:100%}
+
+/* v1335: no empty strip under the message box on the home screen */
+html body:not(#_x):not(#_y) #view .col.home{padding-bottom:0!important}
+html body:not(#_x):not(#_y) #view .col.home #homec{padding:0 8px 6px!important;box-sizing:border-box}
+html body:not(#_x):not(#_y) #view .col.home #homec .comp{margin-bottom:0!important}
+html body #dock:empty{display:none!important}

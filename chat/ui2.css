@@ -690,3 +690,40 @@ html body.xdesk:not(#_x) #app .comp .dmdl i.lvt[data-lv="5"]{color:transparent}
 .pvt button{padding:5px 16px;border-radius:8px}.pvt button.on{background:var(--sel)}
 .pvm{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
 .pvm img,.pvm video{max-width:100%;max-height:100%;object-fit:contain}.pvm audio{width:100%}
+
+/* v1335: thinking effort. One orbit lights up per level around a core that grows and warms */
+html body .tk{width:288px;max-width:100%;padding:8px 10px 12px;animation:none;background:radial-gradient(120% 75% at 50% 30%,var(--glow),transparent 70%);transition:background .3s}
+html body .tk[data-lv="0"]{--tc:#7dd3fc;--tc2:#e0f4ff;--glow:rgba(56,189,248,.16);--spd:14s;--k:.7}
+html body .tk[data-lv="1"]{--tc:#60a5fa;--tc2:#dbeafe;--glow:rgba(59,130,246,.2);--spd:11s;--k:.82}
+html body .tk[data-lv="2"]{--tc:#818cf8;--tc2:#e0e7ff;--glow:rgba(99,102,241,.25);--spd:9s;--k:.94}
+html body .tk[data-lv="3"]{--tc:#a78bfa;--tc2:#ede9fe;--glow:rgba(139,92,246,.3);--spd:7s;--k:1.06}
+html body .tk[data-lv="4"]{--tc:#e879f9;--tc2:#fae8ff;--glow:rgba(217,70,239,.3);--spd:5s;--k:1.18}
+html body .tk[data-lv="5"]{--tc:#fbbf24;--tc2:#fff7d6;--glow:rgba(251,146,60,.34);--spd:3s;--k:1.32}
+html body .tk .tkfx{display:block;height:148px;margin:0}
+.tkfx svg{width:100%;height:100%;overflow:visible}
+.tkfx .path{fill:none;stroke:rgba(255,255,255,.09);stroke-width:1;vector-effect:non-scaling-stroke;transition:stroke .3s}
+.tkfx .planet{fill:var(--tc2)}.tkfx .halo{fill:var(--tc);opacity:.3}
+.tkfx .planet,.tkfx .halo{display:none}
+.tkfx .spin{animation:orb calc(var(--spd)*(1 + var(--j)*.35)) linear infinite;animation-delay:calc(var(--j)*-2.3s)}
+@keyframes orb{to{transform:rotate(360deg)}}
+.tk[data-lv="0"] .o0,.tk[data-lv="1"] :is(.o0,.o1),.tk[data-lv="2"] :is(.o0,.o1,.o2),.tk[data-lv="3"] :is(.o0,.o1,.o2,.o3),.tk[data-lv="4"] :is(.o0,.o1,.o2,.o3,.o4),.tk[data-lv="5"] .orb{--on:1}
+.tk:is([data-lv="0"],[data-lv="1"],[data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o0 :is(.planet,.halo){display:inline}.tk:is([data-lv="0"],[data-lv="1"],[data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o0 .path{stroke:var(--tc);stroke-opacity:.45}
+.tk:is([data-lv="1"],[data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o1 :is(.planet,.halo){display:inline}.tk:is([data-lv="1"],[data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o1 .path{stroke:var(--tc);stroke-opacity:.45}
+.tk:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o2 :is(.planet,.halo){display:inline}.tk:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"]) .o2 .path{stroke:var(--tc);stroke-opacity:.45}
+.tk:is([data-lv="3"],[data-lv="4"],[data-lv="5"]) .o3 :is(.planet,.halo){display:inline}.tk:is([data-lv="3"],[data-lv="4"],[data-lv="5"]) .o3 .path{stroke:var(--tc);stroke-opacity:.45}
+.tk:is([data-lv="4"],[data-lv="5"]) .o4 :is(.planet,.halo){display:inline}.tk:is([data-lv="4"],[data-lv="5"]) .o4 .path{stroke:var(--tc);stroke-opacity:.45}
+.tk:is([data-lv="5"]) .o5 :is(.planet,.halo){display:inline}.tk:is([data-lv="5"]) .o5 .path{stroke:var(--tc);stroke-opacity:.45}
+.tkfx .core,.tkfx .aura{transform:scale(var(--k));transition:transform .25s,fill .3s}
+.tkfx .core{fill:var(--tc2);filter:drop-shadow(0 0 8px var(--tc)) drop-shadow(0 0 18px var(--tc))}
+.tkfx .aura{fill:var(--tc);opacity:.25;animation:aura 2.4s ease-in-out infinite}
+@keyframes aura{50%{opacity:.1}}
+html body .tk .tkv{font-size:24px}
+html body .tk input[type=range]{height:30px;border-radius:99px;padding:3px;margin:4px 0 0;background:linear-gradient(90deg,transparent,var(--tc)) 0 0/100% 100%,rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+html body .tk input[type=range]::-webkit-slider-thumb{width:24px;height:24px;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 16px var(--tc)}
+html body .tk input[type=range]::-moz-range-thumb{width:24px;height:24px;box-shadow:0 0 16px var(--tc)}
+html body .tk .tkt{padding:0 13px;margin-top:6px}
+html body .tk .tkt i.on{background:var(--tc)}
+.lvt .lvb{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px;vertical-align:-1px}
+.lvt .lvb u{width:3px;height:calc(4px + var(--j)*1.6px);border-radius:2px;background:rgba(255,255,255,.22);text-decoration:none}
+.lvt .lvb u.on{background:var(--tc)}
+@media(prefers-reduced-motion:reduce){.tkfx .spin,.tkfx .aura{animation:none}}
