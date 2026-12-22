@@ -521,7 +521,8 @@ function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
-function hello(){const h=new Date().getHours(),n=userName();return"Good "+(h<12?"morning":h<18?"afternoon":"evening")+(n==="Account"?"":", "+esc(n))}
+const HELLOS=["What’s on your mind?","Ready when you are","What are we building today?","Ask me anything","Good to see you","Let’s get started","Where should we begin?","Got an idea? Tell me","What can I do for you?","Let’s make something cool"];let HI=0;
+function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Math.random()*HELLOS.length);return HELLOS[HI]}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}

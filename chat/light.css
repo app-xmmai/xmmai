@@ -109,3 +109,10 @@ html body .xmcp-x,html body .xp-h .xp-x{width:50px!important;height:50px!importa
 @media(max-width:340px){html body .comp #ta{font-size:18px!important}html body .comp .ib{min-width:42px;width:42px;height:42px}html body .comp .xmodel{font-size:14px!important}html body #view .col.home .hi{font-size:26px!important}}
 @media(max-width:760px) and (max-height:520px){html body .comp #ta{min-height:40px!important}html body #view .col.home .hi{font-size:22px!important}}
 @media(max-width:420px){html body .comp .xmodel em{display:none}}
+
+/* v1342: phone - icon above greeting; chat input only 2% smaller */
+@media(max-width:760px){
+html body:not(#_x):not(#_y) #view .col.home .hi{flex-direction:column!important;text-align:center}
+html body:not(#_x):not(#_y) .comp{zoom:.98}
+html body:not(#_x):not(#_y) .comp button{zoom:1}
+}
