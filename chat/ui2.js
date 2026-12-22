@@ -364,9 +364,13 @@ const fsI=()=>{const i=+ls.get("x847.fs",1);return i>=0&&i<4?i:1};
 const applyFont=()=>d.documentElement.style.setProperty("--fs",FV[fsI()]);applyFont();
 const row=(k,icon,label,val)=>`<button class="r" data-a="sset" data-v="${k}">${ic(icon)}<span class="l">${esc(label)}</span>${val!=null?`<span class="v">${esc(val)}</span>`:""}${ic("next")}</button>`;
 const signed=()=>!!(window.XMMACC&&XMMACC.signedIn);
+function deskCode(){
+ modal(`<div class="set">${setHead("Set up desktop app")}<p>Type this code in the desktop app. It works once and expires in 5 minutes.</p><p id="dkc" style="font:600 32px monospace;text-align:center">…</p><p id="dkt" style="text-align:center"></p></div>`);
+ const c=d.getElementById("dkc"),tm=d.getElementById("dkt");
+ XMMACC.deviceCode().then(r=>{c.textContent=r.code;const end=Date.now()+r.expires_in*1000;const tick=()=>{if(!c.isConnected)return;const s=Math.max(0,Math.round((end-Date.now())/1000));tm.textContent=s?`Expires in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Expired. Open this again for a new code.";if(!s){c.textContent="";return}setTimeout(tick,1000)};tick()}).catch(e=>{c.textContent="";tm.textContent=e.message})}
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
- <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}</div>
+ <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${signed()&&!XMMACC.desktop?row("desk","sliders","Set up desktop app"):""}</div>
  <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>
@@ -421,6 +425,7 @@ function sset(v,el){
  else if(v==="plugins"){mclose();window.XMM_PLUGINS?XMM_PLUGINS.open():toast("Plugins are not available")}
  else if(v==="acct")account();
  else if(v==="data")dataCtl();
+ else if(v==="desk")deskCode();
  else if(v==="pw")XMMACC.passwordModal(!XMMACC.hasPassword);
  else if(v==="upd"){const sp=el.querySelector(".v");if(sp)sp.textContent="Checking…";if(window.XMM_UPD)XMM_UPD.check(true,sp);else if(sp)sp.textContent="Offline"}
  else if(v==="tos")window.open("/terms/","_blank","noopener");
@@ -718,7 +723,7 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1330";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1345";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */

@@ -154,6 +154,34 @@ async function handle(req: Request, b: any) {
     return { ok: true };
   }
 
+  // Desktop app login: a signed-in web session makes a one-time code, the app trades it for its own session.
+  if (b.action === "device_code") {
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
+    const { data } = await admin.auth.getUser(token);
+    if (!data.user) throw new Fail("Please log in again.", 401);
+    await limit("devmake:" + data.user.id, 20, "Too many codes.");
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 letters, so no modulo bias
+    const c = [...crypto.getRandomValues(new Uint8Array(8))].map((n) => abc[n % 32]).join("");
+    await admin.from("xmm_device_codes").delete().eq("user_id", data.user.id);
+    const ins = await admin.from("xmm_device_codes").insert({ code_hash: await sha(c), user_id: data.user.id, expires_at: new Date(Date.now() + 300000).toISOString() });
+    if (ins.error) throw new Fail("Server error", 500);
+    return { code: c.slice(0, 4) + "-" + c.slice(4), expires_in: 300 };
+  }
+  if (b.action === "device_login") {
+    await limit("dev:" + ip, 10, "Too many tries.");
+    const c = String(b.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const got = await admin.from("xmm_device_codes").delete().eq("code_hash", await sha(c)).gt("expires_at", new Date().toISOString()).select("user_id").maybeSingle();
+    if (got.error) throw new Fail("Server error", 500);
+    if (!got.data) throw new Fail("Wrong or expired code.", 401);
+    const who = await admin.auth.admin.getUserById(got.data.user_id);
+    const link = await admin.auth.admin.generateLink({ type: "magiclink", email: who.data.user?.email ?? "" });
+    if (link.error) throw new Fail("Server error", 500);
+    const r = await pub().auth.verifyOtp({ token_hash: link.data.properties.hashed_token, type: "magiclink" });
+    if (r.error || !r.data.session) throw new Fail("Server error", 500);
+    await clear("dev:" + ip);
+    return session(r.data.session);
+  }
+
   if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Fail("Username: 3-20 letters, numbers or _.");
 
   if (b.action === "login") return session(await checkPassword(email, password, ip));

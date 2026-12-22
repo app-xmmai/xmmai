@@ -1,0 +1,15 @@
+{
+  "name": "xmm-ai",
+  "productName": "XMM AI",
+  "version": "1.0.0",
+  "description": "XMM AI desktop chat app",
+  "author": "XMM AI",
+  "main": "main.js",
+  "scripts": { "build": "rm -rf web && mkdir web && cp -r ../chat web/chat && cp ../chat/icon-512.png icon.png && electron-builder --linux AppImage" },
+  "devDependencies": { "electron": "43.0.0", "electron-builder": "26.0.12" },
+  "build": {
+    "appId": "com.xmm-ai.app",
+    "files": ["main.js", "icon.png", "web/**"],
+    "linux": { "target": "AppImage", "category": "Network", "icon": "icon.png", "artifactName": "XMM-AI-x86_64.AppImage" }
+  }
+}

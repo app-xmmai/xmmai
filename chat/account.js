@@ -283,7 +283,16 @@ async function signedIn(s){
  try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
  location.reload()}
 
+/* desktop app: log in with a one-time code made on the website */
+var DESK=/XMMDesktop/.test(navigator.userAgent);
+function deskScreen(){
+ var o=shell('<form style="margin:auto;max-width:360px;width:calc(100% - 32px);text-align:center;font:15px/1.5 system-ui;color:#eee"><img src="/chat/icon-192.png" alt="" width="64" height="64"><h1 style="font-size:24px">Log in to XMM AI</h1><p>Go to the web version at <b>www.xmm-ai.com</b>, open <b>Settings</b> and tap <b>Set up desktop app</b>. Type the code here.</p><input id="dc" autocomplete="off" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #555;background:#111;color:#fff;font:600 24px monospace;text-align:center;text-transform:uppercase"><button style="width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#eee;color:#111;font-weight:600">Log in</button><p id="de" role="alert" style="color:#ff8a80"></p></form>');
+ var f=o.querySelector("form"),i=o.querySelector("#dc"),e=o.querySelector("#de");
+ f.onsubmit=function(ev){ev.preventDefault();e.textContent="";authCall({action:"device_login",code:i.value}).then(signedIn).catch(function(x){e.textContent=x.message})};
+ i.focus()}
+
 function start(){
+ if(!S&&DESK){deskScreen();return}
  var ret=oauthReturn();
  if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
@@ -314,6 +323,6 @@ async function avatar(){
  var c=get("xmm.avatar",null);if(c&&c.u===(S&&S.user.id))return c.a||"";
  try{var t=await token(),r=await fetch(URL_+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+t}}),j=await r.json(),m=j.user_metadata||{},a=m.avatar_url||m.picture||"";put("xmm.avatar",{u:S.user.id,a:a});return a}catch(e){return""}}
 
-window.XMMACC={rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
+window.XMMACC={desktop:DESK,deviceCode:async function(){return authCall({action:"device_code"},await token())},rest:rest,get uid(){return S?S.user.id:""},passwordModal:passwordModal,passwordStatus:passwordStatus,avatar:avatar,get hasPassword(){return !!(S&&S.user.hasPw)},dirty:dirty,removed:removed,logout:logout,deleteAccount:deleteAccount,sync:sync,get user(){return S?S.user.name:""},get signedIn(){return !!S}};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",start);else start();
 })();
