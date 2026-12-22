@@ -48,13 +48,7 @@ html body .cbar{background:#1c1c20;padding:6px 12px}
 html body .comp{background:#19191c!important}
 html body .comp #ta{font-size:16.5px!important;line-height:1.5}
 html body .home .hi{font-family:"Bricolage Grotesque",Figtree,Vazirmatn,sans-serif;font-size:clamp(30px,4.4vw,52px)!important;font-weight:700;line-height:1.08;letter-spacing:-.035em;max-width:14em;margin-inline:auto;text-align:center}
-html body .xstart{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-html body .xstart button{text-align:start;padding:14px 16px;border-radius:16px;border:1px solid #2e2e34;background:#17171abf;color:#b4b4bc;font-size:14px;line-height:1.4;cursor:pointer}
-html body .xstart button b{display:block;color:#fff;font-size:15px;font-weight:600;margin-bottom:2px}
-html body .xstart button:hover{border-color:#c9c9d1;background:#222226}
 @media(max-width:760px){
-html body .xstart{grid-template-columns:1fr;gap:8px}
-html body .xstart button:nth-child(n+4){display:none}
 html body .msg{margin-block:18px}
 }
 /* v1280: galaxy home screen and a layout that fits */
@@ -69,14 +63,15 @@ html body #view .home .hi{margin:auto 0 0!important;padding:8px 16px 22px!import
 html body #view .home .hi img{width:52px!important;height:52px!important;opacity:.85}
 html body #view .home .hi span{font:inherit!important}
 html body #view #homec{flex:none;padding-bottom:0!important}
-html body .xstart{width:calc(100% - 20px);max-width:760px;margin:14px auto auto;flex:none}
-html body .xstart button{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media(max-width:760px){
 html body #view .home .hi{margin:auto 0!important;font-size:25px!important}
-html body #view .xstart{order:2;margin:0 auto 10px}
 html body #view #homec{order:3}
 }
-@media(max-height:620px){html body #view .home .hi img{display:none!important}html body .xstart button:nth-child(n+3){display:none}}
 
 /* v1329: greeting centred over the message box */
 html body:not(#_x):not(#_y) #view .col.home .hi{margin-left:auto!important;margin-right:auto!important;align-self:center!important}
+
+/* v1334: message box sits at the bottom on PC and phone */
+html body:not(#_x):not(#_y) #view .col.home{display:flex!important;flex-direction:column!important}
+html body:not(#_x):not(#_y) #view .col.home .hi{margin-top:auto!important;margin-bottom:auto!important}
+html body:not(#_x):not(#_y) #view .col.home #homec{margin-top:0!important;margin-bottom:0!important;width:100%}

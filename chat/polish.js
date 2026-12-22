@@ -1,21 +1,31 @@
-/* v1270: starter prompts on the empty home screen; tapping one fills the message box */
-(function(){var d=document,L=[["Make a website","Build a one-page site for my coffee shop, with a menu and opening hours."],["Script a Roblox game","Write a Roblox coin collector with saved scores, and tell me where each script goes."],["Fix my code","Help me debug this error. I will paste the code and the message."],["Explain something","Explain how the internet works, simply, with one example."]];
-function add(){var h=d.getElementById("homec");if(!h||d.querySelector(".xstart")||!/^en/i.test(d.documentElement.lang||"en"))return;
-var g=d.createElement("div");g.className="xstart";L.forEach(function(x){var b=d.createElement("button");b.type="button";var t=d.createElement("b");t.textContent=x[0];b.appendChild(t);b.appendChild(d.createTextNode(x[1]));
-b.onclick=function(){var a=d.getElementById("ta");if(!a)return;a.value=x[1];a.dispatchEvent(new Event("input",{bubbles:true}));a.focus()};g.appendChild(b)});h.parentNode.appendChild(g)}
-var v=d.getElementById("view");if(v){new MutationObserver(add).observe(v,{childList:true,subtree:true});add()}})();
-/* v1329: the landing page star field (same glow sprites, drift and twinkle as /space.js) */
+/* v1334: custom galaxy. The nebula and the spiral are painted once per size, then only rotated and twinkled, so it stays light */
 (function(){var d=document,m=d.getElementById("main"),v=d.getElementById("view");if(!m||!v)return;
 var c=d.createElement("canvas");c.id="xstars";c.setAttribute("aria-hidden","true");m.insertBefore(c,m.firstChild);
-var x=c.getContext("2d"),S=[],W=0,H=0,raf=0,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-var sp=["255,255,255","170,205,255","255,190,150"].map(function(col){var s=d.createElement("canvas");s.width=s.height=32;var g=s.getContext("2d"),r=g.createRadialGradient(16,16,0,16,16,16);[[0,1],[.18,.9],[.4,.16],[1,0]].forEach(function(q){r.addColorStop(q[0],"rgba("+col+","+q[1]+")")});g.fillStyle=r;g.fillRect(0,0,32,32);return s});
-function size(){var k=Math.min(devicePixelRatio||1,1.5);W=m.clientWidth;H=m.clientHeight;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0);
-S=[];for(var i=0,n=Math.min(1400,W*H/800);i<n;i++)S.push({x:Math.random(),y:Math.random(),near:Math.random(),c:Math.random()<.6?0:Math.random()<.6?1:2,z:Math.random()<.04?7:2+Math.random()*5})}
-function draw(t){var vt=still?0:t*.001,MW=W+80,MH=H+80,small=W<820?.75:1;x.globalCompositeOperation="source-over";x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
-S.forEach(function(s,i){var X=(s.x*MW+vt*(4+s.near*10))%MW-40,Y=((s.y*MH-vt*(2+s.near*5))%MH+MH)%MH-40,z=s.z*small;
-x.globalAlpha=(.75+.25*Math.sin(t*.002+i))*.5;x.drawImage(sp[s.c],X-z,Y-z,z*2,z*2)});
-raf=still?0:requestAnimationFrame(draw)}
+var x=c.getContext("2d"),bg=d.createElement("canvas"),gx=d.createElement("canvas"),W=0,H=0,CX=0,CY=0,R=0,SQ=.5,TL=0,T=[],raf=0,last=0,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function glow(g,X,Y,r,col,a){var q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,"rgba("+col+","+a+")");q.addColorStop(.45,"rgba("+col+","+a*.35+")");q.addColorStop(1,"rgba("+col+",0)");g.fillStyle=q;g.fillRect(X-r,Y-r,r*2,r*2)}
+function gauss(){return(Math.random()+Math.random()+Math.random()-1.5)/1.5}
+function dot(g,X,Y,r,col,a){g.fillStyle="rgba("+col+","+a.toFixed(2)+")";g.beginPath();g.arc(X,Y,r,0,6.2832);g.fill()}
+function size(){W=m.clientWidth;H=m.clientHeight;if(!W||!H)return;var k=Math.min(devicePixelRatio||1,2),tall=H>W,i,g;
+ c.width=bg.width=W*k;c.height=bg.height=H*k;x.setTransform(k,0,0,k,0,0);
+ CX=W*(tall?.56:.64);CY=H*(tall?.25:.28);R=tall?W*.82:Math.min(W*.46,H*.95);SQ=tall?.62:.46;TL=tall?-.55:-.3;
+ g=bg.getContext("2d");g.setTransform(k,0,0,k,0,0);
+ var q=g.createLinearGradient(0,0,W*.4,H);q.addColorStop(0,"#05041a");q.addColorStop(.55,"#090720");q.addColorStop(1,"#03030a");g.fillStyle=q;g.fillRect(0,0,W,H);
+ g.globalCompositeOperation="lighter";var B=Math.max(W,H);
+ glow(g,CX,CY,R*1.15,"88,62,210",.3);glow(g,W*.08,H*.82,B*.5,"24,110,170",.17);glow(g,W*.95,H*.92,B*.42,"150,50,140",.14);glow(g,W*.12,H*.08,B*.34,"60,50,170",.14);
+ for(i=0;i<Math.min(1600,W*H/700);i++)dot(g,Math.random()*W,Math.random()*H,.25+Math.random()*.55,Math.random()<.3?"180,200,255":"255,255,255",.15+Math.random()*.5);
+ var S=Math.ceil(R*2.3),o=S/2;gx.width=gx.height=S*k;g=gx.getContext("2d");g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation="lighter";
+ var n=Math.min(9000,Math.round(R*16));
+ for(i=0;i<n;i++){var f=Math.pow(Math.random(),1.35),arm=i%2*3.1416+(i%5===0?1.5708:0),a=arm+f*7.2+gauss()*(.75-f*.35),r=f*R+gauss()*R*.055,
+   X=o+Math.cos(a)*r,Y=o+Math.sin(a)*r,col=f<.2?"255,226,196":Math.random()<.07?"255,140,200":f<.55?"176,160,255":"128,184,255";
+  dot(g,X,Y,.35+Math.random()*(Math.random()<.02?1.8:.8),col,(1-f*.65)*(.3+Math.random()*.6));
+  if(i%70===0)glow(g,X,Y,R*.09,f<.3?"190,140,220":"100,104,235",.11)}
+ glow(g,o,o,R*.42,"255,196,170",.42);glow(g,o,o,R*.14,"255,238,220",.9);
+ T=[];for(i=0;i<Math.min(90,W*H/14000);i++)T.push({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.1,s:.5+Math.random()*1.5,p:Math.random()*6.28})}
+function draw(t){raf=still?0:requestAnimationFrame(draw);if(!still&&t-last<33)return;last=t;var s=still?0:t*.001;
+ x.globalCompositeOperation="source-over";x.drawImage(bg,0,0,W,H);x.globalCompositeOperation="lighter";
+ var S=Math.ceil(R*2.3);x.save();x.translate(CX,CY);x.rotate(TL);x.scale(1,SQ);x.rotate(s*.018);x.drawImage(gx,-S/2,-S/2,S,S);x.restore();
+ T.forEach(function(p){var a=.35+.6*Math.max(0,Math.sin(s*p.s+p.p));dot(x,p.x,p.y,p.r,"230,236,255",a);dot(x,p.x,p.y,p.r*4,"150,170,255",a*.08)})}
 function stop(){cancelAnimationFrame(raf);raf=0}
-function sync(){d.body.classList.toggle("xhome",!!v.querySelector(".home .hi"));if(d.hidden)return stop();if(!raf){if(W!==m.clientWidth||H!==m.clientHeight)size();raf=requestAnimationFrame(draw)}}
+function sync(){d.body.classList.toggle("xhome",!!v.querySelector(".home .hi"));if(d.hidden)return stop();if(!raf){if(W!==m.clientWidth||H!==m.clientHeight)size();if(W&&H){last=-99;raf=requestAnimationFrame(draw)}}}
 new MutationObserver(sync).observe(v,{childList:true,subtree:true});d.addEventListener("visibilitychange",sync);
 if(window.ResizeObserver)new ResizeObserver(function(){stop();sync()}).observe(m);sync()})();
