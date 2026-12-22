@@ -310,7 +310,7 @@ async function send(text,retry){if(ended(cur))return;
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;SRCH=null;if(rsnP)await Promise.race([rsnP,new Promise(r=>setTimeout(r,4500))]);
+   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;SRCH=null;
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
@@ -319,7 +319,7 @@ async function send(text,retry){if(ended(cur))return;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(!ac.signal.aborted)try{xtype(a)}catch(e){}if(voiceMode&&cur===c&&a.content)vspeak(a.content);
+ render();if(voiceMode&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
  if(ac.signal.aborted)QUEUE.length=0;else if(QUEUE.length)setTimeout(()=>send(QUEUE.shift()),60)}
 
@@ -716,7 +716,7 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1328";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1330";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */
