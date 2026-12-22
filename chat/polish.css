@@ -93,6 +93,20 @@ html body .comp #ta::placeholder{color:#b4b4c2!important}
 html,html body{background:#05040f!important;min-height:100%}
 html body #main{bottom:0!important;right:0!important;border-width:1px 0 0 1px!important;border-radius:12px 0 0 0!important}
 @media(max-width:760px){html body #main{border:0!important;border-radius:0!important}}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
-html:not(.kbd) body #main{bottom:auto!important;height:calc(100vh - 48px - env(safe-area-inset-top,0px))!important;padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 20px))!important}
-}}
+
+/* v1337: the message box is always on screen. The main area is exactly as tall as what is visible (--xh), and only the greeting and messages give up space */
+html body #app #main,html body #main{top:calc(var(--xt,0px) + 48px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:calc(var(--xh,100dvh) - 48px - env(safe-area-inset-top,0px))!important;min-height:0!important;box-sizing:border-box!important}
+html body #view{flex:1 1 0!important;min-height:0!important}
+html body #view .col.home{height:100%!important;min-height:0!important}
+html body:not(#_x):not(#_y) #view .col.home .hi{flex:0 1 auto;min-height:0;overflow:hidden}
+html body:not(#_x):not(#_y) #view .col.home #homec{flex:0 0 auto!important;margin-top:auto!important}
+html body #dock{flex:none}
+html body .comp{max-width:min(760px,calc(100% - 8px))!important;min-width:0}
+html body .comp .bar{min-width:0}
+html body .comp .xmodel{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html body .comp .xmodel svg{display:inline;vertical-align:middle}
+@media(max-height:560px){html body #view{padding-top:0!important}html body #view .col.home .hi img{display:none!important}html body #view .col.home .hi{font-size:20px!important;padding-top:4px!important;padding-bottom:4px!important}}
+@media(max-height:380px){html body #view .col.home .hi{display:none!important}html body .comp .xproj{display:none}html body .comp #ta{min-height:32px!important;padding-top:4px!important;padding-bottom:4px!important}}
+@media(max-width:360px){html body .comp .xmodel{font-size:12px;padding:4px}html body #view .col.home .hi{font-size:18px!important}html body #view .col.home #homec{padding-left:2px!important;padding-right:2px!important}}
+@media(max-width:760px){html body #view .col.home{padding-left:0!important;padding-right:0!important}html body .comp{width:calc(100% - 12px)!important}html body #view .col.home #homec{padding-left:0!important;padding-right:0!important}}
+html body:not(#_x) .comp #ta{max-height:max(44px,calc(var(--xh,100dvh)*.28))!important}
