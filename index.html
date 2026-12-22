@@ -109,6 +109,9 @@ footer{flex-wrap:wrap;gap:14px 20px;padding:18px 22px}footer .sp{display:none}
 <p class="n">Free forever. No ads, no tracking.</p>
 <p class="s2">You can read about the app, our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms</a> without signing in. An account is only needed to use the assistant.</p>
 <a class="btn" href="/login">Sign in</a>
+<button class="btn" id="dlboth" type="button">Download for Windows + Linux</button>
+<p class="s2">Or get one: <a href="/downloads/XMM-AI.exe" download>Windows</a> · <a href="/downloads/XMM-AI-x86_64.AppImage" download>Linux AppImage</a>. Needs Edge, Chrome, Chromium or Brave for its own window.</p>
+<script>document.getElementById("dlboth").onclick=function(){["XMM-AI.exe","XMM-AI-x86_64.AppImage"].forEach(function(f,i){setTimeout(function(){var a=document.createElement("a");a.href="/downloads/"+f;a.download=f;document.body.appendChild(a);a.click();a.remove()},i*800)})}</script>
 <video autoplay muted loop controls playsinline preload="metadata" poster="/media/tour.jpg?v=1333" src="/media/tour.mp4?v=1334"></video></section>
 <div class="stage" id="s-code"></div>
 <section class="say" id="coding"><h2>Coding?</h2><p class="s">Gemini Helium and Gemini Hydrogen are free with unlimited use. When servers are busy, you may need to wait a minute.</p><a class="btn" href="/login">Start coding</a></section>
