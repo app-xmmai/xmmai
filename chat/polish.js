@@ -14,6 +14,6 @@ function draw(t){var dt=last?Math.min((t-last)/1000,.05):0;last=t;x.clearRect(0,
 S.forEach(function(s){s.y-=s.s*dt;if(s.y<-3){s.y=H+3;s.x=Math.random()*W}x.globalAlpha=.55+.4*Math.sin(t/700+s.p);x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()});
 raf=still?0:requestAnimationFrame(draw)}
 function stop(){cancelAnimationFrame(raf);raf=0;last=0}
-function sync(){var on=!!v.querySelector(".home .hi");d.body.classList.toggle("xhome",on);if(!on||d.hidden)return stop();if(!raf){size();raf=requestAnimationFrame(draw)}}
+function sync(){var on=!!v.querySelector(".home .hi");d.body.classList.toggle("xhome",on);if(d.hidden)return stop();if(!raf){size();raf=requestAnimationFrame(draw)}}
 new MutationObserver(sync).observe(v,{childList:true,subtree:true});d.addEventListener("visibilitychange",sync);
 addEventListener("resize",function(){stop();sync()});sync()})();
