@@ -36,3 +36,8 @@ h1{font-size:clamp(64px,21vw,96px);margin-bottom:20px}
 .tabs{display:flex}.tabs button{flex:1;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* v1270 reading type */
+@supports (display:block){body{font-family:Figtree,system-ui,sans-serif}}
+p.s,#about p,#about li,.steps li{font-family:Figtree,system-ui,sans-serif;line-height:1.7}
+h1,h2,#about h3,#install h3{text-wrap:balance}
+#about h3,#install h3{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.035em}

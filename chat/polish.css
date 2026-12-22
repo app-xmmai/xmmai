@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Vazirmatn:wght@400;600&display=swap");
 /* v1260 chat polish: one accent, calmer surfaces, clearer touch targets (layout untouched) */
 html body{--ac:#93a6ff}
 html body .comp{border:1px solid #2b3050!important;border-radius:24px!important;box-shadow:0 14px 40px #0007;transition:border-color .2s,box-shadow .2s}
@@ -22,3 +23,37 @@ html body .msg .md{font-size:16.5px}
 html body #panel .pvt button{min-height:42px;flex:1}
 }
 @media(prefers-reduced-motion:reduce){html body .comp{transition:none}}
+
+/* v1270 type and surfaces: Bricolage for headings, Figtree for reading, Vazirmatn for Persian/Arabic */
+html body,html body button,html body input,html body textarea,html body select{font-family:Figtree,Vazirmatn,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
+html body pre,html body code{font-family:"JetBrains Mono",ui-monospace,monospace!important;font-variant-ligatures:none}
+html body,html body #top,html body #side{background-color:#090c18!important}
+html body #main{background:radial-gradient(800px 420px at 50% -8%,#27347055,transparent 70%),#0d1122!important;border-color:#222844!important}
+html body #panel{background:#0d1122!important;border-color:#222844!important}
+html body #side .it{border-radius:10px;color:#c3cae3!important;font-weight:500}
+html body #side .it:hover{background:#151a33!important}
+html body #side .it.on{background:#1b2144!important;color:#fff!important;box-shadow:inset 3px 0 0 #93a6ff}
+html body .col{max-width:780px;margin-inline:auto}
+html body .msg{margin-block:22px}
+html body .msg .md{font-size:16.5px;line-height:1.75;color:#e6e9f7;letter-spacing:.002em}
+html body .msg .md :is(h1,h2,h3,h4){font-family:"Bricolage Grotesque",Figtree,Vazirmatn,sans-serif;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin:1.3em 0 .5em;color:#fff}
+html body .msg .md b{color:#fff;font-weight:700}
+html body .msg .md li{margin-block:.35em}
+html body .msg .md a{color:#a9b8ff;text-underline-offset:3px}
+html body .msg .md :not(pre)>code{background:#1d2344;border-radius:6px;padding:.12em .4em;font-size:.88em}
+html body .msg .md table{border-collapse:collapse;width:100%;font-size:15px}
+html body .msg .md :is(th,td){border-bottom:1px solid #262d50;padding:10px 12px;text-align:start}
+html body .cblk{background:#070a14}
+html body .cbar{background:#141935;padding:6px 12px}
+html body .comp{background:#141936!important}
+html body .comp #ta{font-size:16.5px!important;line-height:1.5}
+html body .home .hi{font-family:"Bricolage Grotesque",Figtree,Vazirmatn,sans-serif;font-size:clamp(30px,4.4vw,52px)!important;font-weight:700;line-height:1.08;letter-spacing:-.035em;max-width:14em;margin-inline:auto;text-align:center}
+html body .xstart{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+html body .xstart button{text-align:start;padding:14px 16px;border-radius:16px;border:1px solid #262d50;background:#12162e;color:#aeb6d3;font-size:14px;line-height:1.4;cursor:pointer}
+html body .xstart button b{display:block;color:#fff;font-size:15px;font-weight:600;margin-bottom:2px}
+html body .xstart button:hover{border-color:#93a6ff;background:#182046}
+@media(max-width:760px){
+html body .xstart{grid-template-columns:1fr;gap:8px}
+html body .xstart button:nth-child(n+4){display:none}
+html body .msg{margin-block:18px}
+}
