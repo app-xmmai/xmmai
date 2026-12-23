@@ -275,7 +275,7 @@ html body:not(#_x):not(#_y) #view .col.home #homec {
 html body .comp, html body #homec .comp {
   background: #141414 !important;
   border: 1px solid #262626 !important;
-  border-left: 3px solid var(--tui-blue) !important;
+  border-left: 1px solid #262626 !important;
   border-radius: 0 !important;
   padding: 8px 10px 8px 12px !important;
   max-width: 760px !important;
@@ -287,7 +287,7 @@ html body .comp, html body #homec .comp {
 }
 html body .comp:focus-within {
   border-color: #303030 !important;
-  border-left-color: var(--tui-blue) !important;
+  border-left-color: #303030 !important;
   box-shadow: none !important;
 }
 html body .comp::before, html body .comp::after,
