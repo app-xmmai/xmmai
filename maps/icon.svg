@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b1b6b"/><stop offset="1" stop-color="#0b7f8c"/></linearGradient>
+<linearGradient id="pin" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#ffb33e"/><stop offset="1" stop-color="#ff2f6e"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<path d="M222 590 398 540v300l-232 66z" fill="#38d996"/><path d="M398 540l228 62v300l-228-62z" fill="#1fb6ff"/><path d="M626 602l176-62 56 300-232 62z" fill="#ffd84d"/>
+<path d="M190 815C330 690 430 850 540 735S700 640 835 660" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-dasharray="4 62"/>
+<ellipse cx="512" cy="690" rx="92" ry="26" fill="#000" opacity=".28"/>
+<path d="M512 690C440 570 302 480 302 330a210 210 0 0 1 420 0C722 480 584 570 512 690z" fill="url(#pin)" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+<circle cx="512" cy="330" r="98" fill="#fff"/><path d="M512 262q14 54 68 68-54 14-68 68-14-54-68-68 54-14 68-68z" fill="#6a3df0"/>
+<path d="M790 170q9 37 46 46-37 9-46 46-9-37-46-46 37-9 46-46z" fill="#ffe27a"/>
+</svg>
