@@ -16,7 +16,7 @@ class H(BaseHTTPRequestHandler):
         data=s.rfile.read(int(s.headers.get('Content-Length',0))) or None
         h={k:v for k,v in s.headers.items() if k.lower() in('content-type','authorization','accept')}
         h.update({'Origin':'https://www.xmm-ai.com','User-Agent':'XMMDesktop'})
-        try: r=urllib.request.urlopen(urllib.request.Request(API+s.path[2:],data,h,method=s.command),timeout=120)
+        try: r=urllib.request.urlopen(urllib.request.Request(API+s.path[3:],data,h,method=s.command),timeout=120)
         except urllib.error.HTTPError as e: r=e
         except Exception: return s.send(502,'text/plain',b'Offline')
         s.send_response(r.status); s.send_header('Content-Type',r.headers.get('Content-Type','application/json')); s.end_headers()
