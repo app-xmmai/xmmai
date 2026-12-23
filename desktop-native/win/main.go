@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	_ "embed"
+	"github.com/jchv/go-webview2"
 	"io"
 	"mime"
 	"net"
@@ -15,7 +16,6 @@ import (
 	"strings"
 	"syscall"
 	"unsafe"
-	"github.com/jchv/go-webview2"
 )
 
 //go:embed site.zip
@@ -46,8 +46,13 @@ func main() {
 			return
 		}
 		p := strings.TrimPrefix(r.URL.Path, "/")
+		if p == "" {
+			p = "chat/index.html"
+		} else if strings.HasSuffix(p, "/") {
+			p += "index.html"
+		}
 		f, err := z.Open(p)
-		if err != nil || p == "" || strings.HasSuffix(p, "/") {
+		if err != nil {
 			p = "chat/index.html"
 			f, _ = z.Open(p)
 		}
@@ -72,16 +77,47 @@ func main() {
 		return
 	}
 	defer w.Destroy()
-	// v1402: make the native title bar and window border near-black (no gray line on top).
+	// Use a frameless window so the web UI can provide consistent navigation and window controls.
 	if hwnd := uintptr(w.Window()); hwnd != 0 {
 		dwm := syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+		user := syscall.NewLazyDLL("user32.dll")
+		getStyle := user.NewProc("GetWindowLongPtrW")
+		setStyle := user.NewProc("SetWindowLongPtrW")
+		setPos := user.NewProc("SetWindowPos")
+		style, _, _ := getStyle.Call(hwnd, ^uintptr(15))
+		setStyle.Call(hwnd, ^uintptr(15), style&^0x00C00000)
+		setPos.Call(hwnd, 0, 0, 0, 0, 0, 0x0027)
 		dark := uint32(1)
-		nearBlack := uint32(0x000C0C0C) // COLORREF: R=12 G=12 B=12
-		_, _, _ = dwm.Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)        // DWMWA_USE_IMMERSIVE_DARK_MODE
-		_, _, _ = dwm.Call(hwnd, 35, uintptr(unsafe.Pointer(&nearBlack)), 4)   // DWMWA_CAPTION_COLOR
-		_, _, _ = dwm.Call(hwnd, 34, uintptr(unsafe.Pointer(&nearBlack)), 4)   // DWMWA_BORDER_COLOR
+		nearBlack := uint32(0x000C0C0C)                                      // COLORREF: R=12 G=12 B=12
+		_, _, _ = dwm.Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)      // DWMWA_USE_IMMERSIVE_DARK_MODE
+		_, _, _ = dwm.Call(hwnd, 35, uintptr(unsafe.Pointer(&nearBlack)), 4) // DWMWA_CAPTION_COLOR
+		_, _, _ = dwm.Call(hwnd, 34, uintptr(unsafe.Pointer(&nearBlack)), 4) // DWMWA_BORDER_COLOR
+		show := user.NewProc("ShowWindow")
+		zoomed := user.NewProc("IsZoomed")
+		if err := w.Bind("XMMWindow", func(action string) {
+			switch action {
+			case "min":
+				show.Call(hwnd, 6)
+			case "max":
+				if isMax, _, _ := zoomed.Call(hwnd); isMax != 0 {
+					show.Call(hwnd, 9)
+				} else {
+					show.Call(hwnd, 3)
+				}
+			case "close":
+				w.Destroy()
+			}
+		}); err != nil {
+			panic(err)
+		}
+		if err := w.Bind("XMMDrag", func() {
+			user.NewProc("ReleaseCapture").Call()
+			user.NewProc("SendMessageW").Call(hwnd, 0x00A1, 2, 0)
+		}); err != nil {
+			panic(err)
+		}
 	}
-	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop"})`)
-	w.Navigate("http://" + addr + "/chat/")
+	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop XMMWindows"});document.addEventListener("mousedown",function(e){if(e.target.closest("#top")&&!e.target.closest("button")&&window.XMMDrag)window.XMMDrag()})`)
+	w.Navigate("http://" + addr + "/code-app/")
 	w.Run()
 }
