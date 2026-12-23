@@ -27,13 +27,14 @@ var IOS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 012 
 var LIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 011 1v14a1 1 0 01-1 1H3a1 1 0 01-1-1V5a1 1 0 011-1zm2.6 5L8 11.5 5.6 14l1.2 1.2 3.6-3.7-3.6-3.7zM11 14v1.7h6V14z"/></svg>';
 /* the Apple profile has no download attribute, so Safari offers to install it */
 function card(os,file,icon,name,kind,me){return '<a class="c'+(me?' me':'')+'" data-os="'+os+'" href="/downloads/'+file+'"'+(os==="ios"?'':' download')+'>'+icon+'<b>'+name+'</b><small>'+kind+'</small><span class="go">Download</span></a>'}
-function open(){
+function open(kind){
+ var map=kind==="map";
  if(document.getElementById("xdl"))return;
  if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS;document.head.appendChild(s)}
  var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
  var o=document.createElement("dialog");o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
- o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>Get XMM AI</h2><p>Choose your device.</p><div class="g">'
- +card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios)+'</div><p class="h" role="status"></p></div>';
+ o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>'+(map?"Get XMM Maps":"Get XMM AI")+'</h2><p>Choose your device.</p><div class="g">'
+ +(map?card("android","XMM-Maps.apk",AND,"Android","XMM Maps for Android 7+ (.apk)",droid)+card("ios","XMM-Maps.mobileconfig",IOS,"iPhone and iPad","XMM Maps Home Screen profile",ios):card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios))+'</div><p class="h" role="status"></p></div>';
  document.body.appendChild(o);o.showModal();
  var c=o.querySelector("canvas"),g=c.getContext("2d"),F=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches,i;
  for(i=0;i<80;i++)F.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.5,v:Math.random()*.05+.02});
@@ -53,6 +54,7 @@ function open(){
  o.addEventListener("close",function(){o.remove()});
 }
 window.XMMDL=open;
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dlmap]"))open("map")});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dl]"))open()});
 if(app){var s=document.createElement("style");s.textContent="[data-dl],[data-v=dl]{display:none!important}";document.head.appendChild(s)}
 })();

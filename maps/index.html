@@ -123,6 +123,7 @@ suggest();
 /* ask on open everywhere; old iOS may want a tap first, so ask once more on the first touch */
 locate();
 document.addEventListener('click',function f(e){document.removeEventListener('click',f,true);if(!me&&!e.target.closest('#allow,#loc'))locate()},true);
+if(/XMMMaps/.test(navigator.userAgent))$('#chips button').hidden=true;
 var to=/[?&]to=([^&]*)/.exec(location.search);if(to)search(decodeURIComponent(to[1].replace(/\+/g,' ')));
 })();
 </script></body></html>

@@ -321,6 +321,14 @@
       ]
     },
     {
+      "source": "/downloads/XMM-Maps.mobileconfig",
+      "headers": [{ "key": "Content-Type", "value": "application/x-apple-aspen-config" }]
+    },
+    {
+      "source": "/downloads/XMM-Maps.apk",
+      "headers": [{ "key": "Content-Type", "value": "application/vnd.android.package-archive" }]
+    },
+    {
       "source": "/downloads/XMM-AI.apk",
       "headers": [
         {
