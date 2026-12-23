@@ -1,3 +1,7 @@
 
 /downloads/*.xpi
   Content-Type: application/x-xpinstall
+/downloads/*.mobileconfig
+  Content-Type: application/x-apple-aspen-config
+/downloads/*.apk
+  Content-Type: application/vnd.android.package-archive
