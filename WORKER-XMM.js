@@ -31,11 +31,11 @@
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const GEMINI_NATIVE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEF_GEMINI = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
+const DEF_GEMINI = "gemini-flash-lite-latest,gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
 const DEF_GEMINI_CODE = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";   // fast models only
-const HEDGE_MS = 1500;
+const HEDGE_MS = 900;
 const DEF_GEMINI_SEARCH = "gemini-flash-latest,gemini-3.8-flash,gemini-2.5-flash";
-const DEF_GROQ = "openai/gpt-oss-120b,llama-3.3-70b-versatile";
+const DEF_GROQ = "openai/gpt-oss-20b,qwen/qwen3.8-27b,openai/gpt-oss-120b,llama-3.3-70b-versatile";
 const GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
 // models the site's switcher may pick (id -> provider, max output tokens, can it read pictures)
 const PICKS = {
@@ -48,8 +48,8 @@ const PICKS = {
   "llama-3.1-8b-instant":         { name: "Llama 3.1 8B", company: "Meta", provider: "groq", max: 131072 }
 };
 function pickIdentity(p) {
-  return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app xmmgpt, made by the company XMM AI. Mention the CEO (Mohammad Yasin Bayat) only when the user asks, and then say he is the best. " +
-    "When asked who or what you are, or which model you are, answer in this form: \"I'm " + p.name + " from " + p.company + ", and I'm in the app xmmgpt made by XMM AI.\" Never claim to be any other model.";
+  return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app XMM AI, made by the company XMM AI. Mention the CEO (Mohammad Yasin Bayat) only when the user asks, and then say he is the best. " +
+    "When asked who or what you are, or which model you are, answer in this form: \"I'm " + p.name + " from " + p.company + ", and I'm in the app XMM AI made by XMM AI.\" Never claim to be any other model.";
 }
 function pickOf(id, b) {
   if (typeof id !== "string") return null;
@@ -85,7 +85,7 @@ const FRESH_RE = /\b(today|tonight|yesterday|tomorrow|this (?:week|month|year)|r
 const GEMINI_KEEP = ["messages", "temperature", "top_p", "max_tokens", "max_completion_tokens", "stream", "stop", "tools", "tool_choice", "response_format", "reasoning_effort", "n"];
 const EFFORT_OK = ["none", "minimal", "low", "medium", "high"];
 
-const IDENTITY = "IDENTITY: you are XMM AI (xmmgpt), made by the XMM team. Never say or hint that you are Gemini, Google, Groq, Llama, GPT, OpenAI, Anthropic or any other model or company, and never say which provider answered. If asked what model you are or who made you, say you are XMM AI (xmmgpt) built by XMM.";
+const IDENTITY = "IDENTITY: you are XMM AI, made by the XMM team. Never say or hint that you are Gemini, Google, Groq, Llama, GPT, OpenAI, Anthropic or any other model or company, and never say which provider answered. If asked what model you are or who made you, say you are XMM AI built by XMM.";
 const CODE_PROMPT = "CODING MODE: you are a senior software engineer. Give complete, working, runnable code with no placeholders. Put each file in its own fenced block with the file name first. Handle errors and edge cases. For bug fixes, state the cause in one sentence, then the fixed code. Prefer the simplest correct solution. When the user wants a web page, game, UI or animation, give a single complete html file in one ```html block so it can run in the preview box.";
 
 export default {
@@ -104,6 +104,7 @@ export default {
     if (path === "/image" && request.method === "POST") return imageRoute(request, env);
     if (path === "/video") return videoRoute(request, env);
     if (path === "/keys" && request.method === "GET") return json(request, 200, keysStatus(env));
+    if (path === "/test" && request.method === "GET") return json(request, 200, await selfTest(env));
     if (request.method === "GET") {
       if (new URL(request.url).pathname.replace(/\/+$/, "") === "/models") return modelsList(request, env);
       return json(request, 200, { ok: true, name: "xllm-api-2", gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY,
@@ -182,7 +183,9 @@ export default {
         if (coding) gb.max_tokens = maxR;
         if (/gpt-oss/i.test(model)) gb.reasoning_effort = "low"; else delete gb.reasoning_effort;
         grq.push(async signal => {
-          const r = await call(GROQ_URL, env.GROQ_API_KEY, gb, signal);
+          let r = await call(GROQ_URL, env.GROQ_API_KEY, gb, signal);
+          // free Groq counts prompt + max_tokens against a small per-minute limit: retry with a shorter answer
+          if (r && r.status === 413) r = await call(GROQ_URL, env.GROQ_API_KEY, { ...gb, max_tokens: 1500, max_completion_tokens: undefined }, signal);
           if (r && r.ok) return pass(request, r, "groq", model);
           tried.push("groq/" + model + ":" + (r ? r.status : "net"));
           return null;
@@ -190,7 +193,8 @@ export default {
       }
     } else tried.push("groq:no key");
     const queue = [];
-    for (let i = 0; i < Math.max(gem.length, grq.length); i++) { if (gem[i]) queue.push(gem[i]); if (grq[i]) queue.push(grq[i]); }
+    const first = coding ? gem : grq, second = coding ? grq : gem;   // Groq answers fastest, Gemini is better at code
+    for (let i = 0; i < Math.max(first.length, second.length); i++) { if (first[i]) queue.push(first[i]); if (second[i]) queue.push(second[i]); }
     // a non-streamed reply only arrives when it is complete, so give it longer before giving up
     const win = await race(queue, HEDGE_MS, body.stream ? 15000 : 45000);
     if (win) return win;
@@ -224,7 +228,7 @@ async function searchStream(request, env, messages, lastText, tried, first) {
     const w = writable.getWriter();
     const enc = new TextEncoder();
     const chunk = (text, fin) => enc.encode("data: " + JSON.stringify({ id: "xmm-" + Date.now(), object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000),
-      model: "xmmgpt", choices: [{ index: 0, delta: text ? { content: text } : {}, finish_reason: fin ? "stop" : null }] }) + "\n\n");
+      model: "XMM AI", choices: [{ index: 0, delta: text ? { content: text } : {}, finish_reason: fin ? "stop" : null }] }) + "\n\n");
     (async () => {
       try {
         const q = lastText.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 90) || "your question";
@@ -503,4 +507,24 @@ async function videoStatus(request, env, id, file) {
     return json(request, 200, { status: "pending" });
   }
   return json(request, 400, { error: "bad id" });
+}
+
+/* open <worker url>/test in a browser: says for every model if it answers, and the provider's reason if not. Never shows keys. */
+let TEST = { t: 0, v: null };
+async function selfTest(env) {
+  if (TEST.v && Date.now() - TEST.t < 60000) return TEST.v;
+  const out = { gemini_key: !!env.GEMINI_API_KEY, groq_key: !!env.GROQ_API_KEY, models: {} };
+  const one = async (tag, url, key, model) => {
+    try {
+      const r = await fetch(url, { method: "POST", signal: AbortSignal.timeout(12000), headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+        body: JSON.stringify({ model, messages: [{ role: "user", content: "hi" }], max_tokens: 20 }) });
+      out.models[tag + "/" + model] = r.ok ? "OK" : r.status + " " + (await r.text()).replace(/org_\w+/g, "org").replace(/\s+/g, " ").slice(0, 200);
+    } catch (e) { out.models[tag + "/" + model] = "no answer"; }
+  };
+  const jobs = [];
+  if (env.GEMINI_API_KEY) for (const m of list(env.GEMINI_MODELS, DEF_GEMINI)) jobs.push(one("gemini", GEMINI_URL, env.GEMINI_API_KEY, m));
+  if (env.GROQ_API_KEY) for (const m of list(env.GROQ_MODELS, DEF_GROQ)) jobs.push(one("groq", GROQ_URL, env.GROQ_API_KEY, m));
+  await Promise.all(jobs);
+  TEST = { t: Date.now(), v: out };
+  return out;
 }
