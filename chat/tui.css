@@ -974,3 +974,9 @@ html body #pop .popfs-h { display: none !important; }
 html body:not(#_x):not(#_y) #view .col.home .hi{margin-top:auto!important;margin-bottom:auto!important}
 html body:not(#_x):not(#_y) #view .col.home #homec{margin:0 auto!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* thinking line: one marker (+/−), spaced time; no stray "~" under the composer */
+html body .xthk>summary{display:flex!important;align-items:center;gap:8px;list-style:none!important}
+html body .xthk>summary::-webkit-details-marker{display:none}
+html body .xthk>summary::after{content:none!important}
+html body .foot::before{content:none!important}
