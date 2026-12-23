@@ -1,0 +1,802 @@
+/* v1410 TUI theme: terminal-style black workspace, mono type, boxed command cards,
+   blue accent line, amber meta, square edges. XMM AI branding. Desktop + mobile. */
+
+html:root, html:root body, html body {
+  --tui-bg: #0a0a0a;
+  --tui-panel: #121212;
+  --tui-panel2: #161616;
+  --tui-line: #242424;
+  --tui-line2: #2f2f2f;
+  --tui-tx: #e6e6e6;
+  --tui-mut: #8a8a8a;
+  --tui-dim: #5c5c5c;
+  --tui-blue: #5b8cff;
+  --tui-amber: #f5a623;
+  --tui-mono: ui-monospace, "IBM Plex Mono", "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  background: #0a0a0a !important;
+  color-scheme: dark;
+}
+
+/* ---------- base canvas ---------- */
+html body, html body #app, html body #app #main, html body #main,
+html body #app #view, html body #view {
+  background: #0a0a0a !important;
+  color: var(--tui-tx) !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #app #main, html body #main {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body #stars, html body #xstars, html body #app #view canvas {
+  display: none !important;
+}
+html body #app::before, html body #app::after,
+html body #main::before, html body #main::after,
+html body #top::before, html body #top::after { display: none !important; }
+
+/* black page background everywhere, kill legacy gradients */
+html body #main::before { display: none !important; }
+
+/* ---------- top bar = tab strip ---------- */
+html body #app #top, html body #top, html body.sbc #app #top,
+html body:not(#_x):not(#_y) #app #main #top {
+  background: #0a0a0a !important;
+  border: 0 !important;
+  border-bottom: 1px solid #191919 !important;
+  box-shadow: none !important;
+  height: calc(44px + env(safe-area-inset-top, 0px)) !important;
+  padding: 6px 8px 6px !important;
+  padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  box-sizing: border-box !important;
+  gap: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+html body #top .xb, html body .xb {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 2px !important;
+  color: #a6a6a6 !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 7px !important;
+  font: 500 12px/1 var(--tui-mono) !important;
+  box-shadow: none !important;
+}
+html body #top .xb:hover, html body .xb:hover {
+  background: #181818 !important;
+  border-color: #262626 !important;
+  color: #ffffff !important;
+}
+html body #top .xb:disabled { opacity: .32 !important; }
+html body #top .xb svg, html body .xb svg { width: 15px !important; height: 15px !important; }
+html body #top .xb.xlogo {
+  background: #181818 !important;
+  border: 1px solid #262626 !important;
+  border-radius: 2px 2px 0 0 !important;
+  color: #e6e6e6 !important;
+  padding: 0 9px !important;
+  gap: 6px !important;
+}
+html body #top .xb.xlogo img {
+  width: 16px !important; height: 16px !important;
+  filter: grayscale(1) brightness(1.35) !important;
+  border-radius: 2px !important;
+}
+html body #top .xb.xmnew {
+  background: #181818 !important;
+  border: 1px solid #262626 !important;
+  color: #d0d0d0 !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  display: inline-flex !important;
+  position: static !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+html body #top .xb.xmnew::after {
+  content: "New session";
+  font: 500 12px var(--tui-mono);
+  margin-left: 2px;
+  white-space: nowrap !important;
+}
+@media (max-width: 1100px) {
+  html body #top .xb.xmnew::after { display: none !important; }
+  html body #top .xb.xmnew { min-width: 38px !important; justify-content: center !important; }
+}
+html body #top .xb.xmnew:hover { background: #202020 !important; color: #fff !important; }
+
+/* ---------- sidebar = session/context list ---------- */
+html body #app #side, html body #side {
+  background: #0c0c0c !important;
+  border: 0 !important;
+  border-right: 1px solid #1b1b1b !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 8px 8px !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #side #list { scrollbar-width: thin; scrollbar-color: #2a2a2a transparent; }
+html body #side .xh, html body #side .lbl {
+  color: #6e6e6e !important;
+  font: 500 11px var(--tui-mono) !important;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding-left: 8px !important;
+}
+html body #side .it, html body #rp .it {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  color: #c2c2c2 !important;
+  font: 400 13px/1.35 var(--tui-mono) !important;
+  min-height: 32px !important;
+  padding: 0 9px !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body #side .it:hover, html body #rp .it:hover { background: #161616 !important; color: #fff !important; }
+html body #side .it.on {
+  background: #161616 !important;
+  color: #ffffff !important;
+  box-shadow: inset 2px 0 0 var(--tui-blue) !important;
+}
+html body #side .it small { color: #6e6e6e !important; font-size: 11px !important; }
+html body #side .it svg, html body #rp .it svg { width: 15px !important; height: 15px !important; }
+/* new chat / new session button */
+html body #side .xnew {
+  background: #161616 !important;
+  border: 1px solid #262626 !important;
+  border-radius: 2px !important;
+  color: #dcdcdc !important;
+  min-height: 32px !important;
+  margin-bottom: 6px;
+  box-shadow: none !important;
+}
+html body #side .xnew:hover { background: #1e1e1e !important; color: #fff !important; }
+html body #side .row .it::before {
+  content: "" !important;
+  width: 5px !important; height: 5px !important;
+  margin: 0 5px 0 0 !important;
+  border: 1px solid #6e6e6e !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  font: inherit !important;
+  color: inherit !important;
+  display: block !important;
+  place-items: unset !important;
+}
+html body #side .it.on .row .it::before, html body #side .it.on::before { border-color: var(--tui-blue) !important; }
+html body #side .xuser {
+  border: 0 !important;
+  border-top: 1px solid #1e1e1e !important;
+  border-radius: 0 !important;
+  color: #bdbdbd !important;
+  font: 400 12px var(--tui-mono) !important;
+  background: transparent !important;
+}
+html body #side .xuser i {
+  background: #1e1e1e !important;
+  color: var(--tui-blue) !important;
+  border: 1px solid #2e2e2e !important;
+  border-radius: 2px !important;
+  width: 22px !important; height: 22px !important;
+  font: 600 10px var(--tui-mono) !important;
+}
+html body #side .xset { color: #9a9a9a !important; }
+html body #side .row .more {
+  background: transparent !important;
+  border-radius: 2px !important;
+  color: #9a9a9a !important;
+  box-shadow: none !important;
+}
+html body #side .row .more:hover { background: #222 !important; color: #fff !important; }
+
+/* ---------- home screen ---------- */
+html body #view { padding-top: 0 !important; }
+html body #view .col.home {
+  background: #0a0a0a !important;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+}
+/* wordmark: XMM (gray) AI (white) in mono caps, like a terminal logo */
+html body #view .col.home .hi,
+html body:not(#_x):not(#_y) #view .col.home .hi {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  margin: auto auto 0 !important;
+  padding: 24px 14px 30px !important;
+  background: none !important;
+  font-family: var(--tui-mono) !important;
+  font-weight: 700 !important;
+  font-size: clamp(44px, 8.5vw, 82px) !important;
+  line-height: 1 !important;
+  letter-spacing: -.055em !important;
+  text-transform: uppercase;
+  color: #e8e8e8 !important;
+  text-shadow: none !important;
+}
+html body #view .col.home .hi .xico,
+html body #view .col.home .hi img { display: none !important; }
+html body #view .col.home .hi > span:last-child,
+html body #view .col.home .hi > span {
+  color: #e8e8e8 !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+}
+html body #view .col.home .hi .xu { color: #6f6f6f !important; } /* XMM part = gray */
+html body #view .col.home .hi .xw { color: #f4f4f4 !important; } /* AI part = white */
+html body #top .tuitab {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 30px !important;
+  max-width: 38vw !important;
+  padding: 0 12px !important;
+  margin: 0 2px 0 4px !important;
+  background: #131313 !important;
+  border: 1px solid #1f1f1f !important;
+  border-bottom-color: #131313 !important;
+  border-radius: 2px 2px 0 0 !important;
+  color: #c8c8c8 !important;
+  font: 500 12px/1 var(--tui-mono) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  html body #top .tuitab { max-width: 30vw !important; height: 32px !important; font-size: 12px !important; padding: 0 8px !important; }
+}
+html body #top .xb.xmnew { white-space: nowrap !important; }
+html body #top .xb.xmnew::after { white-space: nowrap !important; }
+html body #view .col.home #homec,
+html body:not(#_x):not(#_y) #view .col.home #homec {
+  margin: 0 auto auto !important;
+  padding: 0 10px 18px !important;
+  width: 100% !important;
+  max-width: 780px !important;
+  box-sizing: border-box !important;
+}
+
+/* ---------- composer = command box with blue left bar ---------- */
+html body .comp, html body #homec .comp {
+  background: #141414 !important;
+  border: 1px solid #262626 !important;
+  border-left: 3px solid var(--tui-blue) !important;
+  border-radius: 0 !important;
+  padding: 8px 10px 8px 12px !important;
+  max-width: 760px !important;
+  width: 100% !important;
+  margin: 0 auto 10px !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  font-family: var(--tui-mono) !important;
+}
+html body .comp:focus-within {
+  border-color: #303030 !important;
+  border-left-color: var(--tui-blue) !important;
+  box-shadow: none !important;
+}
+html body .comp::before, html body .comp::after,
+html body #homec .comp.dglow::before, html body #homec .comp.dglow::after {
+  display: none !important;
+  animation: none !important;
+}
+html body .comp .xbox, html body .comp .xbox:focus-within {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+html body .comp #ta, html body .comp textarea {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #ededed !important;
+  font: 400 15px/1.55 var(--tui-mono) !important;
+  caret-color: var(--tui-blue) !important;
+  padding: 8px 2px !important;
+  min-height: 34px !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+html body .comp #ta::placeholder { color: #6f6f6f !important; }
+html body .comp .bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px 0 0 !important;
+  border: 0 !important;
+  flex-wrap: wrap !important;
+}
+html body .comp .bar .sp { flex: 1 !important; }
+html body .comp .ib, html body .comp .xproj, html body .comp .xmodel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  color: #b8b8b8 !important;
+  min-width: 28px !important;
+  width: auto !important;
+  height: 28px !important;
+  padding: 0 6px !important;
+  font: 400 12px/1 var(--tui-mono) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+html body .comp .ib:hover, html body .comp .xmodel:hover { background: #1e1e1e !important; color: #fff !important; }
+html body .comp .ib svg { width: 16px !important; height: 16px !important; }
+html body .comp .xmodel { color: #d6d6d6 !important; }
+html body .comp .xmodel em { color: var(--tui-amber) !important; font-style: normal !important; margin-left: 5px !important; }
+html body .comp #go .send, html body .comp .ib.send {
+  background: #e8e8e8 !important;
+  color: #0a0a0a !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body .comp .vptt { display: none !important; }
+html body.vmode .comp .vptt { display: flex !important; background: #111 !important; border: 1px solid #262626 !important; border-radius: 2px !important; font-family: var(--tui-mono) !important; }
+html body.vmode .comp { border-radius: 2px !important; }
+html body.vmode:not(#_x) .comp #go .ib[data-a=vclose] { border-radius: 2px !important; background: #e5003d !important; }
+
+html body .comp .atts, html body .comp .att { border-radius: 2px !important; }
+
+/* ---------- dock + footer status line ---------- */
+html body #dock { background: #0a0a0a !important; padding: 0 10px !important; }
+html body .foot, html body .hnote {
+  color: #6e6e6e !important;
+  font: 400 11px var(--tui-mono) !important;
+  border-top: 1px solid #191919 !important;
+  padding: 7px 2px 4px !important;
+  margin: 0 auto !important;
+  max-width: 760px !important;
+  text-align: left !important;
+}
+html body .foot::before { content: "~  "; color: #4f4f4f; }
+
+/* ---------- messages = terminal blocks ---------- */
+html body #app #view #msgs, html body #msgs {
+  max-width: 860px !important;
+  margin: 0 auto !important;
+  padding: 18px 14px 8px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+html body #msgs .msg, html body .msg {
+  font-family: var(--tui-mono) !important;
+  margin-bottom: 14px !important;
+  color: #dedede !important;
+}
+html body #msgs .msg.u, html body .msg.u { align-items: flex-end !important; }
+html body #msgs .msg.u .b, html body .msg.u .b, html body .msg.user .bubble {
+  background: #141414 !important;
+  color: #e8e8e8 !important;
+  border: 1px solid #242424 !important;
+  border-left: 2px solid var(--tui-blue) !important;
+  border-radius: 0 !important;
+  padding: 11px 14px !important;
+  max-width: 90% !important;
+  font: 400 14px/1.6 var(--tui-mono) !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  box-shadow: none !important;
+}
+html body .msg .bubble { border-radius: 0 !important; }
+html body #msgs .msg .md, html body .msg .md {
+  color: #dedede !important;
+  font: 400 14px/1.68 var(--tui-mono) !important;
+  background: #101010 !important;
+  border: 1px solid #1e1e1e !important;
+  border-radius: 0 !important;
+  padding: 12px 14px !important;
+  box-shadow: none !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html body .msg.u .md { background: transparent !important; border: 0 !important; padding: 0 !important; }
+html body .msg .md :is(h1,h2,h3,h4,h5,p,li,td,th,strong,b,em) {
+  color: #e6e6e6 !important;
+  font-family: var(--tui-mono) !important;
+  text-shadow: none !important;
+}
+html body .msg .md h1, html body .msg .md h2, html body .msg .md h3 {
+  color: #fff !important;
+  letter-spacing: -.01em;
+  border-bottom: 1px solid #1f1f1f;
+  padding-bottom: 6px;
+}
+html body .msg .md p { margin: .45em 0 !important; }
+html body .msg .md ul, html body .msg .md ol { padding-left: 1.35em; }
+html body .msg .md :not(pre) > code {
+  background: #1e1e1e !important;
+  color: #f0c674 !important;
+  border-radius: 2px !important;
+  padding: .1em .35em !important;
+  font-size: .92em !important;
+}
+html body .msg .md :is(pre, .cblk), html body #msgs .msg .md .cblk,
+html body #msgs .msg .md .cbar {
+  background: #0d0d0d !important;
+  border: 1px solid #232323 !important;
+  border-left: 2px solid #3a3a3a !important;
+  border-radius: 0 !important;
+  color: #dcdcdc !important;
+  font-family: var(--tui-mono) !important;
+  box-shadow: none !important;
+}
+html body #msgs .msg .md .cbar {
+  background: #161616 !important;
+  border-left: 2px solid var(--tui-blue) !important;
+  border-bottom: 1px solid #232323 !important;
+  color: #a8a8a8 !important;
+  font: 500 11px var(--tui-mono) !important;
+  padding: 5px 10px !important;
+}
+html body #msgs .msg .md .cbar * { color: #a8a8a8 !important; font: inherit !important; background: none !important; }
+html body #msgs .msg .md pre code, html body #msgs .msg .md pre code span { color: #dcdcdc !important; background: none !important; }
+html body #msgs .msg .md a { color: var(--tui-blue) !important; text-underline-offset: 2px; }
+html body #msgs .msg .md blockquote { border-left: 2px solid var(--tui-blue) !important; color: #a8a8a8 !important; padding-left: 10px; }
+html body #msgs .msg .md :is(th, td) { border: 1px solid #262626 !important; padding: 6px 9px !important; }
+html body #msgs .msg .md th { background: #161616 !important; color: #fff !important; }
+html body #msgs .msg .md hr { border: 0 !important; border-top: 1px solid #242424 !important; }
+
+/* meta / thought / tool chunks */
+html body .xthk, html body .xthk summary, html body .xthk summary *,
+html body .xsteps, html body .xstep, html body .xgt, html body .rsn {
+  color: #8a8a8a !important;
+  font: 400 12px var(--tui-mono) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  text-shadow: none !important;
+}
+html body .xthk summary::before { content: "+ "; color: var(--tui-amber); }
+html body .xthk[open] summary::before { content: "− "; }
+html body .wait, html body .tshim, html body .hint { color: #8a8a8a !important; font: 400 12px var(--tui-mono) !important; }
+
+/* action row under messages */
+html body .acts { gap: 2px !important; margin-top: 6px !important; }
+html body .acts .ib, html body .msg .ib, html body .ecbtn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 2px !important;
+  color: #7e7e7e !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  font: 400 12px var(--tui-mono) !important;
+}
+html body .acts .ib:hover, html body .msg .ib:hover, html body .ecbtn:hover {
+  background: #181818 !important; border-color: #262626 !important; color: #e6e6e6 !important;
+}
+html body .acts .ib.on { color: var(--tui-blue) !important; }
+html body .acts .ib svg, html body .msg .ib svg { width: 14px !important; height: 14px !important; }
+html body .ecbtn { width: auto !important; height: 30px !important; padding: 0 10px !important; border: 1px solid #2a2a2a !important; color: #d6d6d6 !important; }
+html body #msgs .xgb, html body .xgb {
+  background: #161616 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2c2c2c !important;
+  border-radius: 2px !important;
+  font: 500 12px var(--tui-mono) !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  box-shadow: none !important;
+}
+html body #msgs .xgb.pri, html body .xgb.pri {
+  background: #e8e8e8 !important; color: #0a0a0a !important; border-color: #e8e8e8 !important;
+}
+html body .ecard {
+  background: #161010 !important;
+  border: 1px solid #3a2020 !important;
+  border-left: 3px solid #e5484d !important;
+  border-radius: 0 !important;
+  color: #f0c0c0 !important;
+  font-family: var(--tui-mono) !important;
+}
+html body .ecard .ecn { color: #ff8a8a !important; }
+
+/* sent files cards */
+html body #msgs .msg.u button.ufile {
+  background: #141414 !important;
+  border: 1px solid #262626 !important;
+  border-left: 2px solid var(--tui-blue) !important;
+  border-radius: 0 !important;
+  color: #e6e6e6 !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #msgs .msg.u .ufile i { border-radius: 2px !important; border-color: #3a3a3a !important; color: #b0b0b0 !important; }
+html body #msgs .msg.u .ufile b { font-family: var(--tui-mono) !important; }
+html body #msgs .msg.u .ufile small { color: #7e7e7e !important; font-family: var(--tui-mono) !important; }
+
+/* ---------- popovers, menus, modals ---------- */
+html body #pop, html body #toast, html body .card, html body #modal .card,
+html body #panel, html body #rp, html body #side .pbox {
+  background: #121212 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2a2a2a !important;
+  border-radius: 2px !important;
+  box-shadow: 0 10px 30px #000a !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #pop .it, html body .card .it {
+  background: transparent !important;
+  border-radius: 2px !important;
+  color: #d6d6d6 !important;
+  font: 400 13px/1.4 var(--tui-mono) !important;
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+}
+html body #pop .it:hover, html body .card .it:hover { background: #1c1c1c !important; color: #fff !important; }
+html body #pop .it.on { box-shadow: inset 2px 0 0 var(--tui-blue) !important; background: #181818 !important; }
+html body #pop .it svg { width: 15px !important; height: 15px !important; }
+html body .card :is(h2,h3,label,p,b,span,summary,li,strong) { color: #e6e6e6 !important; font-family: var(--tui-mono) !important; }
+html body .card h2, html body .card h3 { color: #fff !important; letter-spacing: -.01em; }
+html body .card :is(input,select,textarea),
+html body #rp input, html body .rph input {
+  background: #0d0d0d !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2a2a2a !important;
+  border-radius: 2px !important;
+  font-family: var(--tui-mono) !important;
+}
+html body .card :is(input,select,textarea):focus, html body #rp input:focus {
+  border-color: var(--tui-blue) !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+html body .card .btn, html body .btn, html body #modal .btn {
+  background: #161616 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2e2e2e !important;
+  border-radius: 2px !important;
+  font: 500 13px var(--tui-mono) !important;
+  box-shadow: none !important;
+}
+html body .card .btn:hover, html body .btn:hover { background: #202020 !important; border-color: #444 !important; }
+html body #toast { padding: 9px 14px !important; font: 400 12px var(--tui-mono) !important; }
+html body .xmcp-x, html body .xp-h .xp-x {
+  border-radius: 2px !important;
+  background: #1e1e1e !important;
+  color: #e6e6e6 !important;
+}
+html body #pop hr, html body .card hr { border: 0 !important; border-top: 1px solid #242424 !important; }
+
+/* themed/settings popups */
+html body .tk { background: #121212 !important; border: 1px solid #2a2a2a !important; border-radius: 2px !important; font-family: var(--tui-mono) !important; }
+html body .tk .tkv, html body .tk :is(b,.ib) { color: #e6e6e6 !important; -webkit-text-fill-color: currentColor !important; }
+
+/* ---------- right preview / files panel ---------- */
+html body #panel {
+  background: #0c0c0c !important;
+  border-left: 1px solid #1b1b1b !important;
+  border-radius: 0 !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #panel .ph {
+  background: #0c0c0c !important;
+  border-bottom: 1px solid #1b1b1b !important;
+  gap: 4px !important;
+  padding: 6px 8px !important;
+}
+html body #panel .ph .tabs button {
+  background: #161616 !important;
+  border: 1px solid #262626 !important;
+  border-radius: 2px 2px 0 0 !important;
+  color: #9a9a9a !important;
+  font: 400 12px var(--tui-mono) !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+}
+html body #panel .ph .tabs button.on { background: #1c1c1c !important; color: #fff !important; border-color: #333 !important; }
+html body #panel .ph .ib {
+  background: transparent !important;
+  border-radius: 2px !important;
+  color: #9a9a9a !important;
+  width: 28px !important; height: 28px !important;
+}
+html body #panel .ph .ib:hover { background: #1a1a1a !important; color: #fff !important; }
+html body #panel .pvt button, html body #panel .pvt button.on {
+  border-radius: 2px !important;
+  font-family: var(--tui-mono) !important;
+  background: #161616 !important;
+  border: 1px solid #2a2a2a !important;
+  color: #d6d6d6 !important;
+}
+html body #panel .pvt button.on { background: #1e1e1e !important; color: #fff !important; border-color: #444 !important; }
+html body #panel pre, html body #panel .empty {
+  background: #101010 !important;
+  color: #d6d6d6 !important;
+  font-family: var(--tui-mono) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body #panel iframe { background: #000 !important; border: 0 !important; }
+html body body.pnl, html body #panel { box-shadow: none !important; }
+
+/* ---------- scrollbars ---------- */
+html body ::-webkit-scrollbar { width: 10px; height: 10px; }
+html body ::-webkit-scrollbar-track { background: #0a0a0a; }
+html body ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 2px solid #0a0a0a; border-radius: 0; }
+html body ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+html body * { scrollbar-color: #2a2a2a #0a0a0a; }
+
+/* ---------- mobile ---------- */
+@media (max-width: 760px) {
+  html body #app #top, html body #top {
+    height: calc(48px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: calc(5px + env(safe-area-inset-top, 0px)) !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    gap: 2px !important;
+    background: #0a0a0a !important;
+    border-bottom: 1px solid #191919 !important;
+  }
+  html body #top .xb, html body .xb { min-width: 38px !important; height: 38px !important; }
+  html body #top .xb svg, html body .xb svg { width: 18px !important; height: 18px !important; }
+  html body #top .xb.xmnew::after { display: none !important; }
+  html body #app #side, html body #side {
+    width: min(86vw, 340px) !important;
+    background: #0c0c0c !important;
+    border-right: 1px solid #1b1b1b !important;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html body #side .it, html body #rp .it { min-height: 44px !important; font-size: 15px !important; }
+  html body #side .it svg { width: 18px !important; height: 18px !important; }
+  html body #side .xh { font-size: 12px !important; }
+  html body #side .xuser { min-height: 44px !important; font-size: 14px !important; }
+  html body #side .xuser i { width: 28px !important; height: 28px !important; font-size: 12px !important; }
+  html body.open #scrim { background: rgba(0,0,0,.72) !important; }
+
+  html body #view .col.home .hi,
+  html body:not(#_x):not(#_y) #view .col.home .hi {
+    flex-direction: row !important;
+    font-size: clamp(36px, 13vw, 54px) !important;
+    padding: 20px 12px 22px !important;
+    margin-top: auto !important;
+  }
+  html body #view .col.home #homec,
+  html body:not(#_x):not(#_y) #view .col.home #homec {
+    max-width: 100% !important;
+    padding: 0 8px 12px !important;
+  }
+  html body .comp, html body #homec .comp {
+    zoom: 1 !important;
+    border-left-width: 3px !important;
+    border-radius: 0 !important;
+    padding: 8px 8px 8px 10px !important;
+  }
+  html body .comp #ta, html body .comp textarea { font-size: 16px !important; min-height: 40px !important; }
+  html body .comp .ib { min-width: 38px !important; width: 38px !important; height: 38px !important; }
+  html body .comp .ib svg { width: 19px !important; height: 19px !important; }
+  html body .comp #go .send, html body .comp .ib.send { width: 38px !important; height: 38px !important; }
+  html body .comp .xmodel { font-size: 12px !important; height: 38px !important; min-height: 38px !important; padding: 0 4px !important; }
+  html body .comp .xmodel em { margin-left: 3px !important; }
+
+  html body #app #view #msgs, html body #msgs { padding: 12px 10px 6px !important; }
+  html body #msgs .msg .md, html body .msg .md,
+  html body #msgs .msg.u .b, html body .msg.u .b {
+    font-size: 14.5px !important;
+    line-height: 1.62 !important;
+    padding: 10px 11px !important;
+  }
+  html body #msgs .msg.u .b { max-width: 94% !important; }
+  html body #msgs .msg .md pre, html body #msgs .msg .md pre code { font-size: 12.5px !important; }
+  html body #msgs .xgb, html body .xgb { min-height: 40px !important; font-size: 14px !important; }
+  html body #msgs .acts .ib { width: 38px !important; height: 38px !important; min-width: 38px !important; }
+  html body #msgs .acts .ib svg { width: 17px !important; height: 17px !important; }
+  html body .foot, html body .hnote { font-size: 11px !important; padding: 6px 2px 4px !important; }
+
+  html body #pop { border-radius: 2px !important; }
+  html body #pop .it { min-height: 44px !important; font-size: 15px !important; }
+  html body .card { border-radius: 0 !important; }
+  html body .card :is(p,li,label,input,select,textarea,button) { font-size: 15px !important; }
+  html body .card :is(.it,.btn,input,select) { min-height: 44px !important; }
+  html body #panel { background: #0c0c0c !important; }
+  html body #rp { background: #0c0c0c !important; }
+  html body #toast { font-size: 13px !important; }
+}
+@media (max-width: 380px) {
+  html body #view .col.home .hi { font-size: 34px !important; }
+  html body .comp .xmodel em { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #view .col.home .hi::after { animation: none !important; }
+}
+
+/* ---------- v1410 leftover square-offs: run/file cards, toast, sync pill, topbar tab ---------- */
+html body #app #msgs .msg .md .xf, html body #msgs .msg .md .xf,
+html body #app #msgs .msg .fcard, html body #msgs .msg .fcard {
+  background: #121212 !important;
+  color: #dedede !important;
+  border: 1px solid #262626 !important;
+  border-left: 3px solid var(--tui-blue) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 12px !important;
+  margin: 10px 0 !important;
+  font-family: var(--tui-mono) !important;
+}
+html body #app #msgs .msg .md .xf button, html body #msgs .msg .md .xf button,
+html body #msgs .msg .fcard button {
+  background: #181818 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2c2c2c !important;
+  border-radius: 2px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  font: 500 13px var(--tui-mono) !important;
+  box-shadow: none !important;
+}
+html body #app #msgs .msg .md .xf button:hover, html body #msgs .msg .md .xf button:hover {
+  background: #202020 !important; border-color: #444 !important; color: #fff !important;
+}
+html body #msgs .msg .md .xf pre {
+  background: #0d0d0d !important;
+  border: 1px solid #232323 !important;
+  border-left: 2px solid #3a3a3a !important;
+  border-radius: 0 !important;
+  color: #dcdcdc !important;
+  font-family: var(--tui-mono) !important;
+  padding: 9px 11px !important;
+  margin: 8px 0 0 !important;
+}
+html body #msgs .msg .md .xf .mut, html body #msgs .msg .fcard .mut { color: #8a8a8a !important; font-family: var(--tui-mono) !important; }
+html body #msgs .msg .md .xf button.dl, html body #msgs .msg .fcard button.dl {
+  background: #e8e8e8 !important; color: #0a0a0a !important; border-color: #e8e8e8 !important;
+}
+html body #toast {
+  background: #141414 !important;
+  color: #e6e6e6 !important;
+  border: 1px solid #2e2e2e !important;
+  border-left: 3px solid var(--tui-blue) !important;
+  border-radius: 2px !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 10px 30px #000a !important;
+  font: 400 13px var(--tui-mono) !important;
+  padding: 10px 14px !important;
+}
+html body #xsync {
+  background: #141414 !important;
+  color: #ff9d8a !important;
+  border: 1px solid #4a2a24 !important;
+  border-left: 3px solid #e5484d !important;
+  border-radius: 2px !important;
+  box-shadow: 0 10px 30px #000a !important;
+  font: 500 12px var(--tui-mono) !important;
+  padding: 9px 13px !important;
+}
+html body #app #top, html body #top {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+html body #top .xb { position: static !important; flex: none !important; }
+html body #top .tuitab { flex: none !important; max-width: min(34vw, 340px) !important; }
+@media (max-width: 760px) {
+  html body #top .tuitab { max-width: 26vw !important; }
+  html body #toast { font-size: 13px !important; max-width: calc(100vw - 24px) !important; }
+  html body #xsync { font-size: 12px !important; max-width: calc(100vw - 24px) !important; }
+}
