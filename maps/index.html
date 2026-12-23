@@ -1,60 +1,111 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>XMM Maps</title><link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/maps/leaflet.css"><style>
-body{margin:0;background:#0e3a48;color:#e8eaed;font:600 15px system-ui,sans-serif;overflow:hidden}#map{position:fixed;inset:0;background:#0e3a48}.leaflet-tile{filter:invert(1) hue-rotate(180deg) sepia(.6) hue-rotate(145deg) saturate(2.2) brightness(.75)}
-.p{position:fixed;z-index:999}button{border:0;font:inherit;color:inherit;cursor:pointer;background:#25282c;border-radius:99px}[hidden]{display:none!important}
-#top{top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;max-width:520px}#bar{display:flex;align-items:center;background:#303338;border-radius:99px;padding:6px 8px 6px 18px;gap:8px}#q{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:400 18px system-ui;padding:9px 0}#bar button{width:42px;height:42px;background:none}
-#chips{display:flex;gap:10px;overflow-x:auto;margin-top:10px;scrollbar-width:none}#chips button{white-space:nowrap;padding:11px 16px}
-#turn{top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;max-width:520px;background:#04664f;border-radius:20px;padding:20px 22px;font-size:22px;display:flex;gap:20px;align-items:center}#arrow{font-size:40px}
-.r{right:14px;width:58px;height:58px;font-size:24px}#share{bottom:272px}#loc{bottom:204px;color:#8ab4f8}#go{bottom:130px;border-radius:18px;background:#59b8cc;color:#06262d}#mute{bottom:340px}
-#ai{left:14px;bottom:130px;padding:16px 22px;touch-action:none;user-select:none;-webkit-user-select:none;background:#5b3fd0}#ai.on{background:#d93025;transform:scale(1.08)}
-#nav{left:0;right:0;bottom:0;background:#1b2123;display:flex;justify-content:space-around;padding:10px 0 calc(16px + env(safe-area-inset-bottom));font-size:12px;text-align:center}#nav button{background:none}#nav i{display:block;font-style:normal;font-size:20px;border-radius:99px;padding:2px 20px}#nav .on i{background:#00363d;color:#a1efff}
-#sheet{left:0;right:0;bottom:0;max-width:560px;background:#172024;border-radius:24px 24px 0 0;padding:18px 22px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}#sheet div{flex:1}#eta{font-size:30px}#dist{color:#9aa0a6}#alt{width:54px;height:54px;border:1px solid #777;font-size:24px}#start{padding:17px 28px;background:#1a73e8}#start.x{background:#d93025}
-.navmode #ai,.navmode .r{bottom:auto}.navmode #ai{bottom:122px}.navmode #loc{bottom:122px}.navmode #go{display:none}.navmode #mute{bottom:190px}.navmode #share{bottom:258px}
-#msg{left:50%;transform:translateX(-50%);bottom:400px;background:#000c;padding:8px 16px;border-radius:99px;white-space:nowrap}.leaflet-control-attribution{margin-bottom:96px!important;background:#000a!important;color:#ddd!important}.leaflet-control-attribution a{color:#8ab4f8!important}.dot{width:18px;height:18px;background:#1a56ff;border:4px solid #fff;border-radius:50%}
-</style><div id="map"></div>
-<div class="p" id="top"><form id="bar">📍<input id="q" placeholder="Search here" aria-label="Search"><button type="button" id="mic" aria-label="Voice search">🎤</button></form><div id="chips"><button data-h>⌂ Set home</button><button data-s="restaurant">🍴 Restaurants</button><button data-s="fuel">⛽ Gas</button><button data-s="hotel">🛏 Hotels</button></div></div>
-<div class="p" id="turn" hidden><span id="arrow">↑</span><span id="step"></span></div>
-<button class="p r" id="mute" aria-label="Voice on or off">🔊</button><button class="p r" id="share" aria-label="Share my location">📤</button><button class="p r" id="loc" aria-label="My location">➤</button><button class="p r" id="go" aria-label="Directions">↱</button>
-<button class="p" id="ai">✦ Hold for XMM AI</button><div class="p" id="msg" hidden></div>
-<div class="p" id="nav"><button class="on" id="explore"><i>📍</i>Explore</button><button id="you"><i>🔖</i>You</button><button id="contrib"><i>⊕</i>Contribute</button></div>
-<div class="p" id="sheet" hidden><div><div id="eta"></div><span id="dist"></span></div><button id="alt" aria-label="Other route">⑂</button><button id="start">Start</button></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>XMM Maps</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="stylesheet" href="/maps/leaflet.css"><style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;font:15px -apple-system,system-ui,Helvetica,Arial,sans-serif;background:#e8ebe6;color:#17211e}
+#map,#veil{position:fixed;top:0;right:0;bottom:0;left:0}
+button,input{font:inherit;color:inherit;border:0;margin:0;-webkit-appearance:none;border-radius:12px}button{cursor:pointer;background:#eef1ef;padding:0 16px;height:44px;font-weight:600}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+[hidden]{display:none!important}
+.card{background:#fff;-webkit-box-shadow:0 2px 14px rgba(0,30,20,.2);box-shadow:0 2px 14px rgba(0,30,20,.2)}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}.grow{-webkit-flex:1;flex:1;min-width:0}
+#top,#bottom{position:fixed;left:0;right:0;z-index:999;max-width:520px;pointer-events:none}#top>*,#bottom>*,.tools>*{pointer-events:auto}
+#top{top:0;padding:10px 10px 0;padding-top:calc(10px + env(safe-area-inset-top))}#bottom{bottom:0}
+#bar{border-radius:16px;padding:4px}#q{width:100%;height:44px;padding:0 12px;background:none;font-size:16px;outline:0}
+.ic{width:44px;padding:0;-webkit-flex:none;flex:none}
+#chips{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 0 4px}#chips button{height:38px;margin-right:8px;background:#fff;-webkit-box-shadow:0 1px 6px rgba(0,30,20,.2);box-shadow:0 1px 6px rgba(0,30,20,.2)}#chips svg{width:18px;height:18px;margin-right:6px}
+#turn{border-radius:16px;background:#0b6b50;color:#fff;padding:16px;font-size:19px;font-weight:600}#turn svg{width:34px;height:34px;margin-right:14px;-webkit-flex:none;flex:none}
+.tools{padding:0 10px 10px;pointer-events:none}.tools button{margin-left:8px;background:#fff;-webkit-box-shadow:0 2px 10px rgba(0,30,20,.25);box-shadow:0 2px 10px rgba(0,30,20,.25);border-radius:22px}
+.tools #ai{margin:0;background:#0b6b50;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.tools #ai.on{background:#c62828}#ai svg{margin-right:6px}
+#panel{border-radius:20px 20px 0 0;padding:14px 14px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#ask{margin-bottom:10px}@media(max-height:640px){#ask:not([hidden])~#home{display:none}}
+h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#5c6b66}
+.go{background:#0b6b50;color:#fff}.wide{width:100%}
+#list{max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#list button{display:block;width:100%;height:auto;min-height:50px;text-align:left;padding:8px 4px;background:none;border-bottom:1px solid #e6ebe8;border-radius:0}#list small{display:block;color:#5c6b66;font-weight:400}
+#eta{font-size:26px;font-weight:700}
+.credit{font-size:10px;color:#7b8a85;text-align:right;margin-top:6px}.credit a{color:inherit}
+#msg{position:fixed;z-index:1001;left:24px;right:24px;top:42%;text-align:center;pointer-events:none}#msg span{display:inline-block;background:#17211e;color:#fff;padding:10px 16px;border-radius:12px}
+#veil{z-index:1000;background:rgba(0,20,14,.45);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:20px}
+#dlg{width:100%;max-width:340px;border-radius:18px;padding:18px}#dlg input{width:100%;height:44px;padding:0 10px;background:#eef1ef;margin-bottom:10px;font-size:16px}#dlg button{width:100%;margin-top:8px}
+.dot{width:18px;height:18px;background:#1565ff;border:3px solid #fff;border-radius:9px}.pin{width:22px;height:22px;background:#c62828;border:5px solid #fff;border-radius:11px}
+@media(prefers-color-scheme:dark){body{background:#17201d;color:#eef3f1}.card,#chips button,.tools button{background:#1d2824}button,#dlg input{background:#2a3732}#list button,#bar button{background:none}p,#list small{color:#a5b5af}#list button{border-color:#2e3c37}.leaflet-tile{-webkit-filter:brightness(.7);filter:brightness(.7)}.go,.tools #ai,#bar .go{background:#12805f}}
+</style></head><body><div id="map"></div>
+<div id="top"><form id="bar" class="card row" action="#"><div class="grow"><input id="q" type="search" placeholder="Where to?" aria-label="Search places"></div><button type="button" id="mic" class="ic" aria-label="Voice search" data-i="mic"></button><button class="ic go" aria-label="Search" data-i="search"></button></form>
+<div id="chips"><button data-s="restaurant" data-i="food">Food</button><button data-s="cafe" data-i="cup">Coffee</button><button data-s="fuel" data-i="fuel">Gas</button><button data-s="hotel" data-i="bed">Hotels</button><button data-s="pharmacy" data-i="cross">Pharmacy</button><button data-s="park" data-i="tree">Parks</button></div>
+<div id="turn" class="row" hidden><span id="arrow"></span><span id="step" class="grow"></span></div></div>
+<div id="bottom"><div class="tools row"><button id="ai" type="button" data-i="spark">Hold to ask</button><div class="grow"></div><button id="mute" class="ic" aria-label="Voice on or off" data-i="sound"></button><button id="share" class="ic" aria-label="Share my location" data-i="share"></button><button id="loc" class="ic" aria-label="My location" data-i="aim"></button></div>
+<div id="panel" class="card">
+<div id="ask"><h2>Show where you are</h2><p id="why">Turn on location for directions and places near you.</p><button id="allow" class="go wide">Turn on location</button></div>
+<div id="home"><h2 id="title">Suggested for you</h2><div id="list"></div></div>
+<div id="trip" hidden><div class="row"><div class="grow"><div id="eta"></div><p id="dist"></p></div><button id="end" class="ic" aria-label="Close route" data-i="x"></button></div><div class="row"><button id="start" class="go grow">Start</button><button id="alt" style="margin-left:8px">Other route</button><button id="save" style="margin-left:8px">Set home</button></div></div>
+<div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div></div></div>
+<div id="msg" hidden><span></span></div><div id="veil" hidden><div id="dlg" class="card"></div></div>
 <script src="/maps/leaflet.js"></script><script src="/chat/config.js"></script><script>
-const $=s=>document.querySelector(s),map=L.map('map',{zoomControl:false}).setView([37.2,50],9);map.attributionControl.setPrefix('');
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · © XMM AI'}).addTo(map);
-const layer=L.layerGroup().addTo(map);let me,dot,dest,routes=[],sel=0,navi=false,muted=false,follow=true,si=0,said={},lastRe=0,heading='';
-const get=k=>{try{return JSON.parse(localStorage[k])}catch(e){return null}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
-function note(t){const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>m.hidden=true,3500)}
-function say(t,force){if((muted&&!force)||!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}
-const where=()=>new Promise((ok,no)=>me?ok(me):navigator.geolocation.getCurrentPosition(p=>{update(p);ok(me)},no,{enableHighAccuracy:true,timeout:12000}));
-function update(p){me=[p.coords.latitude,p.coords.longitude];if(!dot){dot=L.marker(me,{icon:L.divIcon({className:'',html:'<div class="dot"></div>',iconSize:[26,26]})}).addTo(map);if(!dest)map.setView(me,15)}dot.setLatLng(me);if(navi){if(follow)map.setView(me,17);guide()}}
-navigator.geolocation.watchPosition(update,()=>note('Allow location to navigate'),{enableHighAccuracy:true});
-async function find(q,near){const v=map.getBounds(),u='https://nominatim.openstreetmap.org/search?format=json&limit='+(near?10:1)+'&q='+encodeURIComponent(q)+(near?'&bounded=1&viewbox='+[v.getWest(),v.getNorth(),v.getEast(),v.getSouth()]:'');return (await fetch(u)).json()}
-async function search(q){try{const r=(await find(q))[0];if(!r)return note('Place not found');await choose([+r.lat,+r.lon],r.display_name.split(',')[0])}catch(e){note('Search failed')}}
-async function choose(ll,name){dest={ll,name};put('recent',[dest,...(get('recent')||[]).filter(x=>x.name!==name)].slice(0,5));$('#q').value=name;layer.clearLayers();L.marker(ll,{icon:L.divIcon({className:'',html:'<span style="font-size:34px">📍</span>',iconAnchor:[17,36]})}).addTo(layer);map.setView(ll,14);await route()}
-async function route(){try{await where()}catch(e){return note('Allow location to get a route')}
-try{const u=`https://router.project-osrm.org/route/v1/driving/${me[1]},${me[0]};${dest.ll[1]},${dest.ll[0]}?alternatives=true&steps=true&overview=full&geometries=geojson`,j=await(await fetch(u)).json();if(j.code!=='Ok')throw 0;routes=j.routes;sel=0;draw();if(!navi)map.fitBounds(routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),{padding:[60,120]})}catch(e){note('No route found')}}
-function draw(){layer.clearLayers();L.marker(dest.ll,{icon:L.divIcon({className:'',html:'<span style="font-size:34px">📍</span>',iconAnchor:[17,36]})}).addTo(layer);
-routes.map((r,i)=>i).sort(i=>i===sel?1:-1).forEach(i=>{const l=L.polyline(routes[i].geometry.coordinates.map(c=>[c[1],c[0]]),{color:i===sel?'#1de9ff':'#3d74c4',weight:i===sel?8:6}).addTo(layer);l.on('click',()=>pick(i));if(i!==sel)l.bindTooltip(Math.abs(routes[i].duration-routes[sel].duration)<90?'Similar ETA':Math.round(routes[i].duration/60)+' min',{permanent:true})});
-const r=routes[sel];$('#eta').textContent=Math.max(1,Math.round(r.duration/60))+' min';$('#dist').textContent=(r.distance/1000).toFixed(1)+' km · '+new Date(Date.now()+r.duration*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$('#sheet').hidden=false;$('#nav').hidden=true;document.body.classList.add('navmode');si=1;said={}}
-function pick(i){sel=i;draw();note('Route '+(i+1)+' of '+routes.length)}
-function phrase(s){const m=s.maneuver,d=(m.modifier||'').replace('uturn','a U-turn'),n=s.name?' onto '+s.name:'';return m.type==='arrive'?'You will arrive at your destination':m.type.includes('round')?'Take exit '+(m.exit||1)+' at the roundabout':d==='straight'||!d?'Continue straight'+n:(d.includes('U-turn')?'Make ':'Turn ')+d+n}
-function guide(){const r=routes[sel];if(!r)return;const off=Math.min(...r.geometry.coordinates.map(c=>map.distance(me,[c[1],c[0]])));if(off>120&&Date.now()-lastRe>20000){lastRe=Date.now();say('Finding a new route');return route()}
-const steps=r.legs[0].steps,s=steps[si];if(!s)return;const d=map.distance(me,[s.maneuver.location[1],s.maneuver.location[0]]);heading=phrase(s);$('#step').textContent=(d<1000?Math.round(d/10)*10+' m · ':(d/1000).toFixed(1)+' km · ')+heading;$('#arrow').textContent=/left/.test(heading)?'↰':/right/.test(heading)?'↱':'↑';
-if(d<250&&d>60&&!said[si]){said[si]=1;say('In '+Math.round(d/10)*10+' meters, '+heading)}if(d<40){say(heading);si++}}
-function setNav(on){navi=on;follow=on;$('#turn').hidden=!on;$('#top').hidden=on;$('#start').textContent=on?'Exit':'Start';$('#start').classList.toggle('x',on);if(on){say('Starting navigation to '+dest.name);$('#step').textContent='Head toward '+dest.name;map.setView(me,17);guide()}}
-function close_(){setNav(false);$('#sheet').hidden=true;$('#nav').hidden=false;document.body.classList.remove('navmode');layer.clearLayers();dest=null;routes=[];$('#q').value=''}
-$('#start').onclick=()=>navi?close_():setNav(true);$('#alt').onclick=()=>routes.length>1?pick((sel+1)%routes.length):note('Only one route found');
-$('#bar').onsubmit=e=>{e.preventDefault();search($('#q').value)};$('#go').onclick=()=>$('#q').value?search($('#q').value):($('#q').focus(),note('Where to?'));
-$('#loc').onclick=()=>{follow=true;where().then(m=>map.setView(m,16)).catch(()=>note('Location unavailable'))};map.on('dragstart',()=>follow=false);
-$('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(muted)speechSynthesis.cancel()};
-$('#share').onclick=async()=>{try{const[a,b]=await where(),url=`https://www.openstreetmap.org/?mlat=${a}&mlon=${b}#map=17/${a}/${b}`;if(navigator.share)await navigator.share({title:'My location',url});else{await navigator.clipboard.writeText(url);note('Location link copied')}}catch(e){if(e.name!=='AbortError')note('Could not share location')}};
-document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{try{const r=await find(b.dataset.s,true);layer.clearLayers();r.forEach(x=>L.circleMarker([x.lat,x.lon],{color:'#f5b56b',radius:9}).addTo(layer).bindTooltip(x.display_name.split(',')[0]).on('click',()=>choose([+x.lat,+x.lon],x.display_name.split(',')[0])));note(r.length?r.length+' places. Tap one':'Nothing in this area')}catch(e){note('Search failed')}});
-$('[data-h]').onclick=()=>{const h=get('home');if(dest){put('home',dest);note('Home saved')}else h?choose(h.ll,h.name):note('Search your home first, then tap this')};
-$('#you').onclick=()=>{const r=get('recent')||[];const p=prompt('Recent places:\n'+(r.map((x,i)=>i+1+'. '+x.name).join('\n')||'none yet')+'\n\nType a number');if(r[p-1])choose(r[p-1].ll,r[p-1].name)};$('#contrib').onclick=()=>open('https://www.openstreetmap.org/fixthemap');
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,heard='',held=false;
-function listen(done){if(!SR){note('Voice input is not supported here');return}heard='';speechSynthesis.cancel();rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language;rec.onresult=e=>heard=[...e.results].map(r=>r[0].transcript).join(' ');rec.onerror=e=>note('Microphone: '+e.error);rec.onend=()=>{$('#ai').classList.remove('on');if(heard)done(heard)};rec.start()}
-$('#mic').onclick=()=>{listen(search);setTimeout(()=>rec&&rec.stop(),6000)};
-async function ask(q){note('XMM AI is thinking…');const r=routes[sel],sys='You are XMM AI, the voice inside XMM Maps. Your reply is only spoken, so use one or two short plain sentences. '+(dest?`Destination: ${dest.name}. ${$('#eta').textContent}, ${$('#dist').textContent}. Next instruction: ${heading||'not started'}. `:'No destination yet. ')+'If the user wants to go somewhere, end with [[MAP:place]]. If you do not know something such as live traffic, say so.';
-try{const res=await fetch(XMM_CONFIG.API_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:XMM_CONFIG.TEXT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:q}],max_tokens:200})}),j=await res.json();let a=j.choices[0].message.content;const m=a.match(/\[\[MAP:(.+?)\]\]/);a=a.replace(/\[\[MAP:.+?\]\]/,'').replace(/[*#_`]/g,'');say(a||'Okay',true);if(m)search(m[1])}catch(e){say('Sorry, I could not reach XMM AI',true)}}
-const ai=$('#ai');ai.onpointerdown=e=>{e.preventDefault();ai.setPointerCapture(e.pointerId);ai.classList.add('on');listen(ask)};ai.onpointerup=ai.onpointercancel=()=>{ai.classList.remove('on');rec&&rec.stop()};ai.oncontextmenu=e=>e.preventDefault();
-const P=new URLSearchParams(location.search);if(P.get('to'))search(P.get('to'));
-</script></html>
+(function(){
+var I={mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',search:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5',food:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 3c-4 4-3 10 0 10v8V3',cup:'M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-2M8 3v2M12 3v2',fuel:'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M5 11h9M14 8l4 3v6a1.5 1.5 0 0 0 3 0V8l-3-3',bed:'M3 5v14M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 9v2',cross:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',tree:'M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4',spark:'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',sound:'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6',off:'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',share:'M12 3v12M7 8l5-5l5 5M5 13v8h14v-8',aim:'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10M12 2v3M12 19v3M2 12h3M19 12h3',x:'M6 6l12 12M18 6L6 18',up:'M12 20V5M6 11l6-6l6 6',left:'M19 20v-7a4 4 0 0 0-4-4H5M10 4L5 9l5 5',right:'M5 20v-7a4 4 0 0 1 4-4h10M14 4l5 5l-5 5'};
+function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[n]+'"/></svg>'}
+function $(s){return document.querySelector(s)}
+function all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+all('[data-i]').forEach(function(b){b.innerHTML=svg(b.getAttribute('data-i'))+b.innerHTML});
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function xhr(url,body,ok,no){var x=new XMLHttpRequest();x.open(body?'POST':'GET',url);if(body)x.setRequestHeader('Content-Type','application/json');x.timeout=20000;x.onload=function(){var j;try{if(x.status>=300)throw 0;j=JSON.parse(x.responseText)}catch(e){return no()}ok(j)};x.onerror=x.ontimeout=no;x.send(body?JSON.stringify(body):null)}
+var map=L.map('map',{zoomControl:false,attributionControl:false}).setView([30,10],2);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+var layer=L.layerGroup().addTo(map),me=null,dot,watch=null,dest=null,routes=[],sel=0,navi=false,muted=false,follow=true,si=0,said={},lastRe=0,waiting=[],timer;
+function icon(c,n){return L.divIcon({className:'',html:'<div class="'+c+'"></div>',iconSize:[n,n]})}
+function note(t){var m=$('#msg');m.firstChild.textContent=t;m.hidden=false;clearTimeout(timer);timer=setTimeout(function(){m.hidden=true},3500)}
+function dialog(title,text,value){var d=$('#dlg');d.innerHTML='<h2></h2><p></p>';d.children[0].textContent=title;d.children[1].textContent=text;if(value){var i=document.createElement('input');i.value=value;i.readOnly=true;d.appendChild(i)}var b=document.createElement('button');b.className='go';b.textContent='Done';b.onclick=function(){$('#veil').hidden=true};d.appendChild(b);$('#veil').hidden=false}
+function show(id){$('#home').hidden=id!=='home';$('#trip').hidden=id!=='trip';$('#chips').hidden=id==='trip'}
+
+/* location: asked only after a tap, with a low accuracy retry for old phones */
+function update(p){me=[p.coords.latitude,p.coords.longitude];$('#ask').hidden=true;if(!dot){dot=L.marker(me,{icon:icon('dot',18)}).addTo(map);if(!dest)map.setView(me,15)}dot.setLatLng(me);var w=waiting;waiting=[];w.forEach(function(f){f()});if(navi){if(follow)map.setView(me,17);guide()}}
+function failed(e){waiting=[];$('#allow').textContent='Try again';if(e&&e.code===1){$('#why').textContent='Location is blocked for this site.';dialog('Allow location','On iPhone or iPad open Settings, then Privacy, then Location Services, turn it on and allow Safari. Then reload this page.')}else $('#why').textContent='Could not find you. Move near a window and try again.'}
+function locate(then){if(then)waiting.push(then);if(me)return update({coords:{latitude:me[0],longitude:me[1]}});var g=navigator.geolocation;if(!g)return dialog('No location','This browser cannot share location. You can still search for places.');$('#allow').textContent='Finding you...';function start(p){update(p);if(watch===null)watch=g.watchPosition(update,function(){},{enableHighAccuracy:true,maximumAge:2000})}
+g.getCurrentPosition(start,function(e){if(e.code===1)return failed(e);g.getCurrentPosition(start,failed,{enableHighAccuracy:false,timeout:30000,maximumAge:600000})},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
+
+/* recommendations and results */
+function item(name,sub,fn){var b=document.createElement('button'),s=document.createElement('small');b.type='button';b.textContent=name;s.textContent=sub;b.appendChild(s);b.onclick=fn;$('#list').appendChild(b)}
+function suggest(){show('home');$('#title').textContent='Suggested for you';$('#list').innerHTML='';var h=get('home');if(h)item('Home',h.name,function(){choose(h.ll,h.name)});(get('recent')||[]).forEach(function(r){item(r.name,'Recent',function(){choose(r.ll,r.name)})});
+[['restaurant','Places to eat','Restaurants in this area'],['cafe','Coffee nearby','Cafes in this area'],['park','Take a walk','Parks in this area']].forEach(function(c){item(c[1],c[2],function(){nearby(c[0])})})}
+function find(q,near,ok){var v=map.getBounds();xhr('https://nominatim.openstreetmap.org/search?format=json&limit='+(near?12:1)+'&q='+encodeURIComponent(q)+(near?'&bounded=1&viewbox='+[v.getWest(),v.getNorth(),v.getEast(),v.getSouth()].join(','):''),null,ok,function(){note('Search failed. Check your connection.')})}
+function far(ll){if(!me)return '';var d=map.distance(me,ll);return d<1000?Math.round(d)+' m away':(d/1000).toFixed(1)+' km away'}
+function nearby(kind){if(!me&&map.getZoom()<10){note('Turn on location or search a city first');return}find(kind,true,function(r){layer.clearLayers();show('home');$('#list').innerHTML='';$('#title').textContent=r.length?'Places in this area':'Nothing found here. Move the map.';r=r.map(function(x){return{ll:[+x.lat,+x.lon],name:x.display_name.split(',')[0],sub:x.display_name.split(',').slice(1,3).join(',')}});if(me)r.sort(function(a,b){return map.distance(me,a.ll)-map.distance(me,b.ll)});r.forEach(function(p){function go(){choose(p.ll,p.name)}L.marker(p.ll,{icon:icon('pin',22)}).addTo(layer).on('click',go);item(p.name,far(p.ll)||p.sub,go)})})}
+function search(q){q=q.replace(/^\s+|\s+$/g,'');if(!q){$('#q').focus();return}$('#q').blur();find(q,false,function(r){if(!r.length)return note('Place not found');choose([+r[0].lat,+r[0].lon],r[0].display_name.split(',')[0])})}
+function choose(ll,name){dest={ll:ll,name:name};put('recent',[dest].concat((get('recent')||[]).filter(function(x){return x.name!==name})).slice(0,4));$('#q').value=name;layer.clearLayers();L.marker(ll,{icon:icon('pin',22)}).addTo(layer);map.setView(ll,14);show('trip');routes=[];$('#eta').textContent=name;$('#dist').textContent='Turn on location to see the route';if(me)route();else waiting=[route]}
+
+/* routing */
+function route(){if(!dest)return;var d=dest;xhr('https://router.project-osrm.org/route/v1/driving/'+me[1]+','+me[0]+';'+d.ll[1]+','+d.ll[0]+'?alternatives=true&steps=true&overview=full&geometries=geojson',null,function(j){if(dest!==d)return;if(j.code!=='Ok')return note('No route found');routes=j.routes;sel=0;draw();if(!navi)map.fitBounds(line(routes[0]),{paddingTopLeft:[30,90],paddingBottomRight:[30,$('#bottom').offsetHeight+10]})},function(){note('No route found')})}
+function line(r){return r.geometry.coordinates.map(function(c){return[c[1],c[0]]})}
+function draw(){layer.clearLayers();L.marker(dest.ll,{icon:icon('pin',22)}).addTo(layer);routes.map(function(r,i){return i}).sort(function(a,b){return(a===sel)-(b===sel)}).forEach(function(i){L.polyline(line(routes[i]),{color:i===sel?'#1565ff':'#8a9a95',weight:i===sel?7:5,opacity:1}).addTo(layer).on('click',function(){sel=i;draw()})});
+var r=routes[sel],a=new Date(Date.now()+r.duration*1000),m=a.getMinutes();$('#eta').textContent=Math.max(1,Math.round(r.duration/60))+' min';$('#dist').textContent=(r.distance/1000).toFixed(1)+' km, arrive '+a.getHours()+':'+(m<10?'0':'')+m;si=1;said={}}
+function say(t,force){var s=window.speechSynthesis;if(!s||(muted&&!force))return;s.cancel();s.speak(new SpeechSynthesisUtterance(t))}
+function phrase(s){var m=s.maneuver,d=(m.modifier||'').replace('uturn','a U-turn'),n=s.name?' onto '+s.name:'';if(m.type==='arrive')return 'You will arrive at your destination';if(m.type.indexOf('round')>-1)return 'Take exit '+(m.exit||1)+' at the roundabout';return d==='straight'||!d?'Continue straight'+n:(d.indexOf('U-turn')>-1?'Make ':'Turn ')+d+n}
+function guide(){var r=routes[sel];if(!r)return;var off=Infinity;r.geometry.coordinates.forEach(function(c){off=Math.min(off,map.distance(me,[c[1],c[0]]))});if(off>120&&Date.now()-lastRe>20000){lastRe=Date.now();say('Finding a new route');return route()}var s=r.legs[0].steps[si];if(!s)return;var d=map.distance(me,[s.maneuver.location[1],s.maneuver.location[0]]),h=phrase(s);$('#step').textContent=(d<1000?Math.round(d/10)*10+' m: ':(d/1000).toFixed(1)+' km: ')+h;$('#arrow').innerHTML=svg(/left/.test(h)?'left':/right/.test(h)?'right':'up');if(d<250&&d>60&&!said[si]){said[si]=1;say('In '+Math.round(d/10)*10+' meters, '+h)}if(d<40){say(h);si++}}
+function setNav(on){navi=follow=on;$('#turn').hidden=!on;$('#bar').hidden=on;$('#start').textContent=on?'Stop':'Start';if(on){say('Starting navigation to '+dest.name);$('#step').textContent='Head toward '+dest.name;$('#arrow').innerHTML=svg('up');map.setView(me,17);guide()}}
+function close(){setNav(false);layer.clearLayers();dest=null;routes=[];$('#q').value='';suggest()}
+
+/* controls */
+$('#allow').onclick=function(){locate()};
+$('#loc').onclick=function(){follow=true;locate(function(){map.setView(me,16)})};
+map.on('dragstart',function(){follow=false});
+$('#bar').onsubmit=function(e){e.preventDefault();search($('#q').value)};
+all('[data-s]').forEach(function(b){b.onclick=function(){nearby(b.getAttribute('data-s'))}});
+$('#start').onclick=function(){if(navi)return setNav(false);if(!routes.length){locate(route);return}setNav(true)};
+$('#end').onclick=close;
+$('#alt').onclick=function(){if(routes.length<2)return note('Only one route here');sel=(sel+1)%routes.length;draw()};
+$('#save').onclick=function(){put('home',dest);note('Home saved')};
+$('#mute').onclick=function(){muted=!muted;this.innerHTML=svg(muted?'off':'sound');if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
+$('#share').onclick=function(){locate(function(){var url='https://www.openstreetmap.org/?mlat='+me[0]+'&mlon='+me[1]+'#map=17/'+me[0]+'/'+me[1];function box(){dialog('Your location','Copy this link and send it.',url)}if(navigator.share)navigator.share({title:'My location',url:url}).catch(function(e){if(e.name!=='AbortError')box()});else box()})};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+function listen(done){if(!SR){note('Voice is not supported on this device');return}var heard='';rec=new SR();rec.lang=navigator.language;rec.continuous=true;rec.interimResults=true;rec.onresult=function(e){heard=Array.prototype.map.call(e.results,function(r){return r[0].transcript}).join(' ')};rec.onerror=function(){note('Microphone is not available')};rec.onend=function(){$('#ai').className='';if(heard)done(heard)};rec.start()}
+function stop(){$('#ai').className='';if(rec)rec.stop()}
+$('#mic').onclick=function(){listen(search);setTimeout(stop,6000)};
+function ask(q){note('XMM AI is thinking...');var sys='You are XMM AI, the voice inside XMM Maps. Your reply is only spoken, so use one or two short plain sentences. '+(dest?'Destination: '+dest.name+'. '+$('#eta').textContent+', '+$('#dist').textContent+'. ':'No destination yet. ')+'If the user wants to go somewhere, end with [[MAP:place]]. If you do not know something such as live traffic, say so.';
+function no(){note('Could not reach XMM AI')}var c=window.XMM_CONFIG;if(!c)return no();xhr(c.API_PROXY,{model:c.TEXT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:q}],max_tokens:200},function(j){var a;try{a=j.choices[0].message.content}catch(e){return no()}var m=a.match(/\[\[MAP:(.+?)\]\]/);a=a.replace(/\[\[MAP:.+?\]\]/,'').replace(/[*#_`]/g,'');note(a||'Okay');say(a||'Okay',true);if(m)search(m[1])},no)}
+var ai=$('#ai');function down(e){e.preventDefault();ai.className='on';listen(ask)}function up(e){e.preventDefault();stop()}
+if(window.PointerEvent){ai.onpointerdown=down;ai.onpointerup=ai.onpointercancel=ai.onpointerleave=up}else{ai.addEventListener('touchstart',down);ai.addEventListener('touchend',up);ai.addEventListener('mousedown',down);ai.addEventListener('mouseup',up)}
+ai.oncontextmenu=function(e){e.preventDefault()};
+suggest();
+var to=/[?&]to=([^&]*)/.exec(location.search);if(to)search(decodeURIComponent(to[1].replace(/\+/g,' ')));
+})();
+</script></body></html>
