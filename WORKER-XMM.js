@@ -109,6 +109,7 @@ export default {
       if (!r.ok) return json(request, 502, { error: { message: "Voice server said " + r.status } });
       return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
     }
+    if (path === "/stt" && request.method === "POST") return sttRoute(request, env);
     if (path === "/image" && request.method === "POST") return imageRoute(request, env);
     if (path === "/video") return videoRoute(request, env);
     if (path === "/keys" && request.method === "GET") return json(request, 200, keysStatus(env));
@@ -311,6 +312,28 @@ async function callPick(request, env, body, messages, pick, tried, signal) {
 }
 
 /* ---------- helpers ---------- */
+/* speech to text for voice mode: Groq Whisper first, Gemini as backup */
+async function sttRoute(request, env) {
+  const o = request.headers.get("Origin") || "";
+  if (o && !/^https:\/\/([a-z0-9-]+\.)*(xmm-ai\.com|vercel\.app|pages\.dev|workers\.dev)$|^https:\/\/app-xmmai\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return json(request, 403, err("Forbidden origin"));
+  let f, lang;
+  try { const inc = await request.formData(); f = inc.get("file"); lang = String(inc.get("language") || "").replace(/[^a-zA-Z-]/g, "").slice(0, 10); } catch { return json(request, 400, err("Bad form data")); }
+  if (!f || !f.arrayBuffer) return json(request, 400, err("No audio"));
+  if (f.size > 8 * 1048576) return json(request, 413, err("Audio too long"));
+  if (env.GROQ_API_KEY) {
+    const fd = new FormData(); fd.append("file", f, "a.wav"); fd.append("model", "whisper-large-v3-turbo"); if (lang) fd.append("language", lang);
+    const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + env.GROQ_API_KEY }, body: fd }).catch(() => null);
+    if (r && r.ok) return json(request, 200, { text: String((await r.json()).text || "").trim() });
+  }
+  if (!env.GEMINI_API_KEY) return json(request, 502, err("Speech to text is not available"));
+  const b = new Uint8Array(await f.arrayBuffer()); let bin = "";
+  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + list(env.GEMINI_MODELS, DEF_GEMINI)[0] + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: "audio/wav", data: btoa(bin) } }, { text: "Transcribe this audio exactly. Reply with only the transcript" + (lang ? " (language: " + lang + ")" : "") + "." }] }] }) });
+  if (!r.ok) return json(request, 502, err("Speech to text failed (" + r.status + ")"));
+  const j = await r.json();
+  return json(request, 200, { text: ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join("").trim() });
+}
 function list(v, d) { return String(v || d).split(",").map(s => s.trim()).filter(Boolean); }
 function addSystem(msgs, text) {
   const m = msgs.map(x => ({ ...x }));

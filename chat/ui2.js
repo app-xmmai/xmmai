@@ -366,7 +366,7 @@ function vdown(e){const b=e.target.closest&&e.target.closest(".vptt");if(!b||!vo
 function vup(){const l=vHold;if(!l)return;vHold=null;d.querySelectorAll(".vptt").forEach(b=>b.classList.remove("on"));
  if(Date.now()-vHoldT<350){try{l.cancel()}catch{}vpttLabel("Hold to talk");return}
  vpttLabel("Thinking…");
- l.stop().then(x=>{vpttLabel("Hold to talk");x=String(x||"").trim();if(!voiceMode||!x)return;draft="";send(x)}).catch(()=>vpttLabel("Hold to talk"))}
+ l.stop().then(x=>{vpttLabel("Hold to talk");x=String(x||"").trim();if(!voiceMode)return;if(!x)return toast("I didn't hear anything. Hold the button while you speak.");draft="";send(x)}).catch(e=>{vpttLabel("Hold to talk");console.warn("voice",e);if(voiceMode)toast("Voice failed: "+String(e&&e.message||e).slice(0,120))})}
 d.addEventListener("pointerdown",vdown);d.addEventListener("pointerup",vup);d.addEventListener("pointercancel",vup);
 d.addEventListener("contextmenu",e=>{if(voiceMode&&e.target.closest&&e.target.closest(".vptt"))e.preventDefault()});
 
