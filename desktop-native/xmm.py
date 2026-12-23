@@ -54,8 +54,9 @@ v=WebKit2.WebView.new_with_context(ctx)
 v.get_settings().set_user_agent(v.get_settings().get_user_agent()+' XMMDesktop')
 st=v.get_settings(); st.set_enable_media_stream(True); st.set_enable_webaudio(True); st.set_media_playback_requires_user_gesture(False)
 def permit(view,req):
-    # microphone only, and only for the app's own page
+    # microphone and location only, and only for the app's own page
     if isinstance(req,WebKit2.UserMediaPermissionRequest) and req.props.is_for_audio_device and not req.props.is_for_video_device and (view.get_uri() or '').startswith(f'http://localhost:{PORT}/'): req.allow()
+    elif isinstance(req,WebKit2.GeolocationPermissionRequest) and (view.get_uri() or '').startswith(f'http://localhost:{PORT}/'): req.allow()
     else: req.deny()
     return True
 v.connect('permission-request',permit)

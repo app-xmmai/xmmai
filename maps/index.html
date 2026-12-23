@@ -14,7 +14,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #chips{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 0 4px}#chips button{height:38px;margin-right:8px;background:#fff;-webkit-box-shadow:0 1px 6px rgba(0,30,20,.2);box-shadow:0 1px 6px rgba(0,30,20,.2)}#chips svg{width:18px;height:18px;margin-right:6px}
 #turn{border-radius:16px;background:#0b6b50;color:#fff;padding:16px;font-size:19px;font-weight:600}#turn svg{width:34px;height:34px;margin-right:14px;-webkit-flex:none;flex:none}
 .tools{padding:0 10px 10px;pointer-events:none}.tools button{margin-left:8px;background:#fff;-webkit-box-shadow:0 2px 10px rgba(0,30,20,.25);box-shadow:0 2px 10px rgba(0,30,20,.25);border-radius:22px}
-.tools #ai{margin:0;background:#0b6b50;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.tools #ai.on{background:#c62828}#ai svg{margin-right:6px}
+.tools #ai{margin:0;background:#0b6b50;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.tools #ai.on,#bar #mic.on{background:#c62828;color:#fff}#ai svg{margin-right:6px}
 #panel{border-radius:20px 20px 0 0;padding:14px 14px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #ask{margin-bottom:10px}@media(max-height:640px){#ask:not([hidden])~#home{display:none}}
 h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#5c6b66}
@@ -39,7 +39,7 @@ h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#5c6b66}
 <div id="trip" hidden><div class="row"><div class="grow"><div id="eta"></div><p id="dist"></p></div><button id="end" class="ic" aria-label="Close route" data-i="x"></button></div><div class="row"><button id="start" class="go grow">Start</button><button id="alt" style="margin-left:8px">Other route</button><button id="save" style="margin-left:8px">Set home</button></div></div>
 <div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div></div></div>
 <div id="msg" hidden><span></span></div><div id="veil" hidden><div id="dlg" class="card"></div></div>
-<script src="/maps/leaflet.js"></script><script src="/chat/config.js"></script><script>
+<script src="/maps/leaflet.js"></script><script src="/chat/config.js"></script><script src="/chat/speech.js"></script><script>
 (function(){
 var I={mic:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',search:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5',food:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 3c-4 4-3 10 0 10v8V3',cup:'M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-2M8 3v2M12 3v2',fuel:'M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M5 11h9M14 8l4 3v6a1.5 1.5 0 0 0 3 0V8l-3-3',bed:'M3 5v14M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 9v2',cross:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',tree:'M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4',spark:'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z',sound:'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6',off:'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',share:'M12 3v12M7 8l5-5l5 5M5 13v8h14v-8',aim:'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10M12 2v3M12 19v3M2 12h3M19 12h3',x:'M6 6l12 12M18 6L6 18',up:'M12 20V5M6 11l6-6l6 6',left:'M19 20v-7a4 4 0 0 0-4-4H5M10 4L5 9l5 5',right:'M5 20v-7a4 4 0 0 1 4-4h10M14 4l5 5l-5 5'};
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[n]+'"/></svg>'}
@@ -96,16 +96,20 @@ $('#alt').onclick=function(){if(routes.length<2)return note('Only one route here
 $('#save').onclick=function(){put('home',dest);note('Home saved')};
 $('#mute').onclick=function(){muted=!muted;this.innerHTML=svg(muted?'off':'sound');if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
 $('#share').onclick=function(){locate(function(){var url='https://www.openstreetmap.org/?mlat='+me[0]+'&mlon='+me[1]+'#map=17/'+me[0]+'/'+me[1];function box(){dialog('Your location','Copy this link and send it.',url)}if(navigator.share)navigator.share({title:'My location',url:url}).catch(function(e){if(e.name!=='AbortError')box()});else box()})};
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
-function listen(done){if(!SR){note('Voice is not supported on this device');return}var heard='';rec=new SR();rec.lang=navigator.language;rec.continuous=true;rec.interimResults=true;rec.onresult=function(e){heard=Array.prototype.map.call(e.results,function(r){return r[0].transcript}).join(' ')};rec.onerror=function(){note('Microphone is not available')};rec.onend=function(){$('#ai').className='';if(heard)done(heard)};rec.start()}
-function stop(){$('#ai').className='';if(rec)rec.stop()}
-$('#mic').onclick=function(){listen(search);setTimeout(stop,6000)};
+/* mic: the same recorder + Whisper path as voice mode, so it works on iPhone and in the installed app */
+var ses=null,micTimer;
+function listen(btn,done){var V=window.XMM_VOICE;if(!V||!V.canRecord){note('This device cannot record audio. Update iOS to 14.3 or newer.');return}if(ses)return;V.unlock();V.stop();try{ses=V.listen()}catch(e){ses=null;return note('Microphone is not available')}btn.classList.add('on');ses.done=done;ses.btn=btn;var me_=ses;
+ses.ready.catch(function(){if(ses!==me_)return;ses=null;btn.classList.remove('on');me_.cancel();dialog('Allow the microphone','Allow microphone access for this site in Settings, then reload the page.')});micTimer=setTimeout(stop,btn.id==='mic'?6000:30000)}
+function stop(){var x=ses;if(!x)return;ses=null;clearTimeout(micTimer);x.btn.classList.remove('on');note('Listening done, one moment...');x.stop().then(function(t){if(t)x.done(t);else note('I did not hear anything. Try again.')},function(){note('Could not hear that. Try again.')})}
+$('#mic').onclick=function(){if(ses)stop();else listen(this,search)};
 function ask(q){note('XMM AI is thinking...');var sys='You are XMM AI, the voice inside XMM Maps. Your reply is only spoken, so use one or two short plain sentences. '+(dest?'Destination: '+dest.name+'. '+$('#eta').textContent+', '+$('#dist').textContent+'. ':'No destination yet. ')+'If the user wants to go somewhere, end with [[MAP:place]]. If you do not know something such as live traffic, say so.';
-function no(){note('Could not reach XMM AI')}var c=window.XMM_CONFIG;if(!c)return no();xhr(c.API_PROXY,{model:c.TEXT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:q}],max_tokens:200},function(j){var a;try{a=j.choices[0].message.content}catch(e){return no()}var m=a.match(/\[\[MAP:(.+?)\]\]/);a=a.replace(/\[\[MAP:.+?\]\]/,'').replace(/[*#_`]/g,'');note(a||'Okay');say(a||'Okay',true);if(m)search(m[1])},no)}
-var ai=$('#ai');function down(e){e.preventDefault();ai.className='on';listen(ask)}function up(e){e.preventDefault();stop()}
+function no(){note('Could not reach XMM AI')}var c=window.XMM_CONFIG;if(!c)return no();xhr(c.API_PROXY,{model:c.TEXT_MODEL,messages:[{role:'system',content:sys},{role:'user',content:q}],max_tokens:200},function(j){var a;try{a=j.choices[0].message.content}catch(e){return no()}var m=a.match(/\[\[MAP:(.+?)\]\]/);a=a.replace(/\[\[MAP:.+?\]\]/,'').replace(/[*#_`]/g,'');note(a||'Okay');if(window.XMM_VOICE)XMM_VOICE.speak(a||'Okay');else say(a||'Okay',true);if(m)search(m[1])},no)}
+var ai=$('#ai');function down(e){e.preventDefault();listen(ai,ask)}function up(e){e.preventDefault();stop()}
 if(window.PointerEvent){ai.onpointerdown=down;ai.onpointerup=ai.onpointercancel=ai.onpointerleave=up}else{ai.addEventListener('touchstart',down);ai.addEventListener('touchend',up);ai.addEventListener('mousedown',down);ai.addEventListener('mouseup',up)}
 ai.oncontextmenu=function(e){e.preventDefault()};
 suggest();
+/* iPhone and iPad: ask for location as soon as the map opens; the button stays for a second try */
+if(/iP(hone|ad|od)/.test(navigator.userAgent))locate();
 var to=/[?&]to=([^&]*)/.exec(location.search);if(to)search(decodeURIComponent(to[1].replace(/\+/g,' ')));
 })();
 </script></body></html>
