@@ -46,13 +46,8 @@ func main() {
 			return
 		}
 		p := strings.TrimPrefix(r.URL.Path, "/")
-		if p == "" {
-			p = "chat/index.html"
-		} else if strings.HasSuffix(p, "/") {
-			p += "index.html"
-		}
 		f, err := z.Open(p)
-		if err != nil {
+		if err != nil || p == "" || strings.HasSuffix(p, "/") {
 			p = "chat/index.html"
 			f, _ = z.Open(p)
 		}
@@ -77,7 +72,7 @@ func main() {
 		return
 	}
 	defer w.Destroy()
-	// Use a frameless window so the web UI can provide consistent navigation and window controls.
+	// Use a frameless window so the web UI can provide native window controls.
 	if hwnd := uintptr(w.Window()); hwnd != 0 {
 		dwm := syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 		user := syscall.NewLazyDLL("user32.dll")
@@ -118,6 +113,6 @@ func main() {
 		}
 	}
 	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop XMMWindows"});document.addEventListener("mousedown",function(e){if(e.target.closest("#top")&&!e.target.closest("button")&&window.XMMDrag)window.XMMDrag()})`)
-	w.Navigate("http://" + addr + "/code-app/")
+	w.Navigate("http://" + addr + "/chat/")
 	w.Run()
 }
