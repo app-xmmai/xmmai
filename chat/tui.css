@@ -968,3 +968,9 @@ html body #pop .popfs-h { display: none !important; }
     color: #f0f0f0 !important;
   }
 }
+
+/* mobile home: wordmark in the middle, input at the very bottom */
+@media (max-width:760px){
+html body:not(#_x):not(#_y) #view .col.home .hi{margin-top:auto!important;margin-bottom:auto!important}
+html body:not(#_x):not(#_y) #view .col.home #homec{margin:0 auto!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+}

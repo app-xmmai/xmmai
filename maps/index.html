@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>XMM Maps</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="stylesheet" href="/maps/leaflet.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#171d22"><title>XMM Maps</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="stylesheet" href="/maps/leaflet.css"><style>
 *{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;font:15px -apple-system,system-ui,Helvetica,Arial,sans-serif;background:#e8ebe6;color:#17211e}
 #map,#veil{position:fixed;top:0;right:0;bottom:0;left:0}
@@ -28,15 +28,27 @@ h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#5c6b66}
 #dlg{width:100%;max-width:340px;border-radius:18px;padding:18px}#dlg input{width:100%;height:44px;padding:0 10px;background:#eef1ef;margin-bottom:10px;font-size:16px}#dlg button{width:100%;margin-top:8px}
 .dot{width:18px;height:18px;background:#1565ff;border:3px solid #fff;border-radius:9px}.pin{width:22px;height:22px;background:#c62828;border:5px solid #fff;border-radius:11px}
 @media(prefers-color-scheme:dark){body{background:#17201d;color:#eef3f1}.card,#chips button,.tools button{background:#1d2824}button,#dlg input{background:#2a3732}#list button,#bar button{background:none}p,#list small{color:#a5b5af}#list button{border-color:#2e3c37}.leaflet-tile{-webkit-filter:brightness(.7);filter:brightness(.7)}.go,.tools #ai,#bar .go{background:#12805f}}
+
+/* dark teal map theme */
+html,body{background:#171d22;color:#eef3f5;height:100%}#map{background:#0e3d4b}
+.leaflet-tile-pane{-webkit-filter:grayscale(1) invert(1) sepia(1) hue-rotate(150deg) saturate(2.6) brightness(.72) contrast(1.05);filter:grayscale(1) invert(1) sepia(1) hue-rotate(150deg) saturate(2.6) brightness(.72) contrast(1.05)}
+.leaflet-tile{-webkit-filter:none;filter:none}
+.card,#chips button,.tools button{background:#232a31;color:#eef3f5}button,#dlg input{background:#323a42;color:#eef3f5}#bar button,#list button{background:none}p,#list small{color:#aab4bb}#list button{border-color:#333c44}
+#turn{background:#04634d;border-radius:22px;padding:20px;font-size:24px}
+#bottom{max-width:520px}#panel{background:#171d22;box-shadow:0 -2px 14px rgba(0,0,0,.35)}
+.go,.tools #ai,#bar .go{background:#04785c;color:#fff}
+#eta{font-size:34px}#end{width:auto;padding:0 24px;height:54px;border-radius:27px;background:#d9342b;color:#fff;font-weight:700;font-size:18px}
+#alt{border-radius:27px;height:54px;margin-right:10px}
+.dot{width:30px;height:30px;border-radius:15px;background:#1746d1;border-width:5px}.credit{color:#77838b}
 </style></head><body><div id="map"></div>
 <div id="top"><form id="bar" class="card row" action="#"><div class="grow"><input id="q" type="search" placeholder="Where to?" aria-label="Search places"></div><button type="button" id="mic" class="ic" aria-label="Voice search" data-i="mic"></button><button class="ic go" aria-label="Search" data-i="search"></button></form>
-<div id="chips"><button data-s="restaurant" data-i="food">Food</button><button data-s="cafe" data-i="cup">Coffee</button><button data-s="fuel" data-i="fuel">Gas</button><button data-s="hotel" data-i="bed">Hotels</button><button data-s="pharmacy" data-i="cross">Pharmacy</button><button data-s="park" data-i="tree">Parks</button></div>
+<div id="chips"><button type="button" onclick="location.href='/chat/'">‹ Chat</button><button data-s="restaurant" data-i="food">Food</button><button data-s="cafe" data-i="cup">Coffee</button><button data-s="fuel" data-i="fuel">Gas</button><button data-s="hotel" data-i="bed">Hotels</button><button data-s="pharmacy" data-i="cross">Pharmacy</button><button data-s="park" data-i="tree">Parks</button></div>
 <div id="turn" class="row" hidden><span id="arrow"></span><span id="step" class="grow"></span></div></div>
 <div id="bottom"><div class="tools row"><button id="ai" type="button" data-i="spark">Hold to ask</button><div class="grow"></div><button id="mute" class="ic" aria-label="Voice on or off" data-i="sound"></button><button id="share" class="ic" aria-label="Share my location" data-i="share"></button><button id="loc" class="ic" aria-label="My location" data-i="aim"></button></div>
 <div id="panel" class="card">
 <div id="ask"><h2>Show where you are</h2><p id="why">Turn on location for directions and places near you.</p><button id="allow" class="go wide">Turn on location</button></div>
 <div id="home"><h2 id="title">Suggested for you</h2><div id="list"></div></div>
-<div id="trip" hidden><div class="row"><div class="grow"><div id="eta"></div><p id="dist"></p></div><button id="end" class="ic" aria-label="Close route" data-i="x"></button></div><div class="row"><button id="start" class="go grow">Start</button><button id="alt" style="margin-left:8px">Other route</button><button id="save" style="margin-left:8px">Set home</button></div></div>
+<div id="trip" hidden><div class="row"><div class="grow"><div id="eta"></div><p id="dist"></p></div><button id="alt" aria-label="Other route">Routes</button><button id="end" aria-label="Close route">Exit</button></div><div class="row"><button id="start" class="go grow">Start</button><button id="save" style="margin-left:8px">Set home</button></div></div>
 <div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div></div></div>
 <div id="msg" hidden><span></span></div><div id="veil" hidden><div id="dlg" class="card"></div></div>
 <script src="/maps/leaflet.js"></script><script src="/chat/config.js"></script><script src="/chat/speech.js"></script><script>
@@ -59,7 +71,7 @@ function show(id){$('#home').hidden=id!=='home';$('#trip').hidden=id!=='trip';$(
 
 /* location: asked only after a tap, with a low accuracy retry for old phones */
 function update(p){me=[p.coords.latitude,p.coords.longitude];$('#ask').hidden=true;if(!dot){dot=L.marker(me,{icon:icon('dot',18)}).addTo(map);if(!dest)map.setView(me,15)}dot.setLatLng(me);var w=waiting;waiting=[];w.forEach(function(f){f()});if(navi){if(follow)map.setView(me,17);guide()}}
-function failed(e){waiting=[];$('#allow').textContent='Try again';if(e&&e.code===1){$('#why').textContent='Location is blocked for this site.';dialog('Allow location','On iPhone or iPad open Settings, then Privacy, then Location Services, turn it on and allow Safari. Then reload this page.')}else $('#why').textContent='Could not find you. Move near a window and try again.'}
+function failed(e){waiting=[];$('#allow').textContent='Turn on location';$('#why').textContent=e&&e.code===1?'Location was not allowed. You can still search for places.':'Could not find you yet. Tap to try again.'}
 function locate(then){if(then)waiting.push(then);if(me)return update({coords:{latitude:me[0],longitude:me[1]}});var g=navigator.geolocation;if(!g)return dialog('No location','This browser cannot share location. You can still search for places.');$('#allow').textContent='Finding you...';function start(p){update(p);if(watch===null)watch=g.watchPosition(update,function(){},{enableHighAccuracy:true,maximumAge:2000})}
 g.getCurrentPosition(start,function(e){if(e.code===1)return failed(e);g.getCurrentPosition(start,failed,{enableHighAccuracy:false,timeout:30000,maximumAge:600000})},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 
@@ -76,7 +88,7 @@ function choose(ll,name){dest={ll:ll,name:name};put('recent',[dest].concat((get(
 /* routing */
 function route(){if(!dest)return;var d=dest;xhr('https://router.project-osrm.org/route/v1/driving/'+me[1]+','+me[0]+';'+d.ll[1]+','+d.ll[0]+'?alternatives=true&steps=true&overview=full&geometries=geojson',null,function(j){if(dest!==d)return;if(j.code!=='Ok')return note('No route found');routes=j.routes;sel=0;draw();if(!navi)map.fitBounds(line(routes[0]),{paddingTopLeft:[30,90],paddingBottomRight:[30,$('#bottom').offsetHeight+10]})},function(){note('No route found')})}
 function line(r){return r.geometry.coordinates.map(function(c){return[c[1],c[0]]})}
-function draw(){layer.clearLayers();L.marker(dest.ll,{icon:icon('pin',22)}).addTo(layer);routes.map(function(r,i){return i}).sort(function(a,b){return(a===sel)-(b===sel)}).forEach(function(i){L.polyline(line(routes[i]),{color:i===sel?'#1565ff':'#8a9a95',weight:i===sel?7:5,opacity:1}).addTo(layer).on('click',function(){sel=i;draw()})});
+function draw(){layer.clearLayers();L.marker(dest.ll,{icon:icon('pin',22)}).addTo(layer);routes.map(function(r,i){return i}).sort(function(a,b){return(a===sel)-(b===sel)}).forEach(function(i){L.polyline(line(routes[i]),{color:i===sel?'#19e3ff':'#3d7fb5',weight:i===sel?7:5,opacity:1}).addTo(layer).on('click',function(){sel=i;draw()})});
 var r=routes[sel],a=new Date(Date.now()+r.duration*1000),m=a.getMinutes();$('#eta').textContent=Math.max(1,Math.round(r.duration/60))+' min';$('#dist').textContent=(r.distance/1000).toFixed(1)+' km, arrive '+a.getHours()+':'+(m<10?'0':'')+m;si=1;said={}}
 function say(t,force){var s=window.speechSynthesis;if(!s||(muted&&!force))return;s.cancel();s.speak(new SpeechSynthesisUtterance(t))}
 function phrase(s){var m=s.maneuver,d=(m.modifier||'').replace('uturn','a U-turn'),n=s.name?' onto '+s.name:'';if(m.type==='arrive')return 'You will arrive at your destination';if(m.type.indexOf('round')>-1)return 'Take exit '+(m.exit||1)+' at the roundabout';return d==='straight'||!d?'Continue straight'+n:(d.indexOf('U-turn')>-1?'Make ':'Turn ')+d+n}
@@ -108,8 +120,9 @@ var ai=$('#ai');function down(e){e.preventDefault();listen(ai,ask)}function up(e
 if(window.PointerEvent){ai.onpointerdown=down;ai.onpointerup=ai.onpointercancel=ai.onpointerleave=up}else{ai.addEventListener('touchstart',down);ai.addEventListener('touchend',up);ai.addEventListener('mousedown',down);ai.addEventListener('mouseup',up)}
 ai.oncontextmenu=function(e){e.preventDefault()};
 suggest();
-/* iPhone and iPad: ask for location as soon as the map opens; the button stays for a second try */
-if(/iP(hone|ad|od)/.test(navigator.userAgent))locate();
+/* ask on open everywhere; old iOS may want a tap first, so ask once more on the first touch */
+locate();
+document.addEventListener('click',function f(e){document.removeEventListener('click',f,true);if(!me&&!e.target.closest('#allow,#loc'))locate()},true);
 var to=/[?&]to=([^&]*)/.exec(location.search);if(to)search(decodeURIComponent(to[1].replace(/\+/g,' ')));
 })();
 </script></body></html>

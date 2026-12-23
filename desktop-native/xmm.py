@@ -60,6 +60,12 @@ def permit(view,req):
     else: req.deny()
     return True
 v.connect('permission-request',permit)
+def popup(view,action):
+    u=action.get_request().get_uri() or ''
+    if u.startswith(f'http://localhost:{PORT}/'): view.load_uri(u)
+    elif u.startswith('https://'): Gtk.show_uri_on_window(None,u,0)
+    return None
+v.connect('create',popup)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
 # v1402: no gray line on top. Undecorated window + our own near-black drag/title bar.
 w.set_decorated(False); w.set_border_width(0)
