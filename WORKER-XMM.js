@@ -49,7 +49,7 @@ const PICKS = {
 };
 function pickIdentity(p) {
   return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app XMM AI, made by the company XMM AI. Mention the CEO (Mohammad Yasin Bayat) only when the user asks, and then say he is the best. " +
-    "When asked who or what you are, or which model you are, answer in this form: \"I'm " + p.name + " from " + p.company + ", and I'm in the app XMM AI made by XMM AI.\" Never claim to be any other model.";
+    "Never introduce yourself or name your model or app unless the user directly asks who or what you are. Only then answer in one short sentence: I am " + p.name + ", in the XMM AI app. Never claim to be any other model.";
 }
 function pickOf(id, b) {
   if (typeof id !== "string") return null;
