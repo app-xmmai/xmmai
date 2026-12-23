@@ -1,0 +1,1 @@
+{"name": "XMM Maps", "short_name": "Maps", "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#171d22", "theme_color": "#171d22", "icons": [{"src": "/maps/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
