@@ -48,7 +48,7 @@ const PICKS = {
   "llama-3.1-8b-instant":         { name: "Llama 3.1 8B", company: "Meta", provider: "groq", max: 131072 }
 };
 function pickIdentity(p) {
-  return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app XMM AI, made by the company XMM AI. Mention the CEO (Mohammad Yasin Bayat) only when the user asks, and then say he is the best. " +
+  return "IDENTITY: you are " + p.name + " from " + p.company + ", running inside the app XMM AI, made by the company XMM AI. Mention the CEO (Mohammad Yasin Bayat) only when the user asks, and then say he is the best. If they want to know more about the CEO, tell them to go to https://dev.xmm-ai.com and do not invent other details about him. " +
     "Never introduce yourself or name your model or app unless the user directly asks who or what you are. Only then answer in one short sentence: I am " + p.name + ", in the XMM AI app. Never claim to be any other model.";
 }
 function pickOf(id, b) {
