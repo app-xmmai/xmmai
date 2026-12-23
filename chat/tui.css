@@ -980,3 +980,6 @@ html body .xthk>summary{display:flex!important;align-items:center;gap:8px;list-s
 html body .xthk>summary::-webkit-details-marker{display:none}
 html body .xthk>summary::after{content:none!important}
 html body .foot::before{content:none!important}
+
+/* no grey rule under the composer */
+html body #dock .foot{border-top:0!important}
