@@ -9,13 +9,13 @@ var CSS='#xdl{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;heig
 +'#xdl .logo{width:76px;height:76px;border-radius:20px;animation:xup .7s cubic-bezier(.2,.8,.2,1) both,xfl 4s 1s ease-in-out infinite}'
 +'#xdl h2{margin:22px 0 8px;font:400 clamp(32px,6vw,56px)/1.1 Georgia,serif;animation:xup .7s .1s cubic-bezier(.2,.8,.2,1) both}'
 +'#xdl p{margin:0;color:#a3a3a0;animation:xup .7s .18s both}'
-+'#xdl .g{display:grid;grid-template-columns:repeat(4,minmax(0,230px));gap:18px;margin-top:40px}'
++'#xdl .g{display:grid;grid-template-columns:repeat(5,minmax(0,200px));gap:18px;margin-top:40px}'
 +'#xdl .c{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 20px;border-radius:24px;border:1px solid #ffffff1f;background:#1f1f22;color:inherit;text-decoration:none;transition:transform .25s,border-color .25s,background .25s;animation:xup .7s .28s cubic-bezier(.2,.8,.2,1) backwards}'
-+'#xdl .c:nth-child(2){animation-delay:.36s}#xdl .c:nth-child(3){animation-delay:.44s}#xdl .c:nth-child(4){animation-delay:.52s}#xdl .c:hover,#xdl .c:focus-visible{transform:translateY(-8px);border-color:#ffffff73;background:#27272b;outline:0}#xdl .c:active{transform:scale(.97)}'
++'#xdl .c:nth-child(2){animation-delay:.36s}#xdl .c:nth-child(3){animation-delay:.44s}#xdl .c:nth-child(4){animation-delay:.52s}#xdl .c:nth-child(5){animation-delay:.6s}#xdl .c:hover,#xdl .c:focus-visible{transform:translateY(-8px);border-color:#ffffff73;background:#27272b;outline:0}#xdl .c:active{transform:scale(.97)}'
 +'#xdl .c.me{border-color:#ffffff59}#xdl .c svg{width:54px;height:54px;fill:currentColor}#xdl .c b{font-size:21px}#xdl .c small{color:#a3a3a0}'
 +'#xdl .go{margin-top:10px;padding:10px 24px;border-radius:99px;background:#ececea;color:#141416;font-weight:600}'
 +'#xdl .h{min-height:3em;max-width:560px;margin-top:26px;font-size:14px}'
-+'@media(max-width:1040px){#xdl .g{grid-template-columns:repeat(2,minmax(0,260px))}}'
++'@media(max-width:1140px){#xdl .g{grid-template-columns:repeat(2,minmax(0,260px))}}'
 +'@media(max-width:620px){#xdl .g{grid-template-columns:minmax(0,320px);width:100%;justify-content:center}#xdl .c{padding:22px}}'
 +'@keyframes xin{from{opacity:0;transform:scale(1.04)}}@keyframes xup{from{opacity:0;transform:translateY(28px)}}@keyframes xfl{50%{transform:translateY(-8px)}}'
 +'@media(prefers-reduced-motion:reduce){#xdl,#xdl *{animation:none!important;transition:none!important}}';
@@ -28,10 +28,10 @@ function card(os,file,icon,name,kind,me){return '<a class="c'+(me?' me':'')+'" d
 function open(){
  if(document.getElementById("xdl"))return;
  if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS;document.head.appendChild(s)}
- var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
+ var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua),mac=/Macintosh/.test(ua)&&!ios;
  var o=document.createElement("dialog");o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
  o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close">\u2715</button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>Get XMM AI</h2><p>Choose your device.</p><div class="g">'
- +card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios)+'</div><p class="h" role="status"></p></div>';
+ +card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("mac","XMM-AI.dmg",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 012 2v10H3V6a2 2 0 012-2zM1 18h22v1a1 1 0 01-1 1H2a1 1 0 01-1-1z"/></svg>',"Mac","macOS 11.3 and up (.dmg)",mac)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios)+'</div><p class="h" role="status"></p></div>';
  document.body.appendChild(o);o.showModal();
  var c=o.querySelector("canvas"),g=c.getContext("2d"),F=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches,i;
  for(i=0;i<80;i++)F.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.5,v:Math.random()*.05+.02});
@@ -47,6 +47,7 @@ function open(){
    linux:"Downloading. Make the file executable (right-click, Properties), then open it.",
    android:"Downloading. Open the .apk and allow installs from your browser if Android asks.",
    ios:"In Safari, tap Allow. Then open Settings, tap Profile Downloaded, and tap Install."}[a.dataset.os]};
+  if(a.dataset.os==="mac")h.textContent="Downloading. Open the .dmg and drag XMM AI to Applications. If macOS blocks it, go to System Settings, Privacy & Security, then Open Anyway.";
  o.addEventListener("keydown",function(e){e.stopPropagation()});
  o.addEventListener("close",function(){o.remove()});
 }
