@@ -900,3 +900,29 @@ html body #pop .popfs-h { display: none !important; }
     accent-color: var(--tui-blue) !important;
   }
 }
+
+/* ---------- v1413 mobile: brighter buttons/icons (easier to see) ---------- */
+@media (max-width: 760px) {
+  html body #top .xb { color: #f0f0f0 !important; }
+  html body #top .xb svg { width: 20px !important; height: 20px !important; stroke-width: 2.1 !important; }
+  html body #top .xb:disabled { opacity: .55 !important; }
+  html body #top .tuitab { color: #f2f2f2 !important; }
+  html body .comp .ib { color: #ededed !important; }
+  html body .comp .ib svg { stroke-width: 2.1 !important; }
+  html body .comp .xmodel { color: #ffffff !important; }
+  html body .comp #ta::placeholder, html body .comp textarea::placeholder { color: #ababab !important; }
+  html body #msgs .acts .ib, html body .msg .ib { color: #d8d8d8 !important; }
+  html body .acts .ib svg, html body .msg .ib svg { stroke-width: 2.1 !important; }
+  html body #side .it, html body #rp .it { color: #f0f0f0 !important; }
+  html body #side .it small { color: #bcbcbc !important; }
+  html body #side .xh, html body #side .lbl { color: #b0b0b0 !important; }
+  html body #side .xuser { color: #eaeaea !important; }
+  html body #side .xset { color: #dedede !important; }
+  html body #side .row .more { color: #dedede !important; }
+  html body .foot, html body .hnote { color: #b0b0b0 !important; }
+  html body .xthk, html body .xthk summary, html body .xthk summary * { color: #c6c6c6 !important; }
+  html body .wait, html body .hint { color: #c6c6c6 !important; }
+  html body #pop .it { color: #f2f2f2 !important; }
+  html body #pop .it small { color: #bcbcbc !important; }
+  html body .xb svg, html body .ib svg { stroke-width: 2.1 !important; }
+}
