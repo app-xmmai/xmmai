@@ -28,7 +28,7 @@ class H(BaseHTTPRequestHandler):
         if s.headers.get('Host')!=f'localhost:{PORT}': return s.send(403,'text/plain',b'')
         if s.path.startswith('/_w'): return s.proxy()
         p=s.path.split('?')[0].lstrip('/')
-        if p not in Z.namelist(): p='chat/index.html'
+        if p.endswith('/') or p not in Z.namelist(): p=p+'index.html' if p+'index.html' in Z.namelist() else 'chat/index.html'
         with L: b=Z.read(p)
         if p.endswith('.js'): b=b.replace(API.encode(),b'/_w')
         s.send(200,mimetypes.guess_type(p)[0] or 'application/octet-stream',b)
