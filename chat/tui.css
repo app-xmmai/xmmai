@@ -800,3 +800,103 @@ html body #top .tuitab { flex: none !important; max-width: min(34vw, 340px) !imp
   html body #toast { font-size: 13px !important; max-width: calc(100vw - 24px) !important; }
   html body #xsync { font-size: 12px !important; max-width: calc(100vw - 24px) !important; }
 }
+
+/* ---------- v1412 mobile: composer pinned to bottom + model/thinking picker full-screen ---------- */
+html body #pop .popfs-h { display: none !important; }
+@media (max-width: 760px) {
+  /* home composer hugs the bottom of the screen (wordmark just above it) */
+  html body #view .col.home .hi,
+  html body:not(#_x):not(#_y) #view .col.home .hi {
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+  }
+  html body #view .col.home #homec,
+  html body:not(#_x):not(#_y) #view .col.home #homec {
+    margin: 18px auto 0 !important;
+    padding: 0 8px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  /* chat composer dock sits at the very bottom, above the home indicator */
+  html body #dock {
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #0a0a0a !important;
+  }
+  html body #dock .comp { margin-bottom: 0 !important; }
+  html body #dock .foot { padding-bottom: 0 !important; }
+
+  /* model switcher + thinking effort + effort list: full-screen sheet */
+  html body #pop:has(.it.think),
+  html body #pop:has(.tk),
+  html body #pop:has(.it[data-a="effort"]) {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    animation: none !important;
+    overflow-y: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #0a0a0a !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    z-index: 999 !important;
+  }
+  html body #pop .popfs-h {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 4px 2px 12px !important;
+    margin-bottom: 6px !important;
+    border-bottom: 1px solid #1e1e1e !important;
+  }
+  html body #pop .popfs-h b {
+    color: #ffffff !important;
+    font: 600 17px var(--tui-mono) !important;
+    letter-spacing: .01em;
+  }
+  html body #pop .popfs-h .ib {
+    width: 42px !important; height: 42px !important; min-width: 42px !important;
+    display: grid !important; place-items: center !important;
+    background: #161616 !important;
+    border: 1px solid #2a2a2a !important;
+    border-radius: 2px !important;
+    color: #e6e6e6 !important;
+    box-shadow: none !important;
+  }
+  html body #pop .popfs-h .ib svg { width: 18px !important; height: 18px !important; }
+  /* big easy-to-tap rows inside the full-screen picker */
+  html body #pop:has(.it.think) .it,
+  html body #pop:has(.it[data-a="effort"]) .it {
+    min-height: 58px !important;
+    font-size: 16px !important;
+    padding: 11px 12px !important;
+    border-bottom: 1px solid #161616 !important;
+    border-radius: 0 !important;
+  }
+  html body #pop:has(.it.think) .it small,
+  html body #pop:has(.it[data-a="effort"]) .it small { font-size: 13px !important; color: #8a8a8a !important; }
+  /* thinking slider view, centered and roomy */
+  html body #pop .tk {
+    width: 100% !important;
+    max-width: 540px !important;
+    margin: 10vh auto 0 !important;
+    padding: 18px 16px !important;
+    box-sizing: border-box !important;
+  }
+  html body #pop .tk .tkh .ib {
+    width: 44px !important; height: 44px !important; min-width: 44px !important;
+    display: grid !important; place-items: center !important;
+  }
+  html body #pop .tk input[type="range"] {
+    width: 100% !important;
+    height: 48px !important;
+    accent-color: var(--tui-blue) !important;
+  }
+}
