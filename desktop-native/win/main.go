@@ -13,6 +13,8 @@ import (
 	"os"
 	"path"
 	"strings"
+	"syscall"
+	"unsafe"
 	"github.com/jchv/go-webview2"
 )
 
@@ -53,12 +55,20 @@ func main() {
 		if path.Ext(p) == ".js" {
 			b = bytes.ReplaceAll(b, []byte(api), []byte("/_w"))
 		}
-		w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(p)))
+		// fixed types first: the Windows registry can map .js to text/plain
+		t := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}[path.Ext(p)]
+		if t == "" {
+			t = mime.TypeByExtension(path.Ext(p))
+		}
+		w.Header().Set("Content-Type", t)
 		w.Write(b)
 	}))
 	w := webview2.NewWithOptions(webview2.WebViewOptions{DataPath: os.Getenv("LOCALAPPDATA") + `\XMM-AI`, AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{Title: "XMM AI", Width: 1200, Height: 800, IconId: 1, Center: true}})
 	if w == nil {
+		title, _ := syscall.UTF16PtrFromString("XMM AI")
+		msg, _ := syscall.UTF16PtrFromString("XMM AI needs Microsoft Edge WebView2 Runtime. Install it from https://developer.microsoft.com/microsoft-edge/webview2 and open XMM AI again.")
+		syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(msg)), uintptr(unsafe.Pointer(title)), 0x30)
 		return
 	}
 	defer w.Destroy()

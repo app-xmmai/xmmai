@@ -371,7 +371,7 @@ function deskCode(){
 function settings(){
  modal(`<div class="set"><div class="hd"><h2>${t("settings")}</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${signed()&&!XMMACC.desktop?row("desk","sliders","Login code"):""}</div>
- <div class="sc">App</div><div class="gp">${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
+ <div class="sc">App</div><div class="gp">${row("dl","dl","Download desktop app")}${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("eff","sliders","Thinking effort",EFFN[prefs.effort]||"Medium")}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>
  <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
@@ -411,7 +411,8 @@ function toggles(title,list,links){const o=S().dk();
  $("#modal").querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const k=b.dataset.tk,on=!S().dk()[k],v=b.querySelector(".v");S().set(k,on);v.textContent=on?"On":"Off";S().onToggle(k,on,(ok,msg)=>{if(!ok){v.textContent="Off";if(msg)toast(msg)}})})}
 function sset(v,el){
  const FL=Object.keys(LANGS).map(k=>[k,LANGS[k]]);
- if(v==="lang")pickList("Language",FL,lang,k=>{setLang(k);render();settings()});
+ if(v==="dl"){window.XMMDL&&XMMDL()}
+ else if(v==="lang")pickList("Language",FL,lang,k=>{setLang(k);render();settings()});
  else if(v==="mlang")pickList("Main language",FL,prefs.voiceLang||lang,k=>{prefs.voiceLang=k;savePrefs();settings()});
  else if(v==="font")pickList("Font size",FS.map((n,i)=>[String(i),n]),String(fsI()),i=>{ls.set("x847.fs",+i);applyFont();settings()});
  else if(v==="dbg")pickList("Debug mode",[["off","Off"],["on","On · show which model answered and if Groq was reached"]],prefs.debug?"on":"off",k=>{prefs.debug=k==="on";savePrefs();if(prefs.debug)dbgTest();settings()});
