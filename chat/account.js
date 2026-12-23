@@ -41,7 +41,10 @@ async function rest(path,o){
 /* ---------- chat sync ---------- */
 var born=function(c){var t=parseInt(String(c.id).slice(0,-4),36);return t>16e11&&t<=Date.now()?t:(c.t||Date.now())};
 var old=function(c){return Date.now()-born(c)>=MONTH};
-function payload(c){var s=JSON.stringify(c);if(s.length<1000000)return c;
+function payload(c){
+ /* attached binary files stay on this device */
+ c=Object.assign({},c,{m:(c.m||[]).map(function(m){if(!m.files)return m;var r=Object.assign({},m);delete r.files;return r})});
+ var s=JSON.stringify(c);if(s.length<1000000)return c;
  var l=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.imgs;delete r.img;return r})});
  while(JSON.stringify(l).length>1000000&&l.m.length>2)l.m=l.m.slice(2);return l}
 async function push(){
