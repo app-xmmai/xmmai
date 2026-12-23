@@ -72,6 +72,15 @@ func main() {
 		return
 	}
 	defer w.Destroy()
+	// v1402: make the native title bar and window border near-black (no gray line on top).
+	if hwnd := uintptr(w.Window()); hwnd != 0 {
+		dwm := syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
+		dark := uint32(1)
+		nearBlack := uint32(0x000C0C0C) // COLORREF: R=12 G=12 B=12
+		_, _, _ = dwm.Call(hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)        // DWMWA_USE_IMMERSIVE_DARK_MODE
+		_, _, _ = dwm.Call(hwnd, 35, uintptr(unsafe.Pointer(&nearBlack)), 4)   // DWMWA_CAPTION_COLOR
+		_, _, _ = dwm.Call(hwnd, 34, uintptr(unsafe.Pointer(&nearBlack)), 4)   // DWMWA_BORDER_COLOR
+	}
 	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop"})`)
 	w.Navigate("http://" + addr + "/chat/")
 	w.Run()

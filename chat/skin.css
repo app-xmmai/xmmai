@@ -1,5 +1,8 @@
-/* v1400 skin: near-black workspace, quiet sidebar, boxed main panel, compact composer. Loaded last. */
-html body,html body #app,html body #main,html body #view,html body #top{background:#0c0c0c!important}
+/* v1402 skin: near-black workspace, quiet sidebar, boxed main panel, compact composer. Loaded last. */
+/* v1402: no gray line/strip/border along the top edge of the window or app. */
+html,html body,html body #app,html body #main,html body #view,html body #top{background:#0c0c0c!important}
+html body #main,html body #app #top,html body.sbc #app #top,html body:not(#_x):not(#_y) #app #main #top{border:0!important;border-top:0!important;box-shadow:none!important;background:#0c0c0c!important}
+html body #top::before,html body #top::after,html body #main::before,html body #main::after,html body #app::before,html body #app::after{display:none!important}
 html body #side{background:#080808!important;border-right:1px solid #1f1f1f!important}
 html body #side .xnew{background:transparent!important}
 html body #side .it{border-radius:6px}
@@ -22,3 +25,7 @@ html body #app #top,html body #app #dock,html body.sbc #app #top{background:tran
 html body #app #main #dock{background:#0c0c0c!important}
 html body.vmode:not(#_x) .comp #go .ib[data-a=vclose]{background:#e5003d!important;color:#fff!important;border-radius:50%!important}
 html body:not(#_x):not(#_y) #app #main #top{background:#0c0c0c!important}
+/* final word: the very top edge is always solid near-black, never a gray line */
+html body #app #app,html body #app #top,html body.sbc #app #top,html body:not(#_x):not(#_y) #app #main #top{background:#0c0c0c!important;border:0!important;border-top:0!important;box-shadow:none!important}
+html body #app #main{background:#0c0c0c!important;border:0!important;border-top:0!important;border-radius:0!important;box-shadow:none!important}
+html body #app #view{background:#0c0c0c!important}

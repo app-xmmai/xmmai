@@ -60,4 +60,19 @@ def permit(view,req):
     return True
 v.connect('permission-request',permit)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
-w.add(v); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
+# v1402: no gray line on top. Undecorated window + our own near-black drag/title bar.
+w.set_decorated(False); w.set_border_width(0)
+css=Gtk.CssProvider(); css.load_from_data(b"#xmmbar,#xmmbar box{background:#0c0c0c}#xmmbar label{color:#e6e6e6;font:600 12px system-ui;padding-left:14px}#xmmbar button{background:transparent;color:#e6e6e6;border:0;box-shadow:none;padding:0 14px;font:16px system-ui}#xmmbar button:hover{background:#1c1c1c}")
+Gtk.StyleContext.add_provider_for_screen(w.get_screen(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+bar=Gtk.EventBox(); bar.set_name('xmmbar'); bar.set_size_request(-1,32)
+row=Gtk.Box(); box=Gtk.Box()
+def ctl(label,tip,fn):
+    b=Gtk.Button(label=label); b.set_relief(Gtk.ReliefStyle.NONE); b.set_focus_on_click(False); b.set_tooltip_text(tip); b.connect('clicked',fn); return b
+box.pack_start(Gtk.Label(label='XMM AI'),True,True,0)
+box.pack_end(ctl('×','Close',lambda b:w.destroy()),False,False,0)
+box.pack_end(ctl('□','Maximize',lambda b:w.unmaximize() if w.is_maximized() else w.maximize()),False,False,0)
+box.pack_end(ctl('–','Minimize',lambda b:w.iconify()),False,False,0)
+row.pack_start(box,True,True,0); bar.add(row)
+bar.connect('button-press-event',lambda b,e:w.begin_move_drag(1,int(e.x_root),int(e.y_root),e.time) if e.button==1 else False)
+outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL); outer.pack_start(bar,False,False,0); outer.pack_start(v,True,True,0)
+w.add(outer); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
