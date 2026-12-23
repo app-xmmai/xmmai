@@ -78,7 +78,15 @@ async function modelsList(request, env) {
   if (out.gemini.length || out.groq.length) CAT = { t: Date.now(), v: out };
   return json(request, 200, out);
 }
-const CODE_RE = /```|\b(code|coding|function|bug|debug|error|exception|traceback|stack ?trace|compile|script|regex|sql|html|css|javascript|typescript|python|java|c\+\+|c#|rust|golang|php|react|vue|node|npm|git|docker|refactor|algorithm|component|endpoint|json|class)\b/i;
+/* code mode only when the latest message really asks for code: mentioning "app" or "code" is not enough */
+const ASK_V="\\b(?:make|build|create|write|code|generate|program|develop|design|fix|debug|give me|send me|show me|i (?:want|need))\\b",ASK_N="\\b(?:code|scripts?|apps?|web ?apps?|web ?sites?|web ?pages?|landing page|games?|html|css|javascript|python|program|function|calculator|bot|plugin|extension|mod|bug)\\b";
+const ASK_RE=new RegExp("```|"+ASK_V+"[^.?!\\n]{0,60}?"+ASK_N+"|\\btraceback\\b|\\b(?:syntax|type|reference)error\\b|(?:بساز|بنویس)[^.\\n]{0,40}(?:کد|برنامه|سایت|بازی|اسکریپت)|(?:کد|برنامه|سایت|بازی|اسکریپت)[^.\\n]{0,40}(?:بساز|بنویس)","i");
+const EDIT_RE=/\b(fix|change|add|remove|update|improve|make (it|the)|doesn'?t work|not working|broken|bug|error)\b/i;
+function asksCode(msgs){const txt=m=>!m?"":typeof m.content==="string"?m.content:Array.isArray(m.content)?m.content.filter(p=>p&&p.type==="text").map(p=>p.text).join("\n"):"";
+ let i=msgs.length-1;while(i>=0&&msgs[i].role!=="user")i--;if(i<0)return false;
+ const q=txt(msgs[i]).replace(/<file name="[^\n]*">[\s\S]*?\n<\/file>/g,"").replace(/\n\n\[Format reminder[\s\S]*$/,"").slice(0,4000);
+ if(ASK_RE.test(q))return true;
+ const prev=msgs.slice(0,i).reverse().find(m=>m.role==="assistant");return !!prev&&/```(?!audio|chart|quiz|recipe)/.test(txt(prev))&&EDIT_RE.test(q)}
 const URL_RE = /https?:\/\/\S+/i;
 const EXPLICIT_RE = /\b(search|look ?up|google|browse|latest|news)\b/i;
 const FRESH_RE = /\b(today|tonight|yesterday|tomorrow|this (?:week|month|year)|right now|currently|current|recent(?:ly)?|price of|prices|weather|forecast|score|who won|release date|stock|exchange rate|trending|2026|2027)\b/i;
@@ -129,7 +137,7 @@ export default {
       .replace(/<file name="[^\n]*">[\s\S]*?\n<\/file>/g, "");
     const sysText = body.messages.filter(m => m.role === "system").map(m => (typeof m.content === "string" ? m.content : "")).join("\n");
     const codeBtn = body.xmm_mode === "code";
-    const coding = codeBtn || CODE_RE.test(lastText.slice(0, 4000));
+    const coding = codeBtn || asksCode(body.messages);
     const hasImage = JSON.stringify(body.messages).includes('"image_url"');
     let pick = pickOf(body.xmm_pick, body);
     if (pick && hasImage && !pick.vision) pick = null;   // that model can't read pictures: normal chain
