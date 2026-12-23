@@ -116,3 +116,11 @@ html body:not(#_x):not(#_y) #view .col.home .hi{flex-direction:column!important;
 html body:not(#_x):not(#_y) .comp{zoom:.98}
 html body:not(#_x):not(#_y) .comp button{zoom:1}
 }
+
+/* sent files show as cards above the message */
+html body #msgs .msg.u .ufiles{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0 0 8px auto;max-width:100%}
+html body #msgs .msg.u button.ufile{display:flex;align-items:center;gap:10px;width:auto;max-width:min(280px,100%);height:auto;padding:8px 12px 8px 8px;background:#262626!important;border:1px solid #333!important;border-radius:12px;color:#ececea!important;text-align:start;cursor:pointer}
+html body #msgs .msg.u .ufile i{flex:none;width:38px;height:48px;border:1px solid #555;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:600 9px system-ui,sans-serif;font-style:normal;color:#b8b8b4}
+html body #msgs .msg.u .ufile span{display:flex;flex-direction:column;gap:3px;min-width:0}
+html body #msgs .msg.u .ufile b{font:400 14px system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext}
+html body #msgs .msg.u .ufile small{font-size:12px;color:#9a9a96}
