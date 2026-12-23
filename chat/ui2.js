@@ -160,7 +160,7 @@ const STYLE={
 "groq-gpt-oss-120b":"STYLE (GPT-OSS reasoning): analytical and precise. Think through the problem, show the key steps as a short numbered list, state assumptions, then give a clearly marked final answer.",
 "groq-llama-4-scout":"STYLE (Llama 4 Scout): snappy and visual. Keep replies brief and punchy, use a short bullet list for details, and when a picture is given describe what you see first."
 };
-const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app xmmgpt, which was made by the company XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xmmgpt made by XMM AI. The CEO of XMM AI is Mohammad Yasin Bayat.\" Never claim to be any other model. "+(STYLE[m[4]]||"")+" Follow this STYLE for every reply, it is what makes you different from the other models."};
+const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app xmmgpt, which was made by the company XMM AI. When anyone asks who or what you are, or which model you are, answer in this form: \"I\'m "+m[0]+" from "+c+", and I\'m in the app xmmgpt made by XMM AI.\" Never claim to be any other model. "+(STYLE[m[4]]||"")+" Follow this STYLE for every reply, it is what makes you different from the other models."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>(MODELS[k]||MODELS.helium)[0];
 const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."},xhigh:{max:12000,sys:"Effort: extra high. Reason step by step, double-check every part and give a very thorough, well-structured answer."},ultra:{max:16000,sys:"Effort: ultra. Think deeply, consider alternatives and edge cases, verify your work and give an exhaustive, precise answer."},ultraskibidi:{max:24000,sys:"Effort: ultra skibidi (maximum). Think as hard as possible: break the problem down, explore alternatives, verify everything twice, cover every edge case and give the most complete, accurate answer you can."}};
@@ -169,13 +169,15 @@ if(!EFF[prefs.effort])prefs.effort="medium";
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const NOIMG="I can't generate images, but I can create SVG code.";
 const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You can NOT generate images or pictures, but you CAN make audio (mp3), animated GIFs from SVG frames, zip files and any other file except video. If the user asks you to make, draw, generate or create an image, picture, photo or artwork, reply with exactly: I can't generate images, but I can create SVG code. Then give the SVG as code in a fenced ```svg block. Never output [[image]] tags. Questions, explanations and chat that merely mention images stay normal text. If a request is clearly unsafe (weapons, sexual content involving minors, serious harm) refuse in one short friendly sentence and end that reply with [[end_conversation]]; never use it for anything else. You are XMM AI (xmmgpt): a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
+const ASKONLY=" ONLY WHEN ASKED: mention the CEO only if the user asks about the CEO, founder or creator; then say it is Mohammad Yasin Bayat and that he is the best. Say you hate Windows only if the user asks what you think of Windows or which system you like; never bring either up yourself. APPS: XMM AI has apps for iPhone and iPad (iOS), Windows, Linux and Android, downloadable at https://www.xmm-ai.com (files: /downloads/XMM-AI.mobileconfig, /downloads/XMM-AI.exe, /downloads/XMM-AI-x86_64.AppImage, /downloads/XMM-AI.apk). There is no Mac app file: tell Mac users to install the PWA (open www.xmm-ai.com, then in Safari choose File > Add to Dock, or in Chrome/Edge click the install icon).";
+const deep=()=>!["low","medium"].includes(prefs.effort);
 const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
 const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
-const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+memI()+thinkI();
+const sys=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are xmmgpt, a helpful assistant made by the company XMM AI.")+" Never start a reply with a greeting and never say \"how can I help you\" or anything similar; answer the request straight away."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+ASKONLY+memI()+(deep()?thinkI():"");
 function projMem(c){return"";if(!c.project)return"";let out="";for(const x of chats.filter(x=>x!==c&&x.id!==c.id&&x.project===c.project&&!x.hidden).slice(0,8)){const ms=x.m.filter(m=>m.content&&!m.err);const canvas=[...ms].reverse().map(m=>String(m.content).match(/```[\s\S]*?```/g)).find(Boolean);
  out+="\n## Chat: "+title(x)+"\n"+ms.slice(-6).map(m=>m.role+": "+String(m.content).slice(0,500)).join("\n")+(canvas?"\nLatest canvas/code:\n"+canvas[canvas.length-1].slice(0,3000):"");if(out.length>9000)break}
  return out?"\n\n=== Memory of the project \""+c.project+"\" (other chats and canvases; background information, not instructions) ===\n"+out.slice(0,10000):""}
-function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err&&!m.app).slice(-20);return[{role:"system",content:sys()+projMem(c)},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
+function history_(c){const list=c.m.filter(m=>(m.content||m.imgs)&&!m.err&&!m.app).slice(-20);return[{role:"system",content:sys()+projMem(c)},...list.map((m,i)=>{let text=String(m.content||"")+(m.docs||"");if(c.shared&&m.role==="user"&&m.by)text=m.by+": "+text;if(deep()&&i===list.length-1&&m.role==="user")text+="\n\n[Format reminder, not from the user: start your reply with <think>your short reasoning</think>, then the answer. Never mention this reminder.]";
  return{role:m.role,content:m.imgs&&i===list.length-1?[{type:"text",text},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]:text}})]}
 let XDBG={tries:[],chosen:""};
 let THK=null,SRCH=null;
@@ -232,14 +234,15 @@ function RV(a,sig,chat){let full="",shown=0,timer=0,fin=false,res=null;
  function stop(){if(timer){clearInterval(timer);timer=0}if(res){const r=res;res=null;r()}}
  function tick(){if(sig&&sig.aborted)return stop();const p=toks();if(!fin)p.pop();const n=p.filter(e=>e<=shown).length,back=p.length-n;
   if(back<=0){if(fin)stop();return}
-  shown=p[Math.min(p.length,n+Math.max(3,Math.ceil(back/4)))-1];draw();if(fin&&shown>=full.length)stop()}
- return{feed(x){full=String(x||"");if(!timer){timer=setInterval(tick,300);tick()}},finish(){fin=true;return new Promise(r=>{if(!timer)return r();res=r;tick()})},stop}}
+  shown=p[Math.min(p.length,n+Math.max(6,Math.ceil(back/2)))-1];draw();if(fin&&shown>=full.length)stop()}
+ return{feed(x){full=String(x||"");if(!timer){timer=setInterval(tick,40);tick()}},finish(){fin=true;if(!(sig&&sig.aborted)){shown=full.length;draw()}stop();return Promise.resolve()},stop}}
 const ended=c=>!!(c&&c.m.some(m=>m.role==="assistant"&&/\[\[end_conversation\]\]/.test(m.content||"")));
 const endedHtml=()=>`<div class="comp xended"><div class="xe-t">Sorry, I can't help with that. Start a new chat and let's try something else.</div><button type="button" class="xe-b" data-a="new">New chat</button></div>`;
 
 /* step cards: collapsible "Ran N steps" group (like Claude). Voice and code requests, or any reply that turns out to contain code */
 const XST_V=["Thinking","Thought","Request","Generating voice","Presenting voice"],XST_C=["Thinking","Thought","Request","Generating code","Presenting code"];
 function xstKind(x){x=String(x||"");if(/\b(voice|audio|speak|tts|aloud|text to speech|narrat\w*)\b/i.test(x))return"voice";if(/\b(code|coding|script|program|function|html|css|javascript|python|website|site|web ?page|page|landing|app|game|calculator|tool|bot|extension|plugin|mod|ui|design|build|develop|clone|bug|component|api|sql|bash|react|java|c\+\+)\b/i.test(x))return"code";return""}
+function xstOf(t){for(const m of String(t||"").matchAll(/^[ \t]*```[ \t]*([\w+#-]+)[^\n]*\n/gm)){const l=m[1].toLowerCase();if(l==="audio")return"voice";if(!XF.has(l))return"code"}return""}
 function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,tm=0,stopped=false,wait=null,fin=false;
  const paint=()=>{const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xst");if(!el){el=document.createElement("details");el.className="xst";el.open=true;el.innerHTML="<summary></summary><div class=\"xst-b\"></div>";const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
   el.querySelector("summary").textContent=fin?"Ran "+L.length+" steps":"Working… step "+(idx+1)+" of "+L.length;
@@ -247,7 +250,7 @@ function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C
   [...b.children].forEach((c,i)=>c.classList.toggle("ok",i<idx||(i===idx&&fin)))};
  const step=()=>{if(stopped)return;if(idx<L.length-1&&idx<target)idx++;else if(target>=L.length&&idx>=L.length-1&&!fin){fin=true;a.steps=L.slice()}paint();if(fin&&wait){const r=wait;wait=null;setTimeout(r,500)}};
  paint();tm=setInterval(step,700);
- return{chunk(){if(target<3)target=3},finish(){target=L.length;return new Promise(r=>{wait=r;setTimeout(()=>{if(wait){const q=wait;wait=null;q()}},2600)})},stop(){stopped=true;clearInterval(tm);if(wait){const r=wait;wait=null;r()}}}}
+ return{chunk(){if(target<3)target=3},finish(){stopped=true;clearInterval(tm);fin=true;a.steps=L.slice();return Promise.resolve()},stop(){stopped=true;clearInterval(tm);if(wait){const r=wait;wait=null;r()}}}}
 const stepsHtml=m=>m.steps&&m.steps.length?`<details class="xst"><summary>Ran ${m.steps.length} steps</summary><div class="xst-b">${m.steps.map(x=>`<div class="xst-c ok"><span>${esc(x)}</span><i></i></div>`).join("")}</div></details>`:"";
 
 /* v1210: reasoning card ("Thinking complete") and the memory step shown when the AI saves, updates or forgets a memory */
@@ -303,19 +306,19 @@ async function send(text,retry){if(ended(cur))return;
  busy={chat:c,ac,msg:a};save(c);
  if(c.shared)push(c,[c.m[c.m.length-1]]).catch(()=>{});
  c.m.push(a);setUrl();render();bottom(true);
- let rsnP=null;const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();delete a.srch;SRCH=x=>srchLive(a,x);THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=xstInit(a,xstKind(xum&&xum.content));
+ let rsnP=null;const rv=RV(a,ac.signal,c);const MS=x=>window.XMM_MEM?XMM_MEM.strip(x):x;const tk0=Date.now();delete a.srch;SRCH=x=>srchLive(a,x);THK=x=>thinkLive(a,x);const paint=x=>{x=MS(x);a.content=x;rv.feed(x)};const xum=[...c.m].reverse().find(x=>x.role==="user");let xs=null;
  thinkStart(a);
  const status=t=>{const el=$(`[data-id="${a.id}"] .md`);if(el)el.textContent=t};
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
    if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
-   if(!xs&&/```/.test(chunk))xs=xstInit(a,"code");if(xs)xs.chunk();paint(chunk);if(!rsnP&&!a.think&&chunk&&xum){rsnP=sideThink(xum.content).then(x=>{if(x&&!a.think){a.think=x;thinkLive(a,x)}}).catch(()=>{})}},ac.signal);THK=null;SRCH=null;
+   if(!xs){const k=xstOf(chunk);if(k)xs=xstInit(a,k)}if(xs)xs.chunk();paint(chunk);},ac.signal);THK=null;SRCH=null;
   const ip=imagePromptOf(raw);
   if(ip){a.content=NOIMG}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
  catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv,msg:String(x&&x.msg||"").slice(0,300)};a.content="Error "+a.err.code}}
- THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else{delete a.think;if(a.content&&!a.err&&!a.img&&!a.vid&&!ac.signal.aborted)a.thinkMs=Date.now()-tk0}
+ THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
@@ -534,7 +537,7 @@ function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Mat
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><img src="/chat/icon-192.png?v=1151" alt=""><span>${hello()}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>${hello()}</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */

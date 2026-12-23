@@ -128,3 +128,10 @@ html body:not(#_x):not(#_y) #side{padding-top:calc(var(--st) + 8px)!important}
 html body:not(#_x) #modal>.card:has(#xqx){padding-top:calc(var(--st) + 12px)!important}
 }
 #xqx{flex:none;display:grid;place-items:center;padding:0!important}
+
+/* santa hat over the new-chat icon (icon file unchanged) */
+html body #view .home .hi .xico{position:relative;display:inline-flex;flex:none;overflow:visible}
+html body #view .home .hi .xico .xhat{position:absolute;width:74%;left:-14%;top:-48%;transform:rotate(-16deg);pointer-events:none}
+html body #view .col.home .hi{overflow:visible!important;clip-path:none!important;padding-top:24px!important;contain:none!important}
+html body #view .col.home .hi .xico,html body #view .col.home .hi .xico .xhat{overflow:visible!important;clip-path:none!important}
+html body #view .col.home .hi .xico .xhat{height:auto!important;z-index:2;filter:none!important}
