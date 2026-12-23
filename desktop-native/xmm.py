@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os,threading,zipfile,mimetypes,urllib.request,urllib.error
+import os,shutil,subprocess,pathlib,threading,zipfile,mimetypes,urllib.request,urllib.error
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import gi
 gi.require_version('Gtk','3.0')
@@ -33,6 +33,20 @@ class H(BaseHTTPRequestHandler):
         if p.endswith('.js'): b=b.replace(API.encode(),b'/_w')
         s.send(200,mimetypes.guess_type(p)[0] or 'application/octet-stream',b)
 srv=ThreadingHTTPServer(('127.0.0.1',PORT),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+def integrate():
+    # first run: menu entry, dock icon and file icon for the AppImage itself
+    app=os.environ.get('APPIMAGE')
+    if not app: return
+    try:
+        share=os.path.expanduser('~/.local/share'); icon=share+'/xmm-ai/icon.png'
+        os.makedirs(share+'/xmm-ai',exist_ok=True); os.makedirs(share+'/applications',exist_ok=True)
+        shutil.copyfile(HERE+'/xmm-ai.png',icon)
+        q=app.replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
+        with open(share+'/applications/xmm-ai.desktop','w') as f:
+            f.write(f'[Desktop Entry]\nType=Application\nName=XMM AI\nExec="{q}"\nIcon={icon}\nCategories=Utility;\nTerminal=false\nStartupWMClass=xmm-ai\n')
+        subprocess.run(['gio','set',app,'metadata::custom-icon',pathlib.Path(icon).as_uri()],stderr=subprocess.DEVNULL,timeout=5)
+    except Exception as e: print('icon setup failed:',e)
+integrate()
 GLib.set_prgname('xmm-ai')
 data=os.path.expanduser('~/.local/share/xmm-ai')
 ctx=WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager(base_data_directory=data,base_cache_directory=data+'/cache'))
