@@ -723,13 +723,13 @@ d.addEventListener("keydown",e=>{
  if(e.key==="Escape"){if(vo)closeVoice();closePop();mclose();d.body.classList.remove("open");return}
  if(!$("#pop").hidden&&menuChat&&$('#pop [data-a="pin"]')&&!e.ctrlKey&&!e.metaKey){const a={p:"pin",r:"rename",c:"clink",Backspace:"del"}[e.key];if(a){e.preventDefault();chatAct(a,menuChat)}}});
 async function addFiles(list){for(const f of [...list].slice(0,6)){
+ if(f.size>30*1048576){toast(f.name+": too large. The limit is 30 MB per file.");continue}
  if(f.type==="image/gif"&&f.size<4e6){const gu=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f)});if(gu){atts.push({name:f.name,img:gu});continue}}
  if(f.type.startsWith("image/")){const url=await new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=d.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL("image/jpeg",.82))};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});if(url)atts.push({name:f.name,img:url});else toast(f.name+": this image format can't be read. Try JPG or PNG.")}
  else{const media=/^(video|audio)\//.test(f.type),pdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name),item={name:f.name};
   if(!media){const text=window.XMM_READ?await XMM_READ(f):"";item.text=text||"(The contents of this file could not be read. Tell the user this; do not guess what is in it.)";item.unread=!text}
   /* keep the original too when it is not plain text, for preview and download */
   if(media||pdf||item.unread||/\.(zip|docx|xlsx|pptx|odt|ods|odp|epub)$/i.test(f.name)){
-   if(f.size>=1e8){toast(f.name+": too large");continue}
    item.url=f.size<15e6?await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(URL.createObjectURL(f));r.readAsDataURL(f)}):URL.createObjectURL(f);
    item.kind=/^video/.test(f.type)?"video":/^audio/.test(f.type)?"audio":pdf?"pdf":"bin"}
   if(item.unread)toast(f.name+": the AI can't read what is inside this file");
