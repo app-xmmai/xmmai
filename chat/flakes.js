@@ -2,13 +2,13 @@
    Mouse: hover the drift to scoop it into a ball, move away to throw it. Touch: drag over the drift, let go to throw. */
 (function(){
 "use strict";
-var d=document,w=window,K="xmm.snow",on=true;try{on=localStorage.getItem(K)!=="off"}catch(e){}
+var d=document,w=window,K="xmm.snow",on=false;try{on=localStorage.getItem(K)==="on"}catch(e){}
 var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var c=d.createElement("canvas"),g=c.getContext("2d");
 c.setAttribute("aria-hidden","true");c.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40";
 var btn=d.createElement("button");btn.type="button";btn.textContent="\u2744\uFE0E";btn.setAttribute("aria-label","Snow on or off");
 btn.style.cssText="position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top,0px));z-index:41;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#ececea;font-size:20px;cursor:pointer";
-d.body.appendChild(c);on=true;
+d.body.appendChild(c);
 var W=0,H=0,STEP=6,MAX=34,h=[],lump=[],flakes=[],bits=[],ball=null,box=null,mx=0,my=0,last=0,tick=0;
 function rnd(a,b){return a+Math.random()*(b-a)}
 function size(){var r=w.devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);

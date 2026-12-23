@@ -351,7 +351,11 @@ function vstate(x){}
 function vcap(x){}
 function vstop(){if(vrec){const r=vrec;vrec=null;try{r.cancel()}catch{}}}
 function vlisten(){}
-function vpttLabel(t){d.querySelectorAll(".vptt").forEach(b=>{b.textContent=t})}
+function vpttLabel(t){d.querySelectorAll(".vptt").forEach(b=>{(b.querySelector("span")||b).textContent=t})}
+let vT=0;(function vwave(){requestAnimationFrame(vwave);if(!voiceMode)return;const b=d.querySelector(".vptt");if(!b)return;let c=b.querySelector("canvas");
+ if(!c){c=d.createElement("canvas");b.prepend(c)}const w=b.clientWidth,h=b.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext("2d");g.clearRect(0,0,w,h);
+ const lv=b.classList.contains("on")?.25+(window.XMM_VLEVEL||0):.08;if(!matchMedia("(prefers-reduced-motion:reduce)").matches)vT+=.12;
+ for(let x=4;x<w;x+=6){const y=h/2+Math.sin(x*.045+vT)*Math.sin(x*.013-vT*.6)*lv*h*.45;for(let j=6;j<h;j+=6){const near=Math.abs(j-y)<4;g.fillStyle=near?"#fff":"#ffffff1c";g.fillRect(x,j,near?3:2,near?3:2)}}})();
 function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
  try{V.unlock()}catch{}
  voiceMode=true;d.body.classList.add("vmode");drawDock()}
@@ -483,7 +487,7 @@ const xb=(a,i,l,extra="")=>`<button class="xb" data-a="${a}" title="${l}" aria-l
 let byName=false;const NAV={s:[""],i:0};
 function track(){const id=cur&&cur.id||"";if(NAV.s[NAV.i]!==id){NAV.s.splice(NAV.i+1);NAV.s.push(id);NAV.i++}}
 function goNav(n){const i=NAV.i+n;if(i<0||i>=NAV.s.length)return;NAV.i=i;cur=chats.find(c=>c.id===NAV.s[i])||null;NAV.s[i]=cur?cur.id:"";atts=[];panel=null;d.body.classList.remove("open");setUrl();render()}
-function xrow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}"><span>${esc(title(c))}</span><small>${busy&&busy.chat===c?"…":ago(c.t)}</small></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="More">${ic("dots")}</button></div>`}
+function xrow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}" data-l="${esc([...title(c).trim()][0]||"·").toUpperCase()}"><span>${esc(title(c))}</span><small>${busy&&busy.chat===c?"…":ago(c.t)}</small></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="More">${ic("dots")}</button></div>`}
 const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|website|git|github|linux|api)\b/i],["Study",/\b(math|homework|study|explain|science|history|exam|solve)\b/i],["Writing",/\b(write|essay|story|email|letter|translate|poem)\b/i],["Images & video",/\b(image|picture|photo|draw|logo|video)\b/i]];
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
@@ -499,7 +503,7 @@ const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class=
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp"><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask me anything${userName()==="Account"?"":", "+esc(userName())}" aria-label="Message">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
  <span class="sp"></span><button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])} <em>${EFFN[prefs.effort]}</em></button>
- <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt">Hold to talk</button><span id="go"></span></div></div></div>`}
+ <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt"><span>Hold to talk</span></button><span id="go"></span></div></div></div>`}
 const modelsHtml=()=>{const cur=prefs.model;return Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")+`<button class="it think" data-a="think">${ic("sliders")}<span>Thinking</span>${lvSmall()}${ic("next")}</button>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
@@ -553,7 +557,7 @@ function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Mat
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>${hello()}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>XMM AI</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */

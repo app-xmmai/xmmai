@@ -1,0 +1,24 @@
+/* v1400 skin: near-black workspace, quiet sidebar, boxed main panel, compact composer. Loaded last. */
+html body,html body #app,html body #main,html body #view,html body #top{background:#0c0c0c!important}
+html body #side{background:#080808!important;border-right:1px solid #1f1f1f!important}
+html body #side .xnew{background:transparent!important}
+html body #side .it{border-radius:6px}
+html body #side .it:hover,html body #side .it.on{background:#1c1c1c!important}
+html body #side .row .it::before{content:attr(data-l);display:grid;place-items:center;width:18px;height:18px;margin:0 8px 0 0;border:0;border-radius:4px;background:#2a2a2a;color:#bbb;font:600 10px system-ui,sans-serif;flex:none}
+html body #msgs .msg.u .b{background:#1d1d1d!important;border:1px solid #262626!important;border-radius:8px!important}
+html body .comp{background:#171717!important;border:1px solid #262626!important;border-radius:10px!important}
+html body .comp #go .send{background:#e6e6e6!important;color:#0c0c0c!important;border-radius:6px!important}
+html body #msgs .msg .md .cblk,html body #msgs .msg .md .cbar,html body #msgs .msg .md pre{background:#111!important;border-color:#262626!important}
+html body #view .col.home .hi{font-family:ui-monospace,"IBM Plex Mono",monospace!important}
+html body #view .col.home .hi span{color:#3a3a3a!important;font:700 clamp(34px,7vw,64px)/1.1 ui-monospace,"IBM Plex Mono",monospace!important;letter-spacing:-.04em}
+html body #view .col.home .hi img,html body #view .col.home .hi .xico{display:none!important}
+/* voice: round mic bar with a dotted live wave and a red end button */
+html body.vmode .comp{border-radius:99px!important}
+html body.vmode .comp .vptt{background:#111!important;border-radius:99px!important;position:relative!important;overflow:hidden;min-height:48px}
+html body.vmode .comp .vptt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+html body.vmode .comp .vptt span{position:relative;text-shadow:0 0 6px #000,0 0 6px #000}
+html body.vmode .comp [data-a=vclose]{background:#e5003d!important;color:#fff!important;border-radius:50%!important}
+html body #app #top,html body #app #dock,html body.sbc #app #top{background:transparent!important;box-shadow:none!important}
+html body #app #main #dock{background:#0c0c0c!important}
+html body.vmode:not(#_x) .comp #go .ib[data-a=vclose]{background:#e5003d!important;color:#fff!important;border-radius:50%!important}
+html body:not(#_x):not(#_y) #app #main #top{background:#0c0c0c!important}
