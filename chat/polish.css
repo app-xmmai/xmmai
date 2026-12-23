@@ -119,3 +119,12 @@ html body:not(#_x):not(#_y) #side>.it{flex:0 0 auto!important}
 html body:not(#_x):not(#_y) #side>#list{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important}
 html body:not(#_x):not(#_y) #side>.xuser{display:flex!important;visibility:visible!important;opacity:1!important;margin-top:auto!important}
 }
+
+/* v1361: phones - sidebar and search stay below the status bar */
+:root{--st:env(safe-area-inset-top,0px)}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:500px){:root{--st:max(env(safe-area-inset-top,0px),44px)}}}
+@media (max-width:900px){
+html body:not(#_x):not(#_y) #side{padding-top:calc(var(--st) + 8px)!important}
+html body:not(#_x) #modal>.card:has(#xqx){padding-top:calc(var(--st) + 12px)!important}
+}
+#xqx{flex:none;display:grid;place-items:center;padding:0!important}

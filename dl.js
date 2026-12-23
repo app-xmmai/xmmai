@@ -6,6 +6,8 @@ var CSS='#xdl{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;heig
 +'#xdl::backdrop{background:#141416}#xdl canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}'
 +'#xdl .w{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 20px 40px;text-align:center}'
 +'#xdl .x{position:fixed;z-index:2;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff26;background:#ffffff0d;color:inherit;font-size:22px;cursor:pointer}'
++'#xdl .x{display:grid;place-items:center;padding:0}'
++'@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:500px){#xdl .x{top:calc(14px + max(env(safe-area-inset-top,0px),44px))}}}'
 +'#xdl .logo{width:76px;height:76px;border-radius:20px;animation:xup .7s cubic-bezier(.2,.8,.2,1) both,xfl 4s 1s ease-in-out infinite}'
 +'#xdl h2{margin:22px 0 8px;font:400 clamp(32px,6vw,56px)/1.1 Georgia,serif;animation:xup .7s .1s cubic-bezier(.2,.8,.2,1) both}'
 +'#xdl p{margin:0;color:#a3a3a0;animation:xup .7s .18s both}'
@@ -30,7 +32,7 @@ function open(){
  if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS;document.head.appendChild(s)}
  var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
  var o=document.createElement("dialog");o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
- o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close">\u2715</button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>Get XMM AI</h2><p>Choose your device.</p><div class="g">'
+ o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>Get XMM AI</h2><p>Choose your device.</p><div class="g">'
  +card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios)+'</div><p class="h" role="status"></p></div>';
  document.body.appendChild(o);o.showModal();
  var c=o.querySelector("canvas"),g=c.getContext("2d"),F=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches,i;
