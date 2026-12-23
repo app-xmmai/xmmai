@@ -926,3 +926,45 @@ html body #pop .popfs-h { display: none !important; }
   html body #pop .it small { color: #bcbcbc !important; }
   html body .xb svg, html body .ib svg { stroke-width: 2.1 !important; }
 }
+
+/* ---------- v1414 mobile: thinking-effort controls must not be transparent/invisible ---------- */
+@media (max-width: 760px) {
+  /* composer model+effort is a visible button; effort word (e.g. High) always shown */
+  html body .comp .xmodel {
+    background: #1a1a1a !important;
+    border: 1px solid #303030 !important;
+    border-radius: 2px !important;
+    color: #ffffff !important;
+    padding: 0 10px !important;
+  }
+  html body .comp .xmodel em {
+    display: inline !important;
+    visibility: visible !important;
+    color: var(--tui-amber) !important;
+    -webkit-text-fill-color: var(--tui-amber) !important;
+    opacity: 1 !important;
+  }
+  /* "Thinking" row in the full-screen model sheet: solid boxed button, pinned at bottom */
+  html body #pop .it.think {
+    background: #171717 !important;
+    border: 1px solid #2e2e2e !important;
+    border-left: 3px solid var(--tui-blue) !important;
+    border-radius: 2px !important;
+    margin-top: 12px !important;
+    color: #ffffff !important;
+  }
+  /* effort list rows + settings rows read as buttons, not transparent text */
+  html body #pop:has(.it[data-a="effort"]) .it {
+    background: #141414 !important;
+    border: 1px solid #242424 !important;
+    border-radius: 2px !important;
+    margin-bottom: 6px !important;
+  }
+  html body .card .gp .it, html body .card .row.it {
+    background: #141414 !important;
+    border: 1px solid #242424 !important;
+    border-radius: 2px !important;
+    margin-bottom: 6px !important;
+    color: #f0f0f0 !important;
+  }
+}
