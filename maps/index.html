@@ -14,7 +14,7 @@ svg:not(.leaflet-zoom-animated){width:22px;height:22px;fill:none;stroke:currentC
 #chips{white-space:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 0 4px}#chips button{height:38px;margin-right:8px;background:#fff;-webkit-box-shadow:0 1px 6px rgba(0,30,20,.2);box-shadow:0 1px 6px rgba(0,30,20,.2)}#chips svg{width:18px;height:18px;margin-right:6px}
 #turn{border-radius:16px;background:#0b6b50;color:#fff;padding:16px;font-size:19px;font-weight:600}#turn svg{width:34px;height:34px;margin-right:14px;-webkit-flex:none;flex:none}
 .tools{padding:0 10px 10px;pointer-events:none}.tools button{margin-left:8px;background:#fff;-webkit-box-shadow:0 2px 10px rgba(0,30,20,.25);box-shadow:0 2px 10px rgba(0,30,20,.25);border-radius:22px}
-.tools #ai{margin:0;background:#0b6b50;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.tools #ai.on,#bar #mic.on{background:#c62828;color:#fff}#ai svg{margin-right:6px}
+.tools #ai{margin:0;background:#0b6b50;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.tools #ai{white-space:nowrap}@media(max-width:360px){.tools button{margin-left:4px}.tools #ai{padding:0 10px}#ai svg{display:none}}.tools #north.on{background:#3e6ae1}.tools #ai.on,#bar #mic.on{background:#c62828;color:#fff}#ai svg{margin-right:6px}
 #panel{border-radius:20px 20px 0 0;padding:14px 14px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #ask{margin-bottom:10px}@media(max-height:640px){#ask:not([hidden])~#home{display:none}}
 h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#5c6b66}
@@ -44,7 +44,7 @@ html,body{background:#171d22;color:#eef3f5;height:100%}#map{background:#0e3d4b}
 <div id="top"><form id="bar" class="card row" action="#"><div class="grow"><input id="q" type="search" placeholder="Where to?" aria-label="Search places"></div><button type="button" id="mic" class="ic" aria-label="Voice search" data-i="mic"></button><button class="ic go" aria-label="Search" data-i="search"></button></form>
 <div id="chips"><button type="button" onclick="location.href='/chat/'">‹ Chat</button><button data-s="restaurant" data-i="food">Food</button><button data-s="cafe" data-i="cup">Coffee</button><button data-s="fuel" data-i="fuel">Gas</button><button data-s="hotel" data-i="bed">Hotels</button><button data-s="pharmacy" data-i="cross">Pharmacy</button><button data-s="park" data-i="tree">Parks</button></div>
 <div id="turn" class="row" hidden><span id="arrow"></span><span id="step" class="grow"></span></div></div>
-<div id="bottom"><div class="tools row"><button id="ai" type="button" data-i="spark">Hold to ask</button><div class="grow"></div><button id="mute" class="ic" aria-label="Voice on or off" data-i="sound"></button><button id="share" class="ic" aria-label="Share my location" data-i="share"></button><button id="loc" class="ic" aria-label="My location" data-i="aim"></button></div>
+<div id="bottom"><div class="tools row"><button id="ai" type="button" data-i="spark">Hold to ask</button><div class="grow"></div><button id="north" class="ic" aria-label="Map direction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l5 10H7z" style="fill:#ff5449;stroke:none"/><path d="M12 22L7 12h10z" style="fill:currentColor;stroke:none"/></svg></button><button id="mute" class="ic" aria-label="Voice on or off" data-i="sound"></button><button id="share" class="ic" aria-label="Share my location" data-i="share"></button><button id="loc" class="ic" aria-label="My location" data-i="aim"></button></div>
 <div id="panel" class="card">
 <div id="ask"><h2>Show where you are</h2><p id="why">Turn on location for directions and places near you.</p><button id="allow" class="go wide">Turn on location</button></div>
 <div id="home"><h2 id="title">Suggested for you</h2><div id="list"></div></div>
@@ -61,7 +61,7 @@ all('[data-i]').forEach(function(b){b.innerHTML=svg(b.getAttribute('data-i'))+b.
 function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function xhr(url,body,ok,no){var x=new XMLHttpRequest();x.open(body?'POST':'GET',url);if(body)x.setRequestHeader('Content-Type','application/json');x.timeout=20000;x.onload=function(){var j;try{if(x.status>=300)throw 0;j=JSON.parse(x.responseText)}catch(e){return no()}ok(j)};x.onerror=x.ontimeout=no;x.send(body?JSON.stringify(body):null)}
-var map=L.map('map',{zoomControl:false,attributionControl:false}).setView([30,10],2);
+var map=L.map('map',{zoomControl:false,attributionControl:false,touchZoom:'center',scrollWheelZoom:'center',doubleClickZoom:'center'}).setView([30,10],2);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 var layer=L.layerGroup().addTo(map),me=null,dot,watch=null,dest=null,routes=[],sel=0,navi=false,muted=false,follow=true,si=0,said={},lastRe=0,waiting=[],timer;
 function icon(c,n){return L.divIcon({className:'',html:'<div class="'+c+'"></div>',iconSize:[n,n]})}
@@ -72,11 +72,27 @@ function show(id){$('#home').hidden=id!=='home';$('#trip').hidden=id!=='trip';$(
 /* heading arrow: compass/gyroscope first, GPS course while moving as the fallback */
 var arrowIcon=L.divIcon({className:'me',html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20 21L12 17L4 21Z"/></svg>',iconSize:[44,44]}),angle=0,compass=false;
 function turnArrow(){var e=dot&&dot.getElement();if(e)e.firstChild.style.transform=e.firstChild.style.webkitTransform='rotate('+angle+'deg)'}
-function face(h){angle+=((h-angle)%360+540)%360-180;turnArrow()} /* shortest way round, so 359 to 0 does not spin */
+function face(h){angle+=((h-angle)%360+540)%360-180;turnArrow();if(facing)turnMap(angle)} /* shortest way round, so 359 to 0 does not spin */
 function orient(e){var h;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!==null)h=360-e.alpha;else return;compass=true;var o=window.screen&&screen.orientation;face(h+(o?o.angle:window.orientation||0))}
 window.addEventListener('deviceorientationabsolute',orient);window.addEventListener('deviceorientation',orient);
 /* iOS 13+ only gives compass data after permission asked from a tap */
 var DO=window.DeviceOrientationEvent;if(DO&&DO.requestPermission)document.addEventListener('click',function ask_(){DO.requestPermission().then(function(){document.removeEventListener('click',ask_,true)},function(){})},true);
+
+/* map direction: twist with two fingers, or tap the compass button to keep your facing direction up.
+   The map box is grown to the screen diagonal while turned, so no empty corners show. */
+var bearing=0,facing=false,box=$('#map'),twist=null;
+function turnMap(b){var was=bearing%360!==0,now=b%360!==0;bearing=b;
+if(was!==now){var w=window.innerWidth,h=window.innerHeight,d=Math.ceil(Math.sqrt(w*w+h*h)),x=now?(w-d)/2+'px':'',y=now?(h-d)/2+'px':'';box.style.left=box.style.right=x;box.style.top=box.style.bottom=y;map.invalidateSize({animate:false})}
+box.style.transform=box.style.webkitTransform=now?'rotate('+(-b)+'deg)':'';$('#north svg').style.transform=$('#north svg').style.webkitTransform='rotate('+(-b)+'deg)'}
+window.addEventListener('resize',function(){var b=bearing;if(b%360!==0){turnMap(0);turnMap(b)}});
+function northUp(){facing=false;$('#north').classList.remove('on');turnMap(0)}
+$('#north').onclick=function(){if(facing||bearing%360!==0)return northUp();if(!compass&&!(dot&&angle))return note('No compass yet. Twist with two fingers to turn the map.');facing=follow=true;this.classList.add('on');if(me)map.setView(me,map.getZoom(),{animate:false});turnMap(angle);note('Map turns with you')};
+/* a drag on a turned map must move in the finger's direction */
+map.dragging._draggable.on('predrag',function(){var a=bearing*Math.PI/180,s=this._startPos,n=this._newPos,x=n.x-s.x,y=n.y-s.y;this._newPos=L.point(s.x+x*Math.cos(a)-y*Math.sin(a),s.y+x*Math.sin(a)+y*Math.cos(a))});
+function fingers(e){var t=e.touches;return Math.atan2(t[1].clientY-t[0].clientY,t[1].clientX-t[0].clientX)*180/Math.PI}
+box.addEventListener('touchstart',function(e){twist=e.touches.length===2?{from:fingers(e),at:bearing,on:false}:null},{passive:true});
+box.addEventListener('touchmove',function(e){if(!twist||e.touches.length!==2)return;var d=((fingers(e)-twist.from)%360+540)%360-180;if(!twist.on){if(Math.abs(d)<12)return;twist.on=true;twist.from+=d;d=0;facing=false;$('#north').classList.remove('on');twist.at=bearing}turnMap(twist.at-d)},{passive:true});
+box.addEventListener('touchend',function(){twist=null},{passive:true});
 
 /* location: asked only after a tap, with a low accuracy retry for old phones */
 function update(p){me=[p.coords.latitude,p.coords.longitude];$('#ask').hidden=true;if(!dot){dot=L.marker(me,{icon:arrowIcon,interactive:false,zIndexOffset:1000}).addTo(map);if(!dest)map.setView(me,15)}dot.setLatLng(me);var c=p.coords;if(!compass&&c.speed>1&&c.heading>=0)face(c.heading);else turnArrow();var w=waiting;waiting=[];w.forEach(function(f){f()});if(navi){if(follow)map.setView(me,17);guide()}}
@@ -95,7 +111,7 @@ function search(q){q=q.replace(/^\s+|\s+$/g,'');if(!q){$('#q').focus();return}$(
 function choose(ll,name){dest={ll:ll,name:name};put('recent',[dest].concat((get('recent')||[]).filter(function(x){return x.name!==name})).slice(0,4));$('#q').value=name;layer.clearLayers();L.marker(ll,{icon:icon('pin',22)}).addTo(layer);map.setView(ll,14);show('trip');routes=[];$('#eta').textContent=name;$('#dist').textContent='Turn on location to see the route';if(me)route();else waiting=[route]}
 
 /* routing */
-function route(){if(!dest)return;var d=dest;xhr('https://router.project-osrm.org/route/v1/driving/'+me[1]+','+me[0]+';'+d.ll[1]+','+d.ll[0]+'?alternatives=true&steps=true&overview=full&geometries=geojson',null,function(j){if(dest!==d)return;if(j.code!=='Ok')return note('No route found');routes=j.routes;sel=0;draw();if(!navi)map.fitBounds(line(routes[0]),{paddingTopLeft:[30,90],paddingBottomRight:[30,$('#bottom').offsetHeight+10]})},function(){note('No route found')})}
+function route(){if(!dest)return;var d=dest;xhr('https://router.project-osrm.org/route/v1/driving/'+me[1]+','+me[0]+';'+d.ll[1]+','+d.ll[0]+'?alternatives=true&steps=true&overview=full&geometries=geojson',null,function(j){if(dest!==d)return;if(j.code!=='Ok')return note('No route found');routes=j.routes;sel=0;draw();if(!navi)northUp();if(!navi)map.fitBounds(line(routes[0]),{paddingTopLeft:[30,90],paddingBottomRight:[30,$('#bottom').offsetHeight+10]})},function(){note('No route found')})}
 function line(r){return r.geometry.coordinates.map(function(c){return[c[1],c[0]]})}
 function draw(){layer.clearLayers();L.marker(dest.ll,{icon:icon('pin',22)}).addTo(layer);routes.map(function(r,i){return i}).sort(function(a,b){return(a===sel)-(b===sel)}).forEach(function(i){if(i===sel)L.polyline(line(routes[i]),{color:'#fff',weight:11,opacity:1,interactive:false}).addTo(layer);L.polyline(line(routes[i]),{color:i===sel?'#3e6ae1':'#8a949c',weight:i===sel?7:5,opacity:1}).addTo(layer).on('click',function(){sel=i;draw()})});
 var r=routes[sel],a=new Date(Date.now()+r.duration*1000),m=a.getMinutes();$('#eta').textContent=Math.max(1,Math.round(r.duration/60))+' min';$('#dist').textContent=(r.distance/1000).toFixed(1)+' km, arrive '+a.getHours()+':'+(m<10?'0':'')+m;si=1;said={}}
