@@ -306,8 +306,8 @@ async function send(text,retry){if(ended(cur))return;
  if(!retry&&!text&&!atts.length)return;
  if(!cur){cur={id:uid(),sid:code(),project:"",name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
  const c=cur;
- if(!retry){const imgs=atts.filter(a=>a.img).map(a=>a.img),docs=atts.filter(a=>!a.img&&!a.url),bins=atts.filter(a=>a.url);
-  const m={id:uid(),role:"user",content:text||[...docs,...bins].map(a=>a.name).join(", "),by:userName(),at:Date.now()};
+ if(!retry){const imgs=atts.filter(a=>a.img).map(a=>a.img),docs=atts.filter(a=>!a.img&&a.text!=null),bins=atts.filter(a=>a.url).map(({text,unread,...a})=>a);
+  const m={id:uid(),role:"user",content:text||[...new Set([...docs,...bins].map(a=>a.name))].join(", "),by:userName(),at:Date.now()};
   if(imgs.length){m.imgs=imgs;m.img=imgs[0]}if(docs.length)m.docs=docs.map(a=>"\n\nAttached file "+a.name+":\n"+a.text).join("");
   if(bins.length)m.files=bins;
   c.m.push(m);atts=[];draft=""}
@@ -534,7 +534,7 @@ function xtype(a){const el=document.querySelector('[data-id="'+a.id+'"] .xgt');i
 const dbgHtml=m=>{if(!prefs.debug||!m.dbg)return"";const D=m.dbg,rows=D.tries.map(t=>{const w=t.err?`<b class="bad">${esc(String(t.err))}</b>`:t.ok?`OK${t.p?` via <b>${esc(t.p)}</b>${t.m?" · "+esc(t.m):""}`:" · provider not reported"}`:"cut off";return`<div>${esc(String(t.model))} → ${w}${t.ms?` · ${(t.ms/1000).toFixed(1)}s`:""}</div>`}).join(""),ok=D.tries.filter(t=>t.ok),gq=ok.some(t=>t.p==="groq"),gm=ok.some(t=>t.p==="gemini"),unk=ok.some(t=>!t.p),v=gq?"Groq reached: yes":gm?"Groq reached: no (the Worker answered with Gemini)":unk?"Groq reached: unknown (redeploy WORKER.js so it reports the provider)":"No answer";return`<div class="xdbg"><div>Chosen: <b>${esc(mname(D.chosen))}</b></div>${rows}<div><b>${v}</b></div></div>`};
 async function dbgTest(){try{const ac=new AbortController(),r=await fetch(CFG.API_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"groq-llama-3.3-70b",messages:[{role:"user",content:"Say ok"}],stream:true,max_tokens:8}),signal:ac.signal}),pv=r.headers.get("x-xmm-provider");ac.abort();toast(!r.ok?"Groq test failed: HTTP "+r.status:pv==="groq"?"Groq reached ✓":pv?"Worker answered with "+pv+" instead of Groq. Check GROQ_API_KEY on the Worker.":"Worker answered but does not report the provider. Redeploy WORKER.js.")}catch(e){toast("Groq test failed: "+(e&&e.message||e))}}
 const docList=m=>String(m.docs||"").split("\n\nAttached file ").slice(1).map(x=>"\n\nAttached file "+x);
-function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${[...(m.files||[]),...docList(m).map(x=>({name:(/Attached file (.+?):\n/.exec(x)||[])[1]}))].map(f=>`<button class="xgb" data-a="gpv" data-v="${esc(f.name)}">Preview ${esc(f.name)}</button>`).join("")}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
+function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${[...(m.files||[]),...docList(m).map(x=>({name:(/Attached file (.+?):\n/.exec(x)||[])[1]})).filter(f=>!(m.files||[]).some(g=>g.name===f.name))].map(f=>`<button class="xgb" data-a="gpv" data-v="${esc(f.name)}">Preview ${esc(f.name)}</button>`).join("")}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}<div class="b">${esc(m.content)}</div></div>`;
  const live=busy&&busy.msg===m;
  return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
@@ -565,7 +565,7 @@ function pfiles(c){const out=new Map();let n=0;const add=f=>{const o=out.get(f.n
  (c?c.m:[]).forEach((m,i)=>{(m.imgs||(m.img?[m.img]:[])).forEach((u,k)=>add({name:(m.role==="user"?"upload-":"image-")+(i+1)+(k?"-"+(k+1):"")+(/^data:image\/gif/.test(u)?".gif":/^data:image\/jpe?g/.test(u)?".jpg":".png"),url:u,kind:"image"}));
   if(m.vid)add({name:"video-"+(i+1)+".mp4",url:m.vid,kind:"video"});
   (m.files||[]).forEach(f=>add({name:f.name,url:f.url,kind:f.kind}));
-  docList(m).forEach(x=>{const r=/^\n\nAttached file (.+?):\n([\s\S]*)$/.exec(x);if(r)add({name:r[1],body:r[2]})});
+  docList(m).forEach(x=>{const r=/^\n\nAttached file (.+?):\n([\s\S]*)$/.exec(x);if(r&&!(m.files||[]).some(g=>g.name===r[1]))add({name:r[1],body:r[2]})});
   if(m.role==="assistant"){n=0;String(m.content).replace(FENCE,(_,a,b,info,body)=>{if(!info.trim()&&body.length<80)return"";add({name:fileName(info,XF.has(info.trim().split(/\s+/)[0].toLowerCase())?n:++n),body});return""})}});
  return[...out.values()].reverse()}
 const kindOf=f=>f.kind||(/\.(html?|svg)$/i.test(f.name)?"web":/\.(md|markdown)$/i.test(f.name)?"md":/\.(csv|tsv)$/i.test(f.name)?"table":"code");
@@ -725,8 +725,15 @@ d.addEventListener("keydown",e=>{
 async function addFiles(list){for(const f of [...list].slice(0,6)){
  if(f.type==="image/gif"&&f.size<4e6){const gu=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f)});if(gu){atts.push({name:f.name,img:gu});continue}}
  if(f.type.startsWith("image/")){const url=await new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1280/Math.max(i.width,i.height)),c=d.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);res(c.toDataURL("image/jpeg",.82))};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});if(url)atts.push({name:f.name,img:url});else toast(f.name+": this image format can't be read. Try JPG or PNG.")}
- else if(/^(video|audio)\//.test(f.type)||f.type==="application/pdf"||/\.(zip|rar|7z|exe|apk|deb|bin|docx?|xlsx?|pptx?)$/i.test(f.name)){if(f.size<1e8)atts.push({name:f.name,url:f.size<15e6?await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(URL.createObjectURL(f));r.readAsDataURL(f)}):URL.createObjectURL(f),kind:/^video/.test(f.type)?"video":/^audio/.test(f.type)?"audio":f.type==="application/pdf"?"pdf":"bin"});else toast(f.name+": too large")}
- else if(f.size<400000)atts.push({name:f.name,text:(await f.text()).slice(0,30000)});else toast(f.name+": too large")}drawDock()}
+ else{const media=/^(video|audio)\//.test(f.type),pdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name),item={name:f.name};
+  if(!media){const text=window.XMM_READ?await XMM_READ(f):"";item.text=text||"(The contents of this file could not be read. Tell the user this; do not guess what is in it.)";item.unread=!text}
+  /* keep the original too when it is not plain text, for preview and download */
+  if(media||pdf||item.unread||/\.(zip|docx|xlsx|pptx|odt|ods|odp|epub)$/i.test(f.name)){
+   if(f.size>=1e8){toast(f.name+": too large");continue}
+   item.url=f.size<15e6?await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(URL.createObjectURL(f));r.readAsDataURL(f)}):URL.createObjectURL(f);
+   item.kind=/^video/.test(f.type)?"video":/^audio/.test(f.type)?"audio":pdf?"pdf":"bin"}
+  if(item.unread)toast(f.name+": the AI can't read what is inside this file");
+  atts.push(item)}}drawDock()}
 $("#file").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 d.addEventListener("paste",e=>{if(e.clipboardData.files.length){e.preventDefault();addFiles(e.clipboardData.files)}});
 d.addEventListener("dragover",e=>e.preventDefault());d.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
