@@ -16,7 +16,7 @@ function size(){var r=w.devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W
 function fit(width){var n=Math.ceil(width/STEP)+1;if(h.length===n)return;var old=h;h=[];lump=[];
  for(var i=0;i<n;i++){h.push(old.length?old[Math.floor(i*old.length/n)]:rnd(18,23));lump.push(Math.sin(i*.33)*2+Math.sin(i*.91)*1.2+rnd(-.7,.7))}}
 /* the box only gets snow on the home screen, and not while a drawer or dialog covers it */
-function findBox(){var e=d.querySelector("#view .col.home .comp");if(!e)return null;var r=e.getBoundingClientRect();if(!r.width)return null;
+function findBox(){return null;var e=d.querySelector("#view .col.home .comp");if(!e)return null;var r=e.getBoundingClientRect();if(!r.width)return null;
  var t=d.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t&&e.contains(t)?r:null}
 function top(i){var e=Math.min(1,Math.min(i,h.length-1-i)/3);return h[i]<=.5?0:Math.max(0,h[i]+lump[i])*(.45+.55*e)}
 function over(x,y){return box&&x>box.left&&x<box.right&&y>box.top-MAX-10&&y<box.top+8}

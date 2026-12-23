@@ -11,7 +11,7 @@ html body .xmnew{display:none}
 @media(min-width:761px){
 html body #top{right:auto!important;width:256px!important;background:#1f1f1f!important;box-sizing:border-box}
 html body.sbc #top{width:auto!important;background:transparent!important}
-html body #top .sp~.xb{position:fixed;top:8px;right:12px}
+html body #top .sp~.xb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:12px}
 html body #top .sp~.xb[data-a="xfull"]{right:52px}
 html body #top .sp~.xb[data-a="share"]{right:92px}
 }
