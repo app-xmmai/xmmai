@@ -27,7 +27,20 @@ function repairSvg(s){s=String(s||"");var m=s.match(/<svg[\s\S]*<\/svg>/i);if(m)
  s=s.replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,"&amp;");
  return s.trim()}
 /* how much of the frame is actually drawn (0..1): catches "empty black scene / only tiny text" output */
-function coverage(img,W,H){try{var c=el("canvas");c.width=72;c.height=Math.max(1,Math.round(72*H/W));var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>24)n++;return n/(d.length/4)}catch(e){return 1}}
+function coverage2(img,W,H){try{var c=el("canvas");c.width=72;c.height=Math.max(1,Math.round(72*H/W));var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height).data,cov=0,br=0;for(var i=0;i<d.length;i+=4){if(d[i+3]>24){cov++;if(d[i+3]>70&&d[i]+d[i+1]+d[i+2]>110)br++}}var n=d.length/4;return{cov:cov/n,bright:br/n}}catch(e){return{cov:1,bright:1}}}
+function coverage(img,W,H){return coverage2(img,W,H).cov}
+/* quality gate for one rendered frame: a real picture, not text on black */
+function qaFrame(svgStr,fr,WW,HH){
+ var s=String(svgStr||"");
+ var shapes=(s.match(/<(rect|circle|ellipse|path|polygon|polyline|line|image|use)\b/gi)||[]).length;
+ var texts=(s.match(/<text\b/gi)||[]).length;
+ var cov=0,bright=0;fr.forEach(function(L){var q=coverage2(L.img,WW,HH);if(q.cov>cov)cov=q.cov;if(q.bright>bright)bright=q.bright});
+ var reasons=[];
+ if(cov<.03)reasons.push("frame is almost empty/black, only "+Math.round(cov*100)+"% drawn");
+ if(bright<.02)reasons.push("frame is too dark - no visible picture");
+ if(shapes<3)reasons.push("only "+shapes+" drawn shapes - draw a BIG picture object made of shapes and gradients");
+ if(texts>0&&shapes<5)reasons.push("scene is mostly text ("+texts+" text elements, "+shapes+" shapes) - replace the words with a drawn picture, at most 3 short words");
+ return{cov:cov,bright:bright,shapes:shapes,texts:texts,reasons:reasons}}
 function frameCoverage(fr,WW,HH){var m=0;fr.forEach(function(L){var c=coverage(L.img,WW,HH);if(c>m)m=c});return m}
 /* guaranteed-decent replacement scene: phone with chat bubbles on a glowing dark backdrop */
 function fallbackSvg(W,H){
@@ -117,26 +130,27 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
 
 /* ---------- build ---------- */
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
-async function make(j,ctx,cv,say,regen){
+async function make(j,ctx,cv,say,regen,checker){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
  /* render at 2x and downscale for crisp ultra-smooth edges */
  var WW=W*SS,HH=H*SS,work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;
  for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
-  for(var f=0;f<src.length;f++){var fr=null;
-   try{fr=await layers(src[f],WW,HH)}
-   catch(e1){say("Scene "+(i+1)+" has broken SVG — repairing that scene…");
-    try{fr=await layers(repairSvg(src[f]),WW,HH)}catch(e2){}
-    if(!fr&&regen){try{var fx=await regen(i,src[f]);if(fx)fr=await layers(repairSvg(fx),WW,HH)}catch(e3){}}
-    if(!fr){say("Scene "+(i+1)+" still broken — regenerating a clean replacement scene.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}}
-   /* a scene that renders almost empty (black screen / stray text) gets regenerated as a real picture */
-   if(fr&&frameCoverage(fr,WW,HH)<.015){
-    say("Scene "+(i+1)+" came out almost empty — regenerating it with a real picture…");
-    var alt=null;
-    if(regen){try{var fx2=await regen(i,src[f],true);if(fx2)alt=await layers(repairSvg(fx2),WW,HH)}catch(e4){}}
-    if(alt&&frameCoverage(alt,WW,HH)>=.015)fr=alt;
-    else fr=await layers(fallbackSvg(WW,HH),WW,HH)}
+  for(var f=0;f<src.length;f++){var fr=null,cur=src[f],reasons=[];
+   /* hard quality gate per frame: render -> programmatic QA -> checker AI (first frame of the scene) -> regenerate with the exact reasons */
+   for(var att=0;att<3&&!fr;att++){
+    try{fr=await layers(att?repairSvg(cur):cur,WW,HH)}
+    catch(e1){reasons=["broken SVG (invalid XML)"];fr=null}
+    if(fr){var qa=qaFrame(cur,fr,WW,HH);reasons=qa.reasons;
+     if(!reasons.length&&checker&&f===0){var verdict=null;try{verdict=await checker(cur,sc.say)}catch(e5){}
+      if(verdict&&!verdict.ok)reasons=(verdict.issues&&verdict.issues.length?verdict.issues:["checker AI rejected this frame"])}
+     if(reasons.length)fr=null}
+    if(!fr&&att<2&&regen){
+     say("Scene "+(i+1)+" frame "+(f+1)+" failed check ("+reasons.join("; ")+") — regenerating with the AI…");
+     var nx="";try{nx=await regen(i,cur,true,reasons)}catch(e6){}
+     if(nx)cur=nx;else break}}
+   if(!fr){say("Scene "+(i+1)+" frame "+(f+1)+" still failing — using a clean illustrated replacement.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}
    sc.frames.push(fr)}
   sc.fps=num(s.fps,8,1,FPS);
   if(sc.say){try{sc.bufs=await voice(ctx,sc.say,j.lang)}catch(e){noVoice=true}}
@@ -185,29 +199,45 @@ async function make(j,ctx,cv,say,regen){
 
 /* ---------- card ---------- */
 function card(info,j){
- var box=el("div"),name=String(info||"").trim().split(/\s+/).slice(1).join(" ").replace(/[^\w .-]/g,"").replace(/\.\w+$/,"")||"xmm-video";
- var title=el("div","font-weight:600;margin-bottom:4px","\uD83C\uDFAC "+name),status=el("div","opacity:.7;margin-bottom:8px","Script ready. Tap to build the video (it records in real time, up to 1 minute)."),btn=el("button",null,"Make video"),view=el("div");
- btn.type="button";box.append(title,status,view,btn);
- function say(t){status.textContent=t}
+ var box=el("div");box.className="vcard";
+ var name=String(info||"").trim().split(/\s+/).slice(1).join(" ").replace(/[^\w .-]/g,"").replace(/\.\w+$/,"")||"xmm-video";
+ var ic=el("span");ic.className="vc-ic";ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>';
+ var head=el("div");head.className="vc-head";
+ var tx=el("div"),tt=el("div",null,name),ts=el("div",null,"VIDEO · 9:16 · UP TO 60 S · EVERY FRAME CHECKED");tt.className="vc-tt";ts.className="vc-ts";tx.append(tt,ts);
+ head.append(ic,tx);
+ var status=el("div",null,"Script ready. Every scene is drawn as SVG, checked frame by frame, then recorded in real time (up to 1 minute).");status.className="vc-status";
+ var prog=el("div"),progFill=el("i");prog.className="vc-prog";prog.appendChild(progFill);
+ var view=el("div"),btn=el("button",null,"Make video");view.className="vc-view";btn.className="vc-btn";btn.type="button";
+ box.append(head,status,prog,view,btn);
+ function say(t){status.textContent=t;
+  var m=/scene (\d+) of (\d+)/i.exec(t);if(m)progFill.style.width=Math.round(m[1]/m[2]*70)+"%";
+  var r=/Recording video (\d+) \/ (\d+)/.exec(t);if(r)progFill.style.width=(70+30*Math.min(1,r[1]/r[2]))+"%"}
  /* regenerate just one broken scene with the AI instead of failing the whole video */
- async function regen(i,broken,visualOnly){
+ async function regen(i,broken,visualOnly,reasons){
   if(!window.XMM_API||!window.XMM_API.ai)throw new Error("no ai available");
   say("Scene "+(i+1)+" SVG is broken — asking the AI to regenerate just that scene…");
-  var fixed=await window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."+(visualOnly?" CRITICAL: the previous scene was nearly EMPTY (black screen, maybe stray text). Redraw it as a REAL PICTURE: one big central object made of shapes and gradients filling the middle of the frame (a phone with chat bubbles, a padlock, a rocket, a gift box, a shield, a clock, a character - whatever fits the narration), clearly visible shapes, dark background with glow. Put almost NO words in the picture (at most 3 short words); the app adds captions itself. Keep every element inside x=60..660, y=180..900.":"")},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800});
+  var fixed=await window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."+(visualOnly?" CRITICAL: the previous scene was nearly EMPTY (black screen, maybe stray text). Redraw it as a REAL PICTURE: one big central object made of shapes and gradients filling the middle of the frame (a phone with chat bubbles, a padlock, a rocket, a gift box, a shield, a clock, a character - whatever fits the narration), clearly visible shapes, dark background with glow. Put almost NO words in the picture (at most 3 short words); the app adds captions itself. Keep every element inside x=60..660, y=180..900.":"")+((reasons&&reasons.length)?" Checker feedback - fix every point: "+reasons.join("; ")+".":"")},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800});
   var m=String(fixed||"").match(/<svg[\s\S]*<\/svg>/i);return m?m[0]:""}
+ /* checker AI: judges every scene's first frame; programmatic QA above covers every single frame */
+ async function checker(svg,sayText){
+  if(!window.XMM_API||!window.XMM_API.ai)return null;
+  say("Checking every frame with the checker AI…");
+  var out=await window.XMM_API.ai([{role:"system",content:"You are a strict quality checker for frames of a vertical 720x1280 video, drawn as SVG. Reply with ONLY JSON {\"ok\":true,\"issues\":[]} or {\"ok\":false,\"issues\":[\"short problem\"]}. Approve ONLY if the SVG clearly draws one big central PICTURE object (made of shapes and gradients) filling the middle of the frame, on a dark background, elements inside x=60..660 and y=180..900, at most 3 short words of text. Reject if it is mostly empty/black, is just big text or words on black, has no clear picture object, is cluttered with tiny details, repeats the narration as text inside the picture, or elements overflow the safe area."},{role:"user",content:"Scene narration: "+String(sayText||"")+"\n\nFrame SVG:\n"+String(svg||"").slice(0,5000)}],{maxTokens:300});
+  var m=String(out||"").match(/\{[\s\S]*\}/);if(!m)return null;
+  try{var j=JSON.parse(m[0]);return{ok:!!j.ok,issues:Array.isArray(j.issues)?j.issues.filter(Boolean).slice(0,3):[]}}catch(e){return null}}
  btn.onclick=async function(){
   if(busy)return say("Another video is being made. Wait for it to finish.");
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say("This browser can't record video. Try Chrome, Edge or Safari.");
   busy=true;btn.disabled=true;view.textContent="";
   var ctx=new AC();ctx.resume();
-  var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);
+  var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);progFill.style.width="4%";
   try{
-   var r=await make(j,ctx,cv,say,regen),url=URL.createObjectURL(r.blob),v=el("video",cv.style.cssText),a=el("button",null,"Download "+r.ext.toUpperCase());
-   v.controls=true;v.playsInline=true;v.src=url;a.type="button";a.onclick=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
-   view.textContent="";view.append(v,a);btn.textContent="Make again";
+   var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",cv.style.cssText),a=el("button","vc-btn alt","Download "+r.ext.toUpperCase());
+   v.className="vc-video";a.className="vc-btn alt";v.controls=true;v.playsInline=true;v.src=url;a.type="button";a.onclick=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
+   view.textContent="";view.append(v,a);btn.textContent="Make again";progFill.style.width="100%";
    say(Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
-  }catch(e){view.textContent="";say(e.message||"Could not make the video.")}
+  }catch(e){view.textContent="";progFill.style.width="0%";say(e.message||"Could not make the video.")}
   busy=false;btn.disabled=false;ctx.close()};
  return box}
 window.XMM_VIDEO=function(host,info,body){

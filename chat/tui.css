@@ -983,3 +983,28 @@ html body .foot::before{content:none!important}
 
 /* no grey rule under the composer */
 html body #dock .foot{border-top:0!important}
+
+/* ---------- v1506 professional generation cards: video/image/gif/file (.vcard/.xbtn) ---------- */
+.xbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid #2c2c2c;background:#262626;color:#fff;font:500 13px var(--tui-mono);cursor:pointer;text-decoration:none}
+.xbtn:hover{background:#323232;border-color:#3d3d3d}
+html body #msgs .msg .md .xf{border-radius:16px!important;padding:14px!important;background:#141414!important}
+html body #msgs .msg .md .xf button{border-radius:999px!important}
+html body #msgs .msg .md .xf pre{border-radius:10px!important}
+.vcard{background:#141414;border:1px solid #262626;border-radius:18px;padding:16px;font-family:var(--tui-mono)}
+.vc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vc-ic{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,#5b8cff,#a78bfa);display:grid;place-items:center;color:#fff}
+.vc-ic svg{width:22px;height:22px}
+.vc-tt{font:600 15px var(--tui-mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.vc-ts{font:500 10.5px var(--tui-mono);letter-spacing:.14em;color:#8a8a8a;margin-top:2px}
+.vc-status{color:#a8a8a8;font-size:12.5px;line-height:1.5;margin-bottom:10px}
+.vc-prog{height:5px;border-radius:99px;background:#262626;overflow:hidden;margin-bottom:12px}
+.vc-prog i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#5b8cff,#a78bfa,#ec4899);transition:width .3s ease}
+.vc-view:empty{display:none}
+.vc-canvas,.vc-video{display:block;width:100%;max-width:340px;margin:0 auto 12px;border-radius:14px;border:1px solid #262626;background:#000}
+.vc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 22px;border-radius:999px;border:1px solid #fff;background:#fff;color:#000;font:600 13.5px var(--tui-mono);cursor:pointer}
+.vc-btn:hover{background:#e8e8e8}
+.vc-btn:disabled{opacity:.45;cursor:wait}
+.vc-btn.alt{background:#262626;border-color:#2c2c2c;color:#fff;margin-left:8px}
+.vc-btn.alt:hover{background:#323232}
+html body #msgs .msg .md img.gen,html body #msgs .msg .md .gw img{border-radius:16px;border:1px solid #262626;background:#000}
+@media(max-width:760px){.vcard{padding:13px}.vc-tt{max-width:230px}.vc-canvas,.vc-video{max-width:270px}}
