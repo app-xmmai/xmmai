@@ -28,11 +28,11 @@ var LIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18a1 1 0 011 
 /* the Apple profile has no download attribute, so Safari offers to install it */
 function card(os,file,icon,name,kind,me){return '<a class="c'+(me?' me':'')+'" data-os="'+os+'" href="/downloads/'+file+'"'+(os==="ios"?'':' download')+'>'+icon+'<b>'+name+'</b><small>'+kind+'</small><span class="go">Download</span></a>'}
 function linuxView(o){
- var B="https://www.xmm-ai.com/downloads/",C=[["Terminal app (any Linux)","curl -fsSL "+B+"install.sh | sh"],["Debian, Ubuntu, Mint","wget "+B+"xmm-cli.deb && sudo apt install ./xmm-cli.deb"],["Fedora, RHEL","sudo dnf install "+B+"xmm-cli.rpm"],["Desktop app (AppImage)","wget "+B+"XMM-AI-x86_64.AppImage && chmod +x XMM-AI-x86_64.AppImage && ./XMM-AI-x86_64.AppImage"]];
- var F=[["xmm-cli.deb",".deb (terminal)"],["xmm-cli.rpm",".rpm (terminal)"],["XMM-AI-x86_64.AppImage","AppImage (desktop)"]];
- o.querySelector(".w").innerHTML='<h2>XMM AI for Linux</h2><p>Copy a command, then type xmm to start the terminal app.</p><div style="width:100%;max-width:680px;text-align:left;margin-top:24px">'
+ var B="https://www.xmm-ai.com/downloads/",C=[["Desktop app: Debian, Ubuntu, Mint","wget "+B+"xmm-ai.deb && sudo apt install ./xmm-ai.deb"],["Desktop app: Fedora, RHEL","sudo dnf install "+B+"xmm-ai.rpm"],["Desktop app: any Linux (AppImage)","wget "+B+"XMM-AI-x86_64.AppImage && chmod +x XMM-AI-x86_64.AppImage && ./XMM-AI-x86_64.AppImage"],["Terminal app (then type xmm)","curl -fsSL "+B+"install.sh | sh"]];
+ var F=[["xmm-ai.deb",".deb"],["xmm-ai.rpm",".rpm"],["XMM-AI-x86_64.AppImage","AppImage"]];
+ o.querySelector(".w").innerHTML='<h2>XMM AI for Linux</h2><p>Copy a command to install.</p><div style="width:100%;max-width:680px;text-align:left;margin-top:24px">'
  +C.map(function(c){return '<div style="margin-bottom:14px"><small>'+c[0]+'</small><div style="display:flex;gap:8px;align-items:center;background:#1f1f22;border:1px solid #ffffff1f;border-radius:12px;padding:10px 12px"><code style="flex:1;overflow-x:auto;white-space:nowrap;font-size:13px">'+c[1].replace(/&/g,"&amp;")+'</code><button type="button" class="cp go" style="margin:0;border:0;cursor:pointer;padding:6px 14px">Copy</button></div></div>'}).join("")
- +'</div><p style="margin-top:20px">Or download a file</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">'+F.map(function(f){return '<a class="go" style="text-decoration:none" href="/downloads/'+f[0]+'" download>'+f[1]+'</a>'}).join("")+'</div>';
+ +'</div><p style="margin-top:20px">Or download the desktop app</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">'+F.map(function(f){return '<a class="go" style="text-decoration:none" href="/downloads/'+f[0]+'" download>'+f[1]+'</a>'}).join("")+'</div>';
  o.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}});
 }
 function open(kind){

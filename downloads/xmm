@@ -72,20 +72,29 @@ def turn(text):
     if sys.stdin.isatty():
         res=act(reply)
         if res: hist.append({'role':'user','content':'Results:\n'+'\n'.join(res)})
+LOGO=r'''
+ __  ____  __ __  __      _    ___
+ \ \/ /  \/  |  \/  |    /_\  |_ _|
+  >  <| |\/| | |\/| |   / _ \  | |
+ /_/\_\_|  |_|_|  |_|  /_/ \_\|___|
+'''
+def banner():
+    print(c('1;36',LOGO)+c('90',f' {os.getcwd()}\n /help commands   /model switch   @file attach   /exit quit\n'))
 def main():
     global model
     args=' '.join(sys.argv[1:])
     if args in('-h','--help'): print('Usage: xmm            chat\n       xmm "question"  ask once\n       cat file | xmm "explain"'); return
     if not sys.stdin.isatty(): args=(args+'\n'+sys.stdin.read()).strip()
     if args: turn(args); return
-    print(c('1','\n  XMM AI')+c('90',f'  {os.getcwd()}\n  /help for commands, @file to attach a file\n'))
+    banner()
     while True:
-        try: t=input('\001\033[1;32m\002> \001\033[0m\002' if TTY else '> ').strip()
+        print(c('90',f'╭─ {model} · {os.path.basename(os.getcwd()) or "/"}'))
+        try: t=input('\001\033[90m\002╰─\001\033[1;36m\002❯ \001\033[0m\002' if TTY else '> ').strip()
         except KeyboardInterrupt: print(); continue
         except EOFError: print(); break
         if not t: continue
         if t in('/exit','/quit'): break
-        elif t=='/clear': del hist[1:]; print('Cleared.')
+        elif t=='/clear': del hist[1:]; (print('\033[2J\033[H',end=''),banner()) if TTY else print('Cleared.')
         elif t=='/model': model=MODELS[(MODELS.index(model)+1)%len(MODELS)]; print('Model:',model)
         elif t=='/help': print('/model  switch model\n/clear  new chat\n/exit   quit\n@file   attach a file')
         else: turn(t)
