@@ -1,0 +1,31 @@
+/* readable fonts, rounded controls, clean dock, settings window */
+html body :not(#_):not(#__):not(#___):not(#____):not(pre,code,pre *,code *,kbd),html body:not(#_):not(#__):not(#___) textarea#ta,html body:not(#_):not(#__):not(#___) textarea#ta::placeholder{font-family:Ubuntu,"Segoe UI",system-ui,sans-serif!important;letter-spacing:0!important}
+html body:not(#_):not(#__):not(#___) #app #main #dock,html body:not(#_):not(#__):not(#___) #dock .foot{background:transparent!important;border:0!important;box-shadow:none!important}
+html body:not(#_) #dock::before,html body:not(#_) #dock::after{display:none!important}
+html body:not(#_):not(#__) .comp{border-radius:22px!important;background:#1c1c1c!important;border:1px solid #333!important}
+html body:not(#_):not(#__) .comp .xbox{border:0!important;background:transparent!important;border-radius:18px!important}
+html body:not(#_):not(#__) .comp textarea{font-size:16px!important}
+html body:not(#_) button{border-radius:12px!important}
+html body:not(#_):not(#__) .comp .ib,html body:not(#_):not(#__) .comp #plus{border-radius:50%!important}
+html body:not(#_):not(#__) .comp .xmodel{background:#2a2a2a!important;border:1px solid #3a3a3a!important;border-radius:99px!important;padding:6px 14px!important;opacity:1!important;font-size:14px!important}
+html body:not(#_):not(#__) #view .msg,html body:not(#_) #view .msg p{font-size:15.5px;line-height:1.65}
+html body:not(#_):not(#__) #modal .card:has(.set2){width:min(1020px,94vw)!important;max-width:none!important;height:min(680px,90vh)!important;max-height:90vh!important;padding:0!important;overflow:hidden!important;background:#1f1f1f!important;border:1px solid #333!important;border-radius:18px!important}
+html body:not(#_):not(#__) .set2{display:flex;flex-direction:column;height:100%;margin:0!important;padding:0!important;text-align:left}
+html body:not(#_):not(#__) .set2>.hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px!important;margin:0!important;border-bottom:1px solid #333}
+.set2>.hd h2{font-size:16px!important;margin:0}
+.set2 .s2{display:flex;flex:1;min-height:0}
+.set2 nav{width:220px;flex:none;display:flex;flex-direction:column;gap:3px;padding:14px;border-right:1px solid #333;overflow:auto}
+html body:not(#_):not(#__) .set2 nav :is(button,input){text-align:left;padding:9px 12px!important;border:0;border-radius:10px!important;background:transparent;color:#ddd;font-size:14px}
+html body:not(#_):not(#__) .set2 nav input{background:#2a2a2a!important;margin-bottom:8px;width:100%;box-sizing:border-box}
+html body:not(#_):not(#__) .set2 nav button.on{background:#3a3a3a!important;color:#fff}
+.set2 section{flex:1;min-width:0;overflow:auto;padding:6px 20px 24px}
+.set2 [hidden]{display:none!important}
+html body:not(#_):not(#__) .set2 .sc{font:600 16px Ubuntu,system-ui!important;color:#eee!important;text-transform:none!important;margin:14px 0 4px!important;padding:0!important}
+html body:not(#_):not(#__) .set2 .gp{background:transparent!important;border:0!important;margin:0!important;border-radius:0!important}
+html body:not(#_):not(#__) .set2 .gp .r{width:100%;min-height:52px;border:0!important;border-bottom:1px solid #303030!important;border-radius:0!important;background:transparent!important;padding:8px 2px!important}
+html body:not(#_):not(#__) .set2 .gp .r:hover{background:#292929!important}
+.set2 .s2me{display:flex;justify-content:space-between;align-items:center;padding:16px 2px;border-bottom:1px solid #303030}
+.set2 .s2me i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#00b316;color:#fff;font-style:normal}
+@media(max-width:640px){.set2 .s2{flex-direction:column}.set2 nav{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid #333;padding:8px;flex-shrink:0}.set2 nav input{display:none}}
+html body:not(#_):not(#__):not(#___) :is(#msgs .bub,#msgs .u,#msgs .a,.xthk){border-radius:14px!important}
+html body:not(#_):not(#__):not(#___) #msgs [class*="msg"]>div:not(.acts){border-radius:14px}
