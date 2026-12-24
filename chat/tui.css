@@ -1062,3 +1062,42 @@ html body #msgs .msg.u .b {
 @media (max-width: 760px) {
   html body #msgs .msg.u .b { max-width: 82% !important; border-radius: 20px !important; padding: 10px 14px !important; }
 }
+
+/* ---------- v1509 generating wave box: shimmer sweep + pulsing glow while image/video generates ---------- */
+html body .vcard.genning .vc-view {
+  position: relative;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(91,140,255,.35), 0 0 34px rgba(91,140,255,.16);
+  animation: vglow 1.8s ease-in-out infinite;
+}
+html body .vcard.genning .vc-view::before {
+  content: "";
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(110deg, transparent 30%, rgba(91,140,255,.20) 48%, rgba(167,139,250,.16) 52%, transparent 70%);
+  background-size: 220% 100%;
+  animation: gshim 1.3s linear infinite;
+}
+html body .vcard.genning .vc-view::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 12px; height: 30px;
+  pointer-events: none; z-index: 2; opacity: .45;
+  background:
+    radial-gradient(circle at 8% 62%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 16% 38%, #a78bfa 0 3px, transparent 4px),
+    radial-gradient(circle at 27% 70%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 38% 45%, #ec4899 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 68%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 61% 40%, #a78bfa 0 3px, transparent 4px),
+    radial-gradient(circle at 72% 64%, #ec4899 0 3px, transparent 4px),
+    radial-gradient(circle at 83% 44%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 93% 60%, #a78bfa 0 3px, transparent 4px);
+  animation: vwave 1.1s ease-in-out infinite alternate;
+}
+@keyframes vglow { 50% { box-shadow: 0 0 0 1px rgba(167,139,250,.5), 0 0 44px rgba(167,139,250,.24); } }
+@keyframes vwave { from { transform: translateY(3px); opacity: .3; } to { transform: translateY(-3px); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  html body .vcard.genning .vc-view { animation: none; }
+  html body .vcard.genning .vc-view::before,
+  html body .vcard.genning .vc-view::after { animation: none; }
+}

@@ -238,7 +238,7 @@ function card(info,j){
   if(busy)return say("Another video is being made. Wait for it to finish.");
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say("This browser can't record video. Try Chrome, Edge or Safari.");
-  busy=true;btn.disabled=true;view.textContent="";
+  busy=true;btn.disabled=true;view.textContent="";box.classList.add("genning");
   var ctx=new AC();ctx.resume();
   var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);progFill.style.width="4%";
   try{
@@ -247,10 +247,11 @@ function card(info,j){
    view.textContent="";view.append(v,a);btn.textContent="Make again";progFill.style.width="100%";
    say(Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";progFill.style.width="0%";say(e.message||"Could not make the video.")}
-  busy=false;btn.disabled=false;ctx.close()};
- return box}
+  box.classList.remove("genning");busy=false;btn.disabled=false;ctx.close()};
+ box._btn=btn;return box}
 window.XMM_VIDEO=function(host,info,body){
  var key=info+"\n"+body,c=CARDS.get(key);
  if(!c){var j=parse(body);if(!j){host.textContent="Writing the video script… (if this stays, ask me to make the video again)";return}c=card(info,j);CARDS.set(key,c)}
- host.textContent="";host.appendChild(c)};
+ host.textContent="";host.appendChild(c);
+ if(c._btn&&!c._started){c._started=1;setTimeout(function(){try{c._btn.click()}catch(e){}},700)}};
 })();

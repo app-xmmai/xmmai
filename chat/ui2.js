@@ -69,19 +69,25 @@ const title=c=>c.name||c.autoT||String((c.m.find(m=>m.role==="user")||{}).conten
 /* AI-written short chat titles (like Gemini): a 2-5 word summary of the conversation, generated after the first replies */
 const _titling=new Set();
 async function maybeAutoTitle(c){
- if(!c||c.name||c.autoT||!chats.includes(c)||_titling.has(c.id))return;
+ if(!c||!chats.includes(c)||_titling.has(c.id)||!c.m||!c.m.length)return;
  const u=c.m.find(m=>m.role==="user"),a=c.m.find(m=>(m.role==="assistant"&&m.content&&!m.err)||m.img||m.vid);
- if(!u||!a)return;_titling.add(c.id);
+ if(!u||!a)return;
+ const firstTxt=String(u.content||"");
+ if(c.autoT&&!c.name){_titling.add(c.id);c.name=c.autoT;c.auto=1;delete c.autoT;save(c);_titling.delete(c.id);if(cur===c)render();else drawSide();return}
+ const placeholder=!c.name||c.auto||c.name===firstTxt.slice(0,60);
+ if(!placeholder)return;
+ if(c.auto&&c.name&&c.name!==firstTxt.slice(0,60))return;
+ _titling.add(c.id);
  try{
-  const t=await XMM_API.ai([{role:"system",content:"Write a short title for this chat: 2 to 5 words, Title Case, no quotes, no trailing punctuation, never starting with 'Chat'. Reply with ONLY the title."},{role:"user",content:"User: "+String(u.content||"").slice(0,400)+"\nAssistant: "+String(a.content||a.prompt||"Here is an image").slice(0,600)}],{maxTokens:40});
+  const t=await XMM_API.ai([{role:"system",content:"First examine the conversation carefully: what the user asked for and how the assistant answered. Then generate a very short name for this chat: 2 to 5 words (about 5 to 30 characters), Title Case, no quotes, no trailing punctuation, never starting with 'Chat'. It must summarize what this chat is actually about. Reply with ONLY the name."},{role:"user",content:"User: "+firstTxt.slice(0,500)+"\nAssistant: "+String(a.content||a.prompt||"Here is an image").slice(0,800)}],{maxTokens:40});
   const nt=String(t||"").replace(/["“”‘’`*]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").slice(0,48);
-  if(nt&&chats.includes(c)){c.autoT=nt;save(c);if(cur===c)render();else drawSide()}
+  if(nt&&chats.includes(c)){c.name=nt;c.auto=1;delete c.autoT;save(c);if(cur===c)render();else drawSide()}
  }catch(e){}
  _titling.delete(c.id)}
 /* older chats created before AI titles existed get one too, filled in one by one */
 let _tbf=false;
 async function backfillTitles(){if(_tbf)return;_tbf=true;
- for(const c of chats.slice()){if(c&&!c.name&&!c.autoT&&c.m&&c.m.length){await maybeAutoTitle(c);await new Promise(r=>setTimeout(r,250))}}}
+ for(const c of chats.slice()){if(c&&c.m&&c.m.length){await maybeAutoTitle(c);await new Promise(r=>setTimeout(r,250))}}}
 const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"Account";
 
 /* ---------- routing: /chat/NAME-ID on the web only ---------- */
@@ -330,7 +336,7 @@ async function send(text,retry){if(ended(cur))return;
   QUEUE.push(tx);draft="";if(ta0){ta0.value="";grow(ta0)}drawSend();toast("Queued. It sends when the answer is done.");return}
  text=(text||"").trim();
  if(!retry&&!text&&!atts.length)return;
- if(!cur){cur={id:uid(),sid:code(),project:"",name:(text||atts[0].name).slice(0,60),m:[],t:Date.now()}}
+ if(!cur){cur={id:uid(),sid:code(),project:"",m:[],t:Date.now()}}
  const c=cur;
  if(!retry){const imgs=atts.filter(a=>a.img).map(a=>a.img),docs=atts.filter(a=>!a.img&&a.text!=null),bins=atts.filter(a=>a.url).map(({text,unread,...a})=>a);
   const m={id:uid(),role:"user",content:text||[...new Set([...docs,...bins].map(a=>a.name))].join(", "),by:userName(),at:Date.now()};
@@ -798,7 +804,7 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
 /* ---------- start ---------- */
 (async()=>{setLang(lang);
  /* login gate first: it must not wait for the database */
- await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1368";s.onload=s.onerror=r;d.body.appendChild(s)});
+ await new Promise(r=>{const s=d.createElement("script");s.src="/chat/account.js?v=1509";s.onload=s.onerror=r;d.body.appendChild(s)});
  const full=await db("readonly",s=>s.get("chats"));if(full&&full.length){const m=new Map(chats.map(c=>[c.id,c]));full.forEach(c=>{const x=m.get(c.id);if(x&&(c.t||0)>=(x.t||0))m.set(c.id,c)});chats=[...m.values()]}
  chats.forEach(c=>c.m=c.m||[]);chats.sort((a,b)=>(b.t||0)-(a.t||0));
  /* everyone signs in first, shared links included; after login the page reloads on the same link */

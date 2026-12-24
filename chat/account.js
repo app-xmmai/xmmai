@@ -43,7 +43,12 @@ var born=function(c){var t=parseInt(String(c.id).slice(0,-4),36);return t>16e11&
 var old=function(c){return Date.now()-born(c)>=MONTH};
 function payload(c){
  /* attached binary files stay on this device */
- c=Object.assign({},c,{m:(c.m||[]).map(function(m){if(!m.files)return m;var r=Object.assign({},m);delete r.files;return r})});
+ c=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.files;delete r.gk;delete r.dbg;
+   if(r.img&&(/^blob:/i.test(r.img)||r.img.length>600000))delete r.img;
+   if(r.vid&&(/^blob:/i.test(r.vid)||r.vid.length>600000))delete r.vid;
+   if(r.imgs)r.imgs=r.imgs.filter(function(u){return typeof u==="string"&&u.length<600000&&!/^blob:/i.test(u)});
+   return r})});
+ delete c.autoT;delete c.auto;
  var s=JSON.stringify(c);if(s.length<1000000)return c;
  var l=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.imgs;delete r.img;return r})});
  while(JSON.stringify(l).length>1000000&&l.m.length>2)l.m=l.m.slice(2);return l}
@@ -57,7 +62,12 @@ async function push(){
   var at=c.t;
   try{await rest("xmm_chats?on_conflict=user_id,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
    body:JSON.stringify({user_id:S.user.id,id:c.id,data:payload(c),created_at:new Date(born(c)).toISOString()})});
-   done=get(PK,{});done[c.id]=at;put(PK,done)}catch(e){failed++;lastE=e}}
+   done=get(PK,{});done[c.id]=at;put(PK,done)}catch(e){
+   var recovered=false;
+   if(e&&e.status===400){try{var light=payload(c);light.m=(light.m||[]).map(function(m){var r=Object.assign({},m);delete r.img;delete r.imgs;delete r.vid;return r});
+    await rest("xmm_chats?on_conflict=user_id,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:S.user.id,id:c.id,data:light,created_at:new Date(born(c)).toISOString()})});
+    done=get(PK,{});done[c.id]=at;put(PK,done);recovered=true}catch(e2){e=e2}}
+   if(!recovered){failed++;lastE=e}}}
  if(failed){var fe=new Error("some chats not saved");fe.status=lastE&&lastE.status;throw fe}}
 async function pull(){
  var A=window.XMM_SYNC;if(!A||!S)return;
