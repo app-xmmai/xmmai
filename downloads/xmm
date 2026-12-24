@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""XMM AI in your terminal."""
+import sys,os,json,re,subprocess,urllib.request,urllib.error
+try: import readline
+except ImportError: pass
+API=os.environ.get('XMM_API','https://xllm-api-2.xbm-bayat.workers.dev')
+MODELS=['gemini-helium','gemini-hydrogen']
+TTY=sys.stdout.isatty()
+def c(code,s): return f'\033[{code}m{s}\033[0m' if TTY else s
+def clean(s): return re.sub(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]','',s)  # no terminal escapes from the model
+SYS=f"""You are XMM AI, made by XMM AI, running in a Linux terminal in the folder {os.getcwd()}.
+Be short and plain. To create or overwrite a file, output a block:
+```write path/to/file
+content
+```
+To run a shell command, output a block:
+```run
+command
+```
+The user must approve every block before it happens."""
+model=MODELS[0]
+hist=[{'role':'system','content':SYS}]
+def ask():
+    body=json.dumps({'model':model,'messages':hist,'stream':True,'max_tokens':8000}).encode()
+    req=urllib.request.Request(API,body,{'Content-Type':'application/json','Origin':'https://www.xmm-ai.com','User-Agent':'XMM-CLI'})
+    out=''
+    with urllib.request.urlopen(req,timeout=120) as r:
+        if 'event-stream' not in r.headers.get('Content-Type',''):
+            out=json.load(r)['choices'][0]['message']['content'] or ''
+            print(clean(out),end='')
+        else:
+            for line in r:
+                if not line.startswith(b'data:'): continue
+                try: t=json.loads(line[5:])['choices'][0]['delta'].get('content') or ''
+                except Exception: continue
+                out+=t; print(clean(t),end='',flush=True)
+    print()
+    return out
+def yes(q):
+    try: return input(c('33',q+' [y/N] ')).strip().lower()=='y'
+    except (EOFError,KeyboardInterrupt): print(); return False
+def act(reply):
+    results=[]
+    for kind,arg,text in re.findall(r'^```(write|run)[ \t]*([^\n]*)\n(.*?)^```[ \t]*$',reply,re.M|re.S):
+        if kind=='write' and arg.strip():
+            p=os.path.abspath(os.path.expanduser(arg.strip()))
+            if yes(f'Write {clean(p)!r}{" (replaces existing file)" if os.path.exists(p) else ""}?'):
+                try:
+                    os.makedirs(os.path.dirname(p),exist_ok=True)
+                    with open(p,'w') as f: f.write(text)
+                    results.append(f'Wrote {p}')
+                except OSError as e: print(e); results.append(str(e))
+        elif kind=='run':
+            cmd=text.strip()
+            print(c('36',clean(cmd)))
+            if yes('Run this command?'):
+                try:
+                    r=subprocess.run(cmd,shell=True,capture_output=True,text=True,errors='replace',timeout=120)
+                    o=(r.stdout+r.stderr)[-6000:]; print(clean(o)); results.append(f'$ {cmd}\nexit {r.returncode}\n{o}')
+                except (subprocess.TimeoutExpired,KeyboardInterrupt): print('Stopped.'); results.append(f'$ {cmd}\nstopped')
+    return results
+def turn(text):
+    for m in re.findall(r'(?<!\S)@(\S+)',text):
+        if os.path.isfile(m):
+            with open(m,errors='replace') as f: text+=f'\n\nFile {m}:\n{f.read(40000)}'
+    hist.append({'role':'user','content':text})
+    try: reply=ask()
+    except KeyboardInterrupt: hist.pop(); print('\nStopped.'); return
+    except urllib.error.HTTPError as e: hist.pop(); print(c('31',f'Server error {e.code}. Try again in a minute.')); return
+    except (OSError,ValueError,KeyError) as e: hist.pop(); print(c('31',f'Connection problem: {e}')); return
+    hist.append({'role':'assistant','content':reply})
+    if sys.stdin.isatty():
+        res=act(reply)
+        if res: hist.append({'role':'user','content':'Results:\n'+'\n'.join(res)})
+def main():
+    global model
+    args=' '.join(sys.argv[1:])
+    if args in('-h','--help'): print('Usage: xmm            chat\n       xmm "question"  ask once\n       cat file | xmm "explain"'); return
+    if not sys.stdin.isatty(): args=(args+'\n'+sys.stdin.read()).strip()
+    if args: turn(args); return
+    print(c('1','\n  XMM AI')+c('90',f'  {os.getcwd()}\n  /help for commands, @file to attach a file\n'))
+    while True:
+        try: t=input('\001\033[1;32m\002> \001\033[0m\002' if TTY else '> ').strip()
+        except KeyboardInterrupt: print(); continue
+        except EOFError: print(); break
+        if not t: continue
+        if t in('/exit','/quit'): break
+        elif t=='/clear': del hist[1:]; print('Cleared.')
+        elif t=='/model': model=MODELS[(MODELS.index(model)+1)%len(MODELS)]; print('Model:',model)
+        elif t=='/help': print('/model  switch model\n/clear  new chat\n/exit   quit\n@file   attach a file')
+        else: turn(t)
+main()
