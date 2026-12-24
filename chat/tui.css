@@ -1101,3 +1101,53 @@ html body .vcard.genning .vc-view::after {
   html body .vcard.genning .vc-view::before,
   html body .vcard.genning .vc-view::after { animation: none; }
 }
+
+/* ---------- v1512 Gemini-style generation boxes: sparkle line + big rounded stage (image & video), no panel card ---------- */
+html body .vgwrap { max-width: 640px; }
+html body .vg-line {
+  display: flex; align-items: center; gap: 8px;
+  color: #e6e6e6; font: 400 14.5px var(--tui-mono); margin-bottom: 12px;
+}
+html body .vg-sp { display: grid; place-items: center; color: #8ab4f8; flex: none; }
+html body .vg-sp svg { width: 17px; height: 17px; }
+html body .vg-stage {
+  position: relative; border-radius: 24px; overflow: hidden;
+  border: 1px solid #2a2a2a; background: #000; max-width: 430px;
+}
+html body .vg-stage:empty { display: none; }
+html body .vg-stage canvas, html body .vg-stage video {
+  display: block; width: 100%; height: auto; background: #000;
+  max-width: none; margin: 0; border-radius: 0; border: 0;
+}
+html body .vg-stage .gmedia-bar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 3; }
+html body .vg-stage.genning {
+  box-shadow: 0 0 0 1px rgba(91,140,255,.35), 0 0 34px rgba(91,140,255,.16);
+  animation: vglow 1.8s ease-in-out infinite;
+}
+html body .vg-stage.genning::before {
+  content: ""; position: absolute; inset: 0; border-radius: 24px; overflow: hidden;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(110deg, transparent 30%, rgba(91,140,255,.20) 48%, rgba(167,139,250,.16) 52%, transparent 70%);
+  background-size: 220% 100%;
+  animation: gshim 1.3s linear infinite;
+}
+html body .vg-stage.genning::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 12px; height: 30px;
+  pointer-events: none; z-index: 2; opacity: .45;
+  background:
+    radial-gradient(circle at 8% 62%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 16% 38%, #a78bfa 0 3px, transparent 4px),
+    radial-gradient(circle at 27% 70%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 38% 45%, #ec4899 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 68%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 61% 40%, #a78bfa 0 3px, transparent 4px),
+    radial-gradient(circle at 72% 64%, #ec4899 0 3px, transparent 4px),
+    radial-gradient(circle at 83% 44%, #5b8cff 0 3px, transparent 4px),
+    radial-gradient(circle at 93% 60%, #a78bfa 0 3px, transparent 4px);
+  animation: vwave 1.1s ease-in-out infinite alternate;
+}
+@media (max-width: 760px) { html body .vg-stage { max-width: 340px; } }
+@media (prefers-reduced-motion: reduce) {
+  html body .vg-stage.genning { animation: none; }
+  html body .vg-stage.genning::before, html body .vg-stage.genning::after { animation: none; }
+}

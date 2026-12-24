@@ -208,19 +208,15 @@ async function make(j,ctx,cv,say,regen,checker){
 
 /* ---------- card ---------- */
 function card(info,j){
- var box=el("div");box.className="vcard";
+ var box=el("div");box.className="vgwrap";
  var name=String(info||"").trim().split(/\s+/).slice(1).join(" ").replace(/[^\w .-]/g,"").replace(/\.\w+$/,"")||"xmm-video";
- var ic=el("span");ic.className="vc-ic";ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>';
- var head=el("div");head.className="vc-head";
- var tx=el("div"),tt=el("div",null,name),ts=el("div",null,"VIDEO · 9:16 · UP TO 60 S · EVERY FRAME CHECKED");tt.className="vc-tt";ts.className="vc-ts";tx.append(tt,ts);
- head.append(ic,tx);
- var status=el("div",null,"Script ready. Every scene is drawn as SVG, checked frame by frame, then recorded in real time (up to 1 minute).");status.className="vc-status";
- var prog=el("div"),progFill=el("i");prog.className="vc-prog";prog.appendChild(progFill);
- var view=el("div"),btn=el("button",null,"Make video");view.className="vc-view";btn.className="vc-btn";btn.type="button";
- box.append(head,status,prog,view,btn);
- function say(t){status.textContent=t;
-  var m=/scene (\d+) of (\d+)/i.exec(t);if(m)progFill.style.width=Math.round(m[1]/m[2]*70)+"%";
-  var r=/Recording video (\d+) \/ (\d+)/.exec(t);if(r)progFill.style.width=(70+30*Math.min(1,r[1]/r[2]))+"%"}
+ var line=el("div");line.className="vg-line";
+ var sp=el("span");sp.className="vg-sp";sp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg>';
+ var status=el("span",null,"Creating your video…");line.append(sp,status);
+ var view=el("div");view.className="vg-stage";
+ var btn=el("button",null,"Make video");btn.type="button";btn.style.display="none";
+ box.append(line,view,btn);
+ function say(t){status.textContent=t}
  /* regenerate just one broken scene with the AI instead of failing the whole video */
  async function regen(i,broken,visualOnly,reasons){
   if(!window.XMM_API||!window.XMM_API.ai)throw new Error("no ai available");
@@ -235,19 +231,24 @@ function card(info,j){
   var m=String(out||"").match(/\{[\s\S]*\}/);if(!m)return null;
   try{var j=JSON.parse(m[0]);return{ok:!!j.ok,issues:Array.isArray(j.issues)?j.issues.filter(Boolean).slice(0,3):[]}}catch(e){return null}}
  btn.onclick=async function(){
-  if(busy)return say("Another video is being made. Wait for it to finish.");
+  if(busy){setTimeout(function(){if(!btn.disabled)btn.click()},1500);return say("Another video is being made first — yours starts next…");}
   var AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say("This browser can't record video. Try Chrome, Edge or Safari.");
-  busy=true;btn.disabled=true;view.textContent="";box.classList.add("genning");
+  if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){btn.style.display="";return say("This browser can't record video. Try Chrome, Edge or Safari.")}
+  busy=true;btn.disabled=true;view.textContent="";view.classList.add("genning");
   var ctx=new AC();ctx.resume();
-  var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);progFill.style.width="4%";
+  var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);
   try{
-   var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",cv.style.cssText),a=el("button","vc-btn alt","Download "+r.ext.toUpperCase());
-   v.className="vc-video";a.className="vc-btn alt";v.controls=true;v.playsInline=true;v.src=url;a.type="button";a.onclick=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
-   view.textContent="";view.append(v,a);btn.textContent="Make again";progFill.style.width="100%";
-   say(Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
-  }catch(e){view.textContent="";progFill.style.width="0%";say(e.message||"Could not make the video.")}
-  box.classList.remove("genning");busy=false;btn.disabled=false;ctx.close()};
+   var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",null);
+   v.className="vc-video";v.controls=true;v.playsInline=true;v.src=url;
+   var dlFn=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
+   var bar=el("div");bar.className="gmedia-bar";
+   var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
+   var dl2=el("button",null,"···");dl2.className="gmb ic";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
+   bar.append(ed,dl2);
+   view.textContent="";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
+   say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
+  }catch(e){view.textContent="";btn.style.display="";say(e.message||"Could not make the video.")}
+  view.classList.remove("genning");busy=false;btn.disabled=false;ctx.close()};
  box._btn=btn;return box}
 window.XMM_VIDEO=function(host,info,body){
  var key=info+"\n"+body,c=CARDS.get(key);
