@@ -29,3 +29,11 @@ html body:not(#_):not(#__) .set2 .gp .r:hover{background:#292929!important}
 @media(max-width:640px){.set2 .s2{flex-direction:column}.set2 nav{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid #333;padding:8px;flex-shrink:0}.set2 nav input{display:none}}
 html body:not(#_):not(#__):not(#___) :is(#msgs .bub,#msgs .u,#msgs .a,.xthk){border-radius:14px!important}
 html body:not(#_):not(#__):not(#___) #msgs [class*="msg"]>div:not(.acts){border-radius:14px}
+/* plain AI replies, round everything */
+html body:not(#_):not(#__):not(#___) #view .msg .md{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;border-radius:0!important}
+html body:not(#_):not(#__):not(#___) :is(button,input,textarea:not(#ta),select,pre,.card,.gp,.tuitab,.att,.it,.row,#pop,#toast,#panel){border-radius:14px!important}
+html body:not(#_):not(#__):not(#___) :is(#top button,#top .tuitab,#side .it,#side .row,#side .row .it,.xmodel,#side .xuser i){border-radius:99px!important}
+html body:not(#_):not(#__):not(#___) #view .msg.user :is(.md,.bub,div:not(.acts)),html body:not(#_):not(#__):not(#___) #view .user .md{border-radius:18px!important;border-left-color:transparent!important}
+html body:not(#_):not(#__):not(#___) .xthk,html body:not(#_):not(#__):not(#___) .xthk *{border-left-color:transparent!important}
+html body:not(#_):not(#__):not(#___) #view #msgs .msg.u .b{border:0!important;border-radius:20px!important;background:#232323!important;padding:10px 18px!important}
+html body:not(#_):not(#__):not(#___) #side :is(.it,.row,.row .it,.xuser){border-left-color:transparent!important;border-top-color:transparent!important;box-shadow:none!important}
