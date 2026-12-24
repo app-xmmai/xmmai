@@ -3,7 +3,7 @@
    sound effects are synthesised with WebAudio, and MediaRecorder saves it (MP4, or WebM). Max 60 s. */
 (function(){
 "use strict";
-var MAX=60,FPS=30,CARDS=new Map(),busy=false;
+var MAX=60,FPS=60,SS=2,TRANS=.35,CARDS=new Map(),busy=false;
 function el(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
 function parse(b){try{var j=JSON.parse(String(b).replace(/^\s*```.*$/gm,"").trim());return j&&Array.isArray(j.scenes)&&j.scenes.length?j:null}catch(e){return null}}
 function num(v,d,lo,hi){v=+v;return isFinite(v)&&v>0?Math.min(hi,Math.max(lo,v)):d}
@@ -35,11 +35,28 @@ async function layers(svg,W,H){
  await flush();return out}
 function ease(x){return 1-Math.pow(1-x,3)}
 function back(x){return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)}
-function drawLayer(g,L,t,W,H){var p=Math.min(1,Math.max(0,(t-L.delay)/.45));if(L.anim&&p<=0)return;
- var x=0,y=0,s=1,rot=0,a=1,e=ease(p);
- if(L.anim){a=Math.min(1,p*2.5);if(L.anim==="up")y=(1-e)*H*.18;else if(L.anim==="down")y=-(1-e)*H*.18;else if(L.anim==="left")x=(1-e)*W*.5;else if(L.anim==="right")x=-(1-e)*W*.5;else if(L.anim==="pop")s=Math.max(.01,back(p));else if(L.anim==="slam")s=2.2-1.2*back(p);else if(L.anim==="fade")a=p}
- if(L.loop==="float")y+=Math.sin(t*2.4)*H*.012;else if(L.loop==="pulse")s*=1+.05*Math.sin(t*6);else if(L.loop==="spin")rot=t*1.2;else if(L.loop==="shake")x+=Math.sin(t*38)*W*.008;else if(L.loop==="drift")x+=(t-2)*W*.02;
- g.save();g.globalAlpha=a;g.translate(L.c[0]+x,L.c[1]+y);g.rotate(rot);g.scale(s,s);g.translate(-L.c[0],-L.c[1]);g.drawImage(L.img,0,0,W,H);g.restore()}
+function drawLayer(g,L,t,W,H){var p=Math.min(1,Math.max(0,(t-L.delay)/.5));if(L.anim&&p<=0)return;
+ var x=0,y=0,s=1,rot=0,a=1,e=ease(p),blur=0,bloom=false;
+ if(L.anim){a=Math.min(1,p*2.5);
+  if(L.anim==="up")y=(1-e)*H*.18;else if(L.anim==="down")y=-(1-e)*H*.18;
+  else if(L.anim==="left")x=(1-e)*W*.5;else if(L.anim==="right")x=-(1-e)*W*.5;
+  else if(L.anim==="pop"){s=Math.max(.01,back(p));bloom=p<1}
+  else if(L.anim==="slam"){s=2.2-1.2*back(p);bloom=p<1}
+  else if(L.anim==="zoom"){s=1.75-.75*e;a=p;blur=(1-p)*6}
+  else if(L.anim==="fade"){a=p;blur=(1-p)*10}}
+ /* ambient motion: nothing sits dead static */
+ if(L.loop==="float")y+=Math.sin(t*2.4)*H*.012;
+ else if(L.loop==="pulse")s*=1+.05*Math.sin(t*6);
+ else if(L.loop==="spin")rot=t*1.2;
+ else if(L.loop==="shake")x+=Math.sin(t*38)*W*.008;
+ else if(L.loop==="drift")x+=(t-2)*W*.02;
+ else{y+=Math.sin(t*1.4+L.c[0]*.01)*H*.004;s*=1+.012*Math.sin(t*1.8+L.c[1]*.01)}
+ g.save();g.globalAlpha=a;g.translate(L.c[0]+x,L.c[1]+y);g.rotate(rot);g.scale(s,s);g.translate(-L.c[0],-L.c[1]);
+ if(bloom){try{g.filter="blur(14px)";g.globalAlpha=a*.55;g.drawImage(L.img,0,0,W,H);g.filter="none";g.globalAlpha=a}catch(e){}}
+ if(blur>0){try{g.filter="blur("+blur.toFixed(1)+"px)"}catch(e){}}
+ g.drawImage(L.img,0,0,W,H);
+ try{g.filter="none"}catch(e){}
+ g.restore()}
 function caption(g,text,t,dur,W,H){if(!text)return;var w=text.split(/\s+/).filter(Boolean),groups=[],cur=[];w.forEach(function(x){cur.push(x);if(cur.length>=4||/[.!?؟,]$/.test(x)){groups.push(cur);cur=[]}});if(cur.length)groups.push(cur);if(!groups.length)return;
  var total=text.length,acc=0,pick=groups[groups.length-1],pStart=0;
  for(var i=0;i<groups.length;i++){var gl=groups[i].join(" ").length;if(t/dur*total<acc+gl+1){pick=groups[i];pStart=acc;break}acc+=gl+1}
@@ -77,15 +94,17 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
 async function make(j,ctx,cv,say,regen){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
+ /* render at 2x and downscale for crisp ultra-smooth edges */
+ var WW=W*SS,HH=H*SS,work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;
  for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
   for(var f=0;f<src.length;f++){var fr=null;
-   try{fr=await layers(src[f],W,H)}
+   try{fr=await layers(src[f],WW,HH)}
    catch(e1){say("Scene "+(i+1)+" has broken SVG — repairing that scene…");
-    try{fr=await layers(repairSvg(src[f]),W,H)}catch(e2){}
-    if(!fr&&regen){try{var fx=await regen(i,src[f]);if(fx)fr=await layers(repairSvg(fx),W,H)}catch(e3){}}
-    if(!fr){say("Scene "+(i+1)+" still broken — regenerating a clean replacement scene.");fr=await layers(fallbackSvg(W,H),W,H)}}
+    try{fr=await layers(repairSvg(src[f]),WW,HH)}catch(e2){}
+    if(!fr&&regen){try{var fx=await regen(i,src[f]);if(fx)fr=await layers(repairSvg(fx),WW,HH)}catch(e3){}}
+    if(!fr){say("Scene "+(i+1)+" still broken — regenerating a clean replacement scene.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}}
    sc.frames.push(fr)}
   sc.fps=num(s.fps,8,1,FPS);
   if(sc.say){try{sc.bufs=await voice(ctx,sc.say,j.lang)}catch(e){noVoice=true}}
@@ -94,16 +113,27 @@ async function make(j,ctx,cv,say,regen){
  var dest=ctx.createMediaStreamDestination(),master=ctx.createDynamicsCompressor(),bed=ctx.createGain(),stream=cv.captureStream(FPS),type=pickType();
  master.connect(dest);bed.gain.value=scenes.some(function(s){return s.bufs.length})?.18:.55;bed.connect(master);
  dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
- var rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5000000}:undefined),parts=[],cancelled=false;rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
- function paint(t){var k=scenes.length-1;while(k>0&&t<scenes[k].at)k--;var sc=scenes[k],lt=Math.max(0,t-sc.at),fr=sc.frames[Math.floor(lt*sc.fps)%sc.frames.length];
-  g.fillStyle=j.bg||"#000";g.fillRect(0,0,W,H);
+ var rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8000000}:undefined),parts=[],cancelled=false;rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
+ function drawScene(sc,lt,alpha){
+  var fr=sc.frames[Math.floor(lt*sc.fps)%sc.frames.length];
+  wg.save();wg.globalAlpha=alpha;
+  wg.fillStyle=j.bg||"#000";wg.fillRect(0,0,WW,HH);
   /* faint grid + center glow behind transparent scenes, like the reference videos */
-  g.strokeStyle="rgba(255,255,255,.05)";g.lineWidth=1;g.beginPath();
-  for(var gx=W/12;gx<W;gx+=W/12){g.moveTo(gx,0);g.lineTo(gx,H)}
-  for(var gy=H/12;gy<H;gy+=H/12){g.moveTo(0,gy);g.lineTo(W,gy)}
-  g.stroke();
-  var rg=g.createRadialGradient(W/2,H*.38,0,W/2,H*.38,Math.min(W,H)*.38);rg.addColorStop(0,"rgba(255,255,255,.15)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
-  g.save();var z=1+.04*lt/sc.dur;g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);fr.forEach(function(L){drawLayer(g,L,lt,W,H)});g.restore();
+  wg.strokeStyle="rgba(255,255,255,.05)";wg.lineWidth=1;wg.beginPath();
+  for(var gx=WW/12;gx<WW;gx+=WW/12){wg.moveTo(gx,0);wg.lineTo(gx,HH)}
+  for(var gy=HH/12;gy<HH;gy+=HH/12){wg.moveTo(0,gy);wg.lineTo(WW,gy)}
+  wg.stroke();
+  var rg=wg.createRadialGradient(WW/2,HH*.38,0,WW/2,HH*.38,Math.min(WW,HH)*.38);rg.addColorStop(0,"rgba(255,255,255,.15)");rg.addColorStop(1,"rgba(255,255,255,0)");wg.fillStyle=rg;wg.fillRect(0,0,WW,HH);
+  /* slow cinematic push-in */
+  wg.save();var z=1+.05*lt/sc.dur;wg.translate(WW/2,HH/2);wg.scale(z,z);wg.translate(-WW/2,-HH/2);fr.forEach(function(L){drawLayer(wg,L,lt,WW,HH)});wg.restore();
+  wg.restore()}
+ function paint(t){var k=scenes.length-1;while(k>0&&t<scenes[k].at)k--;var sc=scenes[k],lt=Math.max(0,t-sc.at);
+  /* crossfade into the next scene instead of a hard cut */
+  if(k>0&&lt<TRANS){var pv=scenes[k-1];drawScene(pv,pv.dur,1);drawScene(sc,lt,lt/TRANS)}
+  else drawScene(sc,lt,1);
+  g.drawImage(work,0,0,W,H);
+  /* cinematic vignette */
+  var vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.38)");g.fillStyle=vg;g.fillRect(0,0,W,H);
   if(j.captions!==false)caption(g,sc.say,lt,sc.spoken,W,H)}
  paint(0);
  var t0=ctx.currentTime+.15;
