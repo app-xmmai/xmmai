@@ -33,7 +33,7 @@ const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
    everyone, but the server cannot verify the answer, so a bot can skip it. The installed app is not asked. */
 const SITE_KEY = '0x4AAAAAAG7yqGT3R8kWa73V';
 const TTL = 20 * 60;
-const BOTS = /googlebot|bingbot|duckduckbot|applebot|twitterbot|facebookexternalhit|linkedinbot|telegrambot|whatsapp|discordbot|slackbot/i;
+const BOTS = /googlebot|google-inspectiontool|googleother|storebot-google|google favicon|bingbot|duckduckbot|applebot|twitterbot|facebookexternalhit|linkedinbot|telegrambot|whatsapp|discordbot|slackbot/i;
 
 async function sign(text, secret) {
   const enc = new TextEncoder();
