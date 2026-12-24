@@ -46,6 +46,7 @@ function payload(c){
  c=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.files;delete r.gk;delete r.dbg;
    if(r.img&&(/^blob:/i.test(r.img)||r.img.length>600000))delete r.img;
    if(r.vid&&(/^blob:/i.test(r.vid)||r.vid.length>600000))delete r.vid;
+   if(r.vidD&&(/^blob:/i.test(r.vidD)||r.vidD.length>600000))delete r.vidD;
    if(r.imgs)r.imgs=r.imgs.filter(function(u){return typeof u==="string"&&u.length<600000&&!/^blob:/i.test(u)});
    return r})});
  delete c.autoT;delete c.auto;

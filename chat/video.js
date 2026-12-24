@@ -43,6 +43,7 @@ function qaFrame(svgStr,fr,WW,HH){
  return{cov:cov,bright:bright,shapes:shapes,texts:texts,reasons:reasons}}
 function frameCoverage(fr,WW,HH){var m=0;fr.forEach(function(L){var c=coverage(L.img,WW,HH);if(c>m)m=c});return m}
 /* real photographic frame via the app's image generator (photo race), as a same-origin blob so canvas capture stays legal */
+function blobToDataURL(b){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(b)})}
 async function photoFrame(prompt){
  var gen=window.XMM_PHOTO||window.XMM_RACE;if(!gen||!prompt)return null;
  try{
@@ -261,6 +262,11 @@ function card(info,j){
    ctx=new AC();ctx.resume();
    var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
    var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",null);
+   try{var patch={vidName:name,vidExt:r.ext};
+    if(r.blob.size<450000){try{patch.vidD=await blobToDataURL(r.blob)}catch(e){}}
+    if(window.XMM_LIB){try{var it2=await window.XMM_LIB.add({kind:"video",title:name,blob:r.blob,mime:r.blob.type,ext:r.ext});if(it2&&it2.id)patch.vidId=it2.id}catch(e){}}
+    var midEl=box.closest&&box.closest('[data-id]');if(midEl&&window.XMM_MSG_SAVE)window.XMM_MSG_SAVE(midEl.dataset.id,patch);
+   }catch(e){}
    v.className="vc-video";v.controls=true;v.playsInline=true;v.src=url;
    var dlFn=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
    var bar=el("div");bar.className="gmedia-bar";
@@ -272,10 +278,28 @@ function card(info,j){
   }catch(e){view.textContent="";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
+ async function showSaved(m){
+  try{
+   var src=m.vidD||null;
+   if(!src&&m.vidId&&window.XMM_LIB){var items=await window.XMM_LIB.list();var it=(items||[]).find(function(x){return x.id===m.vidId});if(it&&it.blob)src=URL.createObjectURL(it.blob)}
+   if(!src)return false;
+   box._savedShown=1;
+   var v=el("video",null);v.className="vc-video";v.controls=true;v.playsInline=true;v.src=src;
+   var dlFn=function(){var l=el("a");l.href=src;l.download=name+"."+(m.vidExt||"mp4");document.body.appendChild(l);l.click();l.remove()};
+   var bar=el("div");bar.className="gmedia-bar";
+   var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
+   var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
+   bar.append(ed,dl2);view.textContent="";view.append(v,bar);
+   say("Here is your video.");
+   return true}catch(e){return false}}
+ box._showSaved=showSaved;
  box._btn=btn;return box}
 window.XMM_VIDEO=function(host,info,body){
  var key=info+"\n"+body,c=CARDS.get(key);
  if(!c){var j=parse(body);if(!j){host.textContent="Writing the video script… (if this stays, ask me to make the video again)";return}c=card(info,j);CARDS.set(key,c)}
  host.textContent="";host.appendChild(c);
- if(c._btn&&!c._started){c._started=1;setTimeout(function(){try{c._btn.click()}catch(e){}},700)}};
+ var mid=null;try{var hh=host.closest&&host.closest('[data-id]');mid=hh&&hh.dataset.id}catch(e){}
+ var mg=mid&&window.XMM_MSG_GET?window.XMM_MSG_GET(mid):null;
+ if(mg&&(mg.vidD||mg.vidId)&&c._showSaved&&!c._savedShown){c._started=1;c._showSaved(mg).then(function(ok){if(!ok&&c._btn){try{c._btn.click()}catch(e){}}})}
+ else if(c._btn&&!c._started){c._started=1;setTimeout(function(){try{c._btn.click()}catch(e){}},700)}};
 })();
