@@ -12,7 +12,14 @@ function num(v,d,lo,hi){v=+v;return isFinite(v)&&v>0?Math.min(hi,Math.max(lo,v))
 function image(svg){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("A scene has broken SVG"))};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
 function parseSvg(s,W,H){s=String(s||"").trim();if(!/xmlns=/.test(s))s=s.replace(/<svg/,'<svg xmlns="http://www.w3.org/2000/svg"');
  var d=new DOMParser().parseFromString(s,"image/svg+xml"),r=d.documentElement;if(!r||r.nodeName!=="svg"||d.getElementsByTagName("parsererror").length)throw new Error("A scene has broken SVG");
- if(!r.getAttribute("viewBox"))r.setAttribute("viewBox","0 0 "+W+" "+H);r.setAttribute("width",W);r.setAttribute("height",H);if(!r.getAttribute("font-family"))r.setAttribute("font-family","system-ui,Arial,sans-serif");return r}
+ if(!r.getAttribute("viewBox"))r.setAttribute("viewBox","0 0 "+W+" "+H);r.setAttribute("width",W);r.setAttribute("height",H);r.setAttribute("preserveAspectRatio","xMidYMid slice");if(!r.getAttribute("font-family"))r.setAttribute("font-family","system-ui,Arial,sans-serif");return r}
+/* common SVG breakage repair, then AI regeneration, then a clean fallback scene: a broken scene must never kill the whole video */
+function repairSvg(s){s=String(s||"");var m=s.match(/<svg[\s\S]*<\/svg>/i);if(m)s=m[0];else s=s.replace(/^\s*```[^\n]*\n?/,"").replace(/```\s*$/,"");
+ s=s.replace(/&nbsp;/gi," ").replace(/<br(\s[^>]*)?>/gi,"<br/>");
+ s=s.replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,"&amp;");
+ return s.trim()}
+function fallbackSvg(W,H){
+ return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+W+" "+H+"'><defs><radialGradient id='g' cx='50%' cy='38%'><stop offset='0%' stop-color='#454b59'/><stop offset='55%' stop-color='#101014'/><stop offset='100%' stop-color='#000000'/></radialGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><circle cx='50%' cy='38%' r='17%' fill='#ffffff' opacity='0.13'/></svg>"}
 /* middle of what a layer actually draws, so "pop" and "spin" turn around the object, not the screen */
 function middle(img,W,H){var c=el("canvas");c.width=96;c.height=Math.max(1,Math.round(96*H/W));var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
  var d=x.getImageData(0,0,c.width,c.height).data,a=1e9,b=1e9,m=-1,n=-1;for(var j=0;j<c.height;j++)for(var i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>20){if(i<a)a=i;if(i>m)m=i;if(j<b)b=j;if(j>n)n=j}
@@ -33,10 +40,21 @@ function drawLayer(g,L,t,W,H){var p=Math.min(1,Math.max(0,(t-L.delay)/.45));if(L
  if(L.anim){a=Math.min(1,p*2.5);if(L.anim==="up")y=(1-e)*H*.18;else if(L.anim==="down")y=-(1-e)*H*.18;else if(L.anim==="left")x=(1-e)*W*.5;else if(L.anim==="right")x=-(1-e)*W*.5;else if(L.anim==="pop")s=Math.max(.01,back(p));else if(L.anim==="slam")s=2.2-1.2*back(p);else if(L.anim==="fade")a=p}
  if(L.loop==="float")y+=Math.sin(t*2.4)*H*.012;else if(L.loop==="pulse")s*=1+.05*Math.sin(t*6);else if(L.loop==="spin")rot=t*1.2;else if(L.loop==="shake")x+=Math.sin(t*38)*W*.008;else if(L.loop==="drift")x+=(t-2)*W*.02;
  g.save();g.globalAlpha=a;g.translate(L.c[0]+x,L.c[1]+y);g.rotate(rot);g.scale(s,s);g.translate(-L.c[0],-L.c[1]);g.drawImage(L.img,0,0,W,H);g.restore()}
-function caption(g,text,t,dur,W,H){if(!text)return;var w=text.split(/\s+/),groups=[],cur=[];w.forEach(function(x){cur.push(x);if(cur.length>=4||/[.!?؟,]$/.test(x)){groups.push(cur);cur=[]}});if(cur.length)groups.push(cur);
- var total=text.length,acc=0,pick=groups[groups.length-1];for(var i=0;i<groups.length;i++){acc+=groups[i].join(" ").length+1;if(t/dur*total<acc){pick=groups[i];break}}
- var line=pick.join(" "),size=Math.round(Math.min(W,H)*.062);g.save();g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.direction=/[\u0590-\u08FF]/.test(line)?"rtl":"ltr";
- g.font="800 "+size+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif";g.lineWidth=size*.22;g.strokeStyle="#000";g.fillStyle="#fff";g.strokeText(line,W/2,H*.82,W*.9);g.fillText(line,W/2,H*.82,W*.9);g.restore()}
+function caption(g,text,t,dur,W,H){if(!text)return;var w=text.split(/\s+/).filter(Boolean),groups=[],cur=[];w.forEach(function(x){cur.push(x);if(cur.length>=4||/[.!?؟,]$/.test(x)){groups.push(cur);cur=[]}});if(cur.length)groups.push(cur);if(!groups.length)return;
+ var total=text.length,acc=0,pick=groups[groups.length-1],pStart=0;
+ for(var i=0;i<groups.length;i++){var gl=groups[i].join(" ").length;if(t/dur*total<acc+gl+1){pick=groups[i];pStart=acc;break}acc+=gl+1}
+ var line=pick.join(" "),size=Math.round(Math.min(W,H)*.062);
+ /* highlight the word being spoken right now in yellow, like the reference videos */
+ var rel=Math.max(0,Math.min(total,t/dur*total))-pStart,wi=pick.length-1,acc2=0;
+ for(var k=0;k<pick.length;k++){if(rel<acc2+pick[k].length+1){wi=k;break}acc2+=pick[k].length+1}
+ g.save();g.textBaseline="middle";g.lineJoin="round";var rtl=/[\u0590-\u08FF]/.test(line);g.direction=rtl?"rtl":"ltr";
+ function setFont(s){g.font="800 "+s+"px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"}
+ setFont(size);var sp=g.measureText(" ").width,widths=pick.map(function(x){return g.measureText(x).width}),tw=widths.reduce(function(a,b){return a+b},0)+sp*(pick.length-1);
+ if(tw>W*.9&&tw>0){size=Math.max(10,Math.floor(size*(W*.9/tw)));setFont(size);sp=g.measureText(" ").width;widths=pick.map(function(x){return g.measureText(x).width});tw=widths.reduce(function(a,b){return a+b},0)+sp*(pick.length-1)}
+ var x=rtl?W/2+tw/2:W/2-tw/2,y=H*.82;
+ g.lineWidth=size*.22;g.strokeStyle="#000";g.textAlign="left";
+ pick.forEach(function(word,kk){g.fillStyle=kk===wi?"#ffd60a":"#fff";g.strokeText(word,x,y);g.fillText(word,x,y);x+=(rtl?-1:1)*(widths[kk]+sp)});
+ g.restore()}
 
 /* ---------- sound ---------- */
 function chunks(t){var o=[],s=String(t||"").replace(/\s+/g," ").trim();while(s.length){if(s.length<=180){o.push(s);break}var c=Math.max(s.lastIndexOf(". ",180),s.lastIndexOf(", ",180));if(c<60)c=s.lastIndexOf(" ",180);if(c<1)c=179;o.push(s.slice(0,c+1).trim());s=s.slice(c+1).trim()}return o}
@@ -57,12 +75,18 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
 
 /* ---------- build ---------- */
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
-async function make(j,ctx,cv,say){
+async function make(j,ctx,cv,say,regen){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
  for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
-  for(var f=0;f<src.length;f++)sc.frames.push(await layers(src[f],W,H));
+  for(var f=0;f<src.length;f++){var fr=null;
+   try{fr=await layers(src[f],W,H)}
+   catch(e1){say("Scene "+(i+1)+" has broken SVG — repairing that scene…");
+    try{fr=await layers(repairSvg(src[f]),W,H)}catch(e2){}
+    if(!fr&&regen){try{var fx=await regen(i,src[f]);if(fx)fr=await layers(repairSvg(fx),W,H)}catch(e3){}}
+    if(!fr){say("Scene "+(i+1)+" still broken — regenerating a clean replacement scene.");fr=await layers(fallbackSvg(W,H),W,H)}}
+   sc.frames.push(fr)}
   sc.fps=num(s.fps,8,1,FPS);
   if(sc.say){try{sc.bufs=await voice(ctx,sc.say,j.lang)}catch(e){noVoice=true}}
   var spoken=sc.bufs.reduce(function(a,b){return a+b.duration},0);
@@ -72,7 +96,14 @@ async function make(j,ctx,cv,say){
  dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
  var rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5000000}:undefined),parts=[],cancelled=false;rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
  function paint(t){var k=scenes.length-1;while(k>0&&t<scenes[k].at)k--;var sc=scenes[k],lt=Math.max(0,t-sc.at),fr=sc.frames[Math.floor(lt*sc.fps)%sc.frames.length];
-  g.fillStyle=j.bg||"#000";g.fillRect(0,0,W,H);g.save();var z=1+.04*lt/sc.dur;g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);fr.forEach(function(L){drawLayer(g,L,lt,W,H)});g.restore();
+  g.fillStyle=j.bg||"#000";g.fillRect(0,0,W,H);
+  /* faint grid + center glow behind transparent scenes, like the reference videos */
+  g.strokeStyle="rgba(255,255,255,.05)";g.lineWidth=1;g.beginPath();
+  for(var gx=W/12;gx<W;gx+=W/12){g.moveTo(gx,0);g.lineTo(gx,H)}
+  for(var gy=H/12;gy<H;gy+=H/12){g.moveTo(0,gy);g.lineTo(W,gy)}
+  g.stroke();
+  var rg=g.createRadialGradient(W/2,H*.38,0,W/2,H*.38,Math.min(W,H)*.38);rg.addColorStop(0,"rgba(255,255,255,.15)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  g.save();var z=1+.04*lt/sc.dur;g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);fr.forEach(function(L){drawLayer(g,L,lt,W,H)});g.restore();
   if(j.captions!==false)caption(g,sc.say,lt,sc.spoken,W,H)}
  paint(0);
  var t0=ctx.currentTime+.15;
@@ -96,15 +127,21 @@ function card(info,j){
  var title=el("div","font-weight:600;margin-bottom:4px","\uD83C\uDFAC "+name),status=el("div","opacity:.7;margin-bottom:8px","Script ready. Tap to build the video (it records in real time, up to 1 minute)."),btn=el("button",null,"Make video"),view=el("div");
  btn.type="button";box.append(title,status,view,btn);
  function say(t){status.textContent=t}
+ /* regenerate just one broken scene with the AI instead of failing the whole video */
+ async function regen(i,broken){
+  if(!window.XMM_API||!window.XMM_API.ai)throw new Error("no ai available");
+  say("Scene "+(i+1)+" SVG is broken — asking the AI to regenerate just that scene…");
+  var fixed=await window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800});
+  var m=String(fixed||"").match(/<svg[\s\S]*<\/svg>/i);return m?m[0]:""}
  btn.onclick=async function(){
   if(busy)return say("Another video is being made. Wait for it to finish.");
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return say("This browser can't record video. Try Chrome, Edge or Safari.");
   busy=true;btn.disabled=true;view.textContent="";
   var ctx=new AC();ctx.resume();
-  var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");cv.width=num(j.w,720,240,1280)&~1;cv.height=num(j.h,1280,240,1280)&~1;view.appendChild(cv);
+  var cv=el("canvas","display:block;max-width:100%;max-height:420px;border-radius:12px;background:#000;margin-bottom:8px");var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);
   try{
-   var r=await make(j,ctx,cv,say),url=URL.createObjectURL(r.blob),v=el("video",cv.style.cssText),a=el("button",null,"Download "+r.ext.toUpperCase());
+   var r=await make(j,ctx,cv,say,regen),url=URL.createObjectURL(r.blob),v=el("video",cv.style.cssText),a=el("button",null,"Download "+r.ext.toUpperCase());
    v.controls=true;v.playsInline=true;v.src=url;a.type="button";a.onclick=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
    view.textContent="";view.append(v,a);btn.textContent="Make again";
    say(Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
