@@ -249,7 +249,25 @@ async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],
   /* Gemini busy (5xx): wait a moment and try the same model once more. A 429 (free-tier limit) is shown as is. */
   if(/^5\d\d$/.test(String(err&&err.code))){await new Promise(r=>setTimeout(r,1500));if(signal.aborted)throw err;try{return await go()}catch(err2){if(signal.aborted)throw err2;errFirst=err2;throw err2}}throw err}}
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
-async function genImage(prompt,sig,status){
+/* every chat picture is checked by looking at it; wrong ones are drawn again */
+async function genImage(prompt,sig,status,asked){
+ genImage.note="";let url="",v=null;
+ const want=(asked?"User asked: "+String(asked).slice(0,500)+"\n":"")+"Picture description: "+prompt;
+ for(let n=0;n<3;n++){
+  url=await drawImageOnce(prompt,sig,status);
+  const stub=window.XMM_IMG_KIND==="svg";
+  if(status)status("Checking the picture against your prompt…");
+  v=window.XMM_PICCHECK?await window.XMM_PICCHECK(url,want):null;
+  if(sig&&sig.aborted)throw new DOMException("Aborted","AbortError");
+  if(stub&&!v)v={ok:false,safe:true};
+  if(!v||v.ok)break;
+  if(status&&n<2)status("It didn't match your prompt, regenerating…");
+ }
+ if(v&&!v.safe)throw new Error("Blocked by the safety check");
+ if(!v)genImage.note="This picture could not be checked against your prompt. If it looks wrong, press retry to regenerate it.";
+ else if(!v.ok)genImage.note="This picture does not match your prompt. Press retry to regenerate it.";
+ return url}
+async function drawImageOnce(prompt,sig,status){
  var gen=window.XMM_PHOTO||window.XMM_RACE;
  if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/v873.js?v=1507";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_PHOTO||window.XMM_RACE}catch(e){}}
  if(!gen)throw new Error(NOIMG);
@@ -356,7 +374,7 @@ async function send(text,retry){if(ended(cur))return;
    if(ip||imagePending(chunk)){armImage(a);status("Creating your image…");return}
    if(!xs){const k=xstOf(chunk);if(k)xs=xstInit(a,k)}if(xs)xs.chunk();paint(chunk);},ac.signal);THK=null;SRCH=null;
   const ip=imagePromptOf(raw);
-  if(ip){try{const src=await genImage(ip,ac.signal,status);if(src){a.img=src;a.prompt=ip;a.content=""}}catch(e){a.err={code:"image",prov:"gemini",msg:GENERR};a.content=""}}
+  if(ip){try{const um=cur.m[cur.m.indexOf(a)-1];const src=await genImage(ip,ac.signal,status,um&&um.content);if(src){a.img=src;a.prompt=ip;a.content=genImage.note}}catch(e){a.err={code:"image",prov:"gemini",msg:GENERR};a.content=""}}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
  catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv,msg:String(x&&x.msg||"").slice(0,300)};a.content="Error "+a.err.code}}
  THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
@@ -587,6 +605,7 @@ function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${es
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_MSG_GET=function(id){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m)return m}return null};
+window.XMM_MSG_ASK=function(id){for(const c of chats){const i=(c.m||[]).findIndex(x=>x.id===id);if(i>=0){for(let k=i-1;k>=0;k--)if(c.m[k].role==="user")return String(c.m[k].content||"");return""}}return""};
 window.XMM_MSG_SAVE=function(id,patch){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m){Object.assign(m,patch);save(c);return m}}return null};
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};

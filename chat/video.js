@@ -140,8 +140,10 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
 
 /* ---------- build ---------- */
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
-async function make(j,ctx,cv,say,regen,checker){
- var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
+/* what the viewer will actually see for one frame, as a picture */
+function snapshot(fr,bg,W,H){var c=el("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle=bg||"#000";x.fillRect(0,0,W,H);fr.forEach(function(L){x.drawImage(L.img,0,0,W,H)});return c.toDataURL("image/jpeg",.85)}
+async function make(j,ctx,cv,say,regen,checker,asked){
+ var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,unchecked=false,list=j.scenes.slice(0,30);
  var totalFrames=list.reduce(function(a,s2){return a+(Array.isArray(s2&&s2.frames)?Math.min(48,s2.frames.length):1)},0),framesDone=0;
  /* render at 2x and downscale for crisp ultra-smooth edges */
  var WW=Math.round(W*SS),HH=Math.round(H*SS),work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1151";
@@ -161,19 +163,24 @@ async function make(j,ctx,cv,say,regen,checker){
  for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+" · frame "+Math.min(totalFrames,framesDone+1)+" of "+totalFrames+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
+  var mismatch=false;
   for(var f=0;f<src.length;f++){var fr=null,cur=src[f],reasons=[];
    /* hard quality gate per frame: render -> programmatic QA -> checker AI (first frame of the scene) -> regenerate with the exact reasons */
    for(var att=0;att<3&&!fr;att++){
+    mismatch=false;
     try{fr=await layers(att?repairSvg(cur):cur,WW,HH)}
     catch(e1){reasons=["broken SVG (invalid XML)"];fr=null}
     if(fr){var qa=qaFrame(cur,fr,WW,HH);reasons=qa.reasons;
-     if(!reasons.length&&checker&&f===0){var verdict=null;try{verdict=await checker(cur,sc.say)}catch(e5){}
-      if(verdict&&!verdict.ok)reasons=(verdict.issues&&verdict.issues.length?verdict.issues:["checker AI rejected this frame"])}
+     if(!reasons.length&&f===0){var verdict=null,seen=null;
+      if(window.XMM_PICCHECK){say("Looking at scene "+(i+1)+" to check it matches your prompt…");try{seen=await window.XMM_PICCHECK(snapshot(fr,j.bg,W,H),(asked?"User asked for this video: "+asked+"\n":"")+"This scene should show: "+sc.say)}catch(e7){}}
+      if(seen)verdict=seen;else{unchecked=true;try{verdict=await checker(cur,sc.say)}catch(e5){}}
+      if(verdict&&!verdict.ok){mismatch=true;reasons=(verdict.issues&&verdict.issues.length?verdict.issues:["picture does not match the prompt"]);if(asked)reasons.push("the user asked for: "+asked.slice(0,200))}}
      if(reasons.length)fr=null}
     if(!fr&&att<2&&regen){
      say("Scene "+(i+1)+" frame "+(f+1)+" failed check ("+reasons.join("; ")+") — regenerating with the AI…");
      var nx="";try{nx=await regen(i,cur,true,reasons)}catch(e6){}
      if(nx)cur=nx;else break}}
+   if(!fr&&mismatch)throw new Error("The video did not match your prompt. Press Regenerate to try again.");
    if(!fr){say("Scene "+(i+1)+" frame "+(f+1)+" still failing — using a clean illustrated replacement.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}
    sc.frames.push(fr);framesDone++}
   sc.fps=num(s.fps,24,1,FPS);
@@ -226,7 +233,7 @@ async function make(j,ctx,cv,say,regen,checker){
  stream.getTracks().forEach(function(t){t.stop()});
  if(cancelled)throw new Error("Stopped because you left the screen. Tap to try again and keep it open.");
  var mime=(rec.mimeType||type||"video/webm").split(";")[0];
- return{blob:new Blob(parts,{type:mime}),ext:/mp4/.test(mime)?"mp4":"webm",seconds:total,noVoice:noVoice}}
+ return{blob:new Blob(parts,{type:mime}),ext:/mp4/.test(mime)?"mp4":"webm",seconds:total,noVoice:noVoice,unchecked:unchecked}}
 
 /* ---------- card ---------- */
 function card(info,j){
@@ -261,7 +268,8 @@ function card(info,j){
   try{
    ctx=new AC();ctx.resume();
    var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
-   var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",null);
+   var host=box.closest&&box.closest('[data-id]'),asked=host&&window.XMM_MSG_ASK?window.XMM_MSG_ASK(host.dataset.id):"";
+   var r=await make(j,ctx,cv,say,regen,checker,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
    try{var patch={vidName:name,vidExt:r.ext};
     if(r.blob.size<450000){try{patch.vidD=await blobToDataURL(r.blob)}catch(e){}}
     if(window.XMM_LIB){try{var it2=await window.XMM_LIB.add({kind:"video",title:name,blob:r.blob,mime:r.blob.type,ext:r.ext});if(it2&&it2.id)patch.vidId=it2.id}catch(e){}}
@@ -274,8 +282,8 @@ function card(info,j){
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(ed,dl2);
    view.textContent="";view.classList.add("gmedia");view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
-   say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
-  }catch(e){view.textContent="";btn.style.display="";say(e.message||"Could not make the video.")}
+   say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":"")+(r.unchecked?" · the picture check did not run, press Edit to regenerate if it looks wrong":""));
+  }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
  async function showSaved(m){
