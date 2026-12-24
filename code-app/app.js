@@ -1,4 +1,4 @@
-/* XMM Code: login comes from xmmgpt through /sync.html, chats sync to Supabase (xmm_projects, ids cc_*). */
+/* XMM Code (code.xmm-ai.com): PC only. Login comes from xmmgpt through /sync.html (no second login), chats sync to Supabase (xmm_projects, ids cc_*). */
 (function(){"use strict";
 var API="https://xllm-api-2.xbm-bayat.workers.dev",SB="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo";
 var PROD=/\.xmm-ai\.com$/.test(location.hostname),SYNC=PROD?"https://www.xmm-ai.com/sync.html":"/sync.html",XMMGPT=PROD?"https://www.xmm-ai.com/":"/chat/";
@@ -85,7 +85,7 @@ function filesOf(c){var map={},order=[],n=0;(c?c.m:[]).forEach(function(m){if(m.
 function title(c){return c.title||"New chat"}
 function drawList(){var q=($("#q").value||"").toLowerCase();$("#list").innerHTML=chats.filter(function(c){return!q||title(c).toLowerCase().indexOf(q)>-1}).map(function(c){
  return'<div class="row'+(cur&&cur.id===c.id?" on":"")+'"><button class="o" type="button" data-a="open" data-v="'+c.id+'">'+esc(title(c))+'</button><button class="x" type="button" data-a="del" data-v="'+c.id+'" aria-label="Delete">✕</button></div>'}).join("")}
-function drawMsgs(){var has=cur&&cur.m.length;$("#empty").hidden=!!has;$("#msgs").hidden=!has;$("#app").classList.toggle("chat",!!has);$("#ttl").textContent=has?title(cur):"";
+function drawMsgs(){var has=cur&&cur.m.length;$("#empty").hidden=!!has;$("#msgs").hidden=!has;$("#ttl").textContent=has?title(cur):"";
  $("#msgs").innerHTML=has?cur.m.map(function(m){return m.r==="user"?'<div class="m u">'+((m.f&&m.f.length)?'<div class="fl">'+m.f.map(function(n){return"<span>"+esc(n)+"</span>"}).join("")+"</div>":"")+(m.c?"<div>"+esc(m.c)+"</div>":"")+"</div>":'<div class="m a">'+(m.b?'<div class="bhead"><i>'+BI[m.b]+"</i><b>"+m.b+"</b></div>":"")+(m.err?'<p class="err">'+esc(m.err)+"</p>":md((m.v!=null?String(m.c||"").slice(0,m.v):m.c)||"…"))+"</div>"}).join(""):"";
  var st=$("#stage");st.scrollTop=st.scrollHeight;drawPanel()}
 function previewDoc(fs,f){var h=f.code;fs.forEach(function(x){if(/\.css$/.test(x.name))h=h.replace(new RegExp('<link[^>]*href=["\']'+x.name.replace(/[.\/]/g,"\\$&")+'["\'][^>]*>',"i"),"<style>"+x.code+"</style>");
@@ -145,13 +145,6 @@ d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)
  else if(a==="dl"){var g=filesOf(cur).filter(function(x){return x.name===sel})[0];if(g){var l=d.createElement("a");l.href=URL.createObjectURL(new Blob([g.code],{type:"text/plain"}));l.download=g.name.split("/").pop();l.click();setTimeout(function(){URL.revokeObjectURL(l.href)},2000)}}});
 d.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&!b.disabled){tab=b.dataset.t;drawPanel()}});
 $("#q").addEventListener("input",drawList);
-$("#searchbtn").addEventListener("click",function(){$("#q").focus()});
-$("#nback").addEventListener("click",function(){history.back()});
-$("#nforward").addEventListener("click",function(){history.forward()});
-$("#sclose").addEventListener("click",function(){$("#app").classList.remove("sb","sbc")});
-$("#sclose2").addEventListener("click",function(){$("#app").classList.remove("sb","sbc")});
-d.querySelectorAll("[data-window]").forEach(function(b){b.addEventListener("click",function(){if(window.XMMWindow)window.XMMWindow(b.dataset.window)})});
-d.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#q").focus()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();d.querySelector('[data-a="new"]').click()}});
 $("#mbr").addEventListener("click",brainOpen);
 $("#comp").addEventListener("submit",function(e){e.preventDefault();if(busy){busy.ac.abort();return}var t=$("#in");var v=t.value;t.value="";t.style.height="auto";send(v)});
 $("#in").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#comp").requestSubmit()}});
@@ -177,13 +170,8 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.j
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
 (function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://www.xmm-ai.com/"}})();
 (function(){var app=$("#app"),mb=$("#mbtn"),sc=$("#scrim");if(!app||!mb)return;
- function close(){app.classList.remove("sb","sbc")}
- mb.onclick=function(){if(innerWidth<=760)app.classList.toggle("sb");else app.classList.toggle("sbc")};
- if(sc)sc.onclick=close;
- $("#side").addEventListener("click",function(e){if(e.target.closest(".row .o,.nc,[data-a=new]"))close()});
- if(/XMMWindows/.test(navigator.userAgent))d.documentElement.classList.add("xwin");
- if(/XMMLinux/.test(navigator.userAgent))d.documentElement.classList.add("xlinux")
-})();
-if(/XMMDesktop/.test(navigator.userAgent)){STD=true}
+ function sb(x){app.classList.toggle("sb",x)}
+ mb.onclick=function(){sb(!app.classList.contains("sb"))};if(sc)sc.onclick=function(){sb(false)};
+ $("#side").addEventListener("click",function(e){if(e.target.closest(".row .o,.nc"))sb(false)})})();
 if(PC&&!STD){show("inst");var b=$("#instbtn");b.onclick=function(){if(dip){dip.prompt()}else $("#insthint").textContent="Use your browser menu: Install XMM Code."};addEventListener("appinstalled",function(){$("#insthint").textContent="Installed. Open it from your apps."})}else boot();
 })();
