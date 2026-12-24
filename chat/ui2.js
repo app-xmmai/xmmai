@@ -70,18 +70,17 @@ const title=c=>c.name||c.autoT||String((c.m.find(m=>m.role==="user")||{}).conten
 const _titling=new Set();
 async function maybeAutoTitle(c){
  if(!c||!chats.includes(c)||_titling.has(c.id)||!c.m||!c.m.length)return;
+ /* chats that already have a name are NEVER renamed */
+ if(c.autoT&&!c.name){_titling.add(c.id);c.name=c.autoT;c.auto=1;delete c.autoT;save(c);_titling.delete(c.id);if(cur===c)render();else drawSide();return}
+ if(c.name)return;
  const u=c.m.find(m=>m.role==="user"),a=c.m.find(m=>(m.role==="assistant"&&m.content&&!m.err)||m.img||m.vid);
  if(!u||!a)return;
  const firstTxt=String(u.content||"");
- if(c.autoT&&!c.name){_titling.add(c.id);c.name=c.autoT;c.auto=1;delete c.autoT;save(c);_titling.delete(c.id);if(cur===c)render();else drawSide();return}
- const placeholder=!c.name||c.auto||c.name===firstTxt.slice(0,60);
- if(!placeholder)return;
- if(c.auto&&c.name&&c.name!==firstTxt.slice(0,60))return;
  _titling.add(c.id);
  try{
   const t=await XMM_API.ai([{role:"system",content:"First examine the conversation carefully: what the user asked for and how the assistant answered. Then generate a very short name for this chat: 2 to 5 words (about 5 to 30 characters), Title Case, no quotes, no trailing punctuation, never starting with 'Chat'. It must summarize what this chat is actually about. Reply with ONLY the name."},{role:"user",content:"User: "+firstTxt.slice(0,500)+"\nAssistant: "+String(a.content||a.prompt||"Here is an image").slice(0,800)}],{maxTokens:40});
   const nt=String(t||"").replace(/["“”‘’`*]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").slice(0,48);
-  if(nt&&chats.includes(c)){c.name=nt;c.auto=1;delete c.autoT;save(c);if(cur===c)render();else drawSide()}
+  if(nt&&chats.includes(c)&&!c.name){c.name=nt;c.auto=1;delete c.autoT;save(c);if(cur===c)render();else drawSide()}
  }catch(e){}
  _titling.delete(c.id)}
 /* older chats created before AI titles existed get one too, filled in one by one */
