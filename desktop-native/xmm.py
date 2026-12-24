@@ -51,7 +51,7 @@ GLib.set_prgname('xmm-ai')
 data=os.path.expanduser('~/.local/share/xmm-ai')
 ctx=WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager(base_data_directory=data,base_cache_directory=data+'/cache'))
 v=WebKit2.WebView.new_with_context(ctx)
-v.get_settings().set_user_agent(v.get_settings().get_user_agent()+' XMMDesktop XMMWindows')
+v.get_settings().set_user_agent(v.get_settings().get_user_agent()+' XMMDesktop')
 st=v.get_settings(); st.set_enable_media_stream(True); st.set_enable_webaudio(True); st.set_media_playback_requires_user_gesture(False)
 def permit(view,req):
     # microphone and location only, and only for the app's own page
@@ -67,19 +67,23 @@ def popup(view,action):
     return None
 v.connect('create',popup)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
-# frameless window; the web UI draws the nav and window buttons
+# v1402: no gray line on top. Undecorated window + our own near-black drag/title bar.
 w.set_decorated(False); w.set_border_width(0)
-def win(cm,res):
-    m=res.get_js_value().to_string()
-    if m=='min': w.iconify()
-    elif m=='max': w.unmaximize() if w.is_maximized() else w.maximize()
-    elif m=='close': w.destroy()
-    elif m=='drag':
-        _,x,y=w.get_display().get_default_seat().get_pointer().get_position()
-        w.begin_move_drag(1,x,y,Gtk.get_current_event_time())
-cm=v.get_user_content_manager()
-cm.connect('script-message-received::xmm',win); cm.register_script_message_handler('xmm')
-js="""window.XMMWindow=function(a){webkit.messageHandlers.xmm.postMessage(a)};window.XMMDrag=function(){XMMWindow("drag")};document.addEventListener("mousedown",function(e){if(e.button===0&&e.target.closest("#top")&&!e.target.closest("button"))XMMDrag()});"""
-cm.add_script(WebKit2.UserScript.new(js,WebKit2.UserContentInjectedFrames.TOP_FRAME,WebKit2.UserScriptInjectionTime.START,None,None))
-outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL); outer.pack_start(v,True,True,0)
+css=Gtk.CssProvider(); css.load_from_data(b"#xmmbar,#xmmbar box{background:#111}#xmmbar label{color:#e6e6e6;font:600 12px system-ui;padding-left:14px}#xmmbar button{background:transparent;color:#b8b8b8;border:0;box-shadow:none;padding:0 10px;font:16px system-ui}#xmmbar button:hover{background:#242424;color:#fff}#xmmbar button.close:hover{background:#e5484d}")
+Gtk.StyleContext.add_provider_for_screen(w.get_screen(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+bar=Gtk.EventBox(); bar.set_name('xmmbar'); bar.set_size_request(-1,32)
+row=Gtk.Box(); box=Gtk.Box()
+def ctl(label,tip,fn,style=''):
+    b=Gtk.Button(label=label); b.set_relief(Gtk.ReliefStyle.NONE); b.set_focus_on_click(False); b.set_tooltip_text(tip)
+    if style: b.get_style_context().add_class(style)
+    b.connect('clicked',fn); return b
+box.pack_start(ctl('‹','Back',lambda b:v.go_back()),False,False,0)
+box.pack_start(ctl('›','Forward',lambda b:v.go_forward()),False,False,0)
+box.pack_start(Gtk.Label(label='XMM AI'),True,True,0)
+box.pack_end(ctl('×','Close',lambda b:w.destroy(),'close'),False,False,0)
+box.pack_end(ctl('□','Maximize',lambda b:w.unmaximize() if w.is_maximized() else w.maximize()),False,False,0)
+box.pack_end(ctl('–','Minimize',lambda b:w.iconify()),False,False,0)
+row.pack_start(box,True,True,0); bar.add(row)
+bar.connect('button-press-event',lambda b,e:w.begin_move_drag(1,int(e.x_root),int(e.y_root),e.time) if e.button==1 else False)
+outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL); outer.pack_start(bar,False,False,0); outer.pack_start(v,True,True,0)
 w.add(outer); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
