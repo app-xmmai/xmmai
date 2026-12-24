@@ -35,7 +35,7 @@ function token(){
 async function rest(path,o){
  o=o||{};var t=await token();
  var r=await fetch(URL_+"/rest/v1/"+path,{method:o.method||"GET",keepalive:!!o.keepalive,headers:Object.assign({apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},o.headers||{}),body:o.body});
- if(!r.ok){var e=new Error("sync "+r.status);e.status=r.status;throw e}
+ if(!r.ok){var b=await r.json().catch(function(){return null});var e=new Error("sync "+r.status+((b&&b.message)?": "+b.message:""));e.status=r.status;e.detail=(b&&b.code)||"";try{console.warn("[sync]",r.status,b)}catch(x){}throw e}
  return o.method&&o.method!=="GET"?null:r.json()}
 
 /* ---------- chat sync ---------- */
@@ -49,9 +49,10 @@ function payload(c){
    if(r.imgs)r.imgs=r.imgs.filter(function(u){return typeof u==="string"&&u.length<600000&&!/^blob:/i.test(u)});
    return r})});
  delete c.autoT;delete c.auto;
- var s=JSON.stringify(c);if(s.length<1000000)return c;
- var l=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.imgs;delete r.img;return r})});
- while(JSON.stringify(l).length>1000000&&l.m.length>2)l.m=l.m.slice(2);return l}
+ var blen=function(x){try{return new TextEncoder().encode(x).length}catch(e){return x.length*2}};
+ var s=JSON.stringify(c);if(blen(s)<1400000)return c;
+ var l=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.imgs;delete r.img;delete r.vid;return r})});
+ while(blen(JSON.stringify(l))>=1400000&&l.m.length>2)l.m=l.m.slice(2);return l}
 async function push(){
  var A=window.XMM_SYNC;if(!A||!S)return;
  var dead=get(DK,[]);
@@ -64,9 +65,15 @@ async function push(){
    body:JSON.stringify({user_id:S.user.id,id:c.id,data:payload(c),created_at:new Date(born(c)).toISOString()})});
    done=get(PK,{});done[c.id]=at;put(PK,done)}catch(e){
    var recovered=false;
-   if(e&&e.status===400){try{var light=payload(c);light.m=(light.m||[]).map(function(m){var r=Object.assign({},m);delete r.img;delete r.imgs;delete r.vid;return r});
-    await rest("xmm_chats?on_conflict=user_id,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:S.user.id,id:c.id,data:light,created_at:new Date(born(c)).toISOString()})});
-    done=get(PK,{});done[c.id]=at;put(PK,done);recovered=true}catch(e2){e=e2}}
+   if(e&&e.status===400){
+    var post=function(data){return rest("xmm_chats?on_conflict=user_id,id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:S.user.id,id:c.id,data:data,created_at:new Date(born(c)).toISOString()})})};
+    try{var light=payload(c);light.m=(light.m||[]).map(function(m){var r=Object.assign({},m);delete r.img;delete r.imgs;delete r.vid;return r});
+     await post(light);recovered=true}catch(e2){e=e2}
+    if(!recovered&&/chat limit/i.test(String(e&&e.message||""))){try{
+     var rows=await rest("xmm_chats?select=id&order=created_at.asc&limit=1");
+     if(rows&&rows[0]){await rest("xmm_chats?id=eq."+encodeURIComponent(rows[0].id),{method:"DELETE"});await post(payload(c));recovered=true}
+    }catch(e3){e=e3}}
+    if(recovered){done=get(PK,{});done[c.id]=at;put(PK,done)}}
    if(!recovered){failed++;lastE=e}}}
  if(failed){var fe=new Error("some chats not saved");fe.status=lastE&&lastE.status;throw fe}}
 async function pull(){
@@ -85,7 +92,7 @@ async function pull(){
 function sync(full){
  if(!S||leaving)return Promise.resolve();
  if(running)return running.then(function(){return sync(full)});
- running=(async function(){if(full){var X=window.XMM_SYNC;try{X&&X.loading&&X.loading(true);await pull()}finally{X&&X.loading&&X.loading(false)}}await push()})().then(function(){flag(null)},function(e){flag(e);throw e}).finally(function(){running=null});
+ running=(async function(){var firstErr=null;if(full){var X=window.XMM_SYNC;try{X&&X.loading&&X.loading(true);await pull()}catch(e){firstErr=e}finally{X&&X.loading&&X.loading(false)}}try{await push()}catch(e){throw e}if(firstErr)throw firstErr})().then(function(){flag(null)},function(e){flag(e);throw e}).finally(function(){running=null});
  return running}
 /* visible sync status: a small pill appears when chats could not be saved/loaded, tap to retry */
 function flag(e){
@@ -95,7 +102,7 @@ function flag(e){
  if(!el){el=d.createElement("button");el.id="xsync";el.type="button";
   el.style.cssText="position:fixed;right:12px;bottom:12px;z-index:2147481000;padding:8px 14px;border-radius:99px;border:1px solid #ffffff33;background:#1f1f1e;color:#ffb4a8;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px #0008";
   el.onclick=function(){el.textContent="Syncing…";sync(true).catch(quiet)};d.body.appendChild(el)}
- el.textContent="Chats not synced ("+(e.status?"error "+e.status:"offline?")+") - tap to retry"}
+ el.textContent="Chats not synced ("+(e.status?("error "+e.status+String(e.message||"").replace(/^sync \d+:?\s*/,"").slice(0,64)):"offline?")+") - tap to retry"}
 var quiet=function(){};
 function dirty(){clearTimeout(timer);timer=setTimeout(function(){sync(false).catch(quiet)},1500)}
 function removed(id){var x=get(DK,[]);if(x.indexOf(id)<0)x.push(id);put(DK,x);dirty()}
