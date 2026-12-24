@@ -50,3 +50,13 @@ html body:not(#_):not(#__):not(#___):not(#____) .xthk[open]>summary::after{trans
 html body:not(#_):not(#__):not(#___):not(#____) :is(.xthk .xthk-b,.xthk .xthk-p,.xthk summary){font-style:normal!important;font-family:Ubuntu,system-ui,sans-serif!important}
 html body:not(#_):not(#__):not(#___):not(#____) .xthk .xthk-b{margin:0!important;padding:10px 14px 12px!important;border:0!important;border-top:1px solid rgba(127,127,127,.2)!important}
 html body:not(#_):not(#__):not(#___):not(#____) .xthk .xthk-s{margin:8px 0 0;font-style:normal!important}
+/* phones: Settings and every dialog are full screen (portrait and landscape) */
+@media (max-width:760px),(max-height:500px) and (pointer:coarse){
+html body:not(#_):not(#__):not(#___) #modal{padding:0!important;place-items:stretch!important;grid-template:100%/100%!important}
+html body:not(#_):not(#__):not(#___):not(#____) :is(#modal>.card,#modal>.card:has(.set2),.xmcp-m>.xmcp-c,.xp-m>.xp-c,.xp-ov>.xp-fr,#mip>.c){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;transform:none!important}
+html body:not(#_):not(#__):not(#___):not(#____) :is(.xmcp-m,.xp-m,.xp-ov,#mip){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+html body:not(#_):not(#__):not(#___):not(#____) :is(#modal>.card:not(:has(.set2)),.xmcp-m>.xmcp-c,.xp-m>.xp-c,#mip>.c){overflow-y:auto!important;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))!important}
+html body:not(#_):not(#__):not(#___):not(#____) #modal>.card:has(.set2){padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}
+html body:not(#_):not(#__):not(#___):not(#____) .xp-ov>.xp-fr{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important}
+html body:not(#_):not(#__):not(#___):not(#____) .xp-fr>.xp-x{top:calc(8px + env(safe-area-inset-top,0px))!important}
+}
