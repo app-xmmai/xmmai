@@ -983,3 +983,85 @@ html body .foot::before{content:none!important}
 
 /* no grey rule under the composer */
 html body #dock .foot{border-top:0!important}
+
+/* ---------- v1502 OpenCode-style home: blocky lowercase wordmark, wide composer, model line at left, hints row, tab strip ---------- */
+html body #view .col.home .hi,
+html body:not(#_x):not(#_y) #view .col.home .hi {
+  font-family: "Silkscreen", var(--tui-mono) !important;
+  font-weight: 400 !important;
+  text-transform: lowercase !important;
+  letter-spacing: .01em !important;
+  font-size: clamp(38px, 6.5vw, 68px) !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  color: #f2f2f2 !important;
+  background: none !important;
+  text-shadow: none !important;
+}
+html body #view .col.home .hi .xu { color: #6e6e6e !important; }
+html body #view .col.home .hi .xw { color: #f5f5f5 !important; }
+html body #view .col.home .hi .xico,
+html body #view .col.home .hi img { display: none !important; }
+
+/* wider, lighter composer box like the reference; model line sits at the left of the bar */
+html body .comp, html body #homec .comp, html body #app #homec .comp, html body #app .comp, html body #dock .comp {
+  border-radius: 2px !important;
+  background: #1e1e1e !important;
+  border-color: #2c2c2c !important;
+  border-left: 3px solid var(--tui-blue) !important;
+  border-radius: 2px !important;
+  max-width: 680px !important;
+}
+html body .comp .bar { flex-wrap: nowrap !important; }
+html body .comp .bar #plus { order: 0 !important; flex: none !important; }
+html body .comp .bar .sp { order: 2 !important; flex: none !important; width: 10px !important; }
+html body .comp .bar .xmodel { order: 1 !important; margin-right: auto !important; }
+html body .comp .bar [data-a="voice"] { order: 3 !important; flex: none !important; }
+html body .comp .bar #go { order: 4 !important; flex: none !important; }
+
+@media (min-width: 761px) {
+  /* tab strip: chat title tab, then "+ New session" right after it */
+  html body #top .tuitab { order: 1 !important; background: transparent !important; border: 0 !important; color: #e8e8e8 !important; }
+  html body #top .xb.xmnew { order: 2 !important; }
+  html body #top .sp { order: 8 !important; }
+  html body #top .xb[data-a="share"] { order: 9 !important; }
+  html body #top .xb.xfull { order: 10 !important; }
+  /* hints row under the home composer: ~ on the left, key hints on the right */
+  html body #view .col.home #homec { position: relative !important; margin-bottom: 30px !important; }
+  html body #view .col.home #homec::before {
+    content: "~";
+    position: absolute; left: 2px; bottom: -24px;
+    color: #5c5c5c; font: 11px var(--tui-mono);
+  }
+  html body #view .col.home #homec::after {
+    content: "enter send · + attach";
+    position: absolute; right: 2px; bottom: -24px;
+    color: #5c5c5c; font: 11px var(--tui-mono);
+  }
+}
+@media (max-width: 760px) {
+  /* model picker stays full-screen now that the Thinking row is gone */
+  html body #pop:has(.it[data-a="model"]) {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
+    height: auto !important; max-height: none !important;
+    overflow-y: auto !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    background: #0a0a0a !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box !important;
+    z-index: 999 !important;
+    animation: none !important;
+  }
+  html body #pop:has(.it[data-a="model"]) .it {
+    min-height: 58px !important;
+    font-size: 16px !important;
+    padding: 11px 12px !important;
+    border-bottom: 1px solid #161616 !important;
+    border-radius: 0 !important;
+  }
+}
