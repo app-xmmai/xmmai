@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """XMM AI in your terminal: full-screen interface."""
-import sys,os,json,re,subprocess,textwrap,locale,curses,time,random,urllib.request,urllib.error
+import sys,os,json,re,subprocess,textwrap,locale,curses,time,random,base64,shutil,urllib.request,urllib.error
 API=os.environ.get('XMM_API','https://xllm-api-2.xbm-bayat.workers.dev')
 SUPA=os.environ.get('XMM_SUPA','https://kapvamkfrpzxnchoecju.supabase.co')
 KEY='sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo'
@@ -64,10 +64,34 @@ def upload(c):
     rest('?on_conflict=user_id,id',{'user_id':session()['user']['id'],'id':c['id'],'data':c,'created_at':born},'POST','resolution=merge-duplicates,return=minimal')
 def cid(i): return re.sub(r'[^A-Za-z0-9]','',i)
 
+PREFS=os.path.expanduser('~/.config/xmm/prefs.json')
+prefs={'nick':'','custom':'','memory':[],'showthink':False}
+try:
+    with open(PREFS) as f: prefs.update(json.load(f))
+except (OSError,ValueError): pass
+def saveprefs():
+    os.makedirs(os.path.dirname(PREFS),mode=0o700,exist_ok=True)
+    with os.fdopen(os.open(PREFS,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600),'w') as f: json.dump(prefs,f)
+def personal():
+    t=' Before the answer, write a short plan in <think></think>.'
+    if prefs['nick']: t+=f" Call the user {prefs['nick']}."
+    if prefs['custom']: t+=f" User instructions: {prefs['custom']}"
+    if prefs['memory']: t+=' Things to remember: '+'; '.join(prefs['memory'])
+    return t
+def split(t):
+    m=re.match(r'\s*<think>(.*?)(</think>|$)',t,re.S)
+    return (m.group(1).strip(),t[m.end():].lstrip()) if m else ('',t)
+def copy(t):
+    for c in (['wl-copy'],['xclip','-selection','clipboard'],['pbcopy'],['clip.exe']):
+        if shutil.which(c[0]):
+            try: subprocess.run(c,input=t,text=True,timeout=5,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); return
+            except (OSError,subprocess.TimeoutExpired): pass
+    sys.stdout.write('\x1b]52;c;'+base64.b64encode(t.encode()).decode()+'\a'); sys.stdout.flush()
+
 def ask(on_text):
     name=MODELS[model][1]; label,tok,how=EFF[effort]
     if name=='auto': name='gemini-hydrogen' if effort>1 or len(hist[-1]['content'])>600 else 'gemini-helium'
-    msgs=[{'role':'system','content':SYS+' '+how}]+hist[1:]
+    msgs=[{'role':'system','content':SYS+' '+how+personal()}]+hist[1:]
     body=json.dumps({'model':name,'messages':msgs,'stream':True,'max_tokens':tok}).encode()
     req=urllib.request.Request(API,body,{'Content-Type':'application/json','Origin':'https://www.xmm-ai.com','User-Agent':'XMM-CLI'})
     out=''
@@ -95,7 +119,7 @@ class App:
     def __init__(s,scr):
         s.scr=scr; s.log=[]; s.chats=[]; s.chat=None; s.side=False; s.sel=0; s.find=''; s.ox=0; s.text=''; s.pos=0; s.up=0; s.state='Ready'
         curses.raw(); curses.noecho(); scr.keypad(True)
-        curses.mousemask(curses.ALL_MOUSE_EVENTS)
+        curses.mousemask(curses.ALL_MOUSE_EVENTS); curses.mouseinterval(0); s.hits=[]; s.clicked=None; s.open_think=set()
         s.C=[0]*5
         if curses.has_colors():
             curses.use_default_colors()
@@ -106,6 +130,14 @@ class App:
         if 0<=y<h and 0<=x<w-1:
             try: s.scr.addstr(y,x,t[:w-1-x],a)
             except curses.error: pass
+    def btn(s,y,x,label,fn,a=None):
+        t=f'[ {label} ]'; s.put(y,x,t,s.C[1]|curses.A_BOLD if a is None else a)
+        s.hits.append((y,x+s.ox,x+s.ox+len(t),fn)); return x+len(t)+1
+    def hit(s):
+        c,s.clicked=s.clicked,None
+        for y,a,b,fn in (s.hits if c else []):
+            if c[0]==y and a<=c[1]<b: fn(); return True
+        return False
     def box(s,y,x,w,title):
         s.put(y,x,'╭'+'─'*(w-2)+'╮',curses.A_DIM); s.put(y+1,x,'│'+' '*(w-2)+'│',curses.A_DIM)
         s.put(y+2,x,'╰'+'─'*(w-2)+'╯',curses.A_DIM); s.put(y,x+2,f' {title} ',s.C[1])
@@ -117,22 +149,23 @@ class App:
     def shown(s): return [c for c in s.chats if s.find.lower() in str(c.get('name','')).lower()]
     def sidebar(s,h,sw):
         s.ox=0; s.put(0,1,'XMM AI',s.C[1]|curses.A_BOLD)
-        items=['+ New chat']+[clean(str(c.get('name') or 'Chat')).replace('\n',' ') for c in s.shown()]
+        items=['✚ New chat']+[clean(str(c.get('name') or 'Chat')).replace('\n',' ') for c in s.shown()]
         s.sel=max(0,min(s.sel,len(items)-1)); room=h-7; top=max(0,s.sel-room+1)
-        s.put(2,1,('Search: '+s.find) if s.find else 'Chats',curses.A_DIM)
+        s.btn(2,1,'Search: '+s.find[:8] if s.find else 'Search',s.do_search); room-=1
         for i,t in enumerate(items[top:top+room]):
             here=s.side and top+i==s.sel
             cur=top+i and s.chat and s.shown()[top+i-1]['id']==s.chat['id']
+            s.hits.append((3+i,1,sw-1,lambda n=top+i:s.choose(n)))
             s.put(3+i,1,f' {t[:sw-4]:<{sw-4}} ',curses.A_REVERSE if here else (s.C[1] if cur else 0))
         a=session() or {}
-        s.put(h-3,1,f'Model: {MODELS[model][0]}'[:sw-2],curses.A_DIM); s.put(h-2,1,f'Think: {EFF[effort][0]}'[:sw-2],curses.A_DIM)
+        s.btn(h-3,1,'Create image',s.image); s.btn(h-2,1,'Settings',s.settings)
         s.put(h-1,1,clean(a.get('user',{}).get('name','')).replace('\n','')[:sw-2],s.C[2])
         for y in range(h): s.put(y,sw-1,'│',curses.A_DIM)
     def draw(s):
-        scr=s.scr; scr.erase(); h,w=scr.getmaxyx(); s.ox=0
+        scr=s.scr; scr.erase(); h,w=scr.getmaxyx(); s.ox=0; s.hits=[]
         if h>=10 and w>=70:
             sw=28; s.sidebar(h,sw); s.ox=sw; w-=sw
-        elif h>=10 and s.side: s.sidebar(h,min(w-1,30)); s.put(0,9,'Tab to close',curses.A_DIM); scr.refresh(); return
+        elif h>=10 and s.side: s.sidebar(h,min(w-1,30)); s.btn(0,9,'Close',lambda:setattr(s,'side',False)); scr.refresh(); return
         if h<8 or w<30: s.put(0,0,'Make the window bigger'); scr.refresh(); return
         if not s.log:
             bw=min(72,w-4); x=(w-bw)//2; y=max(1,h//2-5)
@@ -140,22 +173,45 @@ class App:
                 for i,l in enumerate(LOGO): s.put(y+i,(w-len(LOGO[0]))//2,l,s.C[1]|curses.A_BOLD)
                 y+=6
             cur=s.box(y,x,bw,MODELS[model][0])
-            s.put(y+4,x+2,'Tab sidebar   /help commands   /exit quit',curses.A_DIM)
+            s.put(y+4,x+2,'Click the buttons, or type and press Enter',curses.A_DIM)
+            if s.ox==0: s.btn(0,1,'☰',lambda:setattr(s,'side',True))
         else:
-            s.put(0,1,'XMM AI',s.C[1]|curses.A_BOLD); s.put(0,9,os.getcwd(),curses.A_DIM); s.put(1,0,'─'*w,curses.A_DIM)
+            x=1
+            if s.ox==0: x=s.btn(0,x,'☰',lambda:setattr(s,'side',True))
+            x=s.btn(0,x,'New',s.new)
+            if s.chat: x=s.btn(0,x,'Rename',s.rename); x=s.btn(0,x,'Delete',s.delete); x=s.btn(0,x,'Share',s.share); s.put(1,0,'─'*w,curses.A_DIM)
             lines=[]
-            for who,t in s.log:
+            for n,(who,t) in enumerate(s.log):
+                think=''
+                if who=='ai': think,t=split(t)
                 name,a={'you':('You',s.C[2]),'ai':('XMM AI',s.C[1]),'info':('',curses.A_DIM),'ask':('',s.C[3]),'err':('',s.C[4])}[who]
                 if name: lines.append((name,a|curses.A_BOLD))
+                if think:
+                    shown=prefs['showthink']!=(n in s.open_think)
+                    lines.append(([('▾' if shown else '▸')+' Thinking steps',lambda n=n:s.open_think.symmetric_difference_update({n})],0))
+                    if shown:
+                        for l in textwrap.wrap(clean(think),max(10,w-6)): lines.append(('│ '+l,curses.A_DIM))
                 for part in clean(t).split('\n'):
                     for l in textwrap.wrap(part,max(10,w-4),replace_whitespace=False,drop_whitespace=False) or ['']:
                         lines.append((l,0 if name else a))
+                if who=='ai' and t and s.state=='Ready':
+                    bs=[('Copy',lambda t=t:s.do_copy(t))]
+                    if n==max(i for i,e in enumerate(s.log) if e[0]=='ai'): bs.append(('Regenerate',s.regen))
+                    lines.append((bs,0))
                 lines.append(('',0))
             room=h-6; s.up=max(0,min(s.up,len(lines)-room))
             end=len(lines)-s.up
-            for i,(l,a) in enumerate(lines[max(0,end-room):end]): s.put(2+i,2,l,a)
-            cur=s.box(h-4,1,w-2,MODELS[model][0]+' · '+EFF[effort][0])
-        s.put(h-1,1,s.state,s.C[3] if s.state!='Ready' else curses.A_DIM)
+            for i,(l,a) in enumerate(lines[max(0,end-room):end]):
+                if isinstance(l,str): s.put(2+i,2,l,a)
+                else:
+                    x=2
+                    for label,fn in ([l] if isinstance(l[0],str) else l): x=s.btn(2+i,x,label,fn,curses.A_DIM)
+            cur=s.box(h-4,1,w-2,'Message')
+        x=s.btn(h-1,1,'+ File',s.attach_file)
+        x=s.btn(h-1,x,MODELS[model][0]+' ▾',s.pick_model)
+        x=s.btn(h-1,x,EFF[effort][0]+' ▾',s.pick_effort)
+        x=s.btn(h-1,x,'Send',s.send)
+        if s.state!='Ready': s.put(h-1,x,s.state,s.C[3])
         try: scr.move(*cur)
         except curses.error: pass
         scr.refresh()
@@ -167,9 +223,10 @@ class App:
         if k==curses.KEY_PPAGE: s.up+=10
         elif k==curses.KEY_NPAGE: s.up-=10
         elif k==curses.KEY_MOUSE:
-            try: b=curses.getmouse()[4]
+            try: _,mx,my,_,b=curses.getmouse()
             except curses.error: return True
-            if b&curses.BUTTON4_PRESSED: s.up+=3
+            if b&(curses.BUTTON1_PRESSED|curses.BUTTON1_CLICKED): s.clicked=(my,mx)
+            elif b&curses.BUTTON4_PRESSED: s.up+=3
             elif b&getattr(curses,'BUTTON5_PRESSED',0x200000): s.up-=3
         else: return False
         return True
@@ -233,7 +290,7 @@ class App:
     def store(s,text,reply):
         now=int(time.time()*1000)
         if not s.chat:
-            s.chat={'id':uid(),'sid':uid()[-8:],'name':text[:40],'m':[]}; s.chats.insert(0,s.chat)
+            s.chat={'id':uid(),'sid':uid()[-10:],'name':text[:40],'m':[]}; s.chats.insert(0,s.chat)
         s.chat['m']+=[{'id':uid(),'role':'user','content':text,'at':now},{'id':uid(),'role':'assistant','content':reply,'at':now}]
         s.chat['t']=now; s.guard(lambda:upload(s.chat))
     def load(s):
@@ -248,7 +305,7 @@ class App:
             for m in c['m']:
                 t=m.get('content') or ''
                 if m.get('role') in('user','assistant') and isinstance(t,str):
-                    hist.append({'role':m['role'],'content':t}); s.log.append(('you' if m['role']=='user' else 'ai',t))
+                    hist.append({'role':m['role'],'content':split(t)[1] if m['role']=='assistant' else t}); s.log.append(('you' if m['role']=='user' else 'ai',t))
         s.guard(go)
     def line(s,title,hint=''):
         text=''
@@ -269,28 +326,135 @@ class App:
             except urllib.error.HTTPError as e: hint={401:'Wrong or expired code.',429:'Too many tries. Wait a bit.'}.get(e.code,error(e))
             except (OSError,ValueError,KeyError) as e: hint=error(e)
         return True
-    def pick(s,title,names,i):
+    def pick(s,title,names,i=0):
         while True:
-            s.scr.erase(); h,w=s.scr.getmaxyx(); s.ox=0; s.put(0,2,title,s.C[1]|curses.A_BOLD)
+            s.scr.erase(); h,w=s.scr.getmaxyx(); s.ox=0; s.hits=[]; got=[]
+            s.put(0,2,title,s.C[1]|curses.A_BOLD); s.btn(0,max(len(title)+4,w-12),'Back',lambda:got.append(None))
             top=max(0,i-h+4)
-            for n,t in enumerate(names[top:top+h-3]): s.put(2+n,2,' '+t+' ',curses.A_REVERSE if top+n==i else 0)
+            for n,t in enumerate(names[top:top+h-3]):
+                s.put(2+n,2,' '+clean(t).replace('\n',' ')+' ',curses.A_REVERSE if top+n==i else 0)
+                s.hits.append((2+n,2,w,lambda v=top+n:got.append(v)))
             s.scr.refresh(); k=s.key()
             if k==curses.KEY_UP: i=(i-1)%len(names)
             elif k==curses.KEY_DOWN: i=(i+1)%len(names)
             elif k in('\n','\r',curses.KEY_ENTER): return i
             elif k in('\x1b','\x03'): return None
+            elif k is not None: s.scroll(k)
+            if s.hit() and got: return got[0]
+    def choose(s,n):
+        s.sel=n; s.navigate('\n')
+    def pick_model(s):
+        global model
+        i=s.pick('Model',[m[0] for m in MODELS],model)
+        if i is not None: model=i
+    def pick_effort(s):
+        global effort
+        i=s.pick('Thinking effort',[e[0] for e in EFF],effort)
+        if i is not None: effort=i
+    def do_search(s):
+        q=s.line('Search chats','Leave empty to show all')
+        if q is not None: s.find=q; s.sel=1
+    def send(s):
+        t=s.text.strip(); s.text=''; s.pos=0
+        if t: s.turn(t)
+    def attach_file(s):
+        p=s.line('Attach a file','Type the file path')
+        if p:
+            if os.path.isfile(os.path.expanduser(p)) and ' ' not in p: s.text+=' @'+os.path.expanduser(p)+' '; s.pos=len(s.text)
+            else: s.log.append(('err','No such file (paths with spaces are not supported).'))
+    def do_copy(s,t): copy(t); s.log.append(('info','Copied.'))
+    def regen(s):
+        if len(hist)<3 or hist[-1]['role']!='assistant': return
+        hist.pop(); text=hist.pop()['content']
+        while s.log and s.log.pop()[0]!='you': pass
+        if s.chat: del s.chat['m'][-2:]
+        s.turn(text)
+    def rename(s):
+        n=s.line('New name',str(s.chat.get('name')))
+        if n:
+            def go(): s.full(s.chat); s.chat['name']=n[:80]; s.chat['t']=int(time.time()*1000); upload(s.chat)
+            s.guard(go)
+    def delete(s,c=None):
+        c=c or s.chat
+        if s.pick('Delete "'+str(c.get('name'))[:30]+'"?',['Cancel','Delete'])==1:
+            def go():
+                rest('?id=eq.'+cid(c['id']),method='DELETE'); s.chats.remove(c)
+                if s.chat and s.chat['id']==c['id']: s.new()
+            s.guard(go)
+    def share(s):
+        if s.pick('Anyone with the link can read and add messages',['Cancel','Create link'])!=1: return
+        def go():
+            sid=str(s.chat.get('sid',''))
+            if not re.fullmatch(r'[A-Za-z0-9]{10}',sid): sid=s.chat['sid']=''.join(random.SystemRandom().choices('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',k=10))
+            msgs=[{k:m.get(k) for k in('id','role','content','at')} for m in s.chat['m']]
+            http(SUPA+'/rest/v1/rpc/xmm_share_put',{'p_id':sid,'p_title':s.chat.get('name'),'p_messages':msgs},{'Authorization':'Bearer '+KEY})
+            s.chat['shared']=True; s.chat['t']=int(time.time()*1000); upload(s.chat)
+            url='https://www.xmm-ai.com/share/chat/'+sid; copy(url); s.log.append(('info','Link (copied): '+url))
+        s.guard(go)
+    def image(s):
+        q=s.line('Create image','Describe it. The AI draws it as an SVG file.')
+        if not q: return
+        s.state='Drawing…'; s.draw()
+        def go():
+            body={'model':'gemini-hydrogen','max_tokens':12000,'messages':[{'role':'user','content':'Reply with only one detailed SVG image (no scripts, no links) of: '+q}]}
+            h={'Content-Type':'application/json','Origin':'https://www.xmm-ai.com','User-Agent':'XMM-CLI'}
+            with urllib.request.urlopen(urllib.request.Request(API,json.dumps(body).encode(),h),timeout=120) as r: out=json.load(r)['choices'][0]['message']['content']
+            m=re.search(r'<svg\b.*</svg>',out,re.S|re.I)
+            if not m or re.search(r'<script|\son\w+\s*=|<foreignObject|href\s*=\s*["\'](?!#)',m.group(0),re.I): raise ValueError('no safe image came back, try again')
+            d=os.path.expanduser('~/Pictures'); os.makedirs(d,exist_ok=True); p=os.path.join(d,f'xmm-{int(time.time())}.svg')
+            with open(p,'w') as f: f.write(m.group(0))
+            s.log.append(('info','Image saved: '+p))
+            if shutil.which('xdg-open'): subprocess.Popen(['xdg-open',p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        s.guard(go); s.state='Ready'
+    def settings(s):
+        while True:
+            i=s.pick('Settings',['Account','Login code for another device','Personalization','Memory','Behavior','Data controls','Log out','About'])
+            if i is None: return
+            if i==0:
+                j=s.pick('Account: '+session()['user']['name'],['Turn 2-step verification on','Turn 2-step verification off'])
+                if j is not None and s.guard(lambda:http(SUPA+'/functions/v1/xmm-auth',{'action':'twostep','on':j==0},{'Authorization':'Bearer '+token()})): s.pick('Saved',['OK'])
+            elif i==1:
+                def go():
+                    r=http(SUPA+'/functions/v1/xmm-auth',{'action':'device_code'},{'Authorization':'Bearer '+token()})
+                    s.pick('Login code (5 minutes): '+r['code'],['Done'])
+                s.guard(go)
+            elif i==2:
+                j=s.pick('Personalization',['Nickname: '+prefs['nick'],'Custom instructions: '+prefs['custom'][:40]])
+                if j is not None:
+                    k=('nick','custom')[j]; v=s.line(('Nickname','Custom instructions')[j],'Empty clears it')
+                    if v is not None: prefs[k]=v; saveprefs()
+            elif i==3:
+                j=s.pick('Memory (click one to delete)',['+ Add a memory']+prefs['memory'])
+                if j==0:
+                    v=s.line('Remember this')
+                    if v: prefs['memory'].append(v); saveprefs()
+                elif j: del prefs['memory'][j-1]; saveprefs()
+            elif i==4:
+                if s.pick('Behavior',['Thinking steps: '+('open' if prefs['showthink'] else 'closed')+' by default'])==0: prefs['showthink']=not prefs['showthink']; saveprefs()
+            elif i==5:
+                j=s.pick('Data controls',['Export all chats to a file','Delete all chats'])
+                if j==0:
+                    def go():
+                        p=os.path.expanduser(f'~/xmm-chats-{int(time.time())}.json')
+                        with os.fdopen(os.open(p,os.O_WRONLY|os.O_CREAT,0o600),'w') as f: json.dump([r['data'] for r in rest('?select=data')],f)
+                        s.pick('Saved '+p,['OK'])
+                    s.guard(go)
+                elif j==1 and s.pick('Delete ALL chats on every device?',['Cancel','Delete everything'])==1:
+                    def go(): rest('?id=neq.0',method='DELETE'); s.chats=[]; s.new()
+                    s.guard(go)
+            elif i==6: s.logout(); return
+            else: s.pick('XMM AI terminal app · xmm-ai.com',['OK'])
+    def logout(s):
+        s.guard(lambda:http(SUPA+'/auth/v1/logout?scope=local',{},{'Authorization':'Bearer '+token()}))
+        os.remove(AUTH); s.new(); s.chats=[]; s.quit=not s.login()
+        if not s.quit: s.load()
     def navigate(s,k):
         c=s.shown()[s.sel-1] if 0<s.sel<=len(s.shown()) else None
         if k==curses.KEY_UP: s.sel-=1
         elif k==curses.KEY_DOWN: s.sel+=1
         elif k in('\n','\r',curses.KEY_ENTER):
             s.open(c) if c else s.new(); s.side=False
-        elif k=='d' and c:
-            if s.line('Delete this chat? Type y',str(c.get('name')))=='y':
-                def go():
-                    rest('?id=eq.'+cid(c['id']),method='DELETE'); s.chats.remove(c)
-                    if s.chat and s.chat['id']==c['id']: s.new()
-                s.guard(go)
+        elif k=='d' and c: s.delete(c)
         elif k=='r' and c:
             n=s.line('New name',str(c.get('name')))
             if n:
@@ -300,10 +464,10 @@ class App:
     def run(s):
         global model,effort
         if not s.login(): return
-        s.load()
-        while True:
+        s.load(); s.quit=False
+        while not s.quit:
             s.draw(); k=s.key()
-            if k is None or s.scroll(k): continue
+            if k is None or s.scroll(k): s.hit(); continue
             if k=='\t': s.side=not s.side
             elif s.side:
                 if k in('\x03','\x04'): return
@@ -313,17 +477,11 @@ class App:
                 if t in('/exit','/quit'): return
                 elif t in('/clear','/new'): s.new(); s.load()
                 elif t.startswith('/search'): s.find=t[7:].strip(); s.sel=1; s.side=True
-                elif t=='/model':
-                    i=s.pick('Model',[m[0] for m in MODELS],model)
-                    if i is not None: model=i
-                elif t=='/think':
-                    i=s.pick('Thinking effort',[e[0] for e in EFF],effort)
-                    if i is not None: effort=i
-                elif t=='/logout':
-                    s.guard(lambda:http(SUPA+'/auth/v1/logout?scope=local',{},{'Authorization':'Bearer '+token()}))
-                    os.remove(AUTH); s.new(); s.chats=[]
-                    if not s.login(): return
-                    s.load()
+                elif t=='/model': s.pick_model()
+                elif t=='/think': s.pick_effort()
+                elif t=='/settings': s.settings()
+                elif t=='/image': s.image()
+                elif t=='/logout': s.logout()
                 elif t=='/help': s.log.append(('info',HELP))
                 elif t: s.turn(t)
             elif k in('\x03','\x04'):
