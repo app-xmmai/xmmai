@@ -1008,3 +1008,42 @@ html body #msgs .msg .md .xf pre{border-radius:10px!important}
 .vc-btn.alt:hover{background:#323232}
 html body #msgs .msg .md img.gen,html body #msgs .msg .md .gw img{border-radius:16px;border:1px solid #262626;background:#000}
 @media(max-width:760px){.vcard{padding:13px}.vc-tt{max-width:230px}.vc-canvas,.vc-video{max-width:270px}}
+
+/* ---------- v1507 Gemini-style media: big rounded image card, Edit/⋯ overlay, shimmer creating placeholder ---------- */
+html body #msgs .msg .gmedia {
+  position: relative;
+  max-width: 640px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #2a2a2a;
+  background: #000;
+}
+html body #msgs .msg .gmedia img.gen { display: block; width: 100%; height: auto; border: 0; border-radius: 0; }
+html body #msgs .msg .gmedia-bar { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+html body #msgs .msg .gmb {
+  min-height: 36px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(18,18,18,.72);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: #fff; font: 500 13px var(--tui-mono); cursor: pointer;
+}
+html body #msgs .msg .gmb.ic { width: 36px; padding: 0; font-size: 17px; line-height: 1; }
+html body #msgs .msg .gmb:hover { background: rgba(48,48,48,.88); }
+html body .gload.image {
+  display: block; width: min(640px, 100%); aspect-ratio: 16/10; min-height: 0;
+  border-radius: 24px; border: 1px solid #262626; position: relative; overflow: hidden;
+  background: linear-gradient(110deg, #232323 30%, #343434 45%, #232323 60%);
+  background-size: 200% 100%;
+  animation: gshim 1.5s linear infinite;
+}
+html body .gload.image i { display: none !important; }
+html body .gload.image b {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #9a9a9a; font-weight: 400;
+}
+html body .gload.image b svg { width: 26px; height: 26px; opacity: .75; animation: gspin 2.4s linear infinite; }
+@keyframes gshim { to { background-position: -200% 0; } }
+@keyframes gspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html body .gload.image { animation: none; }
+  html body .gload.image b svg { animation: none; }
+}

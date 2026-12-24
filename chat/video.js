@@ -42,6 +42,15 @@ function qaFrame(svgStr,fr,WW,HH){
  if(texts>0&&shapes<5)reasons.push("scene is mostly text ("+texts+" text elements, "+shapes+" shapes) - replace the words with a drawn picture, at most 3 short words");
  return{cov:cov,bright:bright,shapes:shapes,texts:texts,reasons:reasons}}
 function frameCoverage(fr,WW,HH){var m=0;fr.forEach(function(L){var c=coverage(L.img,WW,HH);if(c>m)m=c});return m}
+/* real photographic frame via the app's image generator (photo race), as a same-origin blob so canvas capture stays legal */
+async function photoFrame(prompt){
+ var gen=window.XMM_PHOTO||window.XMM_RACE;if(!gen||!prompt)return null;
+ try{
+  var url=await Promise.race([gen(String(prompt).slice(0,300)+", photorealistic photograph, vertical portrait composition, no text, no words, no letters",720,1280),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},25000)})]);
+  if(!url||window.XMM_IMG_KIND==="svg"||/^data:image\/svg/i.test(url))return null;
+  var im=new Image();
+  await new Promise(function(res,rej){im.onload=function(){res(1)};im.onerror=rej;setTimeout(function(){rej(new Error("timeout"))},15000);im.src=url});
+  return im}catch(e){return null}}
 /* guaranteed-decent replacement scene: phone with chat bubbles on a glowing dark backdrop */
 function fallbackSvg(W,H){
  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+W+" "+H+"'>"

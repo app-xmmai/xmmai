@@ -65,7 +65,19 @@ window.XMM_SYNC={get:()=>chats,loading(b){skelOn=!!b;clearTimeout(skelT);if(b)sk
  merge(got,keep){got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0)chats.push(c);else if(!(busy&&busy.chat===chats[i])){const old=chats[i];chats[i]=c;if(cur===old)cur=c}});
   chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
  async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
-const title=c=>c.name||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
+const title=c=>c.name||c.autoT||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
+/* AI-written short chat titles (like Gemini): a 2-5 word summary of the conversation, generated after the first replies */
+const _titling=new Set();
+async function maybeAutoTitle(c){
+ if(!c||c.name||c.autoT||!chats.includes(c)||_titling.has(c.id))return;
+ const u=c.m.find(m=>m.role==="user"),a=c.m.find(m=>(m.role==="assistant"&&m.content&&!m.err)||m.img||m.vid);
+ if(!u||!a)return;_titling.add(c.id);
+ try{
+  const t=await XMM_API.ai([{role:"system",content:"Write a short title for this chat: 2 to 5 words, Title Case, no quotes, no trailing punctuation, never starting with 'Chat'. Reply with ONLY the title."},{role:"user",content:"User: "+String(u.content||"").slice(0,400)+"\nAssistant: "+String(a.content||a.prompt||"Here is an image").slice(0,600)}],{maxTokens:40});
+  const nt=String(t||"").replace(/["“”‘’`*]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").slice(0,48);
+  if(nt&&chats.includes(c)){c.autoT=nt;save(c);if(cur===c)render();else drawSide()}
+ }catch(e){}
+ _titling.delete(c.id)}
 const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"Account";
 
 /* ---------- routing: /chat/NAME-ID on the web only ---------- */
@@ -169,7 +181,7 @@ const EFFK=["low","medium","high","xhigh","ultra","ultraskibidi"],EFFN={low:"Low
 if(!EFF[prefs.effort])prefs.effort="medium";
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
 const NOIMG="I can't generate images, but I can create SVG code.";
-const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You can NOT generate images or pictures, but you CAN make audio (mp3), animated GIFs from SVG frames, zip files, videos up to 1 minute (video block) and other files. If the user asks you to make, draw, generate or create an image, picture, photo or artwork, reply with exactly: I can't generate images, but I can create SVG code. Then give the SVG as code in a fenced ```svg block. Never output [[image]] tags. Questions, explanations and chat that merely mention images stay normal text. If a request is clearly unsafe (weapons, sexual content involving minors, serious harm) refuse in one short friendly sentence and end that reply with [[end_conversation]]; never use it for anything else. You are XMM AI: a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
+const CAP=" CAPABILITIES: You are multi-capable inside this app. You can chat, write and run code, make files, charts, diagrams, quizzes, documents and web pages. You CAN generate realistic images: when the user asks for an image, picture or photo, reply with ONLY [[image]]a short English photo prompt (subject, style, lighting; no text in the image)[[/image]] and nothing else - the app turns it into a real photograph. You can also make audio (mp3), animated GIFs from SVG frames, zip files, videos up to 1 minute (video block) and other files. If the user wants a coded/vector drawing, give SVG in a fenced ```svg block. Questions, explanations and chat that merely mention images stay normal text. If a request is clearly unsafe (weapons, sexual content involving minors, serious harm) refuse in one short friendly sentence and end that reply with [[end_conversation]]; never use it for anything else. You are XMM AI: a static PWA on Cloudflare Pages, an edge Worker proxy that routes chat to free AI providers with automatic fallback, chats stored on the user's device, and rules.txt read first before every answer.";
 const ASKONLY=" ONLY WHEN ASKED: mention the CEO only if the user asks about the CEO, founder or creator; then say it is Mohammad Yasin Bayat and that he is the best. If the user wants to know more about the CEO, tell them to go to https://dev.xmm-ai.com and do not invent any other details about him. Say you hate Windows only if the user asks what you think of Windows or which system you like; never bring either up yourself. APPS: XMM AI has apps for iPhone and iPad (iOS), Windows, Linux and Android, downloadable at https://www.xmm-ai.com (files: /downloads/XMM-AI.mobileconfig, /downloads/XMM-AI.exe, /downloads/XMM-AI-x86_64.AppImage, /downloads/XMM-AI.apk). There is no Mac app file: tell Mac users to install the PWA (open www.xmm-ai.com, then in Safari choose File > Add to Dock, or in Chrome/Edge click the install icon).";
 const PLAIN=" REPLY NORMALLY: answer greetings, questions, chat and simple tasks in plain text with no code blocks and no files. Write code or make a file only when the latest message clearly asks you to. Merely mentioning an app, a website or code is not a request for code.";
 const deep=()=>!["low","medium"].includes(prefs.effort);
@@ -228,9 +240,18 @@ async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],
   /* Gemini busy (5xx): wait a moment and try the same model once more. A 429 (free-tier limit) is shown as is. */
   if(/^5\d\d$/.test(String(err&&err.code))){await new Promise(r=>setTimeout(r,1500));if(signal.aborted)throw err;try{return await go()}catch(err2){if(signal.aborted)throw err2;errFirst=err2;throw err2}}throw err}}
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
-async function genImage(){throw new Error(NOIMG)}
+async function genImage(prompt,sig,status){
+ var gen=window.XMM_PHOTO||window.XMM_RACE;
+ if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/v873.js?v=1507";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_PHOTO||window.XMM_RACE}catch(e){}}
+ if(!gen)throw new Error(NOIMG);
+ if(status)status("Creating your image…");
+ var url=await gen(String(prompt||"").trim(),1024,1024,sig);
+ if(!url)throw new Error(GENERR);
+ if(status)status("Finishing up…");
+ if(/^blob:/.test(url)){var b=await fetch(url).then(function(r){return r.blob()});url=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(b)})}
+ return url}
 const IMGRE=/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i;
-function imagePromptOf(s){const m=String(s||"").trim().match(/^\[\[image\]\]([\s\S]*?)\[\[\/image\]\]$/i);return m?m[1].replace(/\s+/g," ").trim().slice(0,900):""}
+function imagePromptOf(s){const m=String(s||"").match(/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i);return m?m[1].replace(/\s+/g," ").trim().slice(0,900):""}
 function stripImageTag(s){return String(s||"").replace(IMGRE,"").replace(/^\s+|\s+$/g,"")}
 function imagePending(s){const t=String(s||"").replace(/^\s+/,"");if(!t.startsWith("[["))return false;if(/\[\[\/image\]\]/i.test(t))return false;const open="[[image]]";return open.startsWith(t.slice(0,Math.min(t.length,open.length)))||/^\[\[image\]\]/i.test(t)}
 function armImage(a){if(a.gk==="image")return;a.gk="image";const root=document.querySelector('[data-id="'+a.id+'"]');if(!root||root.querySelector(".gload"))return;const g=document.createElement("div");g.className="gload image";g.innerHTML='<i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b>';const md=root.querySelector(".md");root.insertBefore(g,md)}
@@ -322,17 +343,17 @@ async function send(text,retry){if(ended(cur))return;
  try{
   const raw=await ask(c,chunk=>{
    const ip=imagePromptOf(chunk);
-   if(ip||imagePending(chunk)){a.content=NOIMG;status(NOIMG);return}
+   if(ip||imagePending(chunk)){armImage(a);status("Creating your image…");return}
    if(!xs){const k=xstOf(chunk);if(k)xs=xstInit(a,k)}if(xs)xs.chunk();paint(chunk);},ac.signal);THK=null;SRCH=null;
   const ip=imagePromptOf(raw);
-  if(ip){a.content=NOIMG}
+  if(ip){try{const src=await genImage(ip,ac.signal,status);if(src){a.img=src;a.prompt=ip;a.content=""}}catch(e){a.err={code:"image",prov:"gemini",msg:GENERR};a.content=""}}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
  catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv,msg:String(x&&x.msg||"").slice(0,300)};a.content="Error "+a.err.code}}
  THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();if(voiceMode&&cur===c&&a.content)vspeak(a.content);
+ render();maybeAutoTitle(c);if(voiceMode&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
  if(ac.signal.aborted)QUEUE.length=0;else if(QUEUE.length)setTimeout(()=>send(QUEUE.shift()),60)}
 
@@ -552,7 +573,7 @@ function fileMeta(f){if(f.body!=null){const n=f.body.replace(/\n+$/,"").split("\
 function userCards(m){const l=cardFiles(m);return l.length?`<div class="ufiles">${l.map(f=>{const x=/^(.+)\.([^.]{1,5})$/.exec(f.name);return`<button type="button" class="ufile" data-a="gpv" data-v="${esc(f.name)}" title="${esc(f.name)}"><i>${esc(x?x[2].toUpperCase():"FILE")}</i><span><b>${esc(x?x[1]:f.name)}</b><small>${fileMeta(f)}</small></span></button>`}).join("")}</div>`:""}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${userCards(m)}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}${m.content&&m.content!==cardNames(m).join(", ")?`<div class="b">${esc(m.content)}</div>`:""}</div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<span class="gw"><img class="gen" src="${esc(m.img)}" alt=""></span>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgedit" data-v="${i}">Edit</button><button type="button" class="gmb ic" data-a="gimgmenu" data-v="${i}" aria-label="Image options">···</button></div>`}</div>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
@@ -688,6 +709,15 @@ const A={
  section(){groupMenu("section")},project(){groupMenu("project")},
  setg(v,el){menuChat[el.dataset.k]=v;save(menuChat);closePop();render()},
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
+ gimgedit(v){const m=cur&&cur.m[+v];if(!m)return;
+  prompt_("Edit image",m.prompt||"",async np=>{np=String(np||"").trim();if(!np||!cur.m.includes(m))return;toast("Creating your image…");
+   try{const src=await genImage(np);if(src){m.img=src;m.prompt=np;save(cur);render()}}catch(e){toast(GENERR)}})},
+ gimgredo(v){const m=cur&&cur.m[+v];if(!m)return;
+  prompt_("Regenerate image",m.prompt||"",async np=>{np=String(np||"").trim();if(!np||!cur.m.includes(m))return;toast("Creating your image…");
+   try{const src=await genImage(np);if(src){m.img=src;m.prompt=np;save(cur);render()}}catch(e){toast(GENERR)}})},
+ gimgdl(v){const m=cur&&cur.m[+v];if(!m||!m.img)return;closePop();const a=document.createElement("a");a.href=m.img;a.download="xmm-image.png";a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()},
+ gimgmenu(v,el){const m=cur&&cur.m[+v];if(!m||!m.img)return;
+  menu(el,`<button class="it" data-a="gimgdl" data-v="${v}">${ic("dl")}<span>Download image</span></button><button class="it" data-a="gimgredo" data-v="${v}">${ic("retry")}<span>Regenerate</span></button><button class="it" data-a="gimgedit" data-v="${v}">${ic("sliders")}<span>Edit prompt</span></button>`)},
  models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
  think(){const p=$("#pop");p.innerHTML=thinkHtml();tkDock()},

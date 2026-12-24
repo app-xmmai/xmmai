@@ -54,6 +54,7 @@ w.XMM_RACE=async function(prompt,W,H,sig){
   catch(e){status(n<SRV.length-1?"Server "+(n+1)+" is busy, using server "+(n+2)+"…":"Servers are busy, drawing it a different way…")}}
  if(SVGGEN){try{var r=await SVGGEN(prompt,W,H,sig);if(r)return r}catch(e){}}
  return placeholder(prompt,W,H)};
+w.XMM_PHOTO=w.XMM_RACE;
 /* never an error: last resort is always a drawn SVG */
 function placeholder(p,W,H){
  w.XMM_IMG_KIND="svg";w.XMM_TAG_OVERLAY=true;var h=0;for(var i=0;i<p.length;i++)h=(h*31+p.charCodeAt(i))|0;h=Math.abs(h)%360;
