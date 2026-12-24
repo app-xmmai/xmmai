@@ -510,7 +510,7 @@ function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
  <span class="sp"></span><button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])} <em>${EFFN[prefs.effort]}</em></button>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt"><span>Hold to talk</span></button><span id="go"></span></div></div></div>`}
-const modelsHtml=()=>{const cur=prefs.model;return`<div class="popfs-h"><b>Model</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")};
+const modelsHtml=()=>{const cur=prefs.model;return`<div class="popfs-h"><b>Model</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")+`<button class="it think" data-a="think">${ic("sliders")}<span>Thinking</span>${lvSmall()}${ic("next")}</button>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
 const fxHtml=()=>`<svg viewBox="-110 -60 220 120" aria-hidden="true">${[0,1,2,3,4,5].map(j=>{const r=22+j*16;return`<g class="orb o${j}" transform="rotate(-14) scale(1 .5)"><circle class="path" r="${r}"/><g class="spin" style="--j:${j}"><circle class="halo" cx="${r}" r="8"/><circle class="planet" cx="${r}" r="3.6"/></g></g>`}).join("")}<circle class="aura" r="24"/><circle class="core" r="10"/></svg>`;
@@ -690,7 +690,7 @@ const A={
  newg(v,el){const k=el.dataset.k;closePop();prompt_(t(k==="section"?"newsec":"newproj"),"",n=>{if(!prefs[k+"s"].includes(n))prefs[k+"s"].push(n);savePrefs();menuChat[k]=n;save(menuChat);render()})},
  models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
- think(){A.efforts()},
+ think(){const p=$("#pop");p.innerHTML=thinkHtml();tkDock()},
  efforts(){menu(anchor,`<div class="popfs-h"><b>Thinking effort</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
