@@ -249,7 +249,7 @@ function card(info,j){
  async function checker(svg,sayText){
   if(!window.XMM_API||!window.XMM_API.ai)return null;
   say("Checking every frame with the checker AI…");
-  var out=await Promise.race([window.XMM_API.ai([{role:"system",content:"You are a strict quality checker for frames of a vertical 720x1280 video, drawn as SVG. Reply with ONLY JSON {\"ok\":true,\"issues\":[]} or {\"ok\":false,\"issues\":[\"short problem\"]}. Approve ONLY if the SVG clearly draws one big central PICTURE object (made of shapes and gradients) filling the middle of the frame, on a dark background, elements inside x=60..660 and y=180..900, at most 3 short words of text. Reject if it is mostly empty/black, is just big text or words on black, has no clear picture object, is cluttered with tiny details, repeats the narration as text inside the picture, or elements overflow the safe area."},{role:"user",content:"Scene narration: "+String(sayText||"")+"\n\nFrame SVG:\n"+String(svg||"").slice(0,5000)}],{maxTokens:300}),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},25000)})]);
+  var out=await Promise.race([window.XMM_API.ai([{role:"system",content:"You are a strict quality checker for frames of a vertical 720x1280 video, drawn as SVG. Reply with ONLY JSON {\"ok\":true,\"issues\":[]} or {\"ok\":false,\"issues\":[\"short problem\"]}. Approve ONLY if the SVG clearly draws one big central PICTURE object (made of shapes and gradients) filling the middle of the frame, on a dark background, elements inside x=60..660 and y=180..900, at most 3 short words of text. Reject if it is mostly empty/black, is just big text or words on black, has no clear picture object, is cluttered with tiny details, repeats the narration as text inside the picture, or elements overflow the safe area. ALSO reject abstract geometric blobs, plain circles or random shapes that do not clearly depict the narration subject: the subject must be instantly recognizable (a cat has ears, whiskers, tail and legs; a chicken has a comb, beak, wattle, wings and tail feathers; a person has a head, body and limbs)."},{role:"user",content:"Scene narration: "+String(sayText||"")+"\n\nFrame SVG:\n"+String(svg||"").slice(0,5000)}],{maxTokens:300}),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},25000)})]);
   var m=String(out||"").match(/\{[\s\S]*\}/);if(!m)return null;
   try{var j=JSON.parse(m[0]);return{ok:!!j.ok,issues:Array.isArray(j.issues)?j.issues.filter(Boolean).slice(0,3):[]}}catch(e){return null}}
  btn.onclick=async function(){
@@ -273,7 +273,7 @@ function card(info,j){
    var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(ed,dl2);
-   view.textContent="";view.classList.add("gmedia");var tg=el("div");tg.className="gmedia-tag";tg.innerHTML='<img src="/chat/icon-192.png?v=1151" alt="">xmm-ai.com';view.append(v,tg,bar);btn.textContent="Make again";btn.style.display="none";
+   view.textContent="";view.classList.add("gmedia");view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
@@ -289,7 +289,7 @@ function card(info,j){
    var bar=el("div");bar.className="gmedia-bar";
    var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(ed,dl2);view.textContent="";view.classList.add("gmedia");var tg=el("div");tg.className="gmedia-tag";tg.innerHTML='<img src="/chat/icon-192.png?v=1151" alt="">xmm-ai.com';view.append(v,tg,bar);
+   bar.append(ed,dl2);view.textContent="";view.classList.add("gmedia");view.append(v,bar);
    say("Here is your video.");
    return true}catch(e){return false}}
  box._showSaved=showSaved;
