@@ -494,17 +494,13 @@ const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned)||(b.t||0)-(a.t||0));
  const nav=(a,i,l,cls="")=>`<button class="it ${cls}" data-a="${a}">${i}<span>${l}</span></button>`,n=userName();
- const ps=projects(),shut=(prefs.shut||[]).includes("__projects");
- $("#side").innerHTML=`<div class="brand"><img src="/chat/icon-192.png?v=1151" alt=""><b>XMM AI</b></div>
- ${nav("new",ic("plus"),"New task","xnew")}${nav("xsearch",SV('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>'),t("search"))}${nav("automations",SV('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 18h6"/>'),"Automations")}${nav("plugins",ic("sliders"),"Plugins")}
- <section class="project-section"><div class="xh"><button class="section-title" data-a="ptog" data-v="__projects" aria-expanded="${!shut}">Projects</button><button class="ib" data-a="projnew" title="New project" aria-label="New project">${ic("plus")}</button></div>
- ${shut?"":ps.map(p=>`<button class="it xproject ${prefs.curProj===p?"on":""}" data-a="pnew" data-v="${esc(p)}">${ic("folder2")}<span>${esc(p)}</span></button>`).join("")}</section>
- <div id="list"><div class="xh"><b>Tasks</b>${xb("xsort","sort","Sort")}</div>${vis.map(xrow).join("")}${skelOn&&!vis.length?SK_SIDE:""}</div>
+ $("#side").innerHTML=`${nav("new",ic("plus"),"New","xnew")}${nav("xsearch",SV('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>'),t("search"))}${nav("mcp",ic("plug"),"MCP servers")}${nav("plugins",ic("sliders"),"Plugins")}
+ <div id="list"><div class="xh"><b>Chats</b>${xb("xsort","sort","Sort")}</div>${vis.map(xrow).join("")}${skelOn&&!vis.length?SK_SIDE:""}</div>
  <button class="it xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${ic("gear")}</button>`}
-function drawTop(){track();const nativeWin=/XMMWindows/.test(navigator.userAgent);d.documentElement.classList.toggle("xmmwin",nativeWin);$("#top").innerHTML=`<button class="xb xlogo" data-a="appmenu" aria-label="Menu"><img src="/chat/icon-192.png?v=1151" alt="">${XI.down}</button>${xb("xside","sbl","Sidebar")}${xb("xback","left","Back",NAV.i?"":"disabled")}${xb("xfwd","right","Forward",NAV.i<NAV.s.length-1?"":"disabled")}<span class="sp"></span>${cur&&cur.m.length?`<button class="xb" data-a="share" aria-label="Share">${ic("share")}</button>`:""}${xb("xfull","full","Full screen")}<button class="xb xmnew" data-a="new" aria-label="New chat">${ic("plus")}</button>${nativeWin?`<div class="wctrls"><button data-a="wmin" aria-label="Minimize" title="Minimize">−</button><button data-a="wmax" aria-label="Maximize" title="Maximize">□</button><button class="close" data-a="wclose" aria-label="Close" title="Close">×</button></div>`:""}`}
+function drawTop(){track();$("#top").innerHTML=`<button class="xb xlogo" data-a="appmenu" aria-label="Menu"><img src="/chat/icon-192.png?v=1151" alt="">${XI.down}</button>${xb("xside","sbl","Sidebar")}${xb("xback","left","Back",NAV.i?"":"disabled")}${xb("xfwd","right","Forward",NAV.i<NAV.s.length-1?"":"disabled")}<span class="sp"></span>${cur&&cur.m.length?`<button class="xb" data-a="share" aria-label="Share">${ic("share")}</button>`:""}${xb("xfull","full","Full screen")}<button class="xb xmnew" data-a="new" aria-label="New chat">${ic("plus")}</button>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}Model</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp"><div class="comp-head"><button class="xproj" data-a="xpick">${ic("folder2")}<span>${esc(prefs.curProj||"Select project")}</span>${XI.down}</button><div class="mode-tabs"><button data-a="codemode">Code</button><button class="on" data-a="workmode">Work</button></div></div><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask me anything${userName()==="Account"?"":", "+esc(userName())}" aria-label="Message">${esc(draft)}</textarea><div class="bar">
+function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp"><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask me anything${userName()==="Account"?"":", "+esc(userName())}" aria-label="Message">${esc(draft)}</textarea><div class="bar">
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
  <span class="sp"></span><button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])} <em>${EFFN[prefs.effort]}</em></button>
  <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt"><span>Hold to talk</span></button><span id="go"></span></div></div></div>`}
@@ -556,12 +552,12 @@ function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
-const HELLOS=["Evening, nice work today","What’s on your mind?","Ready when you are","What are we building today?","Ask me anything","Good to see you","Let’s get started","Where should we begin?","Got an idea? Tell me","What can I do for you?","Let’s make something cool"];let HI=0;
+const HELLOS=["What’s on your mind?","Ready when you are","What are we building today?","Ask me anything","Good to see you","Let’s get started","Where should we begin?","Got an idea? Tell me","What can I do for you?","Let’s make something cool"];let HI=0;
 function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Math.random()*HELLOS.length);return HELLOS[HI]}
 function render(){drawSide();drawTop();const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>${esc(hello())}</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>XMM AI</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
@@ -648,13 +644,9 @@ const A={
  xsearch(){d.body.classList.remove("open");modal(`<div style="display:flex;align-items:center;justify-content:space-between"><h2>${t("search")}</h2><button type="button" id="xqx" aria-label="Close search" style="width:40px;height:40px;border:0;border-radius:50%;background:#ffffff14;color:inherit;font-size:20px;cursor:pointer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><input id="xq" placeholder="Search chats" aria-label="Search chats"><div id="xr"></div>`);const q=$("#xq"),go=()=>{const k=q.value.toLowerCase();$("#xr").innerHTML=chats.filter(c=>c.m&&c.m.length&&!c.hidden&&(title(c)+" "+c.m.map(m=>m.content).join(" ")).toLowerCase().includes(k)).slice(0,30).map(c=>item("open","file",title(c),"",`data-v="${c.id}"`)).join("")||"<p>No chats found</p>"};q.oninput=go;go();$("#xqx").onclick=()=>{$("#modal").hidden=true};q.focus()},
  xsort(){byName=!byName;drawSide();toast(byName?"Sorted by name":"Sorted by recent")},
  appmenu(v,el){menu(el,item("new","plus","New conversation")+item("xfile","file","Open file")+"<hr>"+item("zoom","","Zoom in","",'data-v="1"')+item("zoom","","Zoom out","",'data-v="-1"')+item("zoom","","Reset zoom","",'data-v="0"')+"<hr>"+item("xupd","","Check for updates (v1239)"))},
- automations(){let list=[];try{list=JSON.parse(localStorage.getItem("xmm.autos")||"[]");if(!Array.isArray(list))list=[]}catch(e){toast("Couldn't load automations");return}
-  const rows=list.map((a,i)=>`<div class="automation-row"><span><b>${esc(a.title||"Scheduled task")}</b><small>${esc(a.sched||"daily")} · ${esc(a.time||"09:00")}${a.next?" · "+esc(new Date(a.next).toLocaleString()):""}</small></span><button class="ib" data-a="autodel" data-v="${i}" aria-label="Remove automation">${ic("x")}</button></div>`).join("");
-  modal(`<div class="automation-head"><h2>Automations</h2><button class="ib" data-a="mclose" aria-label="Close">${ic("x")}</button></div>${rows?`<div class="automation-list">${rows}</div>`:`<p class="automation-empty">Nothing scheduled yet. Ask XMM AI to automate a recurring task.</p>`}`)},
- autodel(v){try{const list=JSON.parse(localStorage.getItem("xmm.autos")||"[]");if(!Array.isArray(list))throw new Error("Invalid automation list");list.splice(+v,1);localStorage.setItem("xmm.autos",JSON.stringify(list));A.automations()}catch(e){toast("Couldn't remove automation")}},
  zoom(v){prefs.zoom=+v?Math.min(1.4,Math.max(.8,(prefs.zoom||1)+v*.1)):1;savePrefs();d.body.style.zoom=prefs.zoom;closePop()},
  xupd(){closePop();window.XMM_SETT?XMM_SETT.clearCache():location.reload()},
- projnew(){closePop();if(!Array.isArray(prefs.projects))prefs.projects=[];prompt_("New project","",n=>{if(!prefs.projects.includes(n))prefs.projects.push(n);prefs.curProj=n;savePrefs();A.new(n)})},
+ projnew(){closePop();prompt_("New project","",n=>{if(!prefs.projects.includes(n))prefs.projects.push(n);prefs.curProj=n;savePrefs();A.new(n)})},
  pnew(v){prefs.curProj=v;savePrefs();A.new(v)},
  ptog(v){const s=prefs.shut||[];prefs.shut=s.includes(v)?s.filter(x=>x!==v):[...s,v];savePrefs();drawSide()},
  xpick(v,el){menu(el,item("xset","","No Project","",'data-v=""')+projects().map(n=>item("xset","folder2",n,"",`data-v="${esc(n)}"`)).join("")+"<hr>")},
@@ -720,11 +712,7 @@ const A={
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
  retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
  share(){share(cur)},
- codemode(){closePop();if(phone())codeInstall();else if(window.XMM_CODE)XMM_CODE.open();else toast("Code mode is not available")},
- workmode(){closeCode()},
- wmin(){if(window.XMMWindow)window.XMMWindow("min")},
- wmax(){if(window.XMMWindow)window.XMMWindow("max")},
- wclose(){if(window.XMMWindow)window.XMMWindow("close")},
+ codemode(){},
  preview(){panel={};drawPanel()},docs(){panel=panel?null:{};drawPanel()},
  file(v){panel={name:v};drawPanel()},pview(v){panel={name:curFile().name,view:v};drawPanel()},
  libfile(v,el){mclose();open(chats.find(c=>c.id===el.dataset.c));panel={name:v};drawPanel()},
