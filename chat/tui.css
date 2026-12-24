@@ -1047,3 +1047,18 @@ html body .gload.image b svg { width: 26px; height: 26px; opacity: .75; animatio
   html body .gload.image { animation: none; }
   html body .gload.image b svg { animation: none; }
 }
+
+/* ---------- v1508 Gemini-style user bubble: compact dark pill, right aligned ---------- */
+html body #msgs .msg.u { align-items: flex-end !important; }
+html body #msgs .msg.u .b {
+  background: #242424 !important;
+  border: 1px solid #2e2e2e !important;
+  border-left: 1px solid #2e2e2e !important;
+  border-radius: 20px !important;
+  padding: 10px 16px !important;
+  max-width: min(72%, 560px) !important;
+  box-shadow: none !important;
+}
+@media (max-width: 760px) {
+  html body #msgs .msg.u .b { max-width: 82% !important; border-radius: 20px !important; padding: 10px 14px !important; }
+}

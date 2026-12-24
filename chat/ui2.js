@@ -63,7 +63,7 @@ const SK_CHAT='<div class="col skchat" aria-busy="true" aria-label="Loading chat
 const urlChat=()=>/^\/(chat\/[^/]*-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})\/?$/.test(location.pathname);
 window.XMM_SYNC={get:()=>chats,loading(b){skelOn=!!b;clearTimeout(skelT);if(b)skelT=setTimeout(()=>{skelOn=false;if(!busy)render()},15000);if(!busy)render()},
  merge(got,keep){got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0)chats.push(c);else if(!(busy&&busy.chat===chats[i])){const old=chats[i];chats[i]=c;if(cur===old)cur=c}});
-  chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
+  chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();setTimeout(backfillTitles,1500);if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
  async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
 const title=c=>c.name||c.autoT||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
 /* AI-written short chat titles (like Gemini): a 2-5 word summary of the conversation, generated after the first replies */
@@ -78,6 +78,10 @@ async function maybeAutoTitle(c){
   if(nt&&chats.includes(c)){c.autoT=nt;save(c);if(cur===c)render();else drawSide()}
  }catch(e){}
  _titling.delete(c.id)}
+/* older chats created before AI titles existed get one too, filled in one by one */
+let _tbf=false;
+async function backfillTitles(){if(_tbf)return;_tbf=true;
+ for(const c of chats.slice()){if(c&&!c.name&&!c.autoT&&c.m&&c.m.length){await maybeAutoTitle(c);await new Promise(r=>setTimeout(r,250))}}}
 const userName=()=>prefs.name||(window.XMMACC&&XMMACC.user)||(ls.get("xmm5.auth",{})||{}).name||ls.get("xmm.name","")||"Account";
 
 /* ---------- routing: /chat/NAME-ID on the web only ---------- */
@@ -581,7 +585,7 @@ const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHei
 function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
 const HELLOS=["What’s on your mind?","Ready when you are","What are we building today?","Ask me anything","Good to see you","Let’s get started","Where should we begin?","Got an idea? Tell me","What can I do for you?","Let’s make something cool"];let HI=0;
 function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Math.random()*HELLOS.length);return HELLOS[HI]}
-function render(){drawSide();drawTop();const v=$("#view");
+function render(){drawSide();drawTop();maybeAutoTitle(cur);const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
  else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>XMM AI</span></h1><div id="homec"></div></div>`;drawDock()}
