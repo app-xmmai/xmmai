@@ -1213,3 +1213,31 @@ html body .vg-dots i:nth-child(3n) { background: #ec4899; }
 @media (prefers-reduced-motion: reduce) {
   html body .vg-dots i { animation: none; opacity: .7; }
 }
+
+/* ---------- v1519 generating VIDEO box = same box as generating IMAGE (.gload.image shimmer) ---------- */
+html body .vg-stage.genning {
+  aspect-ratio: 16/10;
+  max-width: 640px;
+  width: 100%;
+  max-height: none;
+  animation: none;
+}
+html body .vg-stage.genning canvas { visibility: hidden; }
+html body .vg-stage.genning::before {
+  background: linear-gradient(110deg, #232323 30%, #343434 45%, #232323 60%);
+  background-size: 200% 100%;
+  animation: gshim 1.5s linear infinite;
+  opacity: 1;
+}
+html body .vg-stage.genning::after {
+  display: grid !important;
+  place-items: center;
+  inset: 0;
+  height: auto;
+  content: "✦";
+  font-size: 34px;
+  color: #8ab4f8;
+  opacity: .85;
+  background: none;
+  animation: gspin 2.4s linear infinite;
+}
