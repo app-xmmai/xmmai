@@ -142,7 +142,7 @@ function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4
 async function make(j,ctx,cv,say,regen,checker){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
  /* render at 2x and downscale for crisp ultra-smooth edges */
- var WW=W*SS,HH=H*SS,work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;
+ var WW=W*SS,HH=H*SS,work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1151";
  for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
@@ -189,6 +189,20 @@ async function make(j,ctx,cv,say,regen,checker){
   g.drawImage(work,0,0,W,H);
   /* cinematic vignette */
   var vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.38)");g.fillStyle=vg;g.fillRect(0,0,W,H);
+  /* live moving watermark: icon + xmm-ai.com bouncing around the frame (DVD style), burned into the recording */
+  if(j.watermark!==false){try{
+   var fs2=Math.round(W*.042);g.font="600 "+fs2+"px ui-monospace,Menlo,monospace";
+   var twd=g.measureText("xmm-ai.com").width,isz=Math.round(fs2*1.5),pad=Math.round(fs2*.55);
+   var pw=Math.round(isz+pad*1.6+twd),ph=Math.round(isz+pad*1.3);
+   var rx=Math.max(1,W-pw-16),ry=Math.max(1,Math.round(H*.78)-ph-10);
+   var tri=function(tt,rng,ph2){var p=((tt+ph2)%(2*rng))/(2*rng);return rng*(p<.5?2*p:2-2*p)};
+   var bx=8+tri(t*90,rx,37),by=8+tri(t*63,ry,59);
+   g.save();g.globalAlpha=.92;
+   g.beginPath();if(g.roundRect)g.roundRect(bx,by,pw,ph,ph/2);else g.rect(bx,by,pw,ph);
+   g.fillStyle="rgba(10,10,12,.55)";g.fill();g.strokeStyle="rgba(255,255,255,.20)";g.lineWidth=1;g.stroke();
+   if(wmImg.complete&&wmImg.naturalWidth){g.save();g.beginPath();if(g.roundRect)g.roundRect(bx+pad*.7,by+(ph-isz)/2,isz,isz,isz/3);else g.rect(bx+pad*.7,by+(ph-isz)/2,isz,isz);g.clip();g.drawImage(wmImg,bx+pad*.7,by+(ph-isz)/2,isz,isz);g.restore()}
+   g.fillStyle="#fff";g.textBaseline="middle";g.fillText("xmm-ai.com",bx+pad*.7+isz+pad*.7,by+ph/2+1);
+   g.restore()}catch(e){}}
   if(j.captions!==false)caption(g,sc.say,lt,sc.spoken,W,H)}
  paint(0);
  var t0=ctx.currentTime+.15;
