@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eight-second video maker</title>
+<style>
+:root{--bg:#eef0f6;--ink:#171a2b;--field:#fff;--line:#b9bfd3;--go:#3b3fd1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141726;--ink:#eceefa;--field:#1d2136;--line:#444b6e;--go:#6f73ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+label{display:block;margin-top:12px}
+input,textarea,button,a.btn{box-sizing:border-box;font:inherit;border-radius:6px;padding:10px 12px}
+input,textarea{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+button,a.btn{display:inline-block;margin-top:14px;border:0;background:var(--go);color:#fff;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5}
+video{width:100%;aspect-ratio:8/5;background:#000;margin-top:16px}
+/* eight ticks: one per second of the clip */
+.ruler{height:10px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 12.5%);border-right:2px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Eight-second video maker</h1>
+<label>Colab URL <input id="url" placeholder="https://something.trycloudflare.com"></label>
+<label>API key <input id="key" type="password"></label>
+<label>Describe the video <textarea id="prompt" rows="4" placeholder="A red fox walks through fresh snow at sunrise, slow camera pan, soft golden light"></textarea></label>
+<button id="go">Make video</button>
+<p id="msg" role="status"></p>
+<video id="player" controls autoplay loop muted playsinline></video>
+<div class="ruler"></div>
+<a class="btn" id="dl" hidden>Download MP4</a>
+</main>
+<script>
+async function generateVideo(apiUrl, apiKey, prompt, onStatus = () => {}) {
+  const base = apiUrl.trim().replace(/\/+$/, "");
+  const call = async (path, options) => {
+    const res = await fetch(base + path, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.detail || "HTTP " + res.status), { http: res.status });
+    return data;
+  };
+  const health = await call("/health").catch(() => null);
+  if (health?.status !== "online") throw new Error("GPU server is offline. Run the Colab cell and paste the new URL.");
+  const { job_id } = await call("/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-API-Key": apiKey },
+    body: JSON.stringify({ prompt })
+  });
+  let failures = 0;
+  while (true) {
+    await new Promise(r => setTimeout(r, 5000));
+    let job;
+    try {
+      job = await call("/status/" + job_id, { headers: { "X-API-Key": apiKey } });
+      failures = 0;
+    } catch (e) {
+      if (e.http === 401 || e.http === 404 || ++failures >= 6) throw e;
+      continue;                       // short network drop: try again
+    }
+    onStatus(job.status);
+    if (job.status === "done") return base + job.video_url;
+    if (job.status === "error") throw new Error(job.error);
+  }
+}
+
+const $ = id => document.getElementById(id);
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("dl").hidden = true;
+  $("msg").textContent = "Connecting…";
+  try {
+    const video = await generateVideo($("url").value, $("key").value, $("prompt").value,
+      s => $("msg").textContent = "Status: " + s);
+    $("player").src = video;
+    const blob = await (await fetch(video)).blob();
+    $("dl").href = URL.createObjectURL(blob);
+    $("dl").download = "video.mp4";
+    $("dl").hidden = false;
+  } catch (e) {
+    $("msg").textContent = e.message;
+  }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
