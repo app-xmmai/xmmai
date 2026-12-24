@@ -12,14 +12,39 @@ function num(v,d,lo,hi){v=+v;return isFinite(v)&&v>0?Math.min(hi,Math.max(lo,v))
 function image(svg){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("A scene has broken SVG"))};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
 function parseSvg(s,W,H){s=String(s||"").trim();if(!/xmlns=/.test(s))s=s.replace(/<svg/,'<svg xmlns="http://www.w3.org/2000/svg"');
  var d=new DOMParser().parseFromString(s,"image/svg+xml"),r=d.documentElement;if(!r||r.nodeName!=="svg"||d.getElementsByTagName("parsererror").length)throw new Error("A scene has broken SVG");
- if(!r.getAttribute("viewBox"))r.setAttribute("viewBox","0 0 "+W+" "+H);r.setAttribute("width",W);r.setAttribute("height",H);r.setAttribute("preserveAspectRatio","xMidYMid slice");if(!r.getAttribute("font-family"))r.setAttribute("font-family","system-ui,Arial,sans-serif");return r}
+ /* fit the scene's own viewBox into the canvas by EXPANDING it (never crop, never stretch):
+    a 1280x720 scene on a 720x1280 canvas keeps its native scale in the middle band */
+ var vb=String(r.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+ if(vb.length===4&&vb[2]>0&&vb[3]>0){var ca=W/H,va=vb[2]/vb[3];
+  if(Math.abs(ca-va)/va>.15){if(va>ca){var nh=vb[2]/ca;r.setAttribute("viewBox",vb[0]+" "+(vb[1]+vb[3]/2-nh/2)+" "+vb[2]+" "+nh)}
+   else{var nw=vb[3]*ca;r.setAttribute("viewBox",(vb[0]+vb[2]/2-nw/2)+" "+vb[1]+" "+nw+" "+vb[3])}}}
+ else r.setAttribute("viewBox","0 0 "+W+" "+H);
+ r.setAttribute("width",W);r.setAttribute("height",H);r.setAttribute("preserveAspectRatio","xMidYMid meet");
+ if(!r.getAttribute("font-family"))r.setAttribute("font-family","system-ui,Arial,sans-serif");return r}
 /* common SVG breakage repair, then AI regeneration, then a clean fallback scene: a broken scene must never kill the whole video */
 function repairSvg(s){s=String(s||"");var m=s.match(/<svg[\s\S]*<\/svg>/i);if(m)s=m[0];else s=s.replace(/^\s*```[^\n]*\n?/,"").replace(/```\s*$/,"");
  s=s.replace(/&nbsp;/gi," ").replace(/<br(\s[^>]*)?>/gi,"<br/>");
  s=s.replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g,"&amp;");
  return s.trim()}
+/* how much of the frame is actually drawn (0..1): catches "empty black scene / only tiny text" output */
+function coverage(img,W,H){try{var c=el("canvas");c.width=72;c.height=Math.max(1,Math.round(72*H/W));var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>24)n++;return n/(d.length/4)}catch(e){return 1}}
+function frameCoverage(fr,WW,HH){var m=0;fr.forEach(function(L){var c=coverage(L.img,WW,HH);if(c>m)m=c});return m}
+/* guaranteed-decent replacement scene: phone with chat bubbles on a glowing dark backdrop */
 function fallbackSvg(W,H){
- return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+W+" "+H+"'><defs><radialGradient id='g' cx='50%' cy='38%'><stop offset='0%' stop-color='#454b59'/><stop offset='55%' stop-color='#101014'/><stop offset='100%' stop-color='#000000'/></radialGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><circle cx='50%' cy='38%' r='17%' fill='#ffffff' opacity='0.13'/></svg>"}
+ return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+W+" "+H+"'>"
+ +"<defs><radialGradient id='g' cx='50%' cy='36%'><stop offset='0%' stop-color='#39404d'/><stop offset='55%' stop-color='#101014'/><stop offset='100%' stop-color='#000000'/></radialGradient>"
+ +"<linearGradient id='p' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#2e333b'/><stop offset='100%' stop-color='#14161a'/></linearGradient></defs>"
+ +"<rect width='100%' height='100%' fill='url(#g)'/>"
+ +"<circle cx='50%' cy='36%' r='26%' fill='#5b8cff' opacity='0.16'/><circle cx='50%' cy='36%' r='17%' fill='#8fb0ff' opacity='0.12'/>"
+ +"<rect x='34%' y='14%' width='32%' height='52%' rx='4%' fill='url(#p)' stroke='#454c58' stroke-width='4'/>"
+ +"<rect x='38.5%' y='20%' width='23%' height='3.2%' rx='1.6%' fill='#3d434d'/>"
+ +"<rect x='38.5%' y='26%' width='15%' height='4.6%' rx='2.3%' fill='#4a515c'/>"
+ +"<rect x='46%' y='33.5%' width='16%' height='4.6%' rx='2.3%' fill='#5b8cff' opacity='0.9'/>"
+ +"<rect x='38.5%' y='41%' width='19%' height='4.6%' rx='2.3%' fill='#3d434d'/>"
+ +"<rect x='38.5%' y='57%' width='23%' height='5%' rx='2.5%' fill='#101216' stroke='#33383f' stroke-width='2'/>"
+ +"<circle cx='50%' cy='24.5%' r='2.6%' fill='#ffffff' opacity='0.92'/>"
+ +"<circle cx='18%' cy='22%' r='1.1%' fill='#ffffff' opacity='0.5'/><circle cx='84%' cy='30%' r='1.4%' fill='#ffffff' opacity='0.4'/><circle cx='78%' cy='58%' r='1%' fill='#ffffff' opacity='0.45'/><circle cx='20%' cy='52%' r='0.9%' fill='#ffffff' opacity='0.35'/>"
+ +"</svg>"}
 /* middle of what a layer actually draws, so "pop" and "spin" turn around the object, not the screen */
 function middle(img,W,H){var c=el("canvas");c.width=96;c.height=Math.max(1,Math.round(96*H/W));var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);
  var d=x.getImageData(0,0,c.width,c.height).data,a=1e9,b=1e9,m=-1,n=-1;for(var j=0;j<c.height;j++)for(var i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]>20){if(i<a)a=i;if(i>m)m=i;if(j<b)b=j;if(j>n)n=j}
@@ -105,6 +130,13 @@ async function make(j,ctx,cv,say,regen){
     try{fr=await layers(repairSvg(src[f]),WW,HH)}catch(e2){}
     if(!fr&&regen){try{var fx=await regen(i,src[f]);if(fx)fr=await layers(repairSvg(fx),WW,HH)}catch(e3){}}
     if(!fr){say("Scene "+(i+1)+" still broken — regenerating a clean replacement scene.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}}
+   /* a scene that renders almost empty (black screen / stray text) gets regenerated as a real picture */
+   if(fr&&frameCoverage(fr,WW,HH)<.015){
+    say("Scene "+(i+1)+" came out almost empty — regenerating it with a real picture…");
+    var alt=null;
+    if(regen){try{var fx2=await regen(i,src[f],true);if(fx2)alt=await layers(repairSvg(fx2),WW,HH)}catch(e4){}}
+    if(alt&&frameCoverage(alt,WW,HH)>=.015)fr=alt;
+    else fr=await layers(fallbackSvg(WW,HH),WW,HH)}
    sc.frames.push(fr)}
   sc.fps=num(s.fps,8,1,FPS);
   if(sc.say){try{sc.bufs=await voice(ctx,sc.say,j.lang)}catch(e){noVoice=true}}
@@ -158,10 +190,10 @@ function card(info,j){
  btn.type="button";box.append(title,status,view,btn);
  function say(t){status.textContent=t}
  /* regenerate just one broken scene with the AI instead of failing the whole video */
- async function regen(i,broken){
+ async function regen(i,broken,visualOnly){
   if(!window.XMM_API||!window.XMM_API.ai)throw new Error("no ai available");
   say("Scene "+(i+1)+" SVG is broken — asking the AI to regenerate just that scene…");
-  var fixed=await window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800});
+  var fixed=await window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."+(visualOnly?" CRITICAL: the previous scene was nearly EMPTY (black screen, maybe stray text). Redraw it as a REAL PICTURE: one big central object made of shapes and gradients filling the middle of the frame (a phone with chat bubbles, a padlock, a rocket, a gift box, a shield, a clock, a character - whatever fits the narration), clearly visible shapes, dark background with glow. Put almost NO words in the picture (at most 3 short words); the app adds captions itself. Keep every element inside x=60..660, y=180..900.":"")},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800});
   var m=String(fixed||"").match(/<svg[\s\S]*<\/svg>/i);return m?m[0]:""}
  btn.onclick=async function(){
   if(busy)return say("Another video is being made. Wait for it to finish.");
