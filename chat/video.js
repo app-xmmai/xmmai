@@ -273,7 +273,7 @@ function card(info,j){
    var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(ed,dl2);
-   view.textContent="";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
+   view.textContent="";view.classList.add("gmedia");var tg=el("div");tg.className="gmedia-tag";tg.innerHTML='<img src="/chat/icon-192.png?v=1151" alt="">xmm-ai.com';view.append(v,tg,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
@@ -289,7 +289,7 @@ function card(info,j){
    var bar=el("div");bar.className="gmedia-bar";
    var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(ed,dl2);view.textContent="";view.append(v,bar);
+   bar.append(ed,dl2);view.textContent="";view.classList.add("gmedia");var tg=el("div");tg.className="gmedia-tag";tg.innerHTML='<img src="/chat/icon-192.png?v=1151" alt="">xmm-ai.com';view.append(v,tg,bar);
    say("Here is your video.");
    return true}catch(e){return false}}
  box._showSaved=showSaved;
