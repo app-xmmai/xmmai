@@ -1189,3 +1189,27 @@ html body #msgs .msg .gmedia-tag {
   color: #fff; font: 600 12px var(--tui-mono);
 }
 html body #msgs .msg .gmedia-tag img { width: 18px; height: 18px; border-radius: 5px; display: block; }
+
+/* ---------- v1516 orbiting 3D dots while generating (replaces the static dot wave) ---------- */
+html body .vg-dots { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: none; }
+html body .vg-stage.genning .vg-dots { display: block; }
+html body .vg-stage.genning::after { display: none !important; }
+html body .vg-dots i {
+  position: absolute; left: 50%; top: 50%;
+  width: 9px; height: 9px; margin: -4.5px; border-radius: 50%;
+  background: #5b8cff; opacity: 0;
+  animation: orbit 2.8s linear infinite;
+  animation-delay: calc(var(--i) * -0.233s);
+}
+html body .vg-dots i:nth-child(3n+2) { background: #a78bfa; }
+html body .vg-dots i:nth-child(3n) { background: #ec4899; }
+@keyframes orbit {
+  0% { transform: rotate(0deg) translateX(84px) rotate(0deg) scale(.55); opacity: .25; }
+  25% { opacity: 1; }
+  50% { transform: rotate(180deg) translateX(84px) rotate(-180deg) scale(1.35); opacity: 1; }
+  75% { opacity: .5; }
+  100% { transform: rotate(360deg) translateX(84px) rotate(-360deg) scale(.55); opacity: .25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .vg-dots i { animation: none; opacity: .7; }
+}

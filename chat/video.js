@@ -3,7 +3,7 @@
    sound effects are synthesised with WebAudio, and MediaRecorder saves it (MP4, or WebM). Max 60 s. */
 (function(){
 "use strict";
-var MAX=60,FPS=60,SS=2,TRANS=.35,CARDS=new Map(),busy=false,queue=[];
+var MAX=60,FPS=60,SS=1.5,TRANS=.35,CARDS=new Map(),busy=false,queue=[];
 function el(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!=null)e.textContent=text;return e}
 function parse(b){try{var j=JSON.parse(String(b).replace(/^\s*```.*$/gm,"").trim());return j&&Array.isArray(j.scenes)&&j.scenes.length?j:null}catch(e){return null}}
 function num(v,d,lo,hi){v=+v;return isFinite(v)&&v>0?Math.min(hi,Math.max(lo,v)):d}
@@ -141,9 +141,23 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
 async function make(j,ctx,cv,say,regen,checker){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,list=j.scenes.slice(0,30);
+ var totalFrames=list.reduce(function(a,s2){return a+(Array.isArray(s2&&s2.frames)?Math.min(48,s2.frames.length):1)},0),framesDone=0;
  /* render at 2x and downscale for crisp ultra-smooth edges */
- var WW=W*SS,HH=H*SS,work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1151";
- for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+"…");
+ var WW=Math.round(W*SS),HH=Math.round(H*SS),work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1151";
+ /* static backdrop rendered once (bg + grid + glow) instead of every frame */
+ var bgc=el("canvas");bgc.width=WW;bgc.height=HH;var bgx=bgc.getContext("2d");
+ bgx.fillStyle=j.bg||"#000";bgx.fillRect(0,0,WW,HH);
+ bgx.strokeStyle="rgba(255,255,255,.05)";bgx.lineWidth=1;bgx.beginPath();
+ for(var gx2=WW/12;gx2<WW;gx2+=WW/12){bgx.moveTo(gx2,0);bgx.lineTo(gx2,HH)}
+ for(var gy2=HH/12;gy2<HH;gy2+=HH/12){bgx.moveTo(0,gy2);bgx.lineTo(WW,gy2)}
+ bgx.stroke();
+ var rg0=bgx.createRadialGradient(WW/2,HH*.38,0,WW/2,HH*.38,Math.min(WW,HH)*.38);rg0.addColorStop(0,"rgba(255,255,255,.15)");rg0.addColorStop(1,"rgba(255,255,255,0)");bgx.fillStyle=rg0;bgx.fillRect(0,0,WW,HH);
+ var vgGrad=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.62);vgGrad.addColorStop(0,"rgba(0,0,0,0)");vgGrad.addColorStop(1,"rgba(0,0,0,.38)");
+ /* watermark pill metrics cached (no measureText per frame) */
+ var wmFs=Math.round(W*.042),wmIsz=Math.round(wmFs*1.5),wmPad=Math.round(wmFs*.55);
+ g.font="600 "+wmFs+"px ui-monospace,Menlo,monospace";var wmTwd=g.measureText("xmm-ai.com").width;
+ var wmPw=Math.round(wmIsz+wmPad*1.6+wmTwd),wmPh=Math.round(wmIsz+wmPad*1.3);
+ for(var i=0;i<list.length&&total<MAX-.5;i++){var s=list[i]||{};say("Preparing scene "+(i+1)+" of "+list.length+" · frame "+Math.min(totalFrames,framesDone+1)+" of "+totalFrames+"…");
   var sc={say:String(s.say||"").trim(),sfx:s.sfx||"whoosh",bufs:[],frames:[]};
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
   for(var f=0;f<src.length;f++){var fr=null,cur=src[f],reasons=[];
@@ -160,8 +174,8 @@ async function make(j,ctx,cv,say,regen,checker){
      var nx="";try{nx=await regen(i,cur,true,reasons)}catch(e6){}
      if(nx)cur=nx;else break}}
    if(!fr){say("Scene "+(i+1)+" frame "+(f+1)+" still failing — using a clean illustrated replacement.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}
-   sc.frames.push(fr)}
-  sc.fps=num(s.fps,8,1,FPS);
+   sc.frames.push(fr);framesDone++}
+  sc.fps=num(s.fps,24,1,FPS);
   if(sc.say){try{sc.bufs=await voice(ctx,sc.say,j.lang)}catch(e){noVoice=true}}
   var spoken=sc.bufs.reduce(function(a,b){return a+b.duration},0);
   sc.dur=Math.min(MAX-total,Math.max(num(s.dur,3,1,20),spoken?spoken+.35:0));sc.spoken=spoken||sc.dur;sc.at=total;total+=sc.dur;scenes.push(sc)}
@@ -172,13 +186,7 @@ async function make(j,ctx,cv,say,regen,checker){
  function drawScene(sc,lt,alpha){
   var fr=sc.frames[Math.floor(lt*sc.fps)%sc.frames.length];
   wg.save();wg.globalAlpha=alpha;
-  wg.fillStyle=j.bg||"#000";wg.fillRect(0,0,WW,HH);
-  /* faint grid + center glow behind transparent scenes, like the reference videos */
-  wg.strokeStyle="rgba(255,255,255,.05)";wg.lineWidth=1;wg.beginPath();
-  for(var gx=WW/12;gx<WW;gx+=WW/12){wg.moveTo(gx,0);wg.lineTo(gx,HH)}
-  for(var gy=HH/12;gy<HH;gy+=HH/12){wg.moveTo(0,gy);wg.lineTo(WW,gy)}
-  wg.stroke();
-  var rg=wg.createRadialGradient(WW/2,HH*.38,0,WW/2,HH*.38,Math.min(WW,HH)*.38);rg.addColorStop(0,"rgba(255,255,255,.15)");rg.addColorStop(1,"rgba(255,255,255,0)");wg.fillStyle=rg;wg.fillRect(0,0,WW,HH);
+  wg.drawImage(bgc,0,0);
   /* slow cinematic push-in */
   wg.save();var z=1+.05*lt/sc.dur;wg.translate(WW/2,HH/2);wg.scale(z,z);wg.translate(-WW/2,-HH/2);fr.forEach(function(L){drawLayer(wg,L,lt,WW,HH)});wg.restore();
   wg.restore()}
@@ -188,12 +196,11 @@ async function make(j,ctx,cv,say,regen,checker){
   else drawScene(sc,lt,1);
   g.drawImage(work,0,0,W,H);
   /* cinematic vignette */
-  var vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.62);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.38)");g.fillStyle=vg;g.fillRect(0,0,W,H);
+  g.fillStyle=vgGrad;g.fillRect(0,0,W,H);
   /* live moving watermark: icon + xmm-ai.com bouncing around the frame (DVD style), burned into the recording */
   if(j.watermark!==false){try{
-   var fs2=Math.round(W*.042);g.font="600 "+fs2+"px ui-monospace,Menlo,monospace";
-   var twd=g.measureText("xmm-ai.com").width,isz=Math.round(fs2*1.5),pad=Math.round(fs2*.55);
-   var pw=Math.round(isz+pad*1.6+twd),ph=Math.round(isz+pad*1.3);
+   g.font="600 "+wmFs+"px ui-monospace,Menlo,monospace";
+   var isz=wmIsz,pad=wmPad,pw=wmPw,ph=wmPh;
    var rx=Math.max(1,W-pw-16),ry=Math.max(1,Math.round(H*.78)-ph-10);
    var tri=function(tt,rng,ph2){var p=((tt+ph2)%(2*rng))/(2*rng);return rng*(p<.5?2*p:2-2*p)};
    var bx=8+tri(t*90,rx,37),by=8+tri(t*63,ry,59);
@@ -252,13 +259,13 @@ function card(info,j){
   var ctx=null;
   try{
    ctx=new AC();ctx.resume();
-   var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);
+   var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
    var r=await make(j,ctx,cv,say,regen,checker),url=URL.createObjectURL(r.blob),v=el("video",null);
    v.className="vc-video";v.controls=true;v.playsInline=true;v.src=url;
    var dlFn=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
    var bar=el("div");bar.className="gmedia-bar";
    var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
-   var dl2=el("button",null,"···");dl2.className="gmb ic";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
+   var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(ed,dl2);
    view.textContent="";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
