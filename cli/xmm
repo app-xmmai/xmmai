@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""XMM AI in your terminal."""
-import sys,os,json,re,subprocess,urllib.request,urllib.error
-try: import readline
-except ImportError: pass
+"""XMM AI in your terminal: full-screen interface."""
+import sys,os,json,re,subprocess,textwrap,locale,curses,urllib.request,urllib.error
 API=os.environ.get('XMM_API','https://xllm-api-2.xbm-bayat.workers.dev')
 MODELS=['gemini-helium','gemini-hydrogen']
-TTY=sys.stdout.isatty()
-def c(code,s): return f'\033[{code}m{s}\033[0m' if TTY else s
-def clean(s): return re.sub(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]','',s)  # no terminal escapes from the model
+LOGO=[r"__  ____  __ __  __      _    ___ ",r"\ \/ /  \/  |  \/  |    /_\  |_ _|",r" >  <| |\/| | |\/| |   / _ \  | | ",r"/_/\_\_|  |_|_|  |_|  /_/ \_\|___|"]
+HELP='Enter send · /model switch model · /clear new chat · /exit quit · @file attach a file\nPgUp/PgDn or mouse wheel scroll · Ctrl+C stop a reply'
 SYS=f"""You are XMM AI, made by XMM AI, running in a Linux terminal in the folder {os.getcwd()}.
 Be short and plain. To create or overwrite a file, output a block:
 ```write path/to/file
@@ -18,84 +15,184 @@ To run a shell command, output a block:
 command
 ```
 The user must approve every block before it happens."""
+def clean(s): return re.sub(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]','',s.expandtabs(4))  # no terminal escapes from the model
 model=MODELS[0]
 hist=[{'role':'system','content':SYS}]
-def ask():
+
+def ask(on_text):
     body=json.dumps({'model':model,'messages':hist,'stream':True,'max_tokens':8000}).encode()
     req=urllib.request.Request(API,body,{'Content-Type':'application/json','Origin':'https://www.xmm-ai.com','User-Agent':'XMM-CLI'})
     out=''
     with urllib.request.urlopen(req,timeout=120) as r:
         if 'event-stream' not in r.headers.get('Content-Type',''):
             out=json.load(r)['choices'][0]['message']['content'] or ''
-            print(clean(out),end='')
+            on_text(out)
         else:
             for line in r:
                 if not line.startswith(b'data:'): continue
                 try: t=json.loads(line[5:])['choices'][0]['delta'].get('content') or ''
                 except Exception: continue
-                out+=t; print(clean(t),end='',flush=True)
-    print()
+                out+=t; on_text(out)
     return out
-def yes(q):
-    try: return input(c('33',q+' [y/N] ')).strip().lower()=='y'
-    except (EOFError,KeyboardInterrupt): print(); return False
-def act(reply):
-    results=[]
-    for kind,arg,text in re.findall(r'^```(write|run)[ \t]*([^\n]*)\n(.*?)^```[ \t]*$',reply,re.M|re.S):
-        if kind=='write' and arg.strip():
-            p=os.path.abspath(os.path.expanduser(arg.strip()))
-            if yes(f'Write {clean(p)!r}{" (replaces existing file)" if os.path.exists(p) else ""}?'):
-                try:
-                    os.makedirs(os.path.dirname(p),exist_ok=True)
-                    with open(p,'w') as f: f.write(text)
-                    results.append(f'Wrote {p}')
-                except OSError as e: print(e); results.append(str(e))
-        elif kind=='run':
-            cmd=text.strip()
-            print(c('36',clean(cmd)))
-            if yes('Run this command?'):
-                try:
-                    r=subprocess.run(cmd,shell=True,capture_output=True,text=True,errors='replace',timeout=120)
-                    o=(r.stdout+r.stderr)[-6000:]; print(clean(o)); results.append(f'$ {cmd}\nexit {r.returncode}\n{o}')
-                except (subprocess.TimeoutExpired,KeyboardInterrupt): print('Stopped.'); results.append(f'$ {cmd}\nstopped')
-    return results
-def turn(text):
+def attach(text):
     for m in re.findall(r'(?<!\S)@(\S+)',text):
         if os.path.isfile(m):
             with open(m,errors='replace') as f: text+=f'\n\nFile {m}:\n{f.read(40000)}'
-    hist.append({'role':'user','content':text})
-    try: reply=ask()
-    except KeyboardInterrupt: hist.pop(); print('\nStopped.'); return
-    except urllib.error.HTTPError as e: hist.pop(); print(c('31',f'Server error {e.code}. Try again in a minute.')); return
-    except (OSError,ValueError,KeyError) as e: hist.pop(); print(c('31',f'Connection problem: {e}')); return
-    hist.append({'role':'assistant','content':reply})
-    if sys.stdin.isatty():
-        res=act(reply)
-        if res: hist.append({'role':'user','content':'Results:\n'+'\n'.join(res)})
-LOGO=r'''
- __  ____  __ __  __      _    ___
- \ \/ /  \/  |  \/  |    /_\  |_ _|
-  >  <| |\/| | |\/| |   / _ \  | |
- /_/\_\_|  |_|_|  |_|  /_/ \_\|___|
-'''
-def banner():
-    print(c('1;36',LOGO)+c('90',f' {os.getcwd()}\n /help commands   /model switch   @file attach   /exit quit\n'))
+    return text
+def error(e):
+    if isinstance(e,urllib.error.HTTPError): return f'Server error {e.code}. Try again in a minute.'
+    return f'Connection problem: {e}'
+
+class App:
+    def __init__(s,scr):
+        s.scr=scr; s.log=[]; s.text=''; s.pos=0; s.up=0; s.state='Ready'
+        curses.raw(); curses.noecho(); scr.keypad(True)
+        curses.mousemask(curses.ALL_MOUSE_EVENTS)
+        s.C=[0]*5
+        if curses.has_colors():
+            curses.use_default_colors()
+            for i,fg in enumerate((curses.COLOR_CYAN,curses.COLOR_GREEN,curses.COLOR_YELLOW,curses.COLOR_RED),1):
+                curses.init_pair(i,fg,-1); s.C[i]=curses.color_pair(i)
+    def put(s,y,x,t,a=0):
+        h,w=s.scr.getmaxyx()
+        if 0<=y<h and 0<=x<w-1:
+            try: s.scr.addstr(y,x,t[:w-1-x],a)
+            except curses.error: pass
+    def box(s,y,x,w,title):
+        s.put(y,x,'╭'+'─'*(w-2)+'╮',curses.A_DIM); s.put(y+1,x,'│'+' '*(w-2)+'│',curses.A_DIM)
+        s.put(y+2,x,'╰'+'─'*(w-2)+'╯',curses.A_DIM); s.put(y,x+2,f' {title} ',s.C[1])
+        room=w-6; start=max(0,s.pos-room+1)
+        s.put(y+1,x+2,'❯ ',s.C[1]|curses.A_BOLD)
+        if s.text: s.put(y+1,x+4,s.text[start:start+room])
+        else: s.put(y+1,x+4,'Ask XMM AI anything'[:room],curses.A_DIM)
+        return y+1,x+4+s.pos-start
+    def draw(s):
+        scr=s.scr; scr.erase(); h,w=scr.getmaxyx()
+        if h<8 or w<30: s.put(0,0,'Make the window bigger'); scr.refresh(); return
+        if not s.log:
+            bw=min(72,w-4); x=(w-bw)//2; y=max(1,h//2-5)
+            if w>40 and h>14:
+                for i,l in enumerate(LOGO): s.put(y+i,(w-len(LOGO[0]))//2,l,s.C[1]|curses.A_BOLD)
+                y+=6
+            cur=s.box(y,x,bw,model)
+            s.put(y+4,x+2,'/help commands   /model switch   /exit quit',curses.A_DIM)
+        else:
+            s.put(0,1,'XMM AI',s.C[1]|curses.A_BOLD); s.put(0,9,os.getcwd(),curses.A_DIM); s.put(1,0,'─'*w,curses.A_DIM)
+            lines=[]
+            for who,t in s.log:
+                name,a={'you':('You',s.C[2]),'ai':('XMM AI',s.C[1]),'info':('',curses.A_DIM),'ask':('',s.C[3]),'err':('',s.C[4])}[who]
+                if name: lines.append((name,a|curses.A_BOLD))
+                for part in clean(t).split('\n'):
+                    for l in textwrap.wrap(part,max(10,w-4),replace_whitespace=False,drop_whitespace=False) or ['']:
+                        lines.append((l,0 if name else a))
+                lines.append(('',0))
+            room=h-6; s.up=max(0,min(s.up,len(lines)-room))
+            end=len(lines)-s.up
+            for i,(l,a) in enumerate(lines[max(0,end-room):end]): s.put(2+i,2,l,a)
+            cur=s.box(h-4,1,w-2,model)
+        s.put(h-1,1,s.state,s.C[3] if s.state!='Ready' else curses.A_DIM)
+        try: scr.move(*cur)
+        except curses.error: pass
+        scr.refresh()
+    def key(s):
+        try: return s.scr.get_wch()
+        except curses.error: return None
+        except KeyboardInterrupt: return '\x03'
+    def scroll(s,k):
+        if k==curses.KEY_PPAGE: s.up+=10
+        elif k==curses.KEY_NPAGE: s.up-=10
+        elif k==curses.KEY_MOUSE:
+            try: b=curses.getmouse()[4]
+            except curses.error: return True
+            if b&curses.BUTTON4_PRESSED: s.up+=3
+            elif b&getattr(curses,'BUTTON5_PRESSED',0x200000): s.up-=3
+        else: return False
+        return True
+    def yes(s,q):
+        s.log.append(('ask',q+'  Press y for yes, any other key for no.')); s.up=0; s.state='Waiting for you'
+        curses.flushinp()
+        while True:
+            s.draw(); k=s.key()
+            if k is None or s.scroll(k) or k==curses.KEY_RESIZE: continue
+            ok=k in('y','Y'); s.log.append(('info','Yes' if ok else 'No')); return ok
+    def act(s,reply):
+        results=[]
+        for kind,arg,text in re.findall(r'^```(write|run)[ \t]*([^\n]*)\n(.*?)^```[ \t]*$',reply,re.M|re.S):
+            if kind=='write' and arg.strip():
+                p=os.path.abspath(os.path.expanduser(arg.strip()))
+                if s.yes(f'Write {p!r}{" (replaces existing file)" if os.path.exists(p) else ""}?'):
+                    try:
+                        os.makedirs(os.path.dirname(p),exist_ok=True)
+                        with open(p,'w') as f: f.write(text)
+                        results.append(f'Wrote {p}')
+                    except OSError as e: results.append(str(e))
+                    s.log.append(('info',results[-1]))
+            elif kind=='run':
+                cmd=text.strip()
+                if s.yes(f'Run this command?\n{cmd}\n'):
+                    s.state='Running… (Ctrl+C to stop)'; s.draw()
+                    curses.noraw(); curses.cbreak()
+                    try:
+                        r=subprocess.run(cmd,shell=True,stdin=subprocess.DEVNULL,capture_output=True,text=True,errors='replace',timeout=120)
+                        o=f'exit {r.returncode}\n{(r.stdout+r.stderr)[-6000:]}'
+                    except (subprocess.TimeoutExpired,KeyboardInterrupt): o='stopped'
+                    finally: curses.raw()
+                    s.log.append(('info',o)); results.append(f'$ {cmd}\n{o}')
+        return results
+    def turn(s,text):
+        s.log+=[('you',text),('ai','')]; s.up=0; s.state='Thinking… (Ctrl+C to stop)'; s.draw()
+        hist.append({'role':'user','content':attach(text)})
+        def show(out):
+            s.log[-1]=('ai',out)
+            s.scr.nodelay(True)
+            while (k:=s.key()) is not None:
+                if k=='\x03': raise KeyboardInterrupt
+                s.scroll(k)
+            s.scr.nodelay(False); s.draw()
+        curses.noraw(); curses.cbreak()  # lets Ctrl+C interrupt a slow connection
+        try: reply=ask(show)
+        except KeyboardInterrupt: hist.pop(); s.log.append(('info','Stopped.')); return
+        except (OSError,ValueError,KeyError) as e: hist.pop(); s.log.append(('err',error(e))); return
+        finally: curses.raw(); s.scr.nodelay(False); s.state='Ready'
+        hist.append({'role':'assistant','content':reply})
+        res=s.act(reply); s.state='Ready'
+        if res:
+            hist.append({'role':'user','content':'Results:\n'+'\n'.join(res)})
+            s.log.append(('info','Results saved. Send a message to continue.'))
+    def run(s):
+        global model
+        while True:
+            s.draw(); k=s.key()
+            if k is None or s.scroll(k): continue
+            if k in('\n','\r',curses.KEY_ENTER):
+                t=s.text.strip(); s.text=''; s.pos=0
+                if t in('/exit','/quit'): return
+                elif t=='/clear': del hist[1:]; s.log=[]
+                elif t=='/model': model=MODELS[(MODELS.index(model)+1)%len(MODELS)]
+                elif t=='/help': s.log.append(('info',HELP))
+                elif t: s.turn(t)
+            elif k in('\x03','\x04'):
+                if not s.text: return
+                s.text=''; s.pos=0
+            elif k in(curses.KEY_BACKSPACE,'\x7f','\b'):
+                if s.pos: s.text=s.text[:s.pos-1]+s.text[s.pos:]; s.pos-=1
+            elif k==curses.KEY_DC: s.text=s.text[:s.pos]+s.text[s.pos+1:]
+            elif k==curses.KEY_LEFT: s.pos=max(0,s.pos-1)
+            elif k==curses.KEY_RIGHT: s.pos=min(len(s.text),s.pos+1)
+            elif k==curses.KEY_HOME: s.pos=0
+            elif k==curses.KEY_END: s.pos=len(s.text)
+            elif isinstance(k,str) and k.isprintable(): s.text=s.text[:s.pos]+k+s.text[s.pos:]; s.pos+=1
+
 def main():
-    global model
     args=' '.join(sys.argv[1:])
-    if args in('-h','--help'): print('Usage: xmm            chat\n       xmm "question"  ask once\n       cat file | xmm "explain"'); return
+    if args in('-h','--help'): print('Usage: xmm            full-screen chat\n       xmm "question"  ask once\n       cat file | xmm "explain"'); return
     if not sys.stdin.isatty(): args=(args+'\n'+sys.stdin.read()).strip()
-    if args: turn(args); return
-    banner()
-    while True:
-        print(c('90',f'╭─ {model} · {os.path.basename(os.getcwd()) or "/"}'))
-        try: t=input('\001\033[90m\002╰─\001\033[1;36m\002❯ \001\033[0m\002' if TTY else '> ').strip()
-        except KeyboardInterrupt: print(); continue
-        except EOFError: print(); break
-        if not t: continue
-        if t in('/exit','/quit'): break
-        elif t=='/clear': del hist[1:]; (print('\033[2J\033[H',end=''),banner()) if TTY else print('Cleared.')
-        elif t=='/model': model=MODELS[(MODELS.index(model)+1)%len(MODELS)]; print('Model:',model)
-        elif t=='/help': print('/model  switch model\n/clear  new chat\n/exit   quit\n@file   attach a file')
-        else: turn(t)
+    if args or not sys.stdout.isatty():
+        hist.append({'role':'user','content':attach(args)})
+        try: print(clean(ask(lambda t:None)))
+        except (OSError,ValueError,KeyError) as e: sys.exit(error(e))
+        return
+    locale.setlocale(locale.LC_ALL,'')
+    os.environ.setdefault('ESCDELAY','25')
+    curses.wrapper(lambda scr:App(scr).run())
 main()
