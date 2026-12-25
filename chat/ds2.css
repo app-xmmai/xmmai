@@ -753,3 +753,47 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(7) { animation-delay: .24s; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(8) { animation-delay: .28s; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(n+9) { animation-delay: .32s; }
+
+/* ================= v1621: voice mode giant mic + End, door-swing menus, sheet slide-up, springy sidebar ================= */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop { animation: ds2Door .42s cubic-bezier(.2,.9,.3,1.05) both; }
+@keyframes ds2Door { 0% { opacity: 0; transform: perspective(900px) rotateY(-52deg) scale(.94); } 55% { opacity: 1; transform: perspective(900px) rotateY(4deg) scale(1.01); } 100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); } }
+@media (min-width: 761px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop:has(.ds-models) { animation: ds2SheetUp .34s cubic-bezier(.2,.85,.25,1) both; }
+}
+@keyframes ds2SheetUp { from { opacity: 0; transform: translate(-50%,-44%) scale(.98); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+@media (max-width: 760px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #side { transition: transform .45s cubic-bezier(.22,1.15,.3,1), visibility 0s linear .45s !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side { transition: transform .45s cubic-bezier(.22,1.15,.3,1), visibility 0s !important; }
+}
+/* voice mode: giant mic + End button, no pills */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .ds-box { min-height: 238px !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp #ta { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar .ds-pill { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar #plus { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar .ds-voicebtn { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar .sp { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar { justify-content: center !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt { display: grid !important; position: absolute; left: 50%; top: 38%; transform: translate(-50%,-50%); width: 106px; height: 106px; min-width: 106px; border-radius: 50% !important; border: 0 !important; border-bottom: 0 !important; background: linear-gradient(145deg,#5b7cff,#3d5be8) !important; box-shadow: 0 18px 44px rgba(61,91,232,.45); place-items: center; z-index: 4; cursor: pointer; animation: ds2MicIn .5s cubic-bezier(.2,.9,.3,1.1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt::before { content: ""; width: 46px; height: 46px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15z' fill='%23ffffff'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21' stroke='%23ffffff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(122,162,255,.55); animation: ds2Ring 2s ease-out infinite; pointer-events: none; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt.on { background: linear-gradient(145deg,#ff6b61,#e5484d) !important; box-shadow: 0 18px 44px rgba(229,72,77,.45); }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt.on::after { animation-duration: .9s; border-color: rgba(255,140,130,.6); }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt span { position: absolute; top: calc(100% + 18px); left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff !important; font: 600 16px var(--ds2-f) !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt.on span { background: linear-gradient(90deg,#ffffff 40%,#9db4ff 50%,#ffffff 60%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: ds2Shimmer 1.2s linear infinite; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar #go .send { width: auto !important; min-width: 116px; height: 46px !important; padding: 0 26px !important; border-radius: 999px !important; background: #e5484d !important; box-shadow: 0 12px 30px rgba(229,72,77,.35); }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar #go .send svg { display: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp .ds-bar #go .send::after { content: "End"; font: 600 15px var(--ds2-f); color: #fff; letter-spacing: .02em; }
+@keyframes ds2MicIn { from { opacity: 0; transform: translate(-62%,-50%); } to { opacity: 1; transform: translate(-50%,-50%); } }
+@keyframes ds2Ring { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes ds2Shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* v1621b: voice mic fixed circle (override old stretched bar) */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt { right: auto !important; bottom: auto !important; left: 50% !important; width: 106px !important; height: 106px !important; flex: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .ds-bar { justify-content: center !important; }
+
+/* v1621c: voice mic absolute centering wins over old relative */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt { position: absolute !important; left: 50% !important; top: 38% !important; right: auto !important; transform: translate(-50%,-50%) !important; }
+
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .ds-box { justify-content: flex-end !important; }
+
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt { overflow: visible !important; }
