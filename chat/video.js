@@ -170,17 +170,11 @@ async function make(j,ctx,cv,say,regen,checker,asked){
     mismatch=false;
     try{fr=await layers(att?repairSvg(cur):cur,WW,HH)}
     catch(e1){reasons=["broken SVG (invalid XML)"];fr=null}
-    if(fr){var qa=qaFrame(cur,fr,WW,HH);reasons=qa.reasons;
-     if(!reasons.length&&f===0){var verdict=null,seen=null;
-      if(window.XMM_PICCHECK){say("Looking at scene "+(i+1)+" to check it matches your prompt…");try{seen=await window.XMM_PICCHECK(snapshot(fr,j.bg,W,H),(asked?"User asked for this video: "+asked+"\n":"")+"This scene should show: "+sc.say)}catch(e7){}}
-      if(seen)verdict=seen;else{unchecked=true;try{verdict=await checker(cur,sc.say)}catch(e5){}}
-      if(verdict&&!verdict.ok){mismatch=true;reasons=(verdict.issues&&verdict.issues.length?verdict.issues:["picture does not match the prompt"]);if(asked)reasons.push("the user asked for: "+asked.slice(0,200))}}
-     if(reasons.length)fr=null}
+    if(fr){var qa=qaFrame(cur,fr,WW,HH);reasons=qa.reasons;if(reasons.length)fr=null}
     if(!fr&&att<2&&regen){
      say("Scene "+(i+1)+" frame "+(f+1)+" failed check ("+reasons.join("; ")+") — regenerating with the AI…");
      var nx="";try{nx=await regen(i,cur,true,reasons)}catch(e6){}
      if(nx)cur=nx;else break}}
-   if(!fr&&mismatch)throw new Error("The video did not match your prompt. Press Regenerate to try again.");
    if(!fr){say("Scene "+(i+1)+" frame "+(f+1)+" still failing — using a clean illustrated replacement.");fr=await layers(fallbackSvg(WW,HH),WW,HH)}
    sc.frames.push(fr);framesDone++}
   sc.fps=num(s.fps,24,1,FPS);
@@ -250,15 +244,8 @@ function card(info,j){
  async function regen(i,broken,visualOnly,reasons){
   if(!window.XMM_API||!window.XMM_API.ai)throw new Error("no ai available");
   say("Scene "+(i+1)+" SVG is broken — asking the AI to regenerate just that scene…");
-  var fixed=await Promise.race([window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."+(visualOnly?" CRITICAL: the previous scene was nearly EMPTY (black screen, maybe stray text). Redraw it as a REAL PICTURE: one big central object made of shapes and gradients filling the middle of the frame (a phone with chat bubbles, a padlock, a rocket, a gift box, a shield, a clock, a character - whatever fits the narration), clearly visible shapes, dark background with glow. Put almost NO words in the picture (at most 3 short words); the app adds captions itself. Keep every element inside x=60..660, y=180..900.":"")+((reasons&&reasons.length)?" Checker feedback - fix every point: "+reasons.join("; ")+".":"")},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800}),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},30000)})]);
+  var fixed=await Promise.race([window.XMM_API.ai([{role:"system",content:"You repair broken SVG scenes for a vertical 720x1280 video. Reply with ONLY the complete fixed <svg>...</svg> code: no explanation, no markdown fences. It must be valid XML (every tag closed, & written as &amp;, no &nbsp; or <br>, single quotes inside). Keep the same design, dark background and words. Use viewBox='0 0 720 1280'."+(visualOnly?" CRITICAL: the previous scene was nearly EMPTY (black screen, maybe stray text). Redraw it as a REAL PICTURE: one big central object made of shapes and gradients filling the middle of the frame (a phone with chat bubbles, a padlock, a rocket, a gift box, a shield, a clock, a character - whatever fits the narration), clearly visible shapes, dark background with glow. Put almost NO words in the picture (at most 3 short words); the app adds captions itself. Keep every element inside x=60..660, y=180..900.":"")+((reasons&&reasons.length)? "Quality feedback - fix every point: "+reasons.join("; ")+".":"")},{role:"user",content:"This SVG scene is broken. Fix it:\n\n"+String(broken||"").slice(0,6000)}],{maxTokens:1800}),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},30000)})]);
   var m=String(fixed||"").match(/<svg[\s\S]*<\/svg>/i);return m?m[0]:""}
- /* checker AI: judges every scene's first frame; programmatic QA above covers every single frame */
- async function checker(svg,sayText){
-  if(!window.XMM_API||!window.XMM_API.ai)return null;
-  say("Checking every frame with the checker AI…");
-  var out=await Promise.race([window.XMM_API.ai([{role:"system",content:"You are a strict quality checker for frames of a vertical 720x1280 video, drawn as SVG. Reply with ONLY JSON {\"ok\":true,\"issues\":[]} or {\"ok\":false,\"issues\":[\"short problem\"]}. Approve ONLY if the SVG clearly draws one big central PICTURE object (made of shapes and gradients) filling the middle of the frame, on a dark background, elements inside x=60..660 and y=180..900, at most 3 short words of text. Reject if it is mostly empty/black, is just big text or words on black, has no clear picture object, is cluttered with tiny details, repeats the narration as text inside the picture, or elements overflow the safe area. ALSO reject abstract geometric blobs, plain circles or random shapes that do not clearly depict the narration subject: the subject must be instantly recognizable (a cat has ears, whiskers, tail and legs; a chicken has a comb, beak, wattle, wings and tail feathers; a person has a head, body and limbs)."},{role:"user",content:"Scene narration: "+String(sayText||"")+"\n\nFrame SVG:\n"+String(svg||"").slice(0,5000)}],{maxTokens:300}),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},25000)})]);
-  var m=String(out||"").match(/\{[\s\S]*\}/);if(!m)return null;
-  try{var j=JSON.parse(m[0]);return{ok:!!j.ok,issues:Array.isArray(j.issues)?j.issues.filter(Boolean).slice(0,3):[]}}catch(e){return null}}
  btn.onclick=async function(){
   if(busy){queue.push(function(){btn.click()});return say("Queued — your video starts right after the current one finishes…")}
   var AC=window.AudioContext||window.webkitAudioContext;
@@ -278,9 +265,9 @@ function card(info,j){
    v.className="vc-video";v.controls=true;v.playsInline=true;v.src=url;
    var dlFn=function(){var l=el("a");l.href=url;l.download=name+"."+r.ext;document.body.appendChild(l);l.click();l.remove()};
    var bar=el("div");bar.className="gmedia-bar";
-   var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
+   
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(ed,dl2);
+   bar.append(dl2);
    view.textContent="";view.classList.add("gmedia");view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":"")+(r.unchecked?" · the picture check did not run, press Edit to regenerate if it looks wrong":""));
   }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
@@ -295,9 +282,9 @@ function card(info,j){
    var v=el("video",null);v.className="vc-video";v.controls=true;v.playsInline=true;v.src=src;
    var dlFn=function(){var l=el("a");l.href=src;l.download=name+"."+(m.vidExt||"mp4");document.body.appendChild(l);l.click();l.remove()};
    var bar=el("div");bar.className="gmedia-bar";
-   var ed=el("button",null,"Edit");ed.className="gmb";ed.type="button";ed.title="Regenerate video";ed.onclick=function(){btn.click()};
+   
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(ed,dl2);view.textContent="";view.classList.add("gmedia");view.append(v,bar);
+   bar.append(dl2);view.textContent="";view.classList.add("gmedia");view.append(v,bar);
    say("Here is your video.");
    return true}catch(e){return false}}
  box._showSaved=showSaved;

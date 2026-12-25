@@ -66,5 +66,6 @@ window.XMM_RACE=async(prompt,W,H,sig)=>{
  if(!svg)return null;
  try{const b=await bake(svg,"image/png");window.XMM_IMG_KIND="png";return b}
  catch(e){XMM_RACE_ERR.push("tag bake failed: "+(e&&e.message||e));window.XMM_TAG_OVERLAY=true;window.XMM_IMG_KIND="svg";return svg}};
+window.XMM_SVGRACE=window.XMM_RACE;
 window.XMM_COMMUNITY=null;
 })();

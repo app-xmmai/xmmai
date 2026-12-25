@@ -1231,3 +1231,14 @@ html body .vg-stage.genning::after {
   background: none;
   animation: gspin 2.4s linear infinite;
 }
+
+/* ---------- v1523 fresh floating media boxes: soft shadow lift, nothing else ---------- */
+html body #msgs .msg .gmedia {
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.40);
+}
+html body .vg-stage {
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.40);
+}
+html body .gload.image {
+  box-shadow: 0 24px 60px rgba(0,0,0,.50), 0 4px 16px rgba(0,0,0,.35);
+}

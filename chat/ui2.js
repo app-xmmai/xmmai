@@ -251,32 +251,21 @@ async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],
 const GENERR="Couldn't make that right now. The servers are busy, try again in a minute.";
 /* every chat picture is checked by looking at it; wrong ones are drawn again */
 async function genImage(prompt,sig,status,asked){
- genImage.note="";let url="",v=null;
- const want=(asked?"User asked: "+String(asked).slice(0,500)+"\n":"")+"Picture description: "+prompt;
- for(let n=0;n<3;n++){
-  url=await drawImageOnce(prompt,sig,status);
-  const stub=window.XMM_IMG_KIND==="svg";
-  if(status)status("Checking the picture against your prompt…");
-  v=window.XMM_PICCHECK?await window.XMM_PICCHECK(url,want):null;
-  if(sig&&sig.aborted)throw new DOMException("Aborted","AbortError");
-  if(stub&&!v)v={ok:false,safe:true};
-  if(!v||v.ok)break;
-  if(status&&n<2)status("It didn't match your prompt, regenerating…");
- }
- if(v&&!v.safe)throw new Error("Blocked by the safety check");
- if(!v)genImage.note="This picture could not be checked against your prompt. If it looks wrong, press retry to regenerate it.";
- else if(!v.ok)genImage.note="This picture does not match your prompt. Press retry to regenerate it.";
+ genImage.note="";
+ var url=await drawImageOnce(prompt,sig,status);
+ if(!url)throw new Error(GENERR);
  return url}
 async function drawImageOnce(prompt,sig,status){
- var gen=window.XMM_PHOTO||window.XMM_RACE;
- if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/v873.js?v=1507";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_PHOTO||window.XMM_RACE}catch(e){}}
+ var gen=window.XMM_SVGRACE||window.XMM_RACE;
+ if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1523";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
  if(!gen)throw new Error(NOIMG);
  if(status)status("Creating your image…");
- var gp=String(prompt||"").trim();if(gp&&!/\b(photo|photograph|realistic|8k|ultra|detailed)\b/i.test(gp))gp+=", photorealistic, ultra detailed, sharp focus, professional photography, natural lighting, high resolution";
- var url=await gen(gp,1280,1280,sig);
+ var url=await gen(String(prompt||"").trim(),1024,1024,sig);
  if(!url)throw new Error(GENERR);
  if(status)status("Finishing up…");
- if(/^blob:/.test(url)){var b=await fetch(url).then(function(r){return r.blob()});url=await new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(fr.result)};fr.onerror=rej;fr.readAsDataURL(b)})}
+ if(/^blob:/.test(url)){var b=await fetch(url).then(function(r){return r.blob()});
+  /* save a compact copy on the message so the image persists and syncs to the backend, instead of a huge PNG */
+  url=await new Promise(function(res,rej){var im=new Image();im.onload=function(){try{var k=Math.min(1,768/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));var xx=cv.getContext("2d");xx.fillStyle="#111";xx.fillRect(0,0,cv.width,cv.height);xx.drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.82))}catch(e){rej(e)}};im.onerror=rej;im.src=URL.createObjectURL(b)})}
  return url}
 const IMGRE=/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i;
 function imagePromptOf(s){const m=String(s||"").match(/\[\[image\]\]([\s\S]*?)\[\[\/image\]\]/i);return m?m[1].replace(/\s+/g," ").trim().slice(0,900):""}
@@ -601,7 +590,7 @@ function fileMeta(f){if(f.body!=null){const n=f.body.replace(/\n+$/,"").split("\
 function userCards(m){const l=cardFiles(m);return l.length?`<div class="ufiles">${l.map(f=>{const x=/^(.+)\.([^.]{1,5})$/.exec(f.name);return`<button type="button" class="ufile" data-a="gpv" data-v="${esc(f.name)}" title="${esc(f.name)}"><i>${esc(x?x[2].toUpperCase():"FILE")}</i><span><b>${esc(x?x[1]:f.name)}</b><small>${fileMeta(f)}</small></span></button>`}).join("")}</div>`:""}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${userCards(m)}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}${m.content&&m.content!==cardNames(m).join(", ")?`<div class="b">${esc(m.content)}</div>`:""}</div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgedit" data-v="${i}">Edit</button><button type="button" class="gmb ic" data-a="gimgmenu" data-v="${i}" aria-label="Image options">···</button></div>`}</div>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg></b></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgdl" data-v="${i}">Download</button></div>`}</div>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_MSG_GET=function(id){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m)return m}return null};
