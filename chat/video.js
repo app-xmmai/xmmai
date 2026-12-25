@@ -138,6 +138,9 @@ function music(ctx,out,mood,start,len){var M={upbeat:[128,[110,110,131,98]],chil
   else{if(i%2===0)tone(ctx,out,t,110,50,.25,.4);noise(ctx,out,t+beat/2,.04,.1,6000)}
   if(i%8===0)[2,2.5,3].forEach(function(m){tone(ctx,out,t,root*m,root*m,Math.min(beat*8,start+len-t),mood==="epic"?.14:.09,mood==="epic"?"sawtooth":"triangle")})}}
 
+/* ---------- audio unlock: create/resume one shared AudioContext on the first tap or key so auto-started videos have working voice + music ---------- */
+(function(){function unlock(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!window.__xmmAC)window.__xmmAC=new AC();if(window.__xmmAC.state==="suspended")window.__xmmAC.resume()}catch(e){}}
+ ["pointerdown","mousedown","touchstart","keydown"].forEach(function(t){addEventListener(t,unlock,{passive:true,capture:true})});unlock()})();
 /* ---------- build ---------- */
 function pickType(){var T=['video/mp4;codecs="avc1.42E01F,mp4a.40.2"',"video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<T.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(T[i]))return T[i];return""}
 /* what the viewer will actually see for one frame, as a picture */
@@ -257,7 +260,7 @@ function card(info,j){
   busy=true;btn.disabled=true;view.textContent="";view.classList.add("genning");
   var ctx=null;
   try{
-   ctx=new AC();try{await Promise.race([ctx.resume(),new Promise(function(r){setTimeout(r,800)})])}catch(e){}
+   ctx=window.__xmmAC||new AC();try{await Promise.race([ctx.resume(),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
    var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
    var host=box.closest&&box.closest('[data-id]'),asked=host&&window.XMM_MSG_ASK?window.XMM_MSG_ASK(host.dataset.id):"";
    var r=await make(j,ctx,cv,say,regen,null,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
@@ -278,7 +281,7 @@ function card(info,j){
    view.textContent="";view.className="gmedia vgdone";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
-  finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
+  finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx!==window.__xmmAC&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
  async function showSaved(m){
   try{
