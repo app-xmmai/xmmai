@@ -1242,3 +1242,10 @@ html body .vg-stage {
 html body .gload.image {
   box-shadow: 0 24px 60px rgba(0,0,0,.50), 0 4px 16px rgba(0,0,0,.35);
 }
+
+/* ---------- v1524 animated SVG scene inside the image-generating box ---------- */
+html body .gload.image > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+html body .gload.image .gorb { transform-origin: 320px 200px; animation: gspin 5s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  html body .gload.image .gorb { animation: none; }
+}
