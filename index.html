@@ -25,9 +25,6 @@ header>*{pointer-events:auto}
 .r{display:flex;gap:14px;align-items:center}
 .r button{background:none;border:0;padding:4px;opacity:.75}
 .r a{color:#fff;text-decoration:none;border:1px solid #ffffff40;border-radius:99px;padding:6px 16px}
-#dock{bottom:calc(46px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100% - 20px);overflow-x:auto;padding:6px;border-radius:99px;background:#0b103099;border:1px solid #9fb0ff33;backdrop-filter:blur(14px);box-shadow:0 8px 40px #4d6bfe40}
-#dock button{background:none;border:0;border-radius:99px;padding:8px 14px;white-space:nowrap;font-size:13.5px;transition:background .25s}
-#dock button:hover,#dock button[aria-current=true]{background:linear-gradient(120deg,#4d6bfe,#8b5cf6)}
 .legal{bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:16px;justify-content:center;font-size:12px;opacity:.7}
 #labels button{position:fixed;left:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid #b9c6ff40;background:#0a0f2e8c;backdrop-filter:blur(8px);font-weight:600;font-size:13.5px;transition:border-color .25s,box-shadow .25s,background .25s}
 #labels button::before{content:"";width:7px;height:7px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 10px 3px #6f8cff}
@@ -46,15 +43,33 @@ header>*{pointer-events:auto}
 #view .nav{margin-top:28px;font-size:13.5px}
 #dl{display:none;margin-top:18px}
 @media(prefers-reduced-motion:reduce){#view{transition:none;transform:none}}
+.bar{left:0;right:0;height:64px;background:linear-gradient(#000,#0000);z-index:1;pointer-events:none;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#top{top:0;transform:translateY(-100%)}#bot{bottom:0;rotate:180deg;transform:translateY(-100%)}
+body.in .bar{transform:none;height:16vh}
+body.in .legal{opacity:0;visibility:hidden}
+#nav{left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,36px);padding:0 12px;z-index:6;opacity:0;visibility:hidden;transform:translateY(30px);transition:.6s .2s}
+body.in #nav{opacity:1;visibility:visible;transform:none}
+#nav button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;font-size:13.5px;font-weight:600}
+#nav i{font-style:normal;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #cfe0ff55;background:#ffffff0a;backdrop-filter:blur(10px);font-size:22px;transition:.35s}
+#nav button:hover i{background:#fff;color:#0b1030;box-shadow:0 0 30px #8fa4ff;transform:scale(1.1)}
+#close{flex-direction:column}#close i{width:62px!important;height:62px!important;font-size:20px!important}
+#close:hover i{rotate:90deg}
+[dir=rtl] #prev i,[dir=rtl] #next i{scale:-1 1}
+@media(max-width:560px){#prev span,#next span{display:none}}
+#view.open>div>*{animation:rise 1s cubic-bezier(.2,.8,.2,1) both .7s}
+#view.open #subs{animation-delay:.9s}#view.open #text{animation-delay:1.05s}#view.open #go{animation-delay:1.2s}
+@keyframes rise{from{opacity:0;translate:0 34px;filter:blur(14px)}}
+@media(prefers-reduced-motion:reduce){#view.open>div>*{animation:none}.bar,#nav{transition:none}}
 </style>
 </head>
 <body>
 <header class="ui"><a class="brand" href="/">XMM AI</a><div class="r"><button id="lang" type="button">فارسی</button><a href="/login" id="signin">Sign in</a></div></header>
 <div id="labels"></div>
-<nav id="dock" class="ui"></nav>
 <div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
+<div class="bar ui" id="top"></div><div class="bar ui" id="bot"></div>
+<nav id="nav" class="ui"><button id="prev" type="button"><i>‹</i><span></span></button><button id="close" type="button"><i>✕</i><span></span></button><button id="next" type="button"><span></span><i>›</i></button></nav>
 <main id="view" class="ui" aria-live="polite"><div><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a><div id="dl"><div data-dlbox></div></div>
-<div class="row nav"><button id="prev" type="button"></button><button id="close" type="button"></button><button id="next" type="button"></button></div></div></main>
+</div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 const APP_ICON_URL='/chat/icon.svg'; // swap in your own PNG/SVG path
@@ -86,20 +101,20 @@ let lang='en',open=-1;
 try{lang=JSON.parse(localStorage.getItem('xmm.lang2'))||localStorage.getItem('xmm.land.lang')||((navigator.language||'').startsWith('fa')?'fa':'en')}catch(e){}
 if(!C[lang])lang='en';
 const labels=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('labels').append(b);return b});
-const dock=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('dock').append(b);return b});
 function setLang(){
   const fa=lang==='fa';document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
-  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('close').textContent=fa?'بازگشت به کهکشان':'Back to galaxy';$('prev').textContent=fa?'ستاره قبلی':'Previous star';$('next').textContent=fa?'ستاره بعدی':'Next star';
-  labels.forEach((b,i)=>b.textContent=dock[i].textContent=C[lang][i][0]);if(open>=0)fill(open);
+  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('close').lastChild.textContent=fa?'بازگشت به کهکشان':'Back to galaxy';
+  labels.forEach((b,i)=>b.textContent=C[lang][i][0]);if(open>=0)fill(open);
 }
 function fill(i){
+  const L=C[lang],n=L.length;$('prev').lastChild.textContent=L[(i+n-1)%n][0];$('next').firstChild.textContent=L[(i+1)%n][0];
   const [,title,subs,link]=C[lang][i];$('title').textContent=title;$('subs').textContent='';
   const bs=subs.map(([n,t])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('text').textContent=t};$('subs').append(b);return b});
   bs[0].click();$('go').href=link[0];$('go').textContent=link[1];$('dl').style.display=i===4?'block':'none';
 }
 let fly=()=>{},home=()=>{};
-function mark(){dock.forEach((b,i)=>b.setAttribute('aria-current',i===open));$('view').classList.toggle('open',open>=0)}
-function select(i){open=i;fill(i);mark();$('view').scrollTop=0;fly(i)}
+function mark(){document.body.classList.toggle('in',open>=0);$('view').classList.toggle('open',open>=0)}
+function select(i){open=i;fill(i);$('view').classList.remove('open');void $('view').offsetWidth;mark();$('view').scrollTop=0;fly(i)}
 function shut(){open=-1;mark();home()}
 $('prev').onclick=()=>select((open+C.en.length-1)%C.en.length);$('next').onclick=()=>select((open+1)%C.en.length);
 $('close').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
@@ -126,18 +141,18 @@ const [{OrbitControls},{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPa
   import('three/addons/postprocessing/OutputPass.js'),import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm')]);
 
 const small=innerWidth<700,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const R=2,SHELL=420,N=small?6000:12000,V=THREE.Vector3;
+const R=2,SHELL=420,N=small?8000:18000,V=THREE.Vector3;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#03050a');
 const cam=new THREE.PerspectiveCamera(45,1,.1,100);
 const controls=new OrbitControls(cam,renderer.domElement);
-Object.assign(controls,{enableDamping:true,enablePan:false,minDistance:3,maxDistance:18});
+Object.assign(controls,{enableDamping:true,enablePan:false,minDistance:3,maxDistance:22});
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,cam));
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.8,.55,.12));
 composer.addPass(new OutputPass());
-const dist=()=>Math.max(7,4.8/cam.aspect+2);
+const dist=()=>Math.max(5.7,4.8/cam.aspect+.6);
 function resize(){renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 resize();cam.position.set(0,0,dist());addEventListener('resize',resize);
 
@@ -189,6 +204,20 @@ const soft=tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorSt
 const flare=tex(g=>{g.translate(64,64);g.fillStyle='#fff';for(let i=0;i<2;i++){g.fillRect(-62,-.7,124,1.4);g.fillRect(-.7,-62,1.4,124)}g.beginPath();g.arc(0,0,7,0,7);g.fill();g.beginPath();g.arc(0,0,38,0,7);g.strokeStyle='#ffffffaa';g.stroke()});
 [['#3a2a8c',-6,2],['#1c2f7a',6,-3],['#4b237a',3,4]].forEach(([c,x,y])=>{const s=glow(c,.16,soft);s.position.set(x,y,-9);s.scale.setScalar(14);scene.add(s)});
 
+// spiral disc around the globe, plus a far starfield
+function cloud(n,px,place){
+  const p=[],c=[];for(let i=0;i<n;i++){const [v,hex]=place(i);p.push(v.x,v.y,v.z);const k=new THREE.Color(hex);c.push(k.r,k.g,k.b)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({size:px,map:soft,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+}
+const disc=cloud(small?12000:30000,.055,i=>{
+  const r=2.35+Math.pow(Math.random(),1.7)*8,a=(i%4)*Math.PI/2+r*.75+rand(-.5,.5)*Math.random();
+  return [new V(Math.cos(a)*r,rand(-.3,.3)*Math.random(),Math.sin(a)*r),r<3.6?'#ffd9b0':r<6?(Math.random()<.12?'#ff8fd0':'#8fa4ff'):'#5b4bd6']});
+const tilt=new THREE.Group();tilt.rotation.set(.34,0,-.22);tilt.add(disc);scene.add(tilt);
+const sky=cloud(small?1500:4000,.16,()=>[new V().randomDirection().multiplyScalar(rand(28,60)),['#ffffff','#9db4ff','#ffe2b8'][Math.random()*3|0]]);scene.add(sky);
+const core=glow('#6a5cff',.3,soft);core.scale.setScalar(3.6);scene.add(core);
+const meteor=glow('#cfe0ff',0,soft);meteor.material.rotation=-.35;meteor.scale.set(2.4,.05,1);scene.add(meteor);
+
 const hero=C.en.map((_,k)=>{const y=.75-1.5*k/(C.en.length-1),r=Math.sqrt(1-y*y);return new V(Math.cos(k*2.4)*r,y,Math.sin(k*2.4)*r)}).map(d=>{
   d.normalize();let best=0;for(let i=1;i<SHELL;i++)if(pos[i].dot(d)>pos[best].dot(d))best=i;
   const s=glow('#bcd0ff',1,flare);s.position.copy(pos[best]);group.add(s);
@@ -206,12 +235,13 @@ function light(h){
 function play(){
   morph=gsap.timeline().to(uni.uMix,{value:0,duration:2.8,ease:'power3.inOut'},'+=1.6');
 }
-fly=i=>{morph?.kill();gsap.to(uni.uMix,{value:0,duration:.6});controls.enabled=false;hover=-1;light(-1);el.style.cursor='default';
+const lens=()=>{if(!calm)gsap.fromTo(cam,{fov:45},{fov:68,duration:.8,yoyo:true,repeat:1,ease:'power2.in',overwrite:'auto',onUpdate:()=>cam.updateProjectionMatrix()})};
+fly=i=>{lens();morph?.kill();gsap.to(uni.uMix,{value:0,duration:.6});controls.enabled=false;hover=-1;light(-1);el.style.cursor='default';
   gsap.to(uni.uWarp,{value:1,duration:calm?0:2,ease:'power2.inOut',overwrite:true});
   const p=hero[i].s.getWorldPosition(new V()).normalize().multiplyScalar(4.4);
-  gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:1.6,ease:'power3.inOut',overwrite:true})};
-home=()=>{if(controls.enabled)return;light(-1);gsap.to(uni.uWarp,{value:0,duration:calm?0:1.6,ease:'power2.inOut',overwrite:true});const p=cam.position.clone().setLength(dist());
-  gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:1.2,ease:'power2.inOut',overwrite:true,onComplete:()=>controls.enabled=true})};
+  gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:calm?0:2.2,ease:'expo.inOut',overwrite:true})};
+home=()=>{if(controls.enabled)return;lens();light(-1);gsap.to(uni.uWarp,{value:0,duration:calm?0:1.6,ease:'power2.inOut',overwrite:true});const p=cam.position.clone().setLength(dist());
+  gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:calm?0:2,ease:'expo.inOut',overwrite:true,onComplete:()=>controls.enabled=true})};
 
 const ray=new THREE.Raycaster(),ball=new THREE.Sphere(),mouse=new THREE.Vector2(),el=renderer.domElement;
 function pick(e){
@@ -231,6 +261,8 @@ renderer.setAnimationLoop(ms=>{
   const t=ms/1000,dt=Math.min(t-last,.05);last=t;uni.uTime.value=t;
   speed+=((open>=0||calm?0:hover>=0?.015:.09)-speed)*Math.min(dt*4,1);group.rotation.y+=speed*dt;
   if(!calm)uni.uSpin.value+=dt*.12;uni.uPx.value=renderer.getPixelRatio();controls.update();group.updateMatrixWorld();
+  if(!calm){disc.rotation.y+=dt*.035;sky.rotation.y+=dt*.004;const q=t%7;meteor.position.set(-9+q*13,4.5-q*4.6,-4);meteor.material.opacity=q<1.4?Math.sin(q/1.4*Math.PI):0}
+  disc.material.opacity=1-uni.uWarp.value*.75;core.material.opacity=.3*(1-uni.uWarp.value)*(1-uni.uMix.value);disc.material.opacity*=1-uni.uMix.value*.85;
   inv.copy(group.quaternion).invert().multiply(cam.quaternion);uni.uFace.value.setFromMatrix4(m4.makeRotationFromQuaternion(inv));
   uni.uScale.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));
   const vis=(1-Math.min(uni.uMix.value*4,1))*(1-Math.min(uni.uWarp.value*3,1));
@@ -242,7 +274,7 @@ renderer.setAnimationLoop(ms=>{
   });
   composer.render();
 });
-if(calm)uni.uMix.value=0;else play();
+if(calm)uni.uMix.value=0;else{play();gsap.from(cam.position,{z:dist()*2.6,y:5,duration:5,ease:'power3.inOut'})}
 }catch(err){
   console.error(err);
   $('labels').style.cssText='position:fixed;inset:35% 0;text-align:center';labels.forEach(b=>b.style.position='static');
