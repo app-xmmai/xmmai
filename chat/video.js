@@ -165,7 +165,7 @@ async function make(j,ctx,cv,say,regen,checker,asked){
   var src=Array.isArray(s.frames)&&s.frames.length?s.frames.slice(0,48):[s.svg];
   var mismatch=false;
   for(var f=0;f<src.length;f++){var fr=null,cur=src[f],reasons=[];
-   /* hard quality gate per frame: render -> programmatic QA -> checker AI (first frame of the scene) -> regenerate with the exact reasons */
+   /* hard quality gate per frame: render -> programmatic QA -> regenerate with the exact reasons */
    for(var att=0;att<3&&!fr;att++){
     mismatch=false;
     try{fr=await layers(att?repairSvg(cur):cur,WW,HH)}
@@ -256,7 +256,7 @@ function card(info,j){
    ctx=new AC();ctx.resume();
    var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
    var host=box.closest&&box.closest('[data-id]'),asked=host&&window.XMM_MSG_ASK?window.XMM_MSG_ASK(host.dataset.id):"";
-   var r=await make(j,ctx,cv,say,regen,checker,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
+   var r=await make(j,ctx,cv,say,regen,null,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
    try{var patch={vidName:name,vidExt:r.ext};
     if(r.blob.size<450000){try{patch.vidD=await blobToDataURL(r.blob)}catch(e){}}
     if(window.XMM_LIB){try{var it2=await window.XMM_LIB.add({kind:"video",title:name,blob:r.blob,mime:r.blob.type,ext:r.ext});if(it2&&it2.id)patch.vidId=it2.id}catch(e){}}
