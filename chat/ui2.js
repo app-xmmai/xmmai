@@ -18,7 +18,7 @@ es:"Nuevo chat|Crear|Recientes|Fijados|Ver más|Ver menos|Tu biblioteca|Explorar
 de:"Neuer Chat|Erstellen|Zuletzt|Angeheftet|Mehr anzeigen|Weniger anzeigen|Deine Bibliothek|Entdecken|Suche|Einstellungen|Sprache|Hilfe|Apps und Erweiterungen|Abmelden|Anheften|Lösen|Umbenennen|Link kopieren|In Abschnitt verschieben|Zu Projekt hinzufügen|Aus Zuletzt entfernen|Löschen|Teilen|Vorschau|Dateien|Seitenleiste|Frag mich alles !|Nachricht schreiben…|XMM AI ist eine KI und kann Fehler machen. Bitte prüfe die Antworten.|Aufwand|Niedrig|Mittel|Hoch|Auto|Wählt das beste Modell|Neuestes, schnell und klug|Gründlich, je nach Aufwand|Guten Morgen|Guten Tag|Guten Abend|Kopieren|Vorlesen|Gute Antwort|Schlechte Antwort|Erneut|Abbrechen|Speichern|Name|Kopiert|Denkt nach…|Noch keine Dateien.|Noch nichts zur Vorschau|Neuer Abschnitt|Neues Projekt|Keine|Bild|Webseite|Dokument|Herunterladen|Chat teilen|Jeder mit diesem Link kann den Chat lesen und fortsetzen. Nachrichten werden synchronisiert.|Geteilter Chat|Dein Name in geteilten Chats|Neuer Name|Diesen Chat löschen?|Dateien oder Fotos hinzufügen|Sprachmodus|Diktieren|Noch nichts hier|Stopp|Senden|Schließen|Keine Antwort erhalten. Versuch es erneut.|Chat nicht gefunden.|Zum Installieren im Browsermenü: App installieren oder Zum Startbildschirm."};
 let lang=ls.get("xmm.lang2",null)||(navigator.language||"en").slice(0,2);if(!T[lang])lang="en";
 let dict={};
-function setLang(l){lang=l;ls.set("xmm.lang2",l);const a=T[l].split("|");dict=Object.fromEntries(KEYS.map((k,i)=>[k,a[i]]));d.documentElement.lang=l;d.documentElement.dir="ltr"}
+function setLang(l){const sw=l!==lang&&(l==="fa"||lang==="fa");lang=l;ls.set("xmm.lang2",l);try{localStorage.setItem("xmm.land.lang",l)}catch(e){}if(sw)return location.reload();const a=T[l].split("|");dict=Object.fromEntries(KEYS.map((k,i)=>[k,a[i]]));d.documentElement.lang=l;d.documentElement.dir="ltr"}
 const t=k=>dict[k]||k;
 
 /* ---------- icons ---------- */
@@ -424,8 +424,8 @@ function deskCode(){
  const c=d.getElementById("dkc"),tm=d.getElementById("dkt");
  XMMACC.deviceCode().then(r=>{c.textContent=r.code;const end=Date.now()+r.expires_in*1000;const tick=()=>{if(!c.isConnected)return;const s=Math.max(0,Math.round((end-Date.now())/1000));tm.textContent=s?`Expires in ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"Expired. Open this again for a new code.";if(!s){c.textContent="";return}setTimeout(tick,1000)};tick()}).catch(e=>{c.textContent="";tm.textContent=e.message})}
 function settings(){
- const nm=userName(),secs=`<div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${signed()&&!XMMACC.desktop?row("desk","sliders","Login code"):""}</div>
- <div class="sc">App</div><div class="gp">${row("dl","dl","Download now")}${row("dlmap","dl","Download map")}${row("donate","info","Donate")}${row("lang","globe",t("language"),LANGS[lang])}${row("font","aa","Font size",FS[fsI()])}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
+ const nm=userName(),secs=`<div class="sc">Profile</div><div class="gp">${row("acct","user","Account settings")}${row("data","data","Data controls")}${row("lang","globe","App language",LANGS[lang])}${signed()&&!XMMACC.desktop?row("desk","sliders","Login code"):""}</div>
+ <div class="sc">App</div><div class="gp">${row("dl","dl","Download now")}${row("dlmap","dl","Download map")}${row("donate","info","Donate")}${row("font","aa","Font size",FS[fsI()])}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>
  <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
@@ -473,7 +473,7 @@ function toggles(title,list,links){const o=S().dk();
 function sset(v,el){
  const FL=Object.keys(LANGS).map(k=>[k,LANGS[k]]);
  if(v==="dl"){window.XMMDL&&XMMDL()}
- else if(v==="lang")pickList("Language",FL,lang,k=>{setLang(k);render();settings()});
+ else if(v==="lang")pickList("App language",FL,lang,k=>{setLang(k);render();settings()});
  else if(v==="mlang")pickList("Main language",FL,prefs.voiceLang||lang,k=>{prefs.voiceLang=k;savePrefs();settings()});
  else if(v==="font")pickList("Font size",FS.map((n,i)=>[String(i),n]),String(fsI()),i=>{ls.set("x847.fs",+i);applyFont();settings()});
  else if(v==="dbg")pickList("Debug mode",[["off","Off"],["on","On · show which model answered and if Groq was reached"]],prefs.debug?"on":"off",k=>{prefs.debug=k==="on";savePrefs();if(prefs.debug)dbgTest();settings()});

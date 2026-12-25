@@ -192,12 +192,13 @@ function setLang(l){
   var en=document.getElementById("langEn"),fa=document.getElementById("langFa");
   if(en){en.classList.toggle("on",l==="en");en.setAttribute("aria-pressed",l==="en"?"true":"false")}
   if(fa){fa.classList.toggle("on",l==="fa");fa.setAttribute("aria-pressed",l==="fa"?"true":"false")}
-  try{localStorage.setItem("xmm.land.lang",l)}catch(e){}
+  if(l!==auto)try{localStorage.setItem("xmm.land.lang",l);localStorage.setItem("xmm.lang2",JSON.stringify(l))}catch(e){}
 }
-document.getElementById("langEn").onclick=function(){setLang("en")};
-document.getElementById("langFa").onclick=function(){setLang("fa")};
-var saved=null;try{saved=localStorage.getItem("xmm.land.lang")}catch(e){}
-setLang(saved||((navigator.language||"").toLowerCase().indexOf("fa")===0?"fa":"en"));
+document.getElementById("langEn").onclick=function(){auto=null;setLang("en")};
+document.getElementById("langFa").onclick=function(){auto=null;setLang("fa")};
+var saved=null,auto=null;try{saved=localStorage.getItem("xmm.land.lang")}catch(e){}
+try{saved=JSON.parse(localStorage.getItem("xmm.lang2"))||saved}catch(e){}
+auto=saved||((navigator.language||"").toLowerCase().indexOf("fa")===0?"fa":"en");setLang(auto);
 
 function prefs(){try{return JSON.parse(localStorage.getItem("xmm.ui2")||"{}")||{}}catch(e){return{}}}
 function savePrefs(p){try{localStorage.setItem("xmm.ui2",JSON.stringify(p))}catch(e){}}
