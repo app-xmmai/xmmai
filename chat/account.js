@@ -54,6 +54,16 @@ function payload(c){
  var s=JSON.stringify(c);if(blen(s)<1400000)return c;
  var l=Object.assign({},c,{m:(c.m||[]).map(function(m){var r=Object.assign({},m);delete r.imgs;delete r.img;delete r.vid;return r})});
  while(blen(JSON.stringify(l))>=1400000&&l.m.length>2)l.m=l.m.slice(2);return l}
+/* ---------- media upload (videos) to Supabase Storage so they sync to the backend ---------- */
+async function mediaUpload(blob,name){
+ if(!S)return null;
+ var t=await token();
+ var safe=String(name||"video.mp4").replace(/[^\w.-]/g,"_").slice(-80);
+ var key=S.user.id+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+"-"+safe;
+ var r=await fetch(URL_+"/storage/v1/object/xmm-media/"+key,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t,"Content-Type":blob.type||"application/octet-stream","cache-control":"3600","x-upsert":"true"},body:blob});
+ if(!r.ok){var tx=await r.text().catch(function(){return""});var e=new Error("media "+r.status+" "+tx.slice(0,120));try{console.warn("[media]",e.message)}catch(x){}throw e}
+ return URL_+"/storage/v1/object/public/xmm-media/"+key}
+window.XMM_MEDIA_UPLOAD=mediaUpload;
 async function push(){
  var A=window.XMM_SYNC;if(!A||!S)return;
  var dead=get(DK,[]);

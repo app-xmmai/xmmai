@@ -184,7 +184,7 @@ async function make(j,ctx,cv,say,regen,checker,asked){
  var dest=ctx.createMediaStreamDestination(),master=ctx.createDynamicsCompressor(),bed=ctx.createGain(),stream=cv.captureStream(FPS),type=pickType();
  master.connect(dest);bed.gain.value=scenes.some(function(s){return s.bufs.length})?.18:.55;bed.connect(master);
  dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
- var rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8000000}:undefined),parts=[],cancelled=false;rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
+ var rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:2500000,audioBitsPerSecond:64000}:undefined),parts=[],cancelled=false;rec.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
  function drawScene(sc,lt,alpha){
   var fr=sc.frames[Math.floor(lt*sc.fps)%sc.frames.length];
   wg.save();wg.globalAlpha=alpha;
@@ -262,6 +262,9 @@ function card(info,j){
    var host=box.closest&&box.closest('[data-id]'),asked=host&&window.XMM_MSG_ASK?window.XMM_MSG_ASK(host.dataset.id):"";
    var r=await make(j,ctx,cv,say,regen,null,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
    try{var patch={vidName:name,vidExt:r.ext};
+    /* backend: upload the video so it syncs to the account and never regenerates on another device */
+    try{if(window.XMM_MEDIA_UPLOAD){var up=await window.XMM_MEDIA_UPLOAD(r.blob,name+"."+r.ext);if(up)patch.vidUrl=up}}catch(e){}
+    /* offline fallback: small videos embedded in the message, all videos cached locally */
     if(r.blob.size<450000){try{patch.vidD=await blobToDataURL(r.blob)}catch(e){}}
     if(window.XMM_LIB){try{var it2=await window.XMM_LIB.add({kind:"video",title:name,blob:r.blob,mime:r.blob.type,ext:r.ext});if(it2&&it2.id)patch.vidId=it2.id}catch(e){}}
     var midEl=box.closest&&box.closest('[data-id]');if(midEl&&window.XMM_MSG_SAVE)window.XMM_MSG_SAVE(midEl.dataset.id,patch);
@@ -272,14 +275,14 @@ function card(info,j){
    
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(dl2);
-   view.textContent="";view.classList.add("gmedia");view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
+   view.textContent="";view.className="gmedia vgdone";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
  async function showSaved(m){
   try{
-   var src=m.vidD||null;
+   var src=m.vidUrl||m.vidD||null;
    if(!src&&m.vidId&&window.XMM_LIB){var items=await window.XMM_LIB.list();var it=(items||[]).find(function(x){return x.id===m.vidId});if(it&&it.blob)src=URL.createObjectURL(it.blob)}
    if(!src)return false;
    box._savedShown=1;
@@ -288,7 +291,7 @@ function card(info,j){
    var bar=el("div");bar.className="gmedia-bar";
    
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(dl2);view.textContent="";view.classList.add("gmedia");view.append(v,bar);
+   bar.append(dl2);view.textContent="";view.className="gmedia vgdone";view.append(v,bar);
    say("Here is your video.");
    return true}catch(e){return false}}
  box._showSaved=showSaved;
@@ -299,6 +302,6 @@ window.XMM_VIDEO=function(host,info,body){
  host.textContent="";host.appendChild(c);
  var mid=null;try{var hh=host.closest&&host.closest('[data-id]');mid=hh&&hh.dataset.id}catch(e){}
  var mg=mid&&window.XMM_MSG_GET?window.XMM_MSG_GET(mid):null;
- if(mg&&(mg.vidD||mg.vidId)&&c._showSaved&&!c._savedShown){c._started=1;c._showSaved(mg).then(function(ok){if(!ok&&c._btn){try{c._btn.click()}catch(e){}}})}
+ if(mg&&(mg.vidUrl||mg.vidD||mg.vidId)&&c._showSaved&&!c._savedShown){c._started=1;c._showSaved(mg).then(function(ok){if(!ok&&c._btn){try{c._btn.click()}catch(e){}}})}
  else if(c._btn&&!c._started){c._started=1;setTimeout(function(){try{c._btn.click()}catch(e){}},700)}};
 })();

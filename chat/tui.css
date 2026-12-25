@@ -1252,3 +1252,13 @@ html body .gload.image .gorb { transform-origin: 320px 200px; animation: gspin 5
 
 /* ---------- v1526 fix genCard buttons: anchors must size like buttons ---------- */
 html body #msgs .msg .md .xgb { display: inline-flex !important; align-items: center; justify-content: center; }
+
+/* ---------- v1528 media UI parity: video box = same floating box as image, no extra genCard buttons ---------- */
+html body #msgs .msg .gmedia video.gen { display: block; width: 100%; height: auto; border: 0; border-radius: 0; background: #000; }
+html body .vg-stage.vgdone, html body .vgwrap .gmedia.vgdone {
+  position: relative; width: min(360px, 100%); max-width: 360px;
+  border-radius: 24px; overflow: hidden; border: 1px solid #2a2a2a; background: #000;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 4px 16px rgba(0,0,0,.40);
+}
+html body .vgwrap .gmedia.vgdone video { position: static; inset: auto; display: block; width: 100%; height: auto; object-fit: contain; }
+html body .vgwrap .gmedia.vgdone .gmedia-bar { position: absolute; top: 12px; right: 12px; }
