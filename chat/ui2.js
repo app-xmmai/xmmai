@@ -702,7 +702,7 @@ function tkDock(){const p=$("#pop"),c=d.querySelector(".comp");if(!p||!c)return;
 function menu(el,html){anchor=el;delete $("#pop").dataset.tk;d.querySelectorAll("#plus").forEach(b=>b.classList.toggle("x",!!el&&el.id==="plus"));const p=$("#pop");p.style.maxHeight="";p.innerHTML=html;p.hidden=false;const r=el.getBoundingClientRect(),w=p.offsetWidth;let h=p.offsetHeight;
  const vh=(window.visualViewport?visualViewport.height:innerHeight),below=vh-r.bottom-12,above=r.top-12;let y;
  if(h<=below)y=r.bottom+4;else if(h<=above)y=r.top-h-4;else{const up=above>below,room=Math.max(120,up?above:below);p.style.maxHeight=room+"px";h=p.offsetHeight;y=up?r.top-h-4:r.bottom+4}
- let x=d.documentElement.dir==="rtl"?r.right-w:r.left;p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,y)+"px"}
+ let x=d.documentElement.dir==="rtl"?r.right-w:r.left;const fx=Math.max(8,Math.min(x,innerWidth-w-8)),fy=Math.max(8,y);p.style.left=fx+"px";p.style.top=fy+"px";p.style.transformOrigin=Math.max(8,Math.min(r.left+r.width/2-fx,w-8))+"px "+Math.max(8,Math.min(r.top+r.height/2-fy,h-8))+"px"}
 const closePop=()=>{$("#pop").hidden=true};
 const modal=h=>{const m=$("#modal"),was=!m.hidden;m.innerHTML=`<div class="card${was?" still":""}" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
 const mclose=()=>{$("#modal").hidden=true};

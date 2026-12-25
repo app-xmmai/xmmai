@@ -683,3 +683,26 @@ html body dialog#xlTop { visibility: visible !important; }
   html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop:has(.ds-models) { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; }
   html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-models { max-height: calc(100dvh - 72px) !important; }
 }
+
+/* ================= v1619: safe-area sheet header, menu expand animation, sidebar slide ================= */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop { animation: ds2Expand .24s cubic-bezier(.2,.9,.3,1.12) both; }
+@keyframes ds2Expand { 0% { opacity: 0; transform: scale(.88); } 55% { opacity: 1; transform: scale(1.015); } 100% { opacity: 1; transform: scale(1); } }
+@media (max-width: 760px) {
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-sheet-h { padding-top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #side { transition: transform .38s cubic-bezier(.22,.9,.24,1), visibility 0s linear .38s !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side { transition: transform .38s cubic-bezier(.22,.9,.24,1), visibility 0s !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #scrim { animation: ds2FadeIn .3s ease both; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side .ds-new, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side .ds-sfind { animation: ds2Fade .35s .05s cubic-bezier(.2,.8,.2,1) both; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > * { animation: ds2Fade .38s cubic-bezier(.2,.8,.2,1) both; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(2) { animation-delay: .04s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(3) { animation-delay: .07s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(4) { animation-delay: .1s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(5) { animation-delay: .13s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(6) { animation-delay: .16s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(7) { animation-delay: .19s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(8) { animation-delay: .22s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(9) { animation-delay: .25s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(10) { animation-delay: .28s; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(n+11) { animation-delay: .3s; }
+}
+@keyframes ds2FadeIn { from { opacity: 0; } to { opacity: 1; } }
