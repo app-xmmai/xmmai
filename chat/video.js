@@ -215,18 +215,22 @@ async function make(j,ctx,cv,say,regen,checker,asked){
   if(j.captions!==false)caption(g,sc.say,lt,sc.spoken,W,H)}
  paint(0);
  var t0=ctx.currentTime+.15;
- music(ctx,bed,j.music==null?"upbeat":j.music,t0,total);
- scenes.forEach(function(sc){var at=t0+sc.at;sfx(ctx,master,sc.sfx,at);sc.bufs.forEach(function(b){var n=ctx.createBufferSource();n.buffer=b;n.connect(master);n.start(at+.1);at+=b.duration})});
+ try{music(ctx,bed,j.music==null?"upbeat":j.music,t0,total);
+ scenes.forEach(function(sc){var at=t0+sc.at;sfx(ctx,master,sc.sfx,at);sc.bufs.forEach(function(b){var n=ctx.createBufferSource();n.buffer=b;n.connect(master);n.start(at+.1);at+=b.duration})})}catch(e){}
  await new Promise(function(done){
   /* a hidden tab stops drawing, which would freeze the picture: stop and ask to try again */
   function hide(){if(document.hidden){cancelled=true;end()}}
-  var over=false;function end(){if(over)return;over=true;document.removeEventListener("visibilitychange",hide);rec.onstop=done;rec.stop()}
+  var over=false,t0w=performance.now();
+  function end(){if(over)return;over=true;clearTimeout(guard);document.removeEventListener("visibilitychange",hide);try{rec.onstop=done;if(rec.state!=="inactive")rec.stop();else done()}catch(e){done()}}
+  var guard=setTimeout(end,(total+2)*1000);
   document.addEventListener("visibilitychange",hide);rec.start(1000);
-  (function tick(){if(over)return;var t=ctx.currentTime-t0;if(t>=total)return end();paint(Math.max(0,t));say("Recording video "+Math.floor(Math.max(0,t))+" / "+Math.ceil(total)+" s. Keep this screen open.");requestAnimationFrame(tick)})();
+  /* wall-clock video timeline: keeps going even if the browser keeps audio suspended (autoplay policy) */
+  (function tick(){if(over)return;var t=(performance.now()-t0w)/1000;if(t>=total)return end();paint(Math.max(0,t));say("Recording video "+Math.floor(Math.max(0,t))+" / "+Math.ceil(total)+" s. Keep this screen open.");requestAnimationFrame(tick)})();
   hide()});
  stream.getTracks().forEach(function(t){t.stop()});
  if(cancelled)throw new Error("Stopped because you left the screen. Tap to try again and keep it open.");
  var mime=(rec.mimeType||type||"video/webm").split(";")[0];
+ if(!parts.length||!parts.reduce(function(a,b){return a+b.size},0))throw new Error("The video recorder produced an empty file. Tap Regenerate to try again.");
  return{blob:new Blob(parts,{type:mime}),ext:/mp4/.test(mime)?"mp4":"webm",seconds:total,noVoice:noVoice,unchecked:unchecked}}
 
 /* ---------- card ---------- */
@@ -253,7 +257,7 @@ function card(info,j){
   busy=true;btn.disabled=true;view.textContent="";view.classList.add("genning");
   var ctx=null;
   try{
-   ctx=new AC();ctx.resume();
+   ctx=new AC();try{await Promise.race([ctx.resume(),new Promise(function(r){setTimeout(r,800)})])}catch(e){}
    var cv=el("canvas",null);cv.className="vc-canvas";var gw=num(j.w,720,240,1280),gh=num(j.h,1280,240,1280);if(gw>gh){gw=720;gh=1280}cv.width=gw&~1;cv.height=gh&~1;view.appendChild(cv);var dots=el("div");dots.className="vg-dots";for(var dk=0;dk<12;dk++){var di=el("i");di.style.setProperty("--i",dk);dots.appendChild(di)}view.appendChild(dots);
    var host=box.closest&&box.closest('[data-id]'),asked=host&&window.XMM_MSG_ASK?window.XMM_MSG_ASK(host.dataset.id):"";
    var r=await make(j,ctx,cv,say,regen,null,asked),url=URL.createObjectURL(r.blob),v=el("video",null);
@@ -269,7 +273,7 @@ function card(info,j){
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(dl2);
    view.textContent="";view.classList.add("gmedia");view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
-   say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":"")+(r.unchecked?" · the picture check did not run, press Edit to regenerate if it looks wrong":""));
+   say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
   }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
