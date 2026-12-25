@@ -573,8 +573,6 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-terms a {
 @keyframes ds2Sheet { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes ds2Up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ds2Float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@media (prefers-reduced-motion: reduce) {
-  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
 /* ================= v1611 fixes: own icon, neutral model, send order, read-aloud toggle ================= */
@@ -797,3 +795,44 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp 
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .ds-box { justify-content: flex-end !important; }
 
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).vmode .comp.ds-comp .vptt { overflow: visible !important; }
+
+/* ================= v1622: slow sidebar, close animations, reduced-motion unblock, blended close buttons ================= */
+@media (max-width: 760px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #side { transition: transform 1s cubic-bezier(.22,.9,.24,1), visibility 0s linear 1s !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side { transition: transform 1s cubic-bezier(.22,.9,.24,1), visibility 0s !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #scrim { animation: ds2FadeIn .6s ease both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(2) { animation-delay: .08s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(3) { animation-delay: .14s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(4) { animation-delay: .2s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(5) { animation-delay: .26s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(6) { animation-delay: .32s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(7) { animation-delay: .38s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(8) { animation-delay: .44s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(9) { animation-delay: .5s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(10) { animation-delay: .56s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(n+11) { animation-delay: .62s; }
+}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop.ds-closing { animation: ds2DoorOut .19s ease-in both !important; }
+@keyframes ds2DoorOut { 0% { opacity: 1; } 100% { opacity: 0; transform: perspective(900px) rotateY(16deg) scale(.94); } }
+@media (min-width: 761px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop.ds-closing:has(.ds-models) { animation: ds2SheetOut .2s ease-in both !important; }
+}
+@keyframes ds2SheetOut { to { opacity: 0; transform: translate(-50%,-45%) scale(.97); } }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal.ds-closing .card { animation: ds2CardOut .2s ease-in both; }
+@keyframes ds2CardOut { to { opacity: 0; transform: scale(.96) translateY(8px); } }
+@media (max-width: 760px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop.ds-closing:has(.ds-models) { animation: ds2Down .24s ease-in both !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal.ds-closing .card { animation: ds2Down .24s ease-in both !important; }
+}
+@keyframes ds2Down { to { transform: translateY(100%); } }
+/* blended close buttons everywhere */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-x { background: transparent !important; border: 0 !important; color: #9a9aa1 !important; box-shadow: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-x:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 .hd .ib { background: transparent !important; color: #9a9aa1 !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 .hd .ib:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xqx { background: transparent !important; color: #9a9aa1 !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xqx:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set .hd .ib { background: transparent !important; color: #9a9aa1 !important; border: 0 !important; box-shadow: none !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set .hd .ib:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn[data-close] { background: transparent !important; border-color: transparent !important; color: #9a9aa1 !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn[data-close]:hover { background: rgba(255,255,255,.08) !important; color: #fff !important; }

@@ -151,7 +151,7 @@ a{color:var(--link)}
  #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:24;opacity:0;pointer-events:none;transition:opacity .3s ease}
  .open #scrim{opacity:1;pointer-events:auto}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* v1622: animations always play (owner request) */
 
 /* ---- v1002: settings sheet ---- */
 .card:has(.set){width:min(460px,100%)}

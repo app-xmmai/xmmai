@@ -83,7 +83,7 @@ html:root body:not(#_a):not(#_b) #xl.xc :is(.xk-go,button[type=submit]){backgrou
 html:root body:not(#_a):not(#_b) #xl.xc .xk-or{color:var(--a-mut)!important}
 html:root body:not(#_a):not(#_b) #xl.xc :is(.xk-ft,.xk-card) {color:var(--a-mut)!important;font-size:13px}
 html:root body:not(#_a):not(#_b) #xl.xc a{color:var(--a-tx)!important;text-decoration:underline}
-@media(prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important}}
+/* v1622: animations always play (owner request) */
 /* v1602 fixes: neutralise old layers */
 html:root body:not(#_a):not(#_b) #top .tuitab,html:root body:not(#_a):not(#_b) #top .xmnew::after{display:none!important}
 html:root body:not(#_a):not(#_b) #main,html:root body:not(#_a):not(#_b) #view,html:root body:not(#_a):not(#_b) .col.home{max-width:none!important}
