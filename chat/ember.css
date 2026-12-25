@@ -1,0 +1,22 @@
+/* Ember: XMM AI theme for phone and desktop */
+html:root:root{--e-bg:#13111c;--e-card:#1d1a29;--e-hi:#2a2539;--e-line:#342e47;--e-tx:#f3efff;--e-mut:#a49cbb;--e-acc:#ff8a5b;--tui-bg:#13111c;--tui-panel:#1d1a29;--tui-panel2:#2a2539;--tui-line:#342e47;--tui-line2:#423a59;--tui-blue:#ff8a5b;--tui-tx:#f3efff;--tui-mut:#a49cbb;--tui-mono:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html:root body:not(#_a):not(#_b),html:root body:not(#_a):not(#_b) :is(#app,#main,#view,#top,#dock){background:var(--e-bg)!important;color:var(--e-tx);font-family:var(--tui-mono)!important}
+html:root body:not(#_a):not(#_b) #top{border:0!important}
+html:root body:not(#_a):not(#_b) #side{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:0 26px 26px 0!important;font-family:var(--tui-mono)!important}
+html:root body:not(#_a):not(#_b) #side :is(.it,button,a){border-radius:14px!important;font-family:var(--tui-mono)!important}
+html:root body:not(#_a):not(#_b) #side .it:is(:hover,.on,.active){background:var(--e-hi)!important;box-shadow:inset 3px 0 var(--e-acc)!important}
+html:root body:not(#_a):not(#_b) .comp .xbox{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:24px!important;box-shadow:0 10px 34px #0006!important;transition:border-color .2s,box-shadow .2s}
+html:root body:not(#_a):not(#_b) .comp .xbox:focus-within{border-color:var(--e-acc)!important;box-shadow:0 0 0 4px #ff8a5b26!important}
+html:root body:not(#_a):not(#_b) #ta{font-family:var(--tui-mono)!important;font-size:16px!important}
+html:root body:not(#_a):not(#_b) .comp :is(.xmodel,.mdl){display:inline-flex!important;align-items:center;gap:8px;min-height:36px;width:auto!important;max-width:60vw;padding:0 14px!important;border-radius:99px!important;border:1px solid var(--e-line)!important;background:var(--e-hi)!important;color:var(--e-tx)!important;font:600 13px var(--tui-mono)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .12s,border-color .2s}
+html:root body:not(#_a):not(#_b) .comp :is(.xmodel,.mdl)::after{content:"";width:6px;height:6px;border:solid var(--e-acc);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+html:root body:not(#_a):not(#_b) .comp :is(.xmodel,.mdl):active{transform:scale(.96)}
+html:root body:not(#_a):not(#_b) #pop{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:20px!important;padding:8px!important;box-shadow:0 18px 50px #000a!important;animation:ember-in .16s ease-out}
+html:root body:not(#_a):not(#_b) #pop .it{border-radius:13px!important;min-height:46px;margin:2px 0;font-family:var(--tui-mono)!important}
+html:root body:not(#_a):not(#_b) #pop .it:is(:hover,.on,.sel){background:var(--e-hi)!important}
+html:root body:not(#_a):not(#_b) #modal>*{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:24px!important;animation:ember-in .18s ease-out}
+html:root body:not(#_a):not(#_b) #xl{background:radial-gradient(90% 55% at 50% 0,#ff8a5b24,transparent),var(--e-bg)!important;color:var(--e-tx)!important;font-family:var(--tui-mono)!important}
+html:root body:not(#_a):not(#_b) #xl input{background:var(--e-card)!important;border:1px solid var(--e-line)!important;border-radius:14px!important;color:var(--e-tx)!important;min-height:48px;font-size:16px}
+html:root body:not(#_a):not(#_b) #xl button[type=submit]{background:var(--e-acc)!important;color:#1a0d07!important;border:0!important;border-radius:14px!important;min-height:48px;font-weight:700}
+@keyframes ember-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){html:root body *{animation:none!important;transition:none!important}}
