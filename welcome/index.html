@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XMM AI</title>
+<meta name="description" content="XMM AI: one assistant for chat, images and code.">
+<link rel="canonical" href="https://www.xmm-ai.com/">
+<link rel="icon" href="/favicon.ico?v=1200" sizes="any"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1200">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=DM+Sans:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c2333;background:#f4f6fb;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(#fff,#f1f4fa 70%);overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;background:#9db8ee;animation:fl 18s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vw;height:46vw;left:-8vw;top:18vh}
+.bg i:nth-child(2){width:36vw;height:36vw;left:38vw;top:-10vh;background:#c3d2f5;animation-delay:-6s}
+.bg i:nth-child(3){width:40vw;height:40vw;right:-10vw;top:-6vh;background:#a9bff0;animation-delay:-11s}
+@keyframes fl{to{transform:translate(4vw,5vh) scale(1.08)}}
+header{display:flex;align-items:center;justify-content:space-between;max-width:1160px;margin:0 auto;padding:22px 24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#3a66d9;font:500 24px Outfit,sans-serif}
+.logo img{width:34px;height:34px;border-radius:9px}
+header nav{display:flex;align-items:center;gap:22px}
+header nav a,header nav button{color:#1c2333;text-decoration:none;font:500 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer}
+.go{padding:9px 18px;border-radius:99px;background:#3a66d9;color:#fff!important}
+main{max-width:900px;margin:0 auto;padding:11vh 20px 60px;text-align:center}
+.news{display:inline-block;max-width:560px;color:#6b7691;font-size:15px;text-decoration:none}
+.news b{font-weight:500;color:#3a66d9}
+h1{font:300 clamp(36px,6.4vw,64px)/1.15 Outfit,sans-serif;color:#1d2a52;margin:26px 0 34px;letter-spacing:-.01em}
+.box{background:#ffffffb8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #fff;box-shadow:0 14px 44px #3a66d51a;border-radius:24px;padding:16px 16px 12px;text-align:left;transition:box-shadow .2s,border-color .2s}
+.box:focus-within{box-shadow:0 14px 44px #3a66d533;border-color:#b9ccf7}
+textarea{display:block;width:100%;min-height:68px;border:0;outline:0;background:none;resize:none;font:16px/1.5 "DM Sans",sans-serif;color:#1c2333;padding:4px 6px}
+textarea::placeholder{color:#7b86a0}
+.row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:99px;border:1px solid #d4dcee;background:#f6f8fd;color:#1c2333;font:500 13px "DM Sans",sans-serif}
+.row .sp{flex:1}
+.send{width:38px;height:38px;border-radius:50%;border:0;background:#3a66d9;color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.send:active{transform:scale(.92)}
+.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
+.ctas a,.ctas button{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px;border-radius:99px;border:1px solid #d6deee;background:#ffffffa6;color:#1c2333;text-decoration:none;font:500 15px "DM Sans",sans-serif;cursor:pointer;transition:background .15s,transform .12s}
+.ctas a:hover,.ctas button:hover{background:#fff}
+.ctas a:active,.ctas button:active{transform:scale(.97)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+footer{text-align:center;color:#7b86a0;font-size:13px;padding:0 20px 28px}
+#prof{display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;margin-bottom:14px;border:1px solid #d6deee;background:#ffffffa6;border-radius:99px;color:#1c2333;font-weight:500;font-size:14px}#prof[hidden]{display:none}#prof i{width:28px;height:28px;border-radius:50%;background:#3a66d9;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}#prof button{height:28px;padding:0 12px;border-radius:99px;border:0;background:#eef2fb;color:#c0392b;font:500 13px "DM Sans",sans-serif;cursor:pointer}#prof button:hover{background:#fde8e6}footer{display:flex;flex-direction:column;align-items:center}#prof{flex-basis:auto}footer a{color:#5b6786;margin:0 10px;text-decoration:none}
+@media(max-width:640px){header nav a.hide{display:none}main{padding-top:7vh}}
+@media(prefers-reduced-motion:reduce){.bg i{animation:none}}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i></div>
+<header><a class="logo" href="/"><img src="/icon-192.png" alt="">XMM AI</a>
+<nav><a class="hide" href="/support/">Support</a><button data-dl>Get app</button><a class="go" href="/login">Log in</a></nav></header>
+<main>
+<a class="news" href="/login"><b>New</b> XMM just got Helium, faster answers for chat, images and code. &rarr;</a>
+<h1>Ask anything, build anything</h1>
+<form class="box" id="f"><textarea id="q" placeholder="Ask anything, explore together" aria-label="Message"></textarea>
+<div class="row"><span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Think</span><span class="chip">Helium</span><span class="sp"></span>
+<button class="send" aria-label="Send"><svg viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
+<div class="ctas"><a href="/login"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Chat with XMM AI</a>
+<a href="https://dev.xmm-ai.com/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 15h3"/></svg>Developers</a>
+<button data-dl><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/></svg>Download apps</button></div>
+</main>
+<footer><div id="prof" hidden><i id="pi"></i><span id="pn"></span><button id="lo" type="button">Log out</button></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support/">Support</a></div></footer>
+<script src="/dl.js?v=1441"></script>
+<script>
+var f=document.getElementById("f"),q=document.getElementById("q");
+f.addEventListener("submit",function(e){e.preventDefault();location.href="/login"});
+q.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();location.href="/login"}});
+(function(){var prof=document.getElementById("prof"),go=document.querySelector("a.go"),n="";
+try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}
+if(n){prof.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase();go.textContent="Open chat";go.href="/chat/"}
+document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}location.reload()}})();
+</script></body></html>

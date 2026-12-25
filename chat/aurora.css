@@ -111,3 +111,35 @@ html:root body:not(#_a):not(#_b) #xl.xc button.xk-go,html:root body:not(#_a):not
 html:root body:not(#_a):not(#_b) .col.home h1.hi,html:root body:not(#_a):not(#_b) .col.home h1.hi>span{font-size:clamp(24px,3vw,32px)!important;line-height:1.2!important}
 html:root body:not(#_a):not(#_b) #top,html:root body:not(#_a):not(#_b) #top::before{background:transparent!important}
 html:root body:not(#_a):not(#_b) #side{box-shadow:none!important}
+/* v1603 bigger controls and tidy rows */
+html:root body:not(#_a):not(#_b),html:root body:not(#_a):not(#_b) #top,html:root body:not(#_a):not(#_b) #side{background:var(--a-bg)!important}
+html:root body:not(#_a):not(#_b) #top{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px!important;gap:12px!important}
+html:root body:not(#_a):not(#_b) #top .xb{width:52px!important;height:52px!important}
+html:root body:not(#_a):not(#_b) #top .xb svg{width:26px!important;height:26px!important}
+html:root body:not(#_a):not(#_b) #top .xlogo{height:52px!important;padding:0 14px!important}
+html:root body:not(#_a):not(#_b) #top .xlogo img{width:28px!important;height:28px!important}
+html:root body:not(#_a):not(#_b) .comp .xbox{min-height:132px!important;border-radius:30px!important}
+html:root body:not(#_a):not(#_b) #ta{font-size:17px!important}
+html:root body:not(#_a):not(#_b) .comp .bar{gap:12px}
+html:root body:not(#_a):not(#_b) .comp .bar .ib,html:root body:not(#_a):not(#_b) .comp .bar #go button,html:root body:not(#_a):not(#_b) .comp .bar #go>*{width:54px!important;height:54px!important;border-radius:50%!important}
+html:root body:not(#_a):not(#_b) .comp .bar .ib svg,html:root body:not(#_a):not(#_b) .comp .bar #go svg{width:28px!important;height:28px!important}
+html:root body:not(#_a):not(#_b) .comp .bar .xmodel,html:root body:not(#_a):not(#_b) .comp .bar .mdl{height:44px!important;font-size:15px!important;padding:0 18px!important}
+html:root body:not(#_a):not(#_b) #side .it svg{width:22px!important;height:22px!important}
+html:root body:not(#_a):not(#_b) #side [data-a=xsearch],html:root body:not(#_a):not(#_b) #side .xnew{height:52px!important;border-radius:26px!important;font-size:16px!important}
+html:root body:not(#_a):not(#_b) #side .it{min-height:48px!important;font-size:16px!important}
+html:root body:not(#_a):not(#_b) #side .xuser i{width:40px;height:40px}
+html:root body:not(#_a):not(#_b) #side .row{display:flex;align-items:center;border-radius:14px}
+html:root body:not(#_a):not(#_b) #side .row>.it{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:transparent!important}
+html:root body:not(#_a):not(#_b) #side .row>.it::before{display:none!important;content:none!important}
+html:root body:not(#_a):not(#_b) #side .row>.it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+html:root body:not(#_a):not(#_b) #side .row>.it small{flex:none;color:var(--a-mut)!important;font-size:12px}
+html:root body:not(#_a):not(#_b) #side .row>.more{flex:none;width:36px!important;height:36px!important;border:0!important;background:transparent!important;opacity:0;transition:opacity .15s}
+html:root body:not(#_a):not(#_b) #side .row:hover>.more,html:root body:not(#_a):not(#_b) #side .row>.more:focus-visible{opacity:1}
+@media(hover:none){html:root body:not(#_a):not(#_b) #side .row>.more{opacity:.6}}
+html:root body:not(#_a):not(#_b) #side .row:hover,html:root body:not(#_a):not(#_b) #side .row:has(.it.on){background:var(--a-card)!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) #top{height:48px!important;min-height:0!important;padding:4px 12px!important;gap:8px!important;box-sizing:border-box}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) #top .xb{width:40px!important;height:40px!important;min-width:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) #top .xb svg{width:22px!important;height:22px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) #top .xlogo{height:40px!important;width:auto!important;border-radius:20px!important;padding:0 10px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) #top .xb:not(.xlogo){border-radius:50%!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d) .comp .bar :is(button.ib,#go button,#go>*){border-radius:50%!important;width:54px!important;height:54px!important;padding:0!important}
