@@ -71,7 +71,7 @@
   try { if (localStorage.getItem("xmm.ds2.read") === "1") d.body.classList.add("ds2-read"); } catch (e) {}
   function scan() {
     var x = d.getElementById("xl");
-    if (x && x.classList.contains("xc")) decorateLogin(x);
+    if (x && x.classList.contains("xc")) { try { decorateLogin(x); } catch (e) {} }
     placeholder();
   }
   new MutationObserver(scan).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });

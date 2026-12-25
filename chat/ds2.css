@@ -673,3 +673,7 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop { z-i
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card { background: #1d1d21 !important; opacity: 1 !important; position: relative; z-index: 2; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn { width: auto !important; height: 36px !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-mail { background: #26262b !important; }
+
+/* v1615: login gate always visible */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc { visibility: visible !important; opacity: 1 !important; }
+html body dialog#xlTop { visibility: visible !important; }
