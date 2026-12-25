@@ -47,7 +47,7 @@ const origin=/(^|\.)xmm-ai\.com$/.test(location.hostname)?"https://www.xmm-ai.co
 const shareUrl=id=>origin+"/share/chat/"+id;
 
 /* ---------- storage (same keys as the old app) ---------- */
-let chats=ls.get("xmm5.chats",[])||[],cur=null,busy=null,atts=[],showAll=false,panel=null,draft="",voiceMode=false;
+let chats=ls.get("xmm5.chats",[])||[],cur=null,busy=null,atts=[],showAll=false,panel=null,draft="",voiceMode=false;try{const _lp=localStorage.getItem("xmm.land.prompt");if(_lp){draft=_lp;localStorage.removeItem("xmm.land.prompt")}}catch(e){}
 let prefs=Object.assign({model:"star",effort:"medium",search:false,mini:false,name:"",sections:[],projects:[]},ls.get("xmm.ui2",{}));
 /* v1300: XMM AI 1.5 Star becomes the default once, also for people who had a model saved */
 if(!prefs.star15||prefs.model==="auto"){prefs.model="star";prefs.star15=1;ls.set("xmm.ui2",prefs)}

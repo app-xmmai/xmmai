@@ -635,3 +635,41 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it svg { width: 18px !important; height: 18px !important; flex: none; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it span { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; min-width: 0; }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr p { padding: 14px 12px !important; color: #8a8a91 !important; margin: 0 !important; }
+
+/* ================= v1614: mobile step hiding, full-screen model picker, login upgrade ================= */
+@media (max-width: 760px) {
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg details.xthk, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg details.xst, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg .xsteps, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg .rsn { display: none !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop:has(.ds-models) { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-models { max-height: calc(100dvh - 76px) !important; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc { background: radial-gradient(640px 420px at 50% 10%, rgba(77,107,254,.16), rgba(77,107,254,0) 70%), var(--ds2-bg) !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-go.rdy { background: var(--ds2-blue) !important; border-color: var(--ds2-blue) !important; color: #fff !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > * { animation: ds2Fade .5s cubic-bezier(.2,.8,.2,1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(1) { animation-delay: .02s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(2) { animation-delay: .07s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(3) { animation-delay: .12s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(4) { animation-delay: .17s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(5) { animation-delay: .22s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(6) { animation-delay: .27s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(7) { animation-delay: .32s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .xk-form > *:nth-child(8) { animation-delay: .37s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.62); }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card { width: min(400px, 100%); background: #1d1d21; border: 1px solid #303037; border-radius: 22px; padding: 22px; text-align: left; box-shadow: 0 24px 70px rgba(0,0,0,.6); animation: ds2Pop .2s ease both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card h3 { margin: 0 0 10px; color: #fff; font: 600 18px var(--ds2-f); }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card p { color: #a8a8af; font: 400 14px/1.6 var(--ds2-f); margin: 0 0 14px; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card a { color: #93a7ff; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-mail { display: flex; align-items: center; gap: 10px; background: #26262b; border: 1px solid #33333a; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-mail span { flex: 1; min-width: 0; color: #e8e8ec; font: 400 14px var(--ds2-f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn { height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #3a3a41; background: #26262b; color: #e8e8ec; font: 500 14px var(--ds2-f); cursor: pointer; flex: none; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn:hover { background: #2e2e34; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn.pri { background: var(--ds2-blue); border-color: var(--ds2-blue); color: #fff; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn.pri:hover { background: #3d5be8; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-link { display: block; color: #93a7ff; font: 400 14px var(--ds2-f); margin: 4px 0 6px; text-decoration: none; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-link:hover { text-decoration: underline; }
+
+/* v1614b: login popup hardening vs Aurora button rules */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop { z-index: 2147483000 !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card { background: #1d1d21 !important; opacity: 1 !important; position: relative; z-index: 2; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-btn { width: auto !important; height: 36px !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-mail { background: #26262b !important; }

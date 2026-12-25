@@ -3,100 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#eef2fb">
 <title>XMM AI — Free AI for chat, code, audio and files</title>
-<meta name="description" content="XMM AI is a free AI assistant for chat, coding and files, and it can draw pictures as SVG. Learn what it does and read our privacy policy without signing in. No ads, no tracking.">
+<meta name="description" content="XMM AI is a free AI assistant for chat, coding and files, and it can draw pictures as SVG. No ads, no tracking.">
 <meta name="application-name" content="XMM AI">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"XMM AI","url":"https://www.xmm-ai.com/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web, Android, iOS, Windows, Linux","description":"XMM AI is a free AI assistant for chat, coding and files, and it can draw pictures as SVG.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"XMM AI","url":"https://www.xmm-ai.com/"}}</script>
-<link rel="canonical" href="https://www.xmm-ai.com/">
-<link rel="icon" href="/favicon.ico?v=1200" sizes="any">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=1200">
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=1200">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1200">
-<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/chat/favicon.ico?v=1151">
+<link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1151">
+<script>/* signed in on this browser but the cookie is missing: set it and load the app */ try{if(localStorage.getItem("xmm.session")){document.cookie="xmm_in=1; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");location.replace("/")}}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,Tahoma,sans-serif;background:#f2f5fc;color:#182242;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(720px 520px at 18% -6%,rgba(96,140,255,.34),transparent 68%),
+ radial-gradient(680px 500px at 86% 8%,rgba(140,180,255,.30),transparent 68%),
+ radial-gradient(900px 640px at 55% 55%,rgba(170,200,255,.22),transparent 70%),
+ linear-gradient(#eef3fc,#f7f9fd 55%,#ffffff)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(rgba(45,80,160,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(45,80,160,.05) 1px,transparent 1px);background-size:82px 82px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+.top{max-width:1240px;margin:0 auto;padding:20px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#1d2b64}
+.brand img{width:30px;height:30px;border-radius:8px;filter:invert(1) brightness(.32)}
+.top-r{display:flex;align-items:center;gap:18px}
+.getapp{font-size:15px;font-weight:500;color:#26335e}
+.getapp:hover{color:#4d6bfe}
+.lang{display:inline-flex;align-items:center;background:rgba(255,255,255,.65);border:1px solid #d5def2;border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#5a6b8c;font:600 13px inherit;padding:6px 14px;border-radius:999px;cursor:pointer}
+.lang button.on{background:#fff;color:#182242;box-shadow:0 1px 5px rgba(30,55,120,.14)}
+.hero{text-align:center;padding:9vh 20px 30px}
+.ann{display:inline-flex;align-items:center;gap:8px;max-width:640px;color:#51628c;font-size:14.5px;line-height:1.55}
+.ann svg{width:16px;height:16px;color:#4d6bfe;flex:none}
+.ann b{color:#51628c;font-weight:400}
+.ann:hover{color:#2b3a8f}
+html[dir="rtl"] .ann b{display:inline-block;transform:scaleX(-1)}
+h1{margin:26px 0 34px;font-size:clamp(38px,6vw,62px);font-weight:380;letter-spacing:-.025em;color:#131f42;line-height:1.12}
+.composer{max-width:768px;margin:0 auto;text-align:left;background:rgba(255,255,255,.82);border:1px solid #dde5f5;border-radius:20px;padding:16px 16px 12px;box-shadow:0 18px 44px rgba(43,74,150,.10);backdrop-filter:blur(8px)}
+html[dir="rtl"] .composer{text-align:right}
+.composer textarea{width:100%;border:0;outline:0;resize:none;background:transparent;font:400 16px/1.5 inherit;color:#182242;padding:2px 4px 14px;min-height:52px}
+.composer textarea::placeholder{color:#8b98b5}
+.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;border:1px solid #ccd7ef;background:#f2f5fd;color:#33415e;font:500 13.5px inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.pill svg{width:16px;height:16px}
+.pill:hover{background:#e6edfb}
+.pill.on{background:rgba(77,107,254,.12);border-color:rgba(77,107,254,.45);color:#3953d6}
+.sp{flex:1}
+.send{width:38px;height:38px;border-radius:50%;border:0;background:#4d6bfe;color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .18s,transform .12s;flex:none}
+.send:hover{background:#3d5be8}
+.send:active{transform:scale(.93)}
+.send svg{width:19px;height:19px}
+.quick{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.qpill{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 22px;border-radius:999px;border:1px solid #d5def2;background:rgba(255,255,255,.8);color:#26335e;font-size:15px;font-weight:500;transition:background .18s,border-color .18s,transform .12s}
+.qpill svg{width:18px;height:18px;color:#4d6bfe}
+.qpill:hover{background:#fff;border-color:#b9c9ee;transform:translateY(-1px)}
+.sec{max-width:1060px;margin:0 auto;padding:70px 24px 10px;text-align:center}
+.sec h2{font-size:30px;font-weight:700;letter-spacing:-.02em;color:#131f42;margin:0 0 10px}
+.sec>p{color:#5a6b8c;font-size:16px;margin:0 auto 30px;max-width:640px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left}
+html[dir="rtl"] .grid{text-align:right}
+.card{background:rgba(255,255,255,.85);border:1px solid #dfe7f6;border-radius:18px;padding:22px;box-shadow:0 10px 28px rgba(43,74,150,.07)}
+.card h3{margin:0 0 8px;font-size:17px;font-weight:700;color:#182242}
+.card p{margin:0 0 14px;color:#5a6b8c;font-size:14.5px;line-height:1.6}
+.card a{color:#3953d6;font-weight:600;font-size:14px}
+.card a:hover{text-decoration:underline}
+.dls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.dlbtn{display:inline-flex;align-items:center;gap:9px;height:48px;padding:0 24px;border-radius:999px;background:#4d6bfe;color:#fff;font-weight:600;font-size:15px;transition:background .18s,transform .12s}
+.dlbtn svg{width:18px;height:18px}
+.dlbtn:hover{background:#3d5be8;transform:translateY(-1px)}
+.dlbtn.alt{background:#fff;color:#26335e;border:1px solid #ccd7ef}
+.dlbtn.alt:hover{background:#eef3fd}
+.note{color:#7c8aa8;font-size:13.5px;margin-top:16px}
+footer{margin-top:90px;border-top:1px solid #e2e9f7;background:linear-gradient(#ffffffcc,#ffffff)}
+.fgrid{max-width:1240px;margin:0 auto;padding:56px 26px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:34px;text-align:left}
+html[dir="rtl"] .fgrid{text-align:right}
+.fbrand .brand{font-size:19px}
+.fbrand img{width:28px;height:28px}
+.socials{display:flex;gap:14px;margin-top:22px}
+.socials a{color:#44547c;display:inline-flex}
+.socials a:hover{color:#4d6bfe}
+.socials svg{width:19px;height:19px}
+footer h4{margin:0 0 16px;font-size:15px;font-weight:700;color:#182242}
+footer .fl{display:block;color:#5a6b8c;font-size:14.5px;padding:5px 0}
+footer .fl:hover{color:#3953d6}
+#prof{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:5px 6px 5px 5px;border:1px solid #d5def2;background:#fff;border-radius:99px;font-size:14px;font-weight:500;color:#26335e}
+html[dir="rtl"] #prof{padding:5px 5px 5px 6px}
+#prof[hidden]{display:none}
+#prof i{width:28px;height:28px;border-radius:50%;background:#4d6bfe;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+#prof button{height:28px;padding:0 12px;border-radius:99px;border:0;background:#ffe9e7;color:#d93a2b;font:600 13px inherit;cursor:pointer}
+#prof button:hover{background:#ffd9d4}
+.fbot{max-width:1240px;margin:0 auto;padding:20px 26px 28px;border-top:1px solid #e8eef9;color:#7c8aa8;font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hero{padding-top:6vh}h1{font-size:36px}.top{padding:16px 18px}.getapp{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/icon-192.png" alt="XMM AI"><span>XMM AI</span></a>
+  <div class="top-r">
+    <a class="getapp" href="#get" data-i="getapp">Get App</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langFa" type="button" aria-pressed="false">فارسی</button><button id="langEn" type="button" class="on" aria-pressed="true">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <a class="ann" href="/chat/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/></svg><span data-i="ann">XMM AI 1.5 Star is here, with faster answers for big, long-horizon work</span><b>→</b></a>
+    <h1 data-i="title">Into the Unknown</h1>
+    <div class="composer">
+      <textarea id="ta" rows="2" placeholder="Ask anything, explore together" data-i-ph="ph" aria-label="Message"></textarea>
+      <div class="bar">
+        <button id="thinkBtn" class="pill on" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg><span data-i="think">Think</span></button>
+        <button id="modelBtn" class="pill" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7L11 4z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg><span id="modelName">XMM AI 1.5 Star</span></button>
+        <span class="sp"></span>
+        <button id="sendBtn" class="send" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5v-14"/><path d="M6 11.5 12 5l6 6.5"/></svg></button>
+      </div>
+    </div>
+    <div class="quick">
+      <a class="qpill" href="/chat/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-3-.4-4.2-1.1L3 20l1.3-5.2A8.3 8.3 0 1 1 21 11.5z"/></svg><span data-i="q1">Chat with XMM AI</span></a>
+      <a class="qpill" href="#get"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/></svg><span data-i="q2">Download App</span></a>
+      <a class="qpill" href="#models"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span data-i="q3">Explore Models</span></a>
+    </div>
+  </section>
+  <section class="sec" id="models">
+    <h2 data-i="modelsH">Pick the right model for the job</h2>
+    <p data-i="modelsP">One app, every model. Choose in the chat model switcher — Star moves between them by itself.</p>
+    <div class="grid">
+      <div class="card"><h3>XMM AI 1.5 Star</h3><p data-i="cstar">Switches between all models by itself, so you never hit a wall.</p><a href="/chat/" data-i="try">Try in chat</a></div>
+      <div class="card"><h3>Gemini Helium</h3><p data-i="chel">Fast &amp; efficient — great for everyday questions.</p><a href="/chat/" data-i="try">Try in chat</a></div>
+      <div class="card"><h3>Gemini Hydrogen</h3><p data-i="chyd">Smarter and more careful, a bit slower.</p><a href="/chat/" data-i="try">Try in chat</a></div>
+      <div class="card"><h3>Gemini 3.8 Flash</h3><p data-i="cflash">Newest and most capable Flash for hard tasks.</p><a href="/chat/" data-i="try">Try in chat</a></div>
+    </div>
+  </section>
+  <section class="sec">
+    <h2 data-i="featH">Everything in one app</h2>
+    <p data-i="featP">Chat, code, images, voice and files — free, with no ads and no tracking.</p>
+    <div class="grid">
+      <div class="card"><h3 data-i="f1t">Chat &amp; code</h3><p data-i="f1d">Ask anything, write and debug code, get clean answers with thinking steps.</p></div>
+      <div class="card"><h3 data-i="f2t">Images &amp; video</h3><p data-i="f2d">Generate pictures and animated SVG videos, then download them.</p></div>
+      <div class="card"><h3 data-i="f3t">Voice</h3><p data-i="f3d">Talk to it and have replies read aloud, in your language.</p></div>
+      <div class="card"><h3 data-i="f4t">Files</h3><p data-i="f4d">Upload documents and ask questions about their contents.</p></div>
+    </div>
+  </section>
+  <section class="sec" id="get">
+    <h2 data-i="getH">Get XMM AI on your device</h2>
+    <p data-i="getP">Download for Windows, Linux or Android, then sign in.</p>
+    <div class="dls">
+      <a class="dlbtn" href="/downloads/XMM-AI.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5L12 15.5l5-5M4 19h16"/></svg><span data-i="dlWin">Download for Windows (.exe)</span></a>
+      <a class="dlbtn alt" href="/downloads/XMM-AI-x86_64.AppImage" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5L12 15.5l5-5M4 19h16"/></svg><span data-i="dlLin">Download for Linux (AppImage)</span></a>
+      <a class="dlbtn alt" href="/downloads/XMM-AI.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5L12 15.5l5-5M4 19h16"/></svg><span data-i="dlAnd">Download for Android (APK)</span></a>
+    </div>
+    <p class="note" data-i="dlNote">Free · No ads · No tracking</p>
+  </section>
+</main>
+<footer>
+  <div class="fgrid">
+    <div class="fbrand">
+      <a class="brand" href="/"><img src="/icon-192.png" alt="XMM AI"><span>XMM AI</span></a>
+      <div id="prof" hidden><i id="pi"></i><span id="pn"></span><button id="lo" type="button" data-i="logout">Log out</button></div>
+      <div class="socials">
+        <a href="mailto:support@xmm-ai.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13zm11 6.2L4.6 6h14.8L13 11.7zM4 8.1v10.4c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V8.1l-6.3 5c-.4.3-1 .3-1.4 0L4 8.1z"/></svg></a>
+        <a href="https://github.com/app-xmmai/xmmai" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.06-1.87 3.47-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a href="/chat/" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-3-.4-4.2-1.1L3 20l1.3-5.2A8.3 8.3 0 1 1 21 11.5z"/></svg></a>
+      </div>
+    </div>
+    <div><h4 data-i="fprod">Products</h4><a class="fl" href="#get" data-i="ldesk">Download app</a><a class="fl" href="/chat/" data-i="lweb">XMM AI Web</a><a class="fl" href="/downloads/XMM-AI.exe" data-i="lwin">Windows app</a><a class="fl" href="/downloads/XMM-AI.apk" data-i="land">Android app</a></div>
+    <div><h4 data-i="fmodels">Models</h4><a class="fl" href="/chat/">XMM AI 1.5 Star</a><a class="fl" href="/chat/">Gemini Helium</a><a class="fl" href="/chat/">Gemini Hydrogen</a><a class="fl" href="/chat/">Gemini 3.8 Flash</a></div>
+    <div><h4 data-i="flegal">Legal &amp; Security</h4><a class="fl" href="/privacy/" data-i="lpriv">Privacy Policy</a><a class="fl" href="/terms/" data-i="lterms">Terms of Use</a><a class="fl" href="/child-safety/" data-i="lchild">Child safety</a></div>
+    <div><h4 data-i="fcomp">Company</h4><a class="fl" href="https://github.com/app-xmmai/xmmai" target="_blank" rel="noopener" data-i="lgithub">GitHub</a><a class="fl" href="https://dev.xmm-ai.com/" target="_blank" rel="noopener" data-i="ldev">Developers</a><a class="fl" href="mailto:support@xmm-ai.com" data-i="lcontact">Contact us</a></div>
+  </div>
+  <div class="fbot"><span data-i="copy">© 2026 XMM AI. All rights reserved.</span><span data-i="dlNote">Free · No ads · No tracking</span></div>
+</footer>
+<script>
+(function(){
+"use strict";
+var L={
+en:{getapp:"Get App",ann:"XMM AI 1.5 Star is here, with faster answers for big, long-horizon work",title:"Into the Unknown",ph:"Ask anything, explore together",think:"Think",q1:"Chat with XMM AI",q2:"Download App",q3:"Explore Models",modelsH:"Pick the right model for the job",modelsP:"One app, every model. Choose in the chat model switcher — Star moves between them by itself.",try:"Try in chat",cstar:"Switches between all models by itself, so you never hit a wall.",chel:"Fast & efficient — great for everyday questions.",chyd:"Smarter and more careful, a bit slower.",cflash:"Newest and most capable Flash for hard tasks.",featH:"Everything in one app",featP:"Chat, code, images, voice and files — free, with no ads and no tracking.",f1t:"Chat & code",f1d:"Ask anything, write and debug code, get clean answers with thinking steps.",f2t:"Images & video",f2d:"Generate pictures and animated SVG videos, then download them.",f3t:"Voice",f3d:"Talk to it and have replies read aloud, in your language.",f4t:"Files",f4d:"Upload documents and ask questions about their contents.",getH:"Get XMM AI on your device",getP:"Download for Windows, Linux or Android, then sign in.",dlWin:"Download for Windows (.exe)",dlLin:"Download for Linux (AppImage)",dlAnd:"Download for Android (APK)",dlNote:"Free · No ads · No tracking",fprod:"Products",fmodels:"Models",flegal:"Legal & Security",fcomp:"Company",lweb:"XMM AI Web",ldesk:"Download app",lwin:"Windows app",land:"Android app",lpriv:"Privacy Policy",lterms:"Terms of Use",lchild:"Child safety",lgithub:"GitHub",lcontact:"Contact us",ldev:"Developers",copy:"© 2026 XMM AI. All rights reserved.",logout:"Log out"},
+fa:{getapp:"دریافت اپلیکیشن",ann:"XMM AI 1.5 Star از راه رسید؛ پاسخ‌های سریع‌تر برای کارهای بزرگ و طولانی",title:"به‌سوی ناشناخته‌ها",ph:"هرچه می‌خواهی بپرس، با هم کاوش کنیم",think:"تفکر عمیق",q1:"گفتگو با XMM AI",q2:"دانلود اپلیکیشن",q3:"مشاهده مدل‌ها",modelsH:"مدل مناسب هر کار",modelsP:"در یک اپلیکیشن، همه مدل‌ها. در گفتگو مدل را انتخاب کن — استار خودش بین آن‌ها جابه‌جا می‌شود.",try:"امتحان در گفتگو",cstar:"همه مدل‌ها را به‌صورت خودکار جابه‌جا می‌کند تا هیچ‌وقت گیر نکنی.",chel:"سریع و کارآمد؛ برای پرسش‌های روزمره عالی است.",chyd:"هوشمندتر و دقیق‌تر، کمی کندتر.",cflash:"جدیدترین و توانمندترین مدل فلش برای کارهای سخت.",featH:"همه‌چیز در یک اپلیکیشن",featP:"گفتگو، کد، تصویر، صدا و فایل — رایگان، بدون تبلیغ و بدون ردیابی.",f1t:"گفتگو و کدنویسی",f1d:"هرچه می‌خواهی بپرس، کد بنویس و اشکال‌زدایی کن؛ پاسخ‌های تمیز با مراحل فکر.",f2t:"تصویر و ویدئو",f2d:"تصویر و ویدئوی متحرک SVG بساز و همان‌جا دانلود کن.",f3t:"صدا",f3d:"با آن صحبت کن و پاسخ‌ها را بلند گوش بده، به زبان خودت.",f4t:"فایل و سند",f4d:"فایل آپلود کن و درباره محتوای آن بپرس.",getH:"XMM AI را روی دستگاه خودت داشته باش",getP:"برای ویندوز، لینوکس یا اندروید دانلود کن و وارد شو.",dlWin:"دانلود برای ویندوز (.exe)",dlLin:"دانلود برای لینوکس (AppImage)",dlAnd:"دانلود برای اندروید (APK)",dlNote:"رایگان · بدون تبلیغ · بدون ردیابی",fprod:"محصولات",fmodels:"مدل‌ها",flegal:"حقوقی و امنیت",fcomp:"شرکت",lweb:"نسخه وب",ldesk:"دانلود اپلیکیشن",lwin:"نسخه ویندوز",land:"نسخه اندروید",lpriv:"حریم خصوصی",lterms:"شرایط استفاده",lchild:"ایمنی کودکان",lgithub:"گیت‌هاب",lcontact:"تماس با ما",ldev:"توسعه‌دهندگان",copy:"© 2026 XMM AI. تمامی حقوق محفوظ است.",logout:"خروج"}
+};
+function setLang(l){
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==="fa"?"rtl":"ltr");
+  document.querySelectorAll("[data-i]").forEach(function(el){var k=el.getAttribute("data-i");if(L[l][k])el.textContent=L[l][k]});
+  document.querySelectorAll("[data-i-ph]").forEach(function(el){el.placeholder=L[l][el.getAttribute("data-i-ph")]||""});
+  document.title=(l==="fa"?"XMM AI — هوش مصنوعی رایگان برای گفتگو، کد، صدا و فایل":"XMM AI — Free AI for chat, code, audio and files");
+  var en=document.getElementById("langEn"),fa=document.getElementById("langFa");
+  if(en){en.classList.toggle("on",l==="en");en.setAttribute("aria-pressed",l==="en"?"true":"false")}
+  if(fa){fa.classList.toggle("on",l==="fa");fa.setAttribute("aria-pressed",l==="fa"?"true":"false")}
+  try{localStorage.setItem("xmm.land.lang",l)}catch(e){}
+}
+document.getElementById("langEn").onclick=function(){setLang("en")};
+document.getElementById("langFa").onclick=function(){setLang("fa")};
+var saved=null;try{saved=localStorage.getItem("xmm.land.lang")}catch(e){}
+setLang(saved||((navigator.language||"").toLowerCase().indexOf("fa")===0?"fa":"en"));
 
+function prefs(){try{return JSON.parse(localStorage.getItem("xmm.ui2")||"{}")||{}}catch(e){return{}}}
+function savePrefs(p){try{localStorage.setItem("xmm.ui2",JSON.stringify(p))}catch(e){}}
+var MODELS_L=[["star","XMM AI 1.5 Star"],["helium","Gemini Helium"],["hydrogen","Gemini Hydrogen"],["f38","Gemini 3.8 Flash"],["f36","Gemini 3.6 Flash"]];
+var mi=0,thinkOn=prefs().effort!=="low"&&prefs().effort!=="medium";
+MODELS_L.forEach(function(m,i){if(m[0]===prefs().model)mi=i});
+var thinkBtn=document.getElementById("thinkBtn"),modelBtn=document.getElementById("modelBtn"),modelName=document.getElementById("modelName"),ta=document.getElementById("ta");
+function showModel(){modelName.textContent=MODELS_L[mi][1];thinkBtn.classList.toggle("on",thinkOn);thinkBtn.setAttribute("aria-pressed",thinkOn?"true":"false")}
+thinkBtn.onclick=function(){thinkOn=!thinkOn;var p=prefs();p.effort=thinkOn?"high":"medium";savePrefs(p);showModel()};
+modelBtn.onclick=function(){mi=(mi+1)%MODELS_L.length;var p=prefs();p.model=MODELS_L[mi][0];if(thinkOn)p.effort="high";savePrefs(p);showModel()};
+showModel();
+function go(){var t=ta.value.trim();if(t){try{localStorage.setItem("xmm.land.prompt",t)}catch(e){}}location.href="/chat/"}
+document.getElementById("sendBtn").onclick=go;
+ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();go()}});
 
-
-<link rel="preload" as="image" href="/img/bh-close.jpg">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="XMM AI">
-<meta property="og:title" content="XMM AI — Free AI for chat, code, audio and files">
-<meta property="og:description" content="A free AI assistant. No ads, no subscriptions, no tracking.">
-<meta property="og:url" content="https://www.xmm-ai.com/">
-<meta property="og:image" content="https://www.xmm-ai.com/img/og-banner.png">
-<meta name="twitter:card" content="summary_large_image">
-<script>/* GitHub/Google sign-in came back to the main page: hand the token to the login page */
-try{if(/[#&](access_token|error_description)=/.test(location.hash))location.replace("/login"+location.hash)}catch(e){}</script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
-<script defer src="/_vercel/insights/script.js"></script>
-<script>/* signed in on this browser but the cookie is missing: set it and load the app */
-try{if(localStorage.getItem("xmm.session")){document.cookie="xmm_in=1; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");location.replace("/")}}catch(e){}</script>
-
-
-
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap"><style>:root{color-scheme:dark;--c:#1f1f20;--l:#2e2e31;--m:#a9abb0}*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:70px}body{background:#0a0a0a;color:#fff;font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:9;height:56px;background:#000000e6;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:space-between;padding:0 24px}header img{width:26px;vertical-align:middle;margin-right:8px}nav{display:flex;gap:28px;font-size:13px}.r{display:flex;gap:8px}
-.b{display:inline-block;border:0;border-radius:99px;background:#fff;color:#000;padding:12px 24px;font:500 15px Figtree,system-ui;cursor:pointer;transition:.2s}.b:hover{opacity:.85}.d{background:#2c2c2e;color:#fff}header .b{padding:7px 16px;font-size:13px}
-.w{max-width:1270px;margin:auto;padding:48px 24px}h1{font-size:clamp(38px,4.4vw,58px);font-weight:500;letter-spacing:-.01em;line-height:1.1}h2{font-size:clamp(26px,2.6vw,32px);font-weight:500}.s{color:var(--m);font-size:clamp(17px,1.8vw,22px)}.mid{text-align:center}
-.hero{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:30px;height:664px;overflow:hidden;padding:0 12px 0 72px;background:linear-gradient(#000,#181818)}.hl{align-self:center;position:relative;z-index:2}.hl .s{font-size:clamp(20px,2.7vw,36px);color:#fff;margin:4px 0 34px}
-.pill{display:inline-flex;gap:12px;align-items:center;border-radius:99px;padding:8px 10px;margin-bottom:44px;border:1px solid transparent;background:linear-gradient(#1b1b1d,#1b1b1d) padding-box,conic-gradient(from var(--a,0deg),#2dd4bf,#333,#a855f7,#333,#2dd4bf) border-box;animation:spin 5s linear infinite}@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes spin{to{--a:360deg}}.pill i{font-style:normal;background:#14233d;color:#9cc2ff;border-radius:99px;padding:3px 10px;font-size:12px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}.col{display:flex;flex-direction:column;gap:24px;animation:up 14s ease-in-out infinite alternate;padding-top:60px}.col+.col{animation-direction:alternate-reverse}@keyframes up{to{transform:translateY(-60px)}}
-.k{background:var(--c);border:1px solid var(--l);border-radius:18px;padding:22px}.mono{font:14px/2.4 ui-monospace,monospace;min-height:218px;white-space:pre-wrap}.mono span{display:block;padding:0 8px;border-radius:4px}.add{background:#1f3d2e}.ok{color:#3ddc97}canvas{display:block;width:100%;border-radius:14px}
-.glow{position:absolute;left:5%;right:5%;bottom:0;height:2px;background:linear-gradient(90deg,#0000,#5aa0ff,#fff,#c46bff,#0000)}.glow:before{content:"";position:absolute;left:5%;right:20%;bottom:0;height:110px;background:radial-gradient(50% 100% at 50% 100%,#3b82f699,#0000);animation:sway 7s ease-in-out infinite alternate}@keyframes sway{from{transform:translateX(-18%);filter:hue-rotate(-60deg)}to{transform:translateX(30%);filter:hue-rotate(120deg)}}
-.tabs{display:flex;gap:4px;background:var(--c);border:1px solid var(--l);border-radius:22px;padding:8px;max-width:754px;margin:34px auto 44px}.tabs button{flex:1;background:none;border:0;border-radius:16px;color:#fff;padding:12px;font:inherit;font-size:16px;cursor:pointer}.tabs small{display:block;color:var(--m);font-size:13px}.tabs [aria-selected=true]{background:#3a3a3c}
-.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}.stage{background:#000;border-radius:30px;padding:32px;display:grid;grid-template-columns:1.95fr 1fr;gap:26px}#log{font:11.5px/25px ui-monospace,monospace;height:470px;overflow:hidden;color:var(--m)}#log div{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}#log em{font-style:normal}#count{display:flex;gap:22px;flex-wrap:wrap;font:13px ui-monospace,monospace;margin-top:12px}
-.g{display:grid;gap:24px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr;margin-bottom:24px}.k h3{font-size:18px;font-weight:500;margin:4px 0}.k p{color:var(--m)}.vis{height:268px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#161c33,#07070a);overflow:hidden;margin-bottom:22px;padding:18px;font-size:13px}.chips{display:flex;gap:10px;overflow-x:auto;margin-top:18px;scrollbar-width:none}.chips a{white-space:nowrap;background:#39393b;border-radius:99px;padding:9px 18px;font-size:13px}.quad{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:2px}.quad canvas{height:128px;border-radius:6px}
-.bar{height:9px;border-radius:9px;background:linear-gradient(90deg,#0a5aa8,#4b2f9e);margin:9px 0;animation:fill 4s ease infinite}@keyframes fill{0%{width:0}70%,to{width:100%}}#wave{display:flex;gap:2px;align-items:center;height:30px}#wave i{width:3px;background:#5aa0ff;animation:wv .9s ease-in-out infinite alternate}@keyframes wv{to{height:3px}}
-.cmd{max-width:598px;margin:32px auto;text-align:left;padding:8px;position:relative;box-shadow:-14px 10px 34px -20px #2dd4bf,14px -10px 34px -22px #d946ef}.cmd .tabs{background:none;border:0;margin:0;padding:0;max-width:440px}.cmd>.b{float:right}.cmd>[hidden]{display:none}.cmd:after{content:"";display:block;clear:both}pre{padding:28px 24px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;font-size:13px}.cmd>.b{float:right}
-.link{display:flex;flex-direction:column;justify-content:space-between;min-height:215px;position:relative;transition:.2s}.link:after{content:"→";position:absolute;right:26px;top:22px;font-size:20px;color:var(--m)}.out:after{content:"↗"}.link:hover{background:#29292b;border-color:#444}.short{min-height:118px}
-.band{padding:66px 24px;text-align:center}.band ul{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;list-style:none;padding:0;margin:20px 0 32px;font-size:16px}.band li:before{content:"✓";display:inline-block;background:#fff;color:#000;border-radius:50%;width:16px;height:16px;font-size:11px;line-height:16px;margin-right:8px}
-.news{border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:6px}.news video{width:100%;aspect-ratio:16/9;border-radius:14px;margin-bottom:14px}.news .b{align-self:flex-start;margin-top:14px;padding:9px 20px;font-size:13px}
-.end{position:relative;text-align:center;padding:130px 20px 110px;background:#0d0d0d;border-radius:0 0 22px 22px;overflow:hidden}.end .glow:before{height:150px}footer{background:#000;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:40px;padding:48px 32px}footer h4{font-weight:500;margin-bottom:8px}footer a{display:block;color:var(--m);font-size:13px;line-height:24px}
-dialog{margin:80px auto;width:min(480px,92%);background:var(--c);color:#fff;border:1px solid var(--l);border-radius:18px;padding:14px}dialog input{width:100%;background:#111;border:1px solid var(--l);border-radius:10px;color:#fff;padding:12px;font:inherit}dialog a{display:block;padding:10px}dialog::backdrop{background:#000a}
-@media(max-width:1000px){nav{display:none}.hero{grid-template-columns:1fr;height:auto;padding:60px 20px}.cols{height:480px;overflow:hidden}.stage,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}footer{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){header .d{display:none}.g4,.g2{grid-template-columns:1fr}.cols{gap:10px}.col{gap:10px}.mono{font-size:11px;padding:12px}.stage{padding:16px}.tabs small{display:none}}
-.g>*,.hero>*,.cols>*,.stage>*,.col>*{min-width:0}#grid{height:auto}@media(max-width:600px){#find{display:none}header{padding:0 14px}.hero{grid-template-columns:minmax(0,1fr)}footer{padding:32px 20px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}.r{align-items:center}header .b{display:inline-flex;align-items:center;justify-content:center;height:36px;line-height:1;padding:0 18px}header #find{width:36px;padding:0;font-size:20px}
-.stage{grid-template-columns:1.5fr 1fr}.ed{height:380px;overflow:auto}.ed>p{color:var(--m);font-size:13px}#ed{padding:16px 0;font:13px/2 ui-monospace,monospace;word-break:normal;overflow-wrap:anywhere}.kw{color:#c792ea}.fn{color:#6cb6ff}.str{color:#8ddb8c}.cur{display:inline-block;width:7px;height:15px;background:#fff;vertical-align:middle;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
-#pv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:300px;text-align:center}#pv [data-n]{opacity:0;transform:translateY(14px);transition:.5s}#pv .on{opacity:1;transform:none}
-@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}}</style><style>@media(max-width:620px){h1~a.b,h2~a.b{display:flex;align-items:center;justify-content:center;padding:0;width:100%;max-width:340px;height:46px;box-sizing:border-box;margin:0 auto 10px 0}h2~a.b{margin-left:auto;margin-right:auto}h1~button.b,h2~button.b{width:calc(50% - 4px);max-width:168px;height:46px;padding:0 8px;box-sizing:border-box;white-space:nowrap;margin:0}}</style></head><body><header><a href="/"><img src="/icon-192.png" alt=""><b>XMM AI</b></a><nav><a href="#models">Models</a><a href="#tools">Features</a><a href="#install">Download</a><a href="#news">Videos</a><a href="https://dev.xmm-ai.com/">Developers ↗</a></nav><div class="r"><button class="b d" id="find" aria-label="Search">⌕</button><a class="b d" href="/support/">Support</a><a class="b" href="/login">Start chatting</a></div></header>
-<section class="hero"><div class="hl"><a class="pill" href="#models"><i>New</i>XMM just got Helium! <b>›</b></a><h1>Build with XMM AI</h1><p class="s">Code, create, and put AI to work.</p><a class="b" href="/login">Start chatting</a> <button class="b d" data-dl>Download now</button> <button class="b d" data-dlmap>Download map</button></div>
-<div class="cols"><div class="col"><div class="k mono" id="code"></div><canvas data-s="0" height="300"></canvas><canvas data-s="2" height="220"></canvas></div><div class="col"><canvas data-s="1" height="150"></canvas><div class="k mono" id="term"></div><canvas data-s="1" height="240"></canvas></div></div><div class="glow"></div></section>
-<section class="w" id="models"><div class="mid"><h2>Find the right model for the job</h2><p class="s">Pick a model in one app to suit the task.</p></div><div class="tabs" id="mt"><button aria-selected="true">XMM AI 1.5 Star<small>The default</small></button><button aria-selected="false">Gemini<small>Fast answers</small></button><button aria-selected="false">Llama and GPT-OSS<small>Open models</small></button></div>
-<div class="row"><div><h3 id="th"></h3><p class="s" style="font-size:15px" id="td"></p></div><div><a class="b" href="/login">Try it</a> <a class="b d" href="#news">Watch</a></div></div>
-<div class="stage"><div class="k ed"><p>app.js</p><pre id="ed" aria-label="Code being typed"></pre></div><div class="k ed"><p>Live preview</p><div id="pv"><h3 data-n="2">Hello from XMM AI</h3><p data-n="4">Built while you watch.</p><button class="b" data-n="6" id="hi">Say hello</button><b data-n="8" id="hn"></b></div></div></div></section>
-<section class="w g g3" id="tools"><div class="k"><div class="vis quad"><canvas data-s="0"></canvas><canvas data-s="1"></canvas><canvas data-s="2"></canvas><canvas data-s="0"></canvas></div><h3>Pictures and files</h3><p>Attach images and files, or draw SVG pictures.</p><div class="chips"><a href="/login">Images</a><a href="/login">Files</a><a href="/login">SVG drawing</a></div></div><div class="k"><div class="vis"><b>Voice chat</b><p>You</p>Can you help me plan dinner?<p style="color:#5aa0ff;margin-top:14px">XMM AI</p><span id="say"></span><div id="wave" style="margin-top:30px"></div></div><h3>Voice</h3><p>Talk and hear the reply read back.</p><div class="chips"><a href="/login">Voice mode</a><a href="/login">Read aloud</a></div></div><div class="k"><div class="vis" style="font-family:monospace">$ xmm-ai download<div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>fetching the desktop app…</div><h3>Desktop apps</h3><p>Get XMM AI for your own computer.</p><div class="chips"><a href="/login">Windows</a><a href="/login">Linux</a><a href="/login">Android</a></div></div></section>
-<section class="w mid" id="install" style="padding-block:110px"><h2>Put XMM AI on your computer</h2><p class="s">Download it for your system and sign in.</p><div class="k cmd"><div class="tabs" id="os"><button aria-selected="true">Linux</button><button aria-selected="false">Windows</button><button aria-selected="false">Android</button><button aria-selected="false">iOS</button></div><pre id="cmd"></pre><a class="b" id="get" download hidden>Download</a><button class="b d" id="copy">Copy</button></div></section>
-<section class="w"><h2>Go from sign in to first answer</h2><p class="s">Start in a minute.</p><div class="g g4" style="margin-top:30px"><a class="k link " href="/login"><h3>Quickstart</h3><p>Sign in and ask your first question.</p></a><a class="k link " href="#news"><h3>Videos</h3><p>Short tours with sound.</p></a><a class="k link " href="https://dev.xmm-ai.com/"><h3>Developers</h3><p>Build with XMM AI.</p></a><a class="k link " href="/support/"><h3>Support</h3><p>Help when you need it.</p></a></div></section>
-<section class="w"><h2>Use it where you want</h2><p class="s">In the browser, on your computer or on your phone.</p><div class="g g2" style="margin-top:30px"><a class="k link short" href="/login"><h3>Web app</h3><p>Open any browser and start chatting.</p></a><a class="k link short" href="#install"><h3>Desktop app</h3><p>For Windows and Linux.</p></a></div><div class="g g4"><a class="k link out" href="/downloads/XMM-AI.apk"><h3>Android</h3><p>Install the APK.</p></a><a class="k link out" href="/downloads/XMM-AI.mobileconfig"><h3>iPhone and iPad</h3><p>Add it to your home screen.</p></a><a class="k link out" href="/downloads/XMM-AI.exe"><h3>Windows</h3><p>Download the .exe file.</p></a><a class="k link out" href="#" data-dllinux><h3>Linux</h3><p>Terminal and desktop app.</p></a></div></section>
-<section class="w"><div class="k band"><h2>Put XMM AI to work every day</h2><ul><li>Free to use</li><li>No ads, no tracking</li><li>Clear safety rules</li></ul><a class="b d" href="/child-safety/">Read about safety</a></div></section>
-<section class="w" id="news"><div class="row"><div><h2>Catch up on XMM AI</h2><p class="s">Our model, company, CEO and safety.</p></div><div><button class="b d" id="prev">‹</button> <button class="b d" id="next">›</button></div></div><div class="g" id="rail" style="grid-auto-flow:column;grid-auto-columns:min(390px,85%);overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory"><div class="k news"><video controls preload="none" playsinline poster="/media/model.jpg?v=3" src="/media/model.mp4?v=3"></video><h3>Meet XMM AI 1.5 Star</h3><p>Our default model.</p><button class="b d">Watch now</button></div><div class="k news"><video controls preload="none" playsinline poster="/media/company.jpg?v=3" src="/media/company.mp4?v=3"></video><h3>What is XMM AI?</h3><p>One free assistant for your work.</p><button class="b d">Watch now</button></div><div class="k news"><video controls preload="none" playsinline poster="/media/ceo.jpg?v=3" src="/media/ceo.mp4?v=3"></video><h3>Meet our CEO</h3><p>Mohammad Yasin Bayat.</p><button class="b d">Watch now</button></div><div class="k news"><video controls preload="none" playsinline poster="/media/safety.jpg?v=3" src="/media/safety.mp4?v=3"></video><h3>Safety at XMM AI</h3><p>Our rules in every mode.</p><button class="b d">Watch now</button></div></div></section>
-<section class="w mid"><h2>What is XMM AI?</h2><p class="s" style="font-size:16px;max-width:760px;margin:12px auto">A free AI assistant for chat, code and files. Sign in with a username and password, Google or GitHub. Google sign-in is used only to identify you and create your account. We do not read your Gmail, Drive or contacts.</p></section>
-<section class="end"><h2>Start building with XMM AI</h2><p class="s">Chat with it, or code with it.</p><br><a class="b" href="/login">Start chatting</a> <button class="b d" data-dl>Download now</button> <button class="b d" data-dlmap>Download map</button><div class="glow"></div></section>
-<footer><div><a href="/"><img src="/icon-192.png" alt="XMM AI" width="40"></a><div id="prof" hidden><i id="pi"></i><span id="pn"></span><button id="lo" type="button">Log out</button></div></div><div><h4>Products</h4><a href="/login">Web app</a><a href="#install">Desktop app</a><a href="https://dev.xmm-ai.com/">Developers</a></div><div><h4>Resources</h4><a href="#news">Videos</a><a href="/support/">Support</a><a href="/status/">Status</a></div><div><h4>Terms and policies</h4><a href="/terms/">Terms of Use</a><a href="/privacy/">Privacy Policy</a><a href="/child-safety/">Child safety</a></div></footer>
-<dialog id="dlg"><input placeholder="Search this page" aria-label="Search"><div></div></dialog><script>(()=>{const $=s=>document.querySelector(s),A=s=>[...document.querySelectorAll(s)],R=(i,n)=>{const x=Math.sin(i*99+n*7)*1e4;return x-Math.floor(x)};
-function scene(g,w,h,s,t){const P=[['#4a2c6b','#e8879c','#1d4d73'],['#0b1033','#2b3670','#131a3d'],['#123a5e','#8fd0e8','#14532d']][s%3],G=g.createLinearGradient(0,0,0,h*.7);G.addColorStop(0,P[0]);G.addColorStop(1,P[1]);g.fillStyle=G;g.fillRect(0,0,w,h);g.fillStyle='#ffe9b0';g.beginPath();g.arc(w*.75,h*.22,h*.07,0,7);g.fill();
-for(let i=0;i<34;i++){const x=i*w/32,b=h*(.12+R(i,s)*.2)*(1-Math.abs(i-16)/30);g.fillStyle=s%3==2?'#1f6b45':['#3b2a45','#6d4256','#2a2448'][i%3];g.fillRect(x,h*.66-b,w/26,b);g.fillStyle='#ffd27a';if(R(i,3)>.35&&b>12&&Math.sin(t/900+i)>-.8)g.fillRect(x+3,h*.66-b+6,3,4)}
-g.fillStyle=P[2];g.fillRect(0,h*.66,w,h*.34);g.fillStyle='#ffffff30';for(let i=0;i<22;i++)g.fillRect((R(i,1)*w+t/60)%w,h*(.69+R(i,2)*.3),w*.06,1);
-g.fillStyle='#fff';for(let i=0;i<4;i++){const x=(R(i,5)*w+t/(90+i*30))%(w+30)-15,y=h*(.74+i*.06);g.beginPath();g.moveTo(x,y-h*.09);g.lineTo(x+h*.05,y);g.lineTo(x,y);g.fill();g.fillRect(x-7,y+1,18,3)}
-if(s%3==1)for(let i=0;i<50;i++)g.fillRect(R(i,8)*w,(R(i,9)*h+t/6)%h,1,7)}
-const cv=A('canvas[data-s]').map(c=>{c.width=300;c.height=c.getAttribute('height')||160;return c});
-function frame(t){cv.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)scene(c.getContext('2d'),c.width,c.height,+c.dataset.s,t)});requestAnimationFrame(frame)}requestAnimationFrame(frame);
-const src=["const app = document.querySelector('#app');","const title = make('h3', 'Hello from XMM AI');","app.append(title);","const note = make('p', 'Built while you watch.');","app.append(note);","const button = make('button', 'Say hello');","app.append(button);","let count = 0;","button.onclick = () => show(++count);"],ed=$('#ed');let ln=0,ch=0,hellos=0;
-const paint=s=>s.replace(/'[^']*'|\b(const|let)\b|\b(make|append|querySelector|show)\b/g,(m,k,f)=>`<span class="${k?'kw':f?'fn':'str'}">${m}</span>`);
-(function write(){const done=ln>=src.length;ed.innerHTML=src.slice(0,ln).map(paint).join('\n')+(done?'':'\n'+paint(src[ln].slice(0,ch))+'<i class="cur"></i>');A('#pv [data-n]').forEach(e=>e.classList.toggle('on',ln>+e.dataset.n));
-if(done){setTimeout(()=>{ln=ch=hellos=0;$('#hn').textContent='';write()},6000);return}if(++ch>src[ln].length){ln++;ch=0}setTimeout(write,ch?28:260)})();
-$('#hi').onclick=()=>$('#hn').textContent='Hello number '+(++hellos);
-function type(el,lines){let i=0;(function step(){if(i==lines.length){setTimeout(()=>{el.textContent='';i=0;step()},3000);return}const s=document.createElement('span'),[t,c]=lines[i++];s.textContent=t;s.className=c||'';el.append(s);setTimeout(step,600)})()}
-type($('#code'),[['+ const reply =','add'],['+   await xmm.ask(msg)','add'],['  show(reply)'],['+ save(chat)','add'],['Done','ok']]);type($('#term'),[['$ xmm-ai'],['  reading your file'],['  found the bug'],['  wrote the fix'],['READY  ask anything','ok']]);
-$('#wave').innerHTML=[...Array(60)].map((_,i)=>`<i style="height:${5+R(i,4)*25}px;animation-delay:-${R(i,6)}s"></i>`).join('');
-const s='Sure. Try lemon rice with roasted vegetables.';let p=0;setInterval(()=>{p=(p+1)%(s.length+40);$('#say').textContent=s.slice(0,p)},60);
-function tabs(q,f){const b=A(q+' button');b.forEach((x,i)=>x.onclick=()=>{b.forEach(y=>y.setAttribute('aria-selected',y===x));f(i)});f(0)}
-const M=[['Start with the default','It switches models by itself when one reaches its limit.'],['Quick everyday answers','Gemini Helium, Hydrogen and Flash are in the picker.'],['Prefer open models?','Choose Llama or GPT-OSS.']];tabs('#mt',i=>{$('#th').textContent=M[i][0];$('#td').textContent=M[i][1]});
-const u='https://www.xmm-ai.com/downloads/XMM-AI',C=[['wget '+u+'-x86_64.AppImage && chmod +x XMM-AI-x86_64.AppImage && ./XMM-AI-x86_64.AppImage'],['XMM AI for Windows (.exe)','.exe'],['XMM AI for Android (.apk)','.apk'],['XMM AI for iPhone and iPad. Download the profile in Safari, then install it in Settings.','.mobileconfig']];
-tabs('#os',i=>{const[t,x]=C[i],g=$('#get');$('#cmd').textContent=t;$('#copy').hidden=!!x;$('#copy').textContent='Copy';g.hidden=!x;if(x)g.href='/downloads/XMM-AI'+x});
-$('#copy').onclick=()=>navigator.clipboard.writeText($('#cmd').textContent).then(()=>$('#copy').textContent='Copied');
-$('#next').onclick=()=>$('#rail').scrollBy(400,0);$('#prev').onclick=()=>$('#rail').scrollBy(-400,0);A('.news').forEach(c=>c.querySelector('button').onclick=()=>c.querySelector('video').play());A('video').forEach(v=>v.onplay=()=>A('video').forEach(o=>o!==v&&o.pause()));
-const dl=$('#dlg'),inp=dl.querySelector('input'),out=dl.querySelector('div'),I=[['Models','#models'],['Features','#tools'],['Download','#install'],['Videos','#news'],['Support','/support/'],['Privacy','/privacy/'],['Terms','/terms/']];
-const list=()=>out.innerHTML=I.filter(x=>x[0].toLowerCase().includes(inp.value.toLowerCase())).map(x=>`<a href="${x[1]}">${x[0]}</a>`).join('')||'<a>No match</a>';inp.oninput=list;$('#find').onclick=()=>{inp.value='';list();dl.showModal()};dl.onclick=e=>{if(e.target===dl||e.target.href)dl.close()}})()</script><script src="/dl.js?v=1441"></script><script defer src="/_vercel/insights/script.js"></script><style>#prof{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:6px 8px 6px 6px;border:1px solid #ffffff22;background:#ffffff0d;border-radius:99px;color:inherit;font:500 14px system-ui,sans-serif}#prof[hidden]{display:none}#prof i{width:28px;height:28px;border-radius:50%;background:#3a66d9;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}#prof button{height:28px;padding:0 12px;border-radius:99px;border:0;background:#ff453a22;color:#ff6b61;font:500 13px system-ui,sans-serif;cursor:pointer}#prof button:hover{background:#ff453a44}</style><script>(function(){var p=document.getElementById("prof"),n="";try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}if(n){p.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase()}document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}location.reload()}})()</script></body></html>
+var p=document.getElementById("prof"),n="";
+try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}
+if(n){p.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase()}
+document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}document.cookie="xmm_in=; path=/; max-age=0; SameSite=Lax";location.reload()};
+})();
+</script>
+</body>
+</html>
