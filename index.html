@@ -68,7 +68,7 @@ body.in #nav{opacity:1;visibility:visible;transform:none}
 <div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
 <div class="bar ui" id="top"></div><div class="bar ui" id="bot"></div>
 <nav id="nav" class="ui"><button id="prev" type="button"><i>‹</i><span></span></button><button id="close" type="button"><i>✕</i><span></span></button><button id="next" type="button"><span></span><i>›</i></button></nav>
-<main id="view" class="ui" aria-live="polite"><div><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a><div id="dl"><div data-dlbox></div></div>
+<main id="view" class="ui" aria-live="polite"><div><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a>
 </div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -110,11 +110,11 @@ function fill(i){
   const L=C[lang],n=L.length;$('prev').lastChild.textContent=L[(i+n-1)%n][0];$('next').firstChild.textContent=L[(i+1)%n][0];
   const [,title,subs,link]=C[lang][i];$('title').textContent=title;$('subs').textContent='';
   const bs=subs.map(([n,t])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('text').textContent=t};$('subs').append(b);return b});
-  bs[0].click();$('go').href=link[0];$('go').textContent=link[1];$('dl').style.display=i===4?'block':'none';
+  bs[0].click();$('go').href=link[0];$('go').textContent=link[1];
 }
 let fly=()=>{},home=()=>{};
 function mark(){document.body.classList.toggle('in',open>=0);$('view').classList.toggle('open',open>=0)}
-function select(i){open=i;fill(i);$('view').classList.remove('open');void $('view').offsetWidth;mark();$('view').scrollTop=0;fly(i)}
+function select(i){if(i===4&&window.XMMDL){window.XMMDL();return}open=i;fill(i);$('view').classList.remove('open');void $('view').offsetWidth;mark();$('view').scrollTop=0;fly(i)}
 function shut(){open=-1;mark();home()}
 $('prev').onclick=()=>select((open+C.en.length-1)%C.en.length);$('next').onclick=()=>select((open+1)%C.en.length);
 $('close').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
