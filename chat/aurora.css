@@ -84,3 +84,30 @@ html:root body:not(#_a):not(#_b) #xl.xc .xk-or{color:var(--a-mut)!important}
 html:root body:not(#_a):not(#_b) #xl.xc :is(.xk-ft,.xk-card) {color:var(--a-mut)!important;font-size:13px}
 html:root body:not(#_a):not(#_b) #xl.xc a{color:var(--a-tx)!important;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important}}
+/* v1602 fixes: neutralise old layers */
+html:root body:not(#_a):not(#_b) #top .tuitab,html:root body:not(#_a):not(#_b) #top .xmnew::after{display:none!important}
+html:root body:not(#_a):not(#_b) #main,html:root body:not(#_a):not(#_b) #view,html:root body:not(#_a):not(#_b) .col.home{max-width:none!important}
+html:root body:not(#_a):not(#_b) #main{width:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html:root body:not(#_a):not(#_b) #view{width:100%!important}
+html:root body:not(#_a):not(#_b) .col.home h1.hi,html:root body:not(#_a):not(#_b) .col.home h1.hi *{text-transform:none!important;color:var(--a-tx)!important;letter-spacing:0!important;font-weight:600!important}
+html:root body:not(#_a):not(#_b) .col.home h1.hi .xico{display:inline-flex!important}
+html:root body:not(#_a):not(#_b) .col.home h1.hi img{display:block!important}
+html:root body:not(#_a):not(#_b) .comp,html:root body:not(#_a):not(#_b) #homec,html:root body:not(#_a):not(#_b) .col.home #homec{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-top:0!important}
+html:root body:not(#_a):not(#_b) .comp{padding-left:14px!important;padding-right:14px!important}
+html:root body:not(#_a):not(#_b) #side .xrow small,html:root body:not(#_a):not(#_b) #side .xrow time{color:var(--a-mut)!important}
+/* v1602 login fields */
+html:root body:not(#_a):not(#_b) #xl.xc .xk-f{display:flex;align-items:center;height:54px;border-radius:27px!important;border:1px solid var(--a-line)!important;background:transparent!important;margin:0 0 12px!important;padding:0 8px 0 22px!important;transition:border-color .2s}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-f:focus-within{border-color:var(--a-acc)!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-f input:not(.xk-hp){flex:1;min-width:0;height:100%!important;border:0!important;border-radius:0!important;background:transparent!important;margin:0!important;padding:0!important;box-shadow:none!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-f button{width:auto!important;height:34px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:17px!important;background:transparent!important;color:var(--a-mut)!important;font:500 14px var(--a-f)!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-go.rdy{background:transparent!important;border-color:var(--a-line)!important;color:var(--a-tx)!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-hb{background:transparent!important;border:1px solid var(--a-line)!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-sw{color:var(--a-mut);font-size:14px;margin:6px 0}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-sw button{display:inline!important;width:auto!important;height:auto!important;border:0!important;background:none!important;margin:0!important;padding:0 2px!important;color:var(--a-acc2)!important;font:600 14px var(--a-f)!important;text-decoration:underline}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-ft{display:none}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-brand::before{display:none!important}
+html:root body:not(#_a):not(#_b) #xl.xc .xk-brand::before{display:block!important}
+html:root body:not(#_a):not(#_b) #xl.xc button.xk-go,html:root body:not(#_a):not(#_b) #xl.xc button.xk-gg,html:root body:not(#_a):not(#_b) #xl.xc button.xk-hb{border-radius:27px!important}
+html:root body:not(#_a):not(#_b) .col.home h1.hi,html:root body:not(#_a):not(#_b) .col.home h1.hi>span{font-size:clamp(24px,3vw,32px)!important;line-height:1.2!important}
+html:root body:not(#_a):not(#_b) #top,html:root body:not(#_a):not(#_b) #top::before{background:transparent!important}
+html:root body:not(#_a):not(#_b) #side{box-shadow:none!important}

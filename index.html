@@ -42,7 +42,7 @@ textarea::placeholder{color:#7b86a0}
 .ctas a:active,.ctas button:active{transform:scale(.97)}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 footer{text-align:center;color:#7b86a0;font-size:13px;padding:0 20px 28px}
-footer a{color:#5b6786;margin:0 10px;text-decoration:none}
+#prof{display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;margin-bottom:14px;border:1px solid #d6deee;background:#ffffffa6;border-radius:99px;color:#1c2333;font-weight:500;font-size:14px}#prof[hidden]{display:none}#prof i{width:28px;height:28px;border-radius:50%;background:#3a66d9;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}#prof button{height:28px;padding:0 12px;border-radius:99px;border:0;background:#eef2fb;color:#c0392b;font:500 13px "DM Sans",sans-serif;cursor:pointer}#prof button:hover{background:#fde8e6}footer{display:flex;flex-direction:column;align-items:center}#prof{flex-basis:auto}footer a{color:#5b6786;margin:0 10px;text-decoration:none}
 @media(max-width:640px){header nav a.hide{display:none}main{padding-top:7vh}}
 @media(prefers-reduced-motion:reduce){.bg i{animation:none}}
 </style></head><body>
@@ -59,10 +59,14 @@ footer a{color:#5b6786;margin:0 10px;text-decoration:none}
 <a href="https://dev.xmm-ai.com/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 15h3"/></svg>Developers</a>
 <button data-dl><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/></svg>Download apps</button></div>
 </main>
-<footer><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support/">Support</a></footer>
+<footer><div id="prof" hidden><i id="pi"></i><span id="pn"></span><button id="lo" type="button">Log out</button></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support/">Support</a></div></footer>
 <script src="/dl.js?v=1441"></script>
 <script>
 var f=document.getElementById("f"),q=document.getElementById("q");
 f.addEventListener("submit",function(e){e.preventDefault();location.href="/login"});
 q.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();location.href="/login"}});
+(function(){var prof=document.getElementById("prof"),go=document.querySelector("a.go"),n="";
+try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}
+if(n){prof.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase();go.textContent="Open chat";go.href="/chat/"}
+document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}location.reload()}})();
 </script></body></html>
