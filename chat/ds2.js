@@ -23,10 +23,6 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("support@xmm-ai.com").then(done, done); else done();
     });
   }
-  function agreePop(root, cb) {
-    var o = pop(root, '<h3>Terms of Use &amp; Privacy Policy</h3><p>By continuing, you confirm that you have read and agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p><div class="ds-pop-row"><button type="button" class="ds-pop-btn" data-close>Cancel</button><button type="button" class="ds-pop-btn pri" id="dsAgree">I agree</button></div>');
-    o.querySelector("#dsAgree").addEventListener("click", function () { o.remove(); cb(); });
-  }
 
   function decorateLogin(root) {
     if (!root || root.__ds2) return;
@@ -46,20 +42,6 @@
       b.className = "ds-login-brand";
       b.innerHTML = '<div class="whale">' + WHALE + "</div><span>XMM AI</span>";
       form.insertBefore(b, form.firstChild);
-    }
-    var frm = form.querySelector("form");
-    if (frm && !frm.__ds2ag) {
-      frm.__ds2ag = 1;
-      var agreed = false;
-      var needAgree = function () { return !agreed && frm.user && frm.user.value.trim() && frm.pw && frm.pw.value; };
-      var proceed = function () { agreed = true; if (frm.requestSubmit) frm.requestSubmit(); else frm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); };
-      frm.addEventListener("submit", function (e) {
-        if (needAgree()) { e.preventDefault(); e.stopPropagation(); agreePop(root, proceed); }
-      }, true);
-      var gb = frm.querySelector(".xk-go");
-      if (gb) gb.addEventListener("click", function (e) {
-        if (needAgree()) { e.preventDefault(); e.stopPropagation(); agreePop(root, proceed); }
-      }, true);
     }
   }
 

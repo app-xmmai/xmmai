@@ -8,12 +8,12 @@
 (function(){var E=[];function add(m){if(E.length<5)E.push(String(m).slice(0,220))}
 addEventListener("error",function(e){add((e.message||"error")+(e.filename?" @ "+e.filename.split("/").pop()+":"+e.lineno:""))},true);
 addEventListener("unhandledrejection",function(e){add("promise: "+((e.reason&&e.reason.message)||e.reason))});
-setTimeout(function(){var d=document;if(d.getElementById("xl")||(d.documentElement.classList.contains("xok")&&d.querySelector("#side .it")))return;
+setTimeout(function(){var d=document;if(d.getElementById("xl")||(d.documentElement.classList.contains("xok")&&d.querySelector("#side .ds-new,#side .it,#side .ds-user")))return;
 var o=d.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0a0a0a;color:#e6e6e6;font:14px ui-monospace,Menlo,Consolas,monospace";
 var t=d.createElement("div");t.textContent="XMM AI could not start.";t.style.cssText="font:700 18px ui-monospace,Menlo,Consolas,monospace";o.appendChild(t);
 var p=d.createElement("pre");p.style.cssText="max-width:min(640px,90vw);white-space:pre-wrap;color:#ffb4a8;font:12px ui-monospace,monospace;margin:0";p.textContent=E.length?E.join("\n"):"(no script error was reported)";o.appendChild(p);
 var b=d.createElement("button");b.textContent="Clear cache and reload";b.style.cssText="padding:10px 20px;border-radius:2px;border:1px solid #5b8cff;background:#141414;color:#e6e6e6;font:500 14px ui-monospace,Menlo,Consolas,monospace;cursor:pointer";
-b.onclick=function(){var go=function(){location.reload()};try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(go,go)}catch(e){go()}};o.appendChild(b);d.body.appendChild(o)},8000)})();</script>
+b.onclick=function(){var go=function(){location.reload()};try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(go,go)}catch(e){go()}};o.appendChild(b);d.body.appendChild(o)},15000)})();</script>
 <script src="/chat/splash886.js?v=1130"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>XMM AI</title>
@@ -89,7 +89,7 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 
 <script src="/chat/kb1245.js"></script>
 <script src="/chat/polish.js?v=1339"></script>
-<script src="/chat/ds2.js?v=1615"></script>
+<script src="/chat/ds2.js?v=1616"></script>
 <link rel="stylesheet" href="/chat/soft.css?v=4">
 <link rel="stylesheet" href="/chat/aurora.css?v=1606">
 <link rel="stylesheet" href="/chat/ds2.css?v=1615">
