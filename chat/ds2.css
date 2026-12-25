@@ -706,3 +706,50 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop { animation: ds
   html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e).open #side #list > *:nth-child(n+11) { animation-delay: .3s; }
 }
 @keyframes ds2FadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ================= v1620 animation system ================= */
+/* elastic pop-in for menus/popups */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop { animation: ds2Elastic .5s cubic-bezier(.34,1.35,.64,1) both; }
+@keyframes ds2Elastic { 0% { opacity: 0; transform: scale(.8); } 55% { opacity: 1; transform: scale(1.03); } 78% { transform: scale(.985); } 100% { opacity: 1; transform: scale(1); } }
+/* fade + backdrop blur overlays */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal { background: rgba(6,6,8,.58) !important; -webkit-backdrop-filter: blur(7px) saturate(1.15) !important; backdrop-filter: blur(7px) saturate(1.15) !important; animation: ds2Overlay .28s ease both; }
+@keyframes ds2Overlay { from { opacity: 0; } to { opacity: 1; } }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop { -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important; animation: ds2Overlay .25s ease both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-card { animation: ds2Elastic .45s cubic-bezier(.34,1.35,.64,1) both; }
+@media (min-width: 761px) {
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card { animation: ds2Flip .42s cubic-bezier(.2,.9,.3,1.08) both; }
+}
+@keyframes ds2Flip { 0% { opacity: 0; transform: perspective(1100px) rotateX(9deg) translateY(16px) scale(.95); } 55% { opacity: 1; transform: perspective(1100px) rotateX(-2.5deg) translateY(-2px) scale(1.006); } 100% { opacity: 1; transform: perspective(1100px) rotateX(0deg) translateY(0) scale(1); } }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .comp .ds-bar #go .send { animation: ds2Elastic .4s cubic-bezier(.34,1.35,.64,1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #toast:not([hidden]) { animation: ds2Elastic .38s cubic-bezier(.34,1.35,.64,1) both; }
+/* staggered reveals: model rows, settings groups, search results */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt { animation: ds2Fade .4s cubic-bezier(.2,.8,.2,1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(2) { animation-delay: .05s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(3) { animation-delay: .09s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(4) { animation-delay: .13s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(5) { animation-delay: .17s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(6) { animation-delay: .21s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(7) { animation-delay: .25s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(8) { animation-delay: .29s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(9) { animation-delay: .33s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-mopt:nth-child(n+10) { animation-delay: .36s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > * { animation: ds2Fade .45s cubic-bezier(.2,.8,.2,1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(2) { animation-delay: .05s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(3) { animation-delay: .1s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(4) { animation-delay: .15s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(5) { animation-delay: .2s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(6) { animation-delay: .25s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(7) { animation-delay: .3s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(8) { animation-delay: .35s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(9) { animation-delay: .4s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(10) { animation-delay: .45s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .set2 section > *:nth-child(n+11) { animation-delay: .5s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it { animation: ds2Fade .35s cubic-bezier(.2,.8,.2,1) both; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(2) { animation-delay: .04s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(3) { animation-delay: .08s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(4) { animation-delay: .12s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(5) { animation-delay: .16s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(6) { animation-delay: .2s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(7) { animation-delay: .24s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(8) { animation-delay: .28s; }
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #modal .card:has(#xq) #xr .it:nth-child(n+9) { animation-delay: .32s; }

@@ -704,7 +704,7 @@ function menu(el,html){anchor=el;delete $("#pop").dataset.tk;d.querySelectorAll(
  if(h<=below)y=r.bottom+4;else if(h<=above)y=r.top-h-4;else{const up=above>below,room=Math.max(120,up?above:below);p.style.maxHeight=room+"px";h=p.offsetHeight;y=up?r.top-h-4:r.bottom+4}
  let x=d.documentElement.dir==="rtl"?r.right-w:r.left;const fx=Math.max(8,Math.min(x,innerWidth-w-8)),fy=Math.max(8,y);p.style.left=fx+"px";p.style.top=fy+"px";p.style.transformOrigin=Math.max(8,Math.min(r.left+r.width/2-fx,w-8))+"px "+Math.max(8,Math.min(r.top+r.height/2-fy,h-8))+"px"}
 const closePop=()=>{$("#pop").hidden=true};
-const modal=h=>{const m=$("#modal"),was=!m.hidden;m.innerHTML=`<div class="card${was?" still":""}" role="dialog" aria-modal="true">${h}</div>`;m.hidden=false};
+const modal=h=>{const m=$("#modal"),was=!m.hidden;m.innerHTML=`<div class="card${was?" still":""}" role="dialog" aria-modal="true">${h}</div>`;const __c=m.firstElementChild,__t=window.__ds2Trig;if(__c&&__t&&__t.getBoundingClientRect){try{const r=__t.getBoundingClientRect(),q=__c.getBoundingClientRect();__c.style.transformOrigin=Math.max(0,Math.min(r.left+r.width/2-q.left,q.width))+"px "+Math.max(0,Math.min(r.top+r.height/2-q.top,q.height))+"px"}catch(e){}}m.hidden=false};
 const mclose=()=>{$("#modal").hidden=true};
 let tt;function toast(x){const e=$("#toast");e.textContent=x;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3500)}
 const copy=x=>navigator.clipboard.writeText(x).then(()=>toast(t("copied"))).catch(()=>toast(x));

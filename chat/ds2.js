@@ -60,6 +60,12 @@
   addEventListener("resize", placeholder);
   scan();
 
+  /* remember the tapped button so dialogs can expand from it (hero transition) */
+  d.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-a]");
+    if (b) window.__ds2Trig = b;
+  }, true);
+
   /* tapping a drawer action on mobile closes the drawer */
   d.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#side [data-a]");
