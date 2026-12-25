@@ -439,7 +439,7 @@ function settings(){
  const show=g=>{groups.forEach(x=>{x.els.forEach(e=>{e.hidden=x!==g;e.querySelectorAll(".r").forEach(r=>r.hidden=false)});x.btn.classList.toggle("on",x===g)});me.hidden=g!==groups[0]};
  groups.forEach(g=>{const n=document.createElement("button");n.type="button";n.textContent=g.name;n.onclick=e=>{e.stopPropagation();show(g)};g.btn=n;nav.appendChild(n)});
  nav.querySelector("input").oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return show(groups[0]);me.hidden=true;groups.forEach(g=>{let hit=false;g.els.forEach(el=>{let h=false;el.querySelectorAll(".r").forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(q);h=h||!r.hidden});el.hidden=!h;hit=hit||h});g.els[0].hidden=!hit})};
- show(groups[0])}
+ groups.forEach(x=>{x.els.forEach(e=>{e.hidden=false})});me.hidden=true}
 function account(){modal(`<div class="set"><div class="hd"><button class="ib" data-a="settings" aria-label="Back">${ic("back")}</button><h2>Account settings</h2><button class="ib" data-a="mclose" aria-label="${t("close")}">${ic("x")}</button></div>
  <label>${t("name")}<input id="sn" value="${esc(userName())}" maxlength="40"></label>
  ${signed()?`<div class="gp">${row("pw","lock",XMMACC.hasPassword?"Change password":"Add a password")}${row("out","out","Log out")}<button type="button" class="r" id="ts"><span class="l">2-step verification</span><span class="v">…</span></button></div><div class="nt">When on, password logins also need a login code from a signed-in device. Google and GitHub logins are not affected.</div><div class="gp sp">${row("del","trash","Delete account")}</div>`:""}</div>`);
@@ -535,20 +535,46 @@ function xrow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" d
 const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|website|git|github|linux|api)\b/i],["Study",/\b(math|homework|study|explain|science|history|exam|solve)\b/i],["Writing",/\b(write|essay|story|email|letter|translate|poem)\b/i],["Images & video",/\b(image|picture|photo|draw|logo|video)\b/i]];
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
+/* ---------- v1610 DeepSeek-style layer icons ---------- */
+const DS_WHALE='<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6.5 35.5C6.5 24 16.8 14.8 29.6 14.8c6.2 0 11.6 2.2 15.4 5.9 3.6-1.1 7.4-3.6 9.4-7.6.4 4.2-.5 8.2-2.9 11.2 1.9.6 3.9.7 5.9.4-2.3 3.1-5.5 5.1-9 5.9-1.6 9.8-9.8 17-20.2 17-12.4 0-21.7-8.1-21.7-12.1z" fill="currentColor"/><path d="M17 29.5c2.6-4.4 6.9-7 11.8-7.4" stroke="#101013" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.4" cy="31.6" r="2.1" fill="#101013"/><path d="M35.5 42.8c4.4-.2 8.6-2.3 11.3-5.8" stroke="#101013" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>';
+const DS_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8.5h15M4.5 15.5h15"/></svg>';
+const DS_SIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/></svg>';
+const DS_SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
+const DS_PLUSC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.3v7.4M8.3 12h7.4"/></svg>';
+const DS_MUTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l4.2 3.3V6.2L7 9.5H4z"/><path d="M16 9.4l4.5 5.2M20.5 9.4L16 14.6"/></svg>';
+const DS_THINK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>';
+const DS_MODEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7L11 4z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg>';
+const DS_VOICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7.5v9M12 4.5v15M16 7.5v9M20 10v4"/></svg>';
+const DS_CLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+const DS_DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+const DS_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l4.6 4.6L19.5 7"/></svg>';
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned)||(b.t||0)-(a.t||0));
- const nav=(a,i,l,cls="")=>`<button class="it ${cls}" data-a="${a}">${i}<span>${l}</span></button>`,n=userName();
- $("#side").innerHTML=`${nav("new",ic("plus"),"New","xnew")}${nav("xsearch",SV('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>'),t("search"))}${nav("mcp",ic("plug"),"MCP servers")}${nav("plugins",ic("sliders"),"Plugins")}
- <div id="list"><div class="xh"><b>Chats</b>${xb("xsort","sort","Sort")}</div>${vis.map(xrow).join("")}${skelOn&&!vis.length?SK_SIDE:""}</div>
- <button class="it xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${ic("gear")}</button>`}
-function drawTop(){track();$("#top").innerHTML=`<button class="xb xlogo" data-a="appmenu" aria-label="Menu"><img src="/chat/icon-192.png?v=1151" alt="">${XI.down}</button>${xb("xside","sbl","Sidebar")}${xb("xback","left","Back",NAV.i?"":"disabled")}${xb("xfwd","right","Forward",NAV.i<NAV.s.length-1?"":"disabled")}<span class="sp"></span>${cur&&cur.m.length?`<button class="xb" data-a="share" aria-label="Share">${ic("share")}</button>`:""}${xb("xfull","full","Full screen")}<button class="xb xmnew" data-a="new" aria-label="New chat">${ic("plus")}</button>`}
+ const n=userName();let list="";
+ if(byName){list=`<div class="ds-grp">All chats</div>`+vis.map(xrow).join("")}
+ else{const now=Date.now(),st0=(()=>{const x=new Date();x.setHours(0,0,0,0);return x.getTime()})(),d7=7*864e5,d30=30*864e5,gT=[],g7=[],g30=[],od={},ord=[];
+  vis.forEach(c=>{const t=c.t||0;if(t>=st0)gT.push(c);else if(now-t<d7)g7.push(c);else if(now-t<d30)g30.push(c);else{const dt=new Date(t||now),k=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");if(!od[k]){od[k]=[];ord.push(k)}od[k].push(c)}});
+  let sorted=false;const grp=(l,a)=>{if(!a.length)return"";const f=!sorted;sorted=true;return`<div class="ds-grp">${esc(l)}${f?`<button class="xb ds-sort" data-a="xsort" title="Sort" aria-label="Sort">${ic("sort")}</button>`:""}</div>`+a.map(xrow).join("")};
+  list=grp("Today",gT)+grp("7 Days",g7)+grp("30 Days",g30)+ord.map(k=>grp(k,od[k])).join("")}
+ $("#side").innerHTML=`<div class="ds-shead"><button class="ds-menu" data-a="xside" aria-label="Close sidebar">${DS_MENU}</button></div>
+ <button class="ds-new" data-a="new">${DS_PLUSC}<span>New chat</span></button>
+ <button class="ds-sfind" data-a="xsearch">${DS_SEARCH}<span>Search chat content...</span></button>
+ <div id="list">${list}${skelOn&&!vis.length?SK_SIDE:""}</div>
+ <button class="ds-user xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${DS_DOTS}</button>`}
+function drawTop(){track();const has=!!(cur&&cur.m.length);
+ $("#top").innerHTML=`<button class="xb dsb-wm" data-a="appmenu" aria-label="Menu"><span class="dsb-whale">${DS_WHALE}</span><span class="dsb-word">XMM AI</span></button><span class="dsb-pill"><button class="xb dsb-ic" data-a="xside" aria-label="Toggle sidebar">${DS_SIDE}</button><button class="xb dsb-ic" data-a="xsearch" aria-label="Search">${DS_SEARCH}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span><span class="sp"></span><span class="dsb-ttl">${has?esc(title(cur)):""}</span><button class="xb dsb-menu" data-a="xside" aria-label="Menu">${DS_MENU}</button><span class="dsb-right"><button class="xb dsb-ic" data-a="dsmute" aria-label="Mute voice">${DS_MUTE}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${esc(mname(prefs.model).split(" — ")[0])}</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){if(!home&&cur&&ended(cur))return endedHtml();return`<div class="comp"><div class="xbox">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask me anything${userName()==="Account"?"":", "+esc(userName())}" aria-label="Message">${esc(draft)}</textarea><div class="bar">
- <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}">${ic("plus")}</button>
- <span class="sp"></span><button class="xmodel" data-a="models">${esc((MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0])}</button>
- <button class="ib" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${ic("voice2")}</button><button type="button" class="vptt"><span>Hold to talk</span></button><span id="go"></span></div></div></div>`}
-const modelsHtml=()=>{const cur=prefs.model;return`<div class="popfs-h"><b>Model</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(MODELS).map(k=>opt("model",k,mname(k),k===cur,MODELS[k][3]||"")).join("")};
+function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
+ return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Type a message or hold to speak" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
+ <button type="button" class="ds-pill ds-think${deep()?" on":""}" data-a="think">${DS_THINK}<span>Think</span></button>
+ <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button>
+ <span class="sp"></span>
+ <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}"><span class="ic-m">${ic("plus")}</span><span class="ic-d">${DS_CLIP}</span></button>
+ <span id="go"></span>
+ <button class="ib ds-voicebtn" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${DS_VOICE}</button>
+ <button type="button" class="vptt"><span>Hold to speak</span></button></div></div></div>`}
+const modelsHtml=()=>{const cur=prefs.model;return`<div class="ds-sheet-h"><b>Choose a model</b><button class="ds-x" data-a="popx" aria-label="Close">${ic("x")}</button></div><div class="ds-models">`+Object.keys(MODELS).map(k=>`<button type="button" class="ds-mopt${k===cur?" on":""}" data-a="model" data-v="${k}"><span class="ds-mic">${mico(k)}</span><span class="ds-mtxt"><b>${esc(mname(k))}</b><small>${esc(MODELS[k][3]||"")}</small></span><span class="ds-ck">${k===cur?DS_CHECK:""}</span></button>`).join("")+`</div>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
 const fxHtml=()=>`<svg viewBox="-110 -60 220 120" aria-hidden="true">${[0,1,2,3,4,5].map(j=>{const r=22+j*16;return`<g class="orb o${j}" transform="rotate(-14) scale(1 .5)"><circle class="path" r="${r}"/><g class="spin" style="--j:${j}"><circle class="halo" cx="${r}" r="8"/><circle class="planet" cx="${r}" r="3.6"/></g></g>`}).join("")}<circle class="aura" r="24"/><circle class="core" r="10"/></svg>`;
@@ -624,7 +650,7 @@ function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Mat
 function render(){drawSide();drawTop();maybeAutoTitle(cur);const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>Hi! What's on your mind today?</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi ds-hi"><span class="ds-gicon">${DS_WHALE}</span><span class="ds-gt ds-gt-d">Hi! What’s on your mind today?</span><span class="ds-gt ds-gt-m">Whenever you’re ready</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
@@ -761,7 +787,7 @@ const A={
   menu(el,`<button class="it" data-a="gimgdl" data-v="${v}">${ic("dl")}<span>Download image</span></button><button class="it" data-a="gimgredo" data-v="${v}">${ic("retry")}<span>Regenerate</span></button><button class="it" data-a="gimgedit" data-v="${v}">${ic("sliders")}<span>Edit prompt</span></button>`)},
  models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
- think(){const p=$("#pop");p.innerHTML=thinkHtml();tkDock()},
+ think(){prefs.effort=deep()?"medium":"high";savePrefs();drawDock();toast(deep()?"Deep thinking on":"Deep thinking off")}, dsmute(){d.body.classList.toggle("ds-muted");if(d.body.classList.contains("ds-muted")){try{speechSynthesis.cancel()}catch(e){}}toast(d.body.classList.contains("ds-muted")?"Voice muted":"Voice on")},
  efforts(){menu(anchor,`<div class="popfs-h"><b>Thinking effort</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
