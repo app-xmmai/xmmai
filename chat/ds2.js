@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var d = document;
-  var WHALE = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6.5 35.5C6.5 24 16.8 14.8 29.6 14.8c6.2 0 11.6 2.2 15.4 5.9 3.6-1.1 7.4-3.6 9.4-7.6.4 4.2-.5 8.2-2.9 11.2 1.9.6 3.9.7 5.9.4-2.3 3.1-5.5 5.1-9 5.9-1.6 9.8-9.8 17-20.2 17-12.4 0-21.7-8.1-21.7-12.1z" fill="currentColor"/><path d="M17 29.5c2.6-4.4 6.9-7 11.8-7.4" stroke="#101013" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.4" cy="31.6" r="2.1" fill="#101013"/><path d="M35.5 42.8c4.4-.2 8.6-2.3 11.3-5.8" stroke="#101013" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>';
+  var WHALE = '<img src="/chat/icon-192.png?v=1151" alt="XMM AI">';
 
   function decorateLogin(root) {
     if (!root || root.__ds2) return;
@@ -38,6 +38,7 @@
     if (ta) ta.placeholder = matchMedia("(max-width:760px)").matches ? "Type a message or hold to speak" : "Message XMM AI";
   }
 
+  try { if (localStorage.getItem("xmm.ds2.read") === "1") d.body.classList.add("ds2-read"); } catch (e) {}
   function scan() {
     var x = d.getElementById("xl");
     if (x && x.classList.contains("xc")) decorateLogin(x);

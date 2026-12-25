@@ -370,7 +370,7 @@ async function send(text,retry){if(ended(cur))return;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
  if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
- render();maybeAutoTitle(c);if(voiceMode&&cur===c&&a.content)vspeak(a.content);
+ render();maybeAutoTitle(c);if((voiceMode||d.body.classList.contains("ds2-read"))&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
  if(ac.signal.aborted)QUEUE.length=0;else if(QUEUE.length)setTimeout(()=>send(QUEUE.shift()),60)}
 
@@ -399,7 +399,7 @@ function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canR
  voiceMode=true;d.body.classList.add("vmode");drawDock()}
 function closeVoice(){voiceMode=false;vstop();vHold=null;try{window.XMM_VOICE&&XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
  d.body.classList.remove("vmode");const g=d.getElementById("vglow");if(g)g.remove();drawDock()}
-function vspeak(x){const V=window.XMM_VOICE;if(!V||!voiceMode)return;try{V.speak(x)}catch{}}
+function vspeak(x){const V=window.XMM_VOICE;if(!V||!(voiceMode||d.body.classList.contains("ds2-read")))return;try{V.speak(x)}catch{}}
 function vdown(e){const b=e.target.closest&&e.target.closest(".vptt");if(!b||!voiceMode||vHold)return;e.preventDefault();
  try{b.setPointerCapture(e.pointerId)}catch{}
  try{window.XMM_VOICE.stop()}catch{}try{speechSynthesis.cancel()}catch{}
@@ -536,12 +536,13 @@ const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|websi
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
 /* ---------- v1610 DeepSeek-style layer icons ---------- */
-const DS_WHALE='<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6.5 35.5C6.5 24 16.8 14.8 29.6 14.8c6.2 0 11.6 2.2 15.4 5.9 3.6-1.1 7.4-3.6 9.4-7.6.4 4.2-.5 8.2-2.9 11.2 1.9.6 3.9.7 5.9.4-2.3 3.1-5.5 5.1-9 5.9-1.6 9.8-9.8 17-20.2 17-12.4 0-21.7-8.1-21.7-12.1z" fill="currentColor"/><path d="M17 29.5c2.6-4.4 6.9-7 11.8-7.4" stroke="#101013" stroke-width="2.6" stroke-linecap="round"/><circle cx="23.4" cy="31.6" r="2.1" fill="#101013"/><path d="M35.5 42.8c4.4-.2 8.6-2.3 11.3-5.8" stroke="#101013" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>';
+const DS_WHALE='<img src="/chat/icon-192.png?v=1151" alt="XMM AI">';
 const DS_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8.5h15M4.5 15.5h15"/></svg>';
 const DS_SIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/></svg>';
 const DS_SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
 const DS_PLUSC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.3v7.4M8.3 12h7.4"/></svg>';
 const DS_MUTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l4.2 3.3V6.2L7 9.5H4z"/><path d="M16 9.4l4.5 5.2M20.5 9.4L16 14.6"/></svg>';
+const DS_SND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l4.2 3.3V6.2L7 9.5H4z"/><path d="M15 9.3a3.6 3.6 0 0 1 0 5.4M17.8 6.8a7 7 0 0 1 0 10.4"/></svg>';
 const DS_THINK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>';
 const DS_MODEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7L11 4z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg>';
 const DS_VOICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7.5v9M12 4.5v15M16 7.5v9M20 10v4"/></svg>';
@@ -562,7 +563,7 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  <div id="list">${list}${skelOn&&!vis.length?SK_SIDE:""}</div>
  <button class="ds-user xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${DS_DOTS}</button>`}
 function drawTop(){track();const has=!!(cur&&cur.m.length);
- $("#top").innerHTML=`<button class="xb dsb-wm" data-a="appmenu" aria-label="Menu"><span class="dsb-whale">${DS_WHALE}</span><span class="dsb-word">XMM AI</span></button><span class="dsb-pill"><button class="xb dsb-ic" data-a="xside" aria-label="Toggle sidebar">${DS_SIDE}</button><button class="xb dsb-ic" data-a="xsearch" aria-label="Search">${DS_SEARCH}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span><span class="sp"></span><span class="dsb-ttl">${has?esc(title(cur)):""}</span><button class="xb dsb-menu" data-a="xside" aria-label="Menu">${DS_MENU}</button><span class="dsb-right"><button class="xb dsb-ic" data-a="dsmute" aria-label="Mute voice">${DS_MUTE}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span>`}
+ $("#top").innerHTML=`<button class="xb dsb-wm" data-a="appmenu" aria-label="Menu"><span class="dsb-whale">${DS_WHALE}</span><span class="dsb-word">XMM AI</span></button><span class="dsb-pill"><button class="xb dsb-ic" data-a="xside" aria-label="Toggle sidebar">${DS_SIDE}</button><button class="xb dsb-ic" data-a="xsearch" aria-label="Search">${DS_SEARCH}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span><span class="sp"></span><span class="dsb-ttl">${has?esc(title(cur)):""}</span><button class="xb dsb-menu" data-a="xside" aria-label="Menu">${DS_MENU}</button><span class="dsb-right"><button class="xb dsb-ic" data-a="dsmute" aria-label="Read replies aloud" title="Read replies aloud"><span class="ic-off">${DS_MUTE}</span><span class="ic-on">${DS_SND}</span></button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${esc(mname(prefs.model).split(" — ")[0])}</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
@@ -571,8 +572,8 @@ function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(M
  <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button>
  <span class="sp"></span>
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}"><span class="ic-m">${ic("plus")}</span><span class="ic-d">${DS_CLIP}</span></button>
- <span id="go"></span>
  <button class="ib ds-voicebtn" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${DS_VOICE}</button>
+ <span id="go"></span>
  <button type="button" class="vptt"><span>Hold to speak</span></button></div></div></div>`}
 const modelsHtml=()=>{const cur=prefs.model;return`<div class="ds-sheet-h"><b>Choose a model</b><button class="ds-x" data-a="popx" aria-label="Close">${ic("x")}</button></div><div class="ds-models">`+Object.keys(MODELS).map(k=>`<button type="button" class="ds-mopt${k===cur?" on":""}" data-a="model" data-v="${k}"><span class="ds-mic">${mico(k)}</span><span class="ds-mtxt"><b>${esc(mname(k))}</b><small>${esc(MODELS[k][3]||"")}</small></span><span class="ds-ck">${k===cur?DS_CHECK:""}</span></button>`).join("")+`</div>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
@@ -787,7 +788,7 @@ const A={
   menu(el,`<button class="it" data-a="gimgdl" data-v="${v}">${ic("dl")}<span>Download image</span></button><button class="it" data-a="gimgredo" data-v="${v}">${ic("retry")}<span>Regenerate</span></button><button class="it" data-a="gimgedit" data-v="${v}">${ic("sliders")}<span>Edit prompt</span></button>`)},
  models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
- think(){prefs.effort=deep()?"medium":"high";savePrefs();drawDock();toast(deep()?"Deep thinking on":"Deep thinking off")}, dsmute(){d.body.classList.toggle("ds-muted");if(d.body.classList.contains("ds-muted")){try{speechSynthesis.cancel()}catch(e){}}toast(d.body.classList.contains("ds-muted")?"Voice muted":"Voice on")},
+ think(){prefs.effort=deep()?"medium":"high";savePrefs();drawDock();toast(deep()?"Deep thinking on":"Deep thinking off")}, dsmute(){const on=d.body.classList.toggle("ds2-read");try{localStorage.setItem("xmm.ds2.read",on?"1":"0")}catch(e){}if(!on){try{window.XMM_VOICE&&XMM_VOICE.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}toast(on?"Replies will be read aloud":"Auto-read off")},
  efforts(){menu(anchor,`<div class="popfs-h"><b>Thinking effort</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
