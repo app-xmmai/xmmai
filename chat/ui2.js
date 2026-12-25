@@ -590,7 +590,7 @@ function fileMeta(f){if(f.body!=null){const n=f.body.replace(/\n+$/,"").split("\
 function userCards(m){const l=cardFiles(m);return l.length?`<div class="ufiles">${l.map(f=>{const x=/^(.+)\.([^.]{1,5})$/.exec(f.name);return`<button type="button" class="ufile" data-a="gpv" data-v="${esc(f.name)}" title="${esc(f.name)}"><i>${esc(x?x[2].toUpperCase():"FILE")}</i><span><b>${esc(x?x[1]:f.name)}</b><small>${fileMeta(f)}</small></span></button>`}).join("")}</div>`:""}
 function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${userCards(m)}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}${m.content&&m.content!==cardNames(m).join(", ")?`<div class="b">${esc(m.content)}</div>`:""}</div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="gorb"><circle cx="320" cy="200" r="92" fill="none" stroke="#5b8cff" stroke-width="2" stroke-dasharray="3 14" opacity=".7"/><circle cx="412" cy="200" r="5" fill="#5b8cff"/><circle cx="228" cy="200" r="4" fill="#a78bfa"/><circle cx="320" cy="108" r="4" fill="#ec4899"/></g><path d="M320 168l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#8ab4f8"/></svg></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgdl" data-v="${i}">Download</button></div>`}</div>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(m.content):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="gorb"><circle cx="320" cy="200" r="92" fill="none" stroke="#5b8cff" stroke-width="2" stroke-dasharray="3 14" opacity=".7"/><circle cx="412" cy="200" r="5" fill="#5b8cff"/><circle cx="228" cy="200" r="4" fill="#a78bfa"/><circle cx="320" cy="108" r="4" fill="#ec4899"/></g><path d="M320 168l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#8ab4f8"/></svg></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgdl" data-v="${i}">Download</button></div>`}</div>`:""}${m.vid?`<span class="gw"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata" style="max-width:100%"></video></span><div style="margin:6px 0 2px"><a class="ecbtn" href="${esc(m.vid)}" download="xmm-video.mp4" target="_blank" rel="noopener">Download video</a></div>`:""}${live?(m.think?rsnHtml(m,true):""):stepsHtml(m)+rsnHtml(m)}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(stripImageTag(m.content)):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_MSG_GET=function(id){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m)return m}return null};
@@ -598,7 +598,27 @@ window.XMM_MSG_ASK=function(id){for(const c of chats){const i=(c.m||[]).findInde
 window.XMM_MSG_SAVE=function(id,patch){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m){Object.assign(m,patch);save(c);return m}}return null};
 window.XMM_CHAT={ask:async(m,t,s,o)=>{try{return await askMsgs(m,t,s,o)}catch(e){throw errFirst||e}},prov(){return"gemini"}};
 const bottom=f=>{const v=$("#view");if(f||v.scrollHeight-v.scrollTop-v.clientHeight<140)v.scrollTop=v.scrollHeight};
-function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true)}
+function rescueMedia(){
+ const root=$("#msgs");if(!root||!cur)return;
+ /* images: assistant reply contains [[image]]... but no picture yet -> generate it now (once) */
+ cur.m.forEach(m=>{
+  if(m.role!=="assistant"||m.img||m._imgTry||m.err||(busy&&busy.msg===m))return;
+  const ip=imagePromptOf(m.content||"");if(!ip)return;
+  m._imgTry=1;
+  genImage(ip).then(src=>{if(src){m.img=src;m.prompt=ip;m.content=stripImageTag(m.content);save(cur);if(cur.m.includes(m))drawMsgs()}})
+   .catch(e=>{m.err={code:"image",prov:"gemini",msg:GENERR};m.content=stripImageTag(m.content);save(cur);if(cur.m.includes(m))drawMsgs()});
+ });
+ /* videos: a ```video block that rendered as raw code -> hand it to the video builder */
+ root.querySelectorAll("pre code.language-video,pre code").forEach(cd=>{
+  const pre=cd.closest("pre");if(!pre||pre.dataset.rescued)return;
+  const txt=cd.textContent||"";
+  if(!/\"scenes\"/.test(txt))return;
+  pre.dataset.rescued="1";
+  const host=document.createElement("div");pre.replaceWith(host);
+  try{if(window.XMM_VIDEO)window.XMM_VIDEO(host,"video xmm-video.mp4",txt)}catch(e){}
+ });
+}
+function drawMsgs(){const col=$("#msgs");if(!col)return;const v=$("#view"),near=v.scrollHeight-v.scrollTop-v.clientHeight<140;ids(cur);col.innerHTML=cur.m.map(msgHtml).join("");if(near)bottom(true);rescueMedia()}
 const HELLOS=["What’s on your mind?","Ready when you are","What are we building today?","Ask me anything","Good to see you","Let’s get started","Where should we begin?","Got an idea? Tell me","What can I do for you?","Let’s make something cool"];let HI=0;
 function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Math.random()*HELLOS.length);return HELLOS[HI]}
 function render(){drawSide();drawTop();maybeAutoTitle(cur);const v=$("#view");
