@@ -65,6 +65,14 @@ function open(kind,host){
  if(kind==="linux")linuxView(o);
 }
 window.XMMDL=open;
+/* desktop apps are still beta: warn before any desktop download */
+var DESK=/\/downloads\/(XMM-AI\.exe|XMM-AI-x86_64\.AppImage|xmm-ai\.(deb|rpm))(\?|$)/;
+function betaWarn(a){var fa=document.documentElement.lang==="fa",w=document.createElement("dialog");w.dir=fa?"rtl":"ltr";
+ w.style.cssText="max-width:min(420px,90vw);box-sizing:border-box;padding:24px;border:1px solid #444;border-radius:20px;background:#161616;color:#ececea;font:15px/1.6 system-ui,sans-serif;text-align:center";
+ w.innerHTML='<h3 style="margin:0 0 10px;font-size:19px">'+(fa?"نسخه آزمایشی":"Desktop app is in beta")+'</h3><p style="margin:0 0 18px">'+(fa?"برنامه دسکتاپ هنوز آزمایشی است و باگ‌های زیادی دارد. لطفاً مشکلات را به این ایمیل گزارش کنید:":"The desktop app is still in beta and has a lot of bugs. Please report them to")+' <a href="mailto:support@xmm-ai.com" style="color:#8ab4ff" dir="ltr">support@xmm-ai.com</a></p><button type="button" data-ok style="font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;margin:4px;background:#ececea;color:#111">'+(fa?"دانلود":"Download anyway")+'</button><button type="button" data-no style="font:inherit;cursor:pointer;border:1px solid #444;border-radius:12px;padding:9px 18px;margin:4px;background:none;color:inherit">'+(fa?"انصراف":"Cancel")+'</button>';
+ w.onclick=function(e){e.stopPropagation();if(e.target.closest("[data-ok]")){w.close();var l=document.createElement("a");l.href=a.getAttribute("href");l.download="";l.dataset.ok="1";document.body.appendChild(l);l.click();l.remove()}else if(e.target.closest("[data-no]"))w.close()};
+ w.onclose=function(){w.remove()};(document.body).appendChild(w);w.showModal()}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.dataset.ok||a.dataset.os==="linux"||!DESK.test(a.getAttribute("href")))return;e.preventDefault();e.stopPropagation();betaWarn(a)},true);
 var box=document.querySelector("[data-dlbox]");if(box)open(undefined,box);
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dllinux]")){e.preventDefault();open("linux")}});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dlmap]"))open("map")});
