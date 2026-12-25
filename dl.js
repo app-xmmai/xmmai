@@ -20,6 +20,7 @@ var CSS='#xdl{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;heig
 +'@media(max-width:1040px){#xdl .g{grid-template-columns:repeat(2,minmax(0,260px))}}'
 +'@media(max-width:620px){#xdl .g{grid-template-columns:minmax(0,320px);width:100%;justify-content:center}#xdl .c{padding:22px}}'
 +'@keyframes xin{from{opacity:0;transform:scale(1.04)}}@keyframes xup{from{opacity:0;transform:translateY(28px)}}@keyframes xfl{50%{transform:translateY(-8px)}}'
++'#xdl.box{position:relative;inset:auto;width:100%;height:auto;overflow:hidden;box-sizing:border-box;border:1px solid #ffffff1f;border-radius:28px;animation:none}#xdl.box canvas{position:absolute}#xdl.box .w{padding:36px 18px}#xdl.box h2{color:#ececea}#xdl.box .x{display:none}#xdl.box .g{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));width:100%}'
 +'@media(prefers-reduced-motion:reduce){#xdl,#xdl *{animation:none!important;transition:none!important}}';
 var WIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l8-1.1v7.1H3zM12 4.2L21 3v8.5h-9zM3 12.5h8v7.1l-8-1.1zM12 12.5h9V21l-9-1.2z"/></svg>';
 var AND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0116 0zM7.6 6.2l1.2-.7 1.6 2.800-1.2.7zM15.200 5.500l1.200.7-1.600 2.800-1.2-.7z"/></svg>';
@@ -35,26 +36,26 @@ function linuxView(o){
  +'</div><p style="margin-top:20px">Or download the desktop app</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">'+F.map(function(f){return '<a class="go" style="text-decoration:none" href="/downloads/'+f[0]+'" download>'+f[1]+'</a>'}).join("")+'</div>';
  o.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}});
 }
-function open(kind){
+function open(kind,host){
  var map=kind==="map";
- if(document.getElementById("xdl"))return;
+ if(!host&&document.getElementById("xdl"))return;
  if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS;document.head.appendChild(s)}
  var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
- var o=document.createElement("dialog");o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
+ var o=document.createElement(host?"div":"dialog");if(host)o.className="box";o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
  o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>'+(map?"Get XMM Maps":"Get XMM AI")+'</h2><p>Choose your device.</p><div class="g">'
  +(map?card("android","XMM-Maps.apk",AND,"Android","XMM Maps for Android 7+ (.apk)",droid)+card("ios","XMM-Maps.mobileconfig",IOS,"iPhone and iPad","XMM Maps Home Screen profile",ios):card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios))+'</div><p class="h" role="status"></p></div>';
- document.body.appendChild(o);o.showModal();
+ if(host){host.textContent="";host.appendChild(o)}else{document.body.appendChild(o);o.showModal()}
  var c=o.querySelector("canvas"),g=c.getContext("2d"),F=[],still=matchMedia("(prefers-reduced-motion:reduce)").matches,i;
  for(i=0;i<80;i++)F.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.5,v:Math.random()*.05+.02});
  var last=performance.now();
  (function snow(n){if(!o.isConnected)return;var dt=Math.max(0,Math.min(.05,((n||last)-last)/1000));last=n||last;
-  if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  var W=host?o.clientWidth:innerWidth,H=host?o.clientHeight:innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
   g.clearRect(0,0,c.width,c.height);g.fillStyle="rgba(236,236,234,.45)";
   F.forEach(function(f){if(!still)f.y=(f.y+f.v*dt)%1;g.beginPath();g.arc(f.x*c.width,f.y*c.height,f.r,0,6.29);g.fill()});
   requestAnimationFrame(snow)})();
  var h=o.querySelector(".h");
  o.onclick=function(e){e.stopPropagation();if(e.target.closest(".x"))return o.close();var a=e.target.closest(".c");if(!a)return;
-  if(a.dataset.os==="linux"){e.preventDefault();return linuxView(o)}
+  if(a.dataset.os==="linux"){e.preventDefault();linuxView(o);if(host){var k=document.createElement("button");k.type="button";k.className="go";k.textContent="Back";k.style.cssText="border:0;cursor:pointer;margin-top:24px";k.onclick=function(){open(kind,host)};o.querySelector(".w").appendChild(k)}return}
   h.textContent={win:"Downloading. Open the .exe when it finishes. If Windows warns you, choose More info, then Run anyway.",
    linux:"Downloading. Make the file executable (right-click, Properties), then open it.",
    android:"Downloading. Open the .apk and allow installs from your browser if Android asks.",
@@ -64,6 +65,7 @@ function open(kind){
  if(kind==="linux")linuxView(o);
 }
 window.XMMDL=open;
+var box=document.querySelector("[data-dlbox]");if(box)open(undefined,box);
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dllinux]")){e.preventDefault();open("linux")}});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dlmap]"))open("map")});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dl]"))open()});

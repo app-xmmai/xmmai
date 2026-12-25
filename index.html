@@ -106,7 +106,7 @@ html[dir="rtl"] #prof{padding:5px 5px 5px 6px}
 <header class="top">
   <a class="brand" href="/"><img src="/icon-192.png" alt="XMM AI"><span>XMM AI</span></a>
   <div class="top-r">
-    <a class="signin" href="/login" data-i="signin">Sign in</a><a class="getapp" href="#get" data-dl data-i="getapp">Get App</a>
+    <a class="signin" href="/login" data-i="signin">Sign in</a><a class="getapp" href="#get" data-i="getapp">Get App</a>
     <div class="lang" role="group" aria-label="Language">
       <button id="langFa" type="button" aria-pressed="false">فارسی</button><button id="langEn" type="button" class="on" aria-pressed="true">EN</button>
     </div>
@@ -127,7 +127,7 @@ html[dir="rtl"] #prof{padding:5px 5px 5px 6px}
     </div>
     <div class="quick">
       <a class="qpill" href="/login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-3-.4-4.2-1.1L3 20l1.3-5.2A8.3 8.3 0 1 1 21 11.5z"/></svg><span data-i="q1">Chat with XMM AI</span></a>
-      <a class="qpill" href="#get" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/></svg><span data-i="q2">Download App</span></a>
+      <a class="qpill" href="#get"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/></svg><span data-i="q2">Download App</span></a>
       <a class="qpill" href="#models"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span data-i="q3">Explore Models</span></a>
     </div>
     <div class="annivid">
@@ -155,12 +155,7 @@ html[dir="rtl"] #prof{padding:5px 5px 5px 6px}
     </div>
   </section>
   <section class="sec" id="get">
-    <h2 data-i="getH">Get XMM AI on your device</h2>
-    <p data-i="getP">Download for Windows, Linux, Android or iPhone, then sign in.</p>
-    <div class="dls">
-      <button type="button" class="dlbtn" data-dl style="border:0;cursor:pointer;font:inherit" data-i="dlNow">Download now</button>
-    </div>
-    <p class="note" data-i="dlNote">Free · No ads · No tracking</p>
+    <div data-dlbox></div>
   </section>
 </main>
 <footer>
@@ -174,7 +169,7 @@ html[dir="rtl"] #prof{padding:5px 5px 5px 6px}
         <a href="/login" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3c-1.5 0-3-.4-4.2-1.1L3 20l1.3-5.2A8.3 8.3 0 1 1 21 11.5z"/></svg></a>
       </div>
     </div>
-    <div><h4 data-i="fprod">Products</h4><a class="fl" href="#get" data-dl data-i="ldesk">Download app</a><a class="fl" href="/login" data-i="lweb">XMM AI Web</a><a class="fl" href="/downloads/XMM-AI.exe" data-i="lwin">Windows app</a><a class="fl" href="/downloads/XMM-AI.apk" data-i="land">Android app</a></div>
+    <div><h4 data-i="fprod">Products</h4><a class="fl" href="#get" data-i="ldesk">Download app</a><a class="fl" href="/login" data-i="lweb">XMM AI Web</a><a class="fl" href="/downloads/XMM-AI.exe" data-i="lwin">Windows app</a><a class="fl" href="/downloads/XMM-AI.apk" data-i="land">Android app</a></div>
     <div><h4 data-i="fmodels">Models</h4><a class="fl" href="/login">XMM AI 1.5 Star</a><a class="fl" href="/login">Gemini Helium</a><a class="fl" href="/login">Gemini Hydrogen</a><a class="fl" href="/login">Gemini 3.8 Flash</a></div>
     <div><h4 data-i="flegal">Legal &amp; Security</h4><a class="fl" href="/privacy/" data-i="lpriv">Privacy Policy</a><a class="fl" href="/terms/" data-i="lterms">Terms of Use</a><a class="fl" href="/child-safety/" data-i="lchild">Child safety</a></div>
     <div><h4 data-i="fcomp">Company</h4><a class="fl" href="https://github.com/app-xmmai/xmmai" target="_blank" rel="noopener" data-i="lgithub">GitHub</a><a class="fl" href="https://dev.xmm-ai.com/" target="_blank" rel="noopener" data-i="ldev">Developers</a><a class="fl" href="mailto:support@xmm-ai.com" data-i="lcontact">Contact us</a></div>
@@ -224,5 +219,5 @@ if(n){p.hidden=false;document.getElementById("pn").textContent=n;document.getEle
 document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}document.cookie="xmm_in=; path=/; max-age=0; SameSite=Lax";location.reload()};
 })();
 </script>
-<script src="/dl.js?v=1623"></script><style>/* download screen: same look as in-app Settings > Download now */#xdl,#xdl h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}#xdl .c svg{stroke:currentColor;stroke-width:1.7px}#xdl .x{border-radius:14px}</style></body>
+<script src="/dl.js?v=1624"></script><style>/* download screen: same look as in-app Settings > Download now */#xdl,#xdl h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}#xdl .c svg{stroke:currentColor;stroke-width:1.7px}#xdl .x{border-radius:14px}</style></body>
 </html>
