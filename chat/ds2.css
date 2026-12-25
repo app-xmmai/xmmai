@@ -677,3 +677,9 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc .ds-pop-mail 
 /* v1615: login gate always visible */
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #xl.xc { visibility: visible !important; opacity: 1 !important; }
 html body dialog#xlTop { visibility: visible !important; }
+
+/* v1618: model switcher truly edge-to-edge full screen on mobile */
+@media (max-width: 760px) {
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #pop:has(.ds-models) { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important; }
+  html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .ds-models { max-height: calc(100dvh - 72px) !important; }
+}
