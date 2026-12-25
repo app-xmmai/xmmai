@@ -25,28 +25,36 @@ header>*{pointer-events:auto}
 .r{display:flex;gap:14px;align-items:center}
 .r button{background:none;border:0;padding:4px;opacity:.75}
 .r a{color:#fff;text-decoration:none;border:1px solid #ffffff40;border-radius:99px;padding:6px 16px}
-.bottom{bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;pointer-events:none}
-.bottom>*{pointer-events:auto}
-#cta{border:1px solid #8fa4ff99;border-radius:99px;padding:13px 28px;background:#4d6bfe2e;box-shadow:0 0 28px #4d6bfe80;backdrop-filter:blur(8px);font-weight:600}
-.legal{font-size:12px;margin-top:12px;display:flex;gap:14px;justify-content:center}
-#labels button{position:fixed;left:0;top:0;z-index:2;background:none;border:0;padding:6px 10px;white-space:nowrap;text-shadow:0 0 8px #000,0 0 14px #5b74ff;font-weight:600}
-#drawer{top:0;bottom:0;right:0;width:min(390px,100%);padding:26px;overflow:auto;background:#0b1030b8;border-left:1px solid #ffffff26;backdrop-filter:blur(18px);transform:translateX(105%);visibility:hidden;transition:transform .45s,visibility .45s;z-index:5}
-#drawer.open{transform:none;visibility:visible}
-#close{float:right;background:none;border:0;font-size:24px}
-#subs{display:flex;flex-direction:column;margin:20px 0;border-left:1px solid #7f93ff66}
-#subs button{text-align:left;background:none;border:0;padding:9px 16px;position:relative;opacity:.7}
-#subs button::before{content:"";position:absolute;left:-4px;top:17px;width:7px;height:7px;border-radius:50%;background:#aebcff;box-shadow:0 0 10px #7f93ff}
-#subs button[aria-pressed=true]{opacity:1;font-weight:700}
+#dock{bottom:calc(46px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;max-width:calc(100% - 20px);overflow-x:auto;padding:6px;border-radius:99px;background:#0b103099;border:1px solid #9fb0ff33;backdrop-filter:blur(14px);box-shadow:0 8px 40px #4d6bfe40}
+#dock button{background:none;border:0;border-radius:99px;padding:8px 14px;white-space:nowrap;font-size:13.5px;transition:background .25s}
+#dock button:hover,#dock button[aria-current=true]{background:linear-gradient(120deg,#4d6bfe,#8b5cf6)}
+.legal{bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:16px;justify-content:center;font-size:12px;opacity:.7}
+#labels button{position:fixed;left:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid #b9c6ff40;background:#0a0f2e8c;backdrop-filter:blur(8px);font-weight:600;font-size:13.5px;transition:border-color .25s,box-shadow .25s,background .25s}
+#labels button::before{content:"";width:7px;height:7px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 10px 3px #6f8cff}
+#labels button:hover{border-color:#cfe0ff;background:#2b3a8fcc;box-shadow:0 0 26px #6f8cffaa}
+#view{inset:0;display:flex;padding:80px 20px 130px;overflow:auto;text-align:center;opacity:0;visibility:hidden;transform:scale(.9);transition:opacity .5s,transform .8s cubic-bezier(.2,.8,.2,1),visibility .5s;background:radial-gradient(ellipse at center,#05081ccc,#05081c66 45%,transparent 70%)}
+#view.open{opacity:1;visibility:visible;transform:none}
+#view>div{margin:auto;width:min(620px,100%)}
+#title{font-size:clamp(34px,6vw,64px);line-height:1.15;margin:0 0 22px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 40px #6f8cff}
+[dir=rtl] #title{letter-spacing:0}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row button,#go{border:1px solid #b9c6ff4d;border-radius:99px;padding:9px 18px;background:#ffffff0d;text-decoration:none;color:#fff;transition:background .25s,transform .2s}
+.row button:hover,#go:hover{background:#ffffff26;transform:translateY(-2px)}
+#subs button[aria-pressed=true]{background:#e8ecff;color:#0b1030;font-weight:700}
+#text{font-size:clamp(17px,2.4vw,21px);min-height:3.2em;margin:22px 0}
+#go{display:inline-block;background:linear-gradient(120deg,#4d6bfe,#8b5cf6);border:0;font-weight:700;padding:13px 30px;box-shadow:0 0 34px #6f6cff99}
+#view .nav{margin-top:28px;font-size:13.5px}
 #dl{display:none;margin-top:18px}
-[dir=rtl] #drawer{direction:rtl}[dir=rtl] #subs{border:0;border-right:1px solid #7f93ff66}[dir=rtl] #subs button{text-align:right}[dir=rtl] #subs button::before{left:auto;right:-4px}[dir=rtl] #close{float:left}
-@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+@media(prefers-reduced-motion:reduce){#view{transition:none;transform:none}}
 </style>
 </head>
 <body>
 <header class="ui"><a class="brand" href="/">XMM AI</a><div class="r"><button id="lang" type="button">فارسی</button><a href="/login" id="signin">Sign in</a></div></header>
 <div id="labels"></div>
-<div class="ui bottom"><button id="cta" type="button">Morph to icon</button><div class="legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div></div>
-<aside id="drawer" class="ui" aria-live="polite"><button id="close" type="button" aria-label="Close">×</button><h2 id="title"></h2><div id="subs"></div><p id="text"></p><a id="go"></a><div id="dl"><div data-dlbox></div></div></aside>
+<nav id="dock" class="ui"></nav>
+<div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
+<main id="view" class="ui" aria-live="polite"><div><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a><div id="dl"><div data-dlbox></div></div>
+<div class="row nav"><button id="prev" type="button"></button><button id="close" type="button"></button><button id="next" type="button"></button></div></div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 const APP_ICON_URL='/chat/icon.svg'; // swap in your own PNG/SVG path
@@ -57,23 +65,32 @@ const $=id=>document.getElementById(id);
 const C={en:[
 ['About','About XMM AI',[['What it is','A free AI assistant for chat, coding and files.'],['Privacy','No ads and no tracking.']],['/privacy/','Read the privacy policy']],
 ['Features','What you can do',[['Chat','Ask anything and explore together.'],['Code','Write and work through code.'],['Files and audio','Bring files and audio into the conversation.'],['Pictures','Draws pictures as SVG.']],['/login','Start chatting']],
+['Models','Choose a model',[['XMM AI 1.5 Star','Faster answers for big, long-horizon work.'],['Gemini','Helium, Hydrogen, 3.8 Flash and 3.6 Flash.']],['/login','Try a model']],
+['Code','Build with XMM AI',[['Write','Turn an idea into code.'],['Fix','Work through bugs together.']],['/login','Start coding']],
+['Download','Take it with you',[['Apps','Pick the download for your device.']],['/login','Or use it on the web']],
 ['Community','Stay in touch',[['Support','Write to support@xmm-ai.com.'],['Developer','Meet the founder page.']],['https://dev.xmm-ai.com/','Visit the developer page']],
 ['Showcase','Watch and explore',[['Anniversary film','Our anniversary video.']],['/media/anniversary.mp4','Play the film']],
+['Privacy','Your privacy',[['No ads','Free, with no ads and no tracking.']],['/privacy/','Read the privacy policy']],
 ['Get started','Get XMM AI',[['Web','Use it in your browser.'],['Apps','Download for your device below.']],['/login','Open XMM AI']]],
 fa:[
 ['درباره','درباره XMM AI',[['چیست','دستیار هوش مصنوعی رایگان برای گفتگو، کد و فایل.'],['حریم خصوصی','بدون تبلیغ و بدون ردیابی.']],['/privacy/','سیاست حریم خصوصی']],
 ['امکانات','چه کارهایی می‌کند',[['گفتگو','هرچه می‌خواهی بپرس.'],['کدنویسی','کد بنویس و اصلاح کن.'],['فایل و صدا','فایل و صدا را وارد گفتگو کن.'],['تصویر','تصویر را به صورت SVG می‌کشد.']],['/login','شروع گفتگو']],
+['مدل‌ها','انتخاب مدل',[['XMM AI 1.5 Star','پاسخ‌های سریع‌تر برای کارهای بزرگ و طولانی.'],['Gemini','Helium، Hydrogen، 3.8 Flash و 3.6 Flash.']],['/login','امتحان مدل']],
+['کد','ساختن با XMM AI',[['نوشتن','ایده را به کد تبدیل کن.'],['رفع خطا','باگ‌ها را با هم حل کنیم.']],['/login','شروع کدنویسی']],
+['دانلود','همیشه همراهت',[['اپ','نسخه دستگاهت را انتخاب کن.']],['/login','یا در وب استفاده کن']],
 ['ارتباط','با ما در تماس باش',[['پشتیبانی','به support@xmm-ai.com ایمیل بزن.'],['توسعه‌دهنده','صفحه بنیان‌گذار را ببین.']],['https://dev.xmm-ai.com/','صفحه توسعه‌دهنده']],
 ['نمایش','تماشا کن',[['ویدیوی سالگرد','ویدیوی سالگرد ما.']],['/media/anniversary.mp4','پخش ویدیو']],
+['حریم خصوصی','حریم خصوصی تو',[['بدون تبلیغ','رایگان، بدون تبلیغ و ردیابی.']],['/privacy/','سیاست حریم خصوصی']],
 ['شروع','دریافت XMM AI',[['وب','در مرورگر استفاده کن.'],['اپ','از پایین برای دستگاهت دانلود کن.']],['/login','باز کردن XMM AI']]]};
 let lang='en',open=-1;
 try{lang=JSON.parse(localStorage.getItem('xmm.lang2'))||localStorage.getItem('xmm.land.lang')||((navigator.language||'').startsWith('fa')?'fa':'en')}catch(e){}
 if(!C[lang])lang='en';
 const labels=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('labels').append(b);return b});
+const dock=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('dock').append(b);return b});
 function setLang(){
   const fa=lang==='fa';document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
-  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('cta').textContent=fa?'تبدیل به نماد':'Morph to icon';
-  labels.forEach((b,i)=>b.textContent=C[lang][i][0]);if(open>=0)fill(open);
+  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('close').textContent=fa?'بازگشت به کهکشان':'Back to galaxy';$('prev').textContent=fa?'ستاره قبلی':'Previous star';$('next').textContent=fa?'ستاره بعدی':'Next star';
+  labels.forEach((b,i)=>b.textContent=dock[i].textContent=C[lang][i][0]);if(open>=0)fill(open);
 }
 function fill(i){
   const [,title,subs,link]=C[lang][i];$('title').textContent=title;$('subs').textContent='';
@@ -81,8 +98,10 @@ function fill(i){
   bs[0].click();$('go').href=link[0];$('go').textContent=link[1];$('dl').style.display=i===4?'block':'none';
 }
 let fly=()=>{},home=()=>{};
-function select(i){open=i;fill(i);$('drawer').classList.add('open');fly(i)}
-function shut(){open=-1;$('drawer').classList.remove('open');home()}
+function mark(){dock.forEach((b,i)=>b.setAttribute('aria-current',i===open));$('view').classList.toggle('open',open>=0)}
+function select(i){open=i;fill(i);mark();$('view').scrollTop=0;fly(i)}
+function shut(){open=-1;mark();home()}
+$('prev').onclick=()=>select((open+C.en.length-1)%C.en.length);$('next').onclick=()=>select((open+1)%C.en.length);
 $('close').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 $('lang').onclick=()=>{lang=lang==='en'?'fa':'en';try{localStorage.setItem('xmm.land.lang',lang);localStorage.setItem('xmm.lang2',JSON.stringify(lang))}catch(e){}setLang()};
 setLang();
@@ -133,15 +152,20 @@ for(let i=0;i<N;i++){
   size.push(i<SHELL?rand(.07,.12):rand(.012,.045));seed.push(Math.random());
   const c=new THREE.Color(['#ffffff','#9db4ff','#c3a6ff','#9fe8ff','#ffe2b8'][Math.random()*5|0]);col.push(c);
 }
-const uni={uMix:{value:1},uTime:{value:0},uFace:{value:new THREE.Matrix3()},uScale:{value:1}};
-const vert=`attribute vec3 aIcon,color;attribute float aSize,aSeed,aLit;uniform float uMix,uTime,uScale;uniform mat3 uFace;varying vec3 vC;varying float vA;
+const uni={uMix:{value:1},uTime:{value:0},uFace:{value:new THREE.Matrix3()},uScale:{value:1},uWarp:{value:0},uSpin:{value:0},uPx:{value:1}};
+const vert=`attribute vec3 aIcon,color;attribute float aSize,aSeed,aLit;uniform float uMix,uTime,uScale,uWarp,uSpin,uPx;uniform mat3 uFace;varying vec3 vC;varying float vA;
 void main(){float m=smoothstep(0.,1.,clamp(uMix*1.35-aSeed*.35,0.,1.));
 vec3 p=mix(position,uFace*aIcon,m);p+=normalize(position+.001)*sin(m*3.14159)*(aSeed-.3)*1.4;
 vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
 float depth=mix(clamp(1.+(mv.z-modelViewMatrix[3].z)*.32,.25,1.25),1.,m);
 float tw=.78+.22*sin(uTime*(1.+aSeed*3.)+aSeed*40.);
 gl_PointSize=aSize*uScale*(1.+aLit)/-mv.z*(1.+(1.-depth)*.5);
-vC=color*(1.+aLit*1.5);vA=depth*tw*(1.-m*.45);}`;
+vC=color*(1.+aLit*1.5);vA=depth*tw*(1.-m*.45);
+float k=smoothstep(0.,1.,clamp(uWarp*1.4-aSeed*.4,0.,1.));
+float q=fract(aSeed*97.13),a=fract(aSeed*7.77)*6.2832+uSpin*(.5+q);
+vec2 ring=vec2(cos(a),sin(a))*(.74+q*q*.5);
+gl_Position=mix(gl_Position,vec4(ring*gl_Position.w,gl_Position.zw),k);
+gl_PointSize=mix(gl_PointSize,(2.+aSize*70.)*uPx,k);vA=mix(vA,tw*.9,k);}`;
 function geo(ids){
   const g=new THREE.BufferGeometry(),a=(n,k,f)=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(ids.flatMap(f)),k));
   a('position',3,i=>pos[i].toArray());a('aIcon',3,i=>target[i].toArray());a('color',3,i=>col[i].toArray());
@@ -154,7 +178,7 @@ group.add(new THREE.Points(starGeo,mat('void main(){float d=length(gl_PointCoord
 const pairs=(from,to,k,max)=>{const out=[],seen=new Set();for(let i=from;i<to;i++){
   const near=[];for(let j=from;j<to;j++){const d=pos[i].distanceTo(pos[j]);if(j!==i&&d<max)near.push([d,j])}
   near.sort((a,b)=>a[0]-b[0]).slice(0,k).forEach(([,j])=>{const key=Math.min(i,j)+'-'+Math.max(i,j);if(!seen.has(key)){seen.add(key);out.push([i,j])}})}return out};
-const lineFrag='void main(){gl_FragColor=vec4(vC,vA*uOp);}';
+const lineFrag='void main(){gl_FragColor=vec4(vC,vA*uOp*(1.-uWarp));}';
 const threads=pairs(0,SHELL,3,.65),threadGeo=geo(threads.flat());
 group.add(new THREE.LineSegments(threadGeo,mat(lineFrag,.2)));
 group.add(new THREE.LineSegments(geo(pairs(SHELL,SHELL+500,2,.55).flat()),mat(lineFrag,.07)));
@@ -165,7 +189,7 @@ const soft=tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorSt
 const flare=tex(g=>{g.translate(64,64);g.fillStyle='#fff';for(let i=0;i<2;i++){g.fillRect(-62,-.7,124,1.4);g.fillRect(-.7,-62,1.4,124)}g.beginPath();g.arc(0,0,7,0,7);g.fill();g.beginPath();g.arc(0,0,38,0,7);g.strokeStyle='#ffffffaa';g.stroke()});
 [['#3a2a8c',-6,2],['#1c2f7a',6,-3],['#4b237a',3,4]].forEach(([c,x,y])=>{const s=glow(c,.16,soft);s.position.set(x,y,-9);s.scale.setScalar(14);scene.add(s)});
 
-const hero=[new V(-.7,.6,.6),new V(.8,.45,.5),new V(-.85,-.25,-.4),new V(.55,-.6,.6),new V(.05,.15,-1)].map(d=>{
+const hero=C.en.map((_,k)=>{const y=.75-1.5*k/(C.en.length-1),r=Math.sqrt(1-y*y);return new V(Math.cos(k*2.4)*r,y,Math.sin(k*2.4)*r)}).map(d=>{
   d.normalize();let best=0;for(let i=1;i<SHELL;i++)if(pos[i].dot(d)>pos[best].dot(d))best=i;
   const s=glow('#bcd0ff',1,flare);s.position.copy(pos[best]);group.add(s);
   const near=[...pos.keys()].filter(i=>pos[i].distanceTo(pos[best])<.55);
@@ -179,17 +203,14 @@ function light(h){
   if(h>=0){const set=new Set(hero[h].near);threads.forEach(([x,y],n)=>{if(set.has(x)||set.has(y))t.array[n*2]=t.array[n*2+1]=4})}
   t.needsUpdate=true;
 }
-function play(intro){
-  shut();morph?.kill();
-  morph=gsap.timeline();
-  if(!intro)morph.to(uni.uMix,{value:1,duration:2,ease:'power2.inOut'});
-  morph.to(uni.uMix,{value:0,duration:2.6,ease:'power3.inOut'},'+=1.4');
+function play(){
+  morph=gsap.timeline().to(uni.uMix,{value:0,duration:2.8,ease:'power3.inOut'},'+=1.6');
 }
-$('cta').onclick=()=>play(false);
-fly=i=>{morph?.kill();gsap.to(uni.uMix,{value:0,duration:.6});controls.enabled=false;light(i);
+fly=i=>{morph?.kill();gsap.to(uni.uMix,{value:0,duration:.6});controls.enabled=false;hover=-1;light(-1);el.style.cursor='default';
+  gsap.to(uni.uWarp,{value:1,duration:calm?0:2,ease:'power2.inOut',overwrite:true});
   const p=hero[i].s.getWorldPosition(new V()).normalize().multiplyScalar(4.4);
   gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:1.6,ease:'power3.inOut',overwrite:true})};
-home=()=>{if(controls.enabled)return;light(-1);const p=cam.position.clone().setLength(dist());
+home=()=>{if(controls.enabled)return;light(-1);gsap.to(uni.uWarp,{value:0,duration:calm?0:1.6,ease:'power2.inOut',overwrite:true});const p=cam.position.clone().setLength(dist());
   gsap.to(cam.position,{x:p.x,y:p.y,z:p.z,duration:1.2,ease:'power2.inOut',overwrite:true,onComplete:()=>controls.enabled=true})};
 
 const ray=new THREE.Raycaster(),ball=new THREE.Sphere(),mouse=new THREE.Vector2(),el=renderer.domElement;
@@ -197,7 +218,7 @@ function pick(e){
   mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(mouse,cam);
   let best=-1,d=1e9;hero.forEach((h,i)=>{ball.set(h.s.getWorldPosition(new V()),.2);
     if(ray.ray.intersectsSphere(ball)){const k=ball.center.distanceTo(cam.position);if(k<d){d=k;best=i}}});
-  return uni.uMix.value<.1?best:-1;
+  return uni.uMix.value<.1&&open<0?best:-1;
 }
 let down;
 el.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -209,10 +230,10 @@ let speed=0,last=0;const inv=new THREE.Quaternion(),m4=new THREE.Matrix4(),w=new
 renderer.setAnimationLoop(ms=>{
   const t=ms/1000,dt=Math.min(t-last,.05);last=t;uni.uTime.value=t;
   speed+=((open>=0||calm?0:hover>=0?.015:.09)-speed)*Math.min(dt*4,1);group.rotation.y+=speed*dt;
-  controls.update();group.updateMatrixWorld();
+  if(!calm)uni.uSpin.value+=dt*.12;uni.uPx.value=renderer.getPixelRatio();controls.update();group.updateMatrixWorld();
   inv.copy(group.quaternion).invert().multiply(cam.quaternion);uni.uFace.value.setFromMatrix4(m4.makeRotationFromQuaternion(inv));
   uni.uScale.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));
-  const vis=1-Math.min(uni.uMix.value*4,1);
+  const vis=(1-Math.min(uni.uMix.value*4,1))*(1-Math.min(uni.uWarp.value*3,1));
   hero.forEach((h,i)=>{
     h.s.scale.setScalar(.55*(hover===i||open===i?1.35+Math.sin(t*6)*.15:1));h.s.material.opacity=vis;h.s.material.rotation=Math.sin(t*.4+i)*.2;
     h.s.getWorldPosition(w);const front=w.dot(cam.position)>0;w.project(cam);
@@ -221,9 +242,9 @@ renderer.setAnimationLoop(ms=>{
   });
   composer.render();
 });
-if(calm)uni.uMix.value=0;else play(true);
+if(calm)uni.uMix.value=0;else play();
 }catch(err){
-  console.error(err);$('cta').hidden=true;
+  console.error(err);
   $('labels').style.cssText='position:fixed;inset:35% 0;text-align:center';labels.forEach(b=>b.style.position='static');
 }
 </script>
