@@ -624,7 +624,7 @@ function hello(){if(!document.querySelector("#view .home .hi"))HI=Math.floor(Mat
 function render(){drawSide();drawTop();maybeAutoTitle(cur);const v=$("#view");
  if(cur&&cur.m.length){const same=v.dataset.c===cur.id,top=v.scrollTop;v.innerHTML='<div class="col" id="msgs"></div>';v.dataset.c=cur.id;drawDock();ids(cur);$("#msgs").innerHTML=cur.m.map(msgHtml).join("");v.scrollTop=same?top:v.scrollHeight;if(same)bottom()}
  else if((skelOn||skelShared)&&urlChat()){v.dataset.c="";v.innerHTML=SK_CHAT;drawDock()}
- else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>XMM AI</span></h1><div id="homec"></div></div>`;drawDock()}
+ else{v.dataset.c="";v.innerHTML=`<div class="col home"><h1 class="hi"><span class="xico"><img src="/chat/icon-192.png?v=1151" alt=""><svg class="xhat" viewBox="0 0 48 40" aria-hidden="true"><path d="M6 31C9 15 19 4 30 5c8 1 12 8 13 17l-6-5c0 5 1 9 1 14z" fill="#d7263d"/><rect x="2" y="29" width="40" height="9" rx="4.5" fill="#fff"/><circle cx="43" cy="24" r="5" fill="#fff"/></svg></span><span>Hi! What's on your mind today?</span></h1><div id="homec"></div></div>`;drawDock()}
  d.title=cur&&cur.m.length?title(cur)+" - XMM AI":"XMM AI";drawPanel()}
 
 /* ---------- preview and files panel ---------- */
