@@ -20,16 +20,16 @@
  var steps=["Checking your browser&hellip;","Checking your connection&hellip;","Almost there&hellip;"];
  function bot(){try{return navigator.webdriver===true}catch(e){return false}}
  var TIPS=[
-  "Tap the heart in the sidebar to support XMM AI.",
-  "Ask: &ldquo;Write me a Python script to scrape a website.&rdquo;",
-  "Generate pictures: &ldquo;draw a cyberpunk cat.&rdquo;",
-  "Make videos up to 1 minute with the video block.",
-  "Hold the mic button to use voice input.",
-  "Your chats stay on your device &mdash; nothing leaves without you.",
-  "Switch models anytime in the composer.",
-  "Download the desktop app for Windows or Linux.",
-  "Create files, charts, and web pages right in chat.",
-  "Sign in to sync your chats across devices."
+  {t:"Tap the heart in the sidebar to support XMM AI.",i:"/chat/tips/heart.svg"},
+  {t:"Ask: &ldquo;Write me a Python script to scrape a website.&rdquo;",i:"/chat/tips/code.svg"},
+  {t:"Generate pictures: &ldquo;draw a cyberpunk cat.&rdquo;",i:"/chat/tips/image.svg"},
+  {t:"Make videos up to 1 minute with the video block.",i:"/chat/tips/video.svg"},
+  {t:"Hold the mic button to use voice input.",i:"/chat/tips/mic.svg"},
+  {t:"Your chats stay on your device &mdash; nothing leaves without you.",i:"/chat/tips/privacy.svg"},
+  {t:"Switch models anytime in the composer.",i:"/chat/tips/model.svg"},
+  {t:"Download the desktop app for Windows or Linux.",i:"/chat/tips/download.svg"},
+  {t:"Create files, charts, and web pages right in chat.",i:"/chat/tips/files.svg"},
+  {t:"Sign in to sync your chats across devices.",i:"/chat/tips/sync.svg"}
  ];
  var ti=document.getElementById("xvT"),cur=0;
  function renderTip(){var T=TIPS[cur];ti.innerHTML='';var d=document.createElement("div");d.className="tip";d.style.opacity="0";d.style.transform="translateY(12px)";d.innerHTML='<img src="'+T.i+'?v=1" alt=""><div class="t">'+T.t+'</div>';ti.appendChild(d);requestAnimationFrame(function(){d.style.opacity="1";d.style.transform="none";})}
