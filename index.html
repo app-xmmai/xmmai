@@ -76,6 +76,14 @@ body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 #art svg{display:block;width:100%;height:100%}
 #x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff}
 #go{background:linear-gradient(120deg,hsl(var(--h) 85% 58%),hsl(calc(var(--h) + 50) 80% 60%))!important;box-shadow:0 0 34px hsl(var(--h) 90% 62%/.55)!important}
+#view{display:block;padding:0;transform:none!important;transition:opacity .3s,visibility 0s;pointer-events:none}
+#view.open{pointer-events:auto}
+#view.closing{opacity:0;transition:opacity .2s .22s}
+#view>div{position:absolute;margin:0!important;width:min(420px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto}
+#view.open>div>*{animation-duration:.45s;animation-delay:.14s!important}
+#view #x{transition:transform .25s,background .25s}#view #x:hover{background:#fff;color:#0b1030;transform:rotate(90deg)}
+#view #x:active{transform:scale(.88)}
+body.in #labels{opacity:1;visibility:visible}
 </style>
 </head>
 <body>
@@ -139,8 +147,32 @@ function fill(i){
 }
 let fly=()=>{},home=()=>{},burstStarsIntoText=()=>{};
 function mark(){document.body.classList.toggle('in',open>=0);$('view').classList.toggle('open',open>=0)}
-function select(i){if(i===4&&window.XMMDL){window.XMMDL();return}open=i;fill(i);mark();$('view').scrollTop=0;fly(i)}
-function shut(){open=-1;mark();home()}
+let anim=null;
+const card=()=>$('view').firstElementChild,calmUI=matchMedia('(prefers-reduced-motion:reduce)');
+function place(i){
+  const c=card(),b=labels[i].getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight,g=12;
+  const fit=(v,size,max)=>Math.max(g,Math.min(v,max-size-g));
+  const x=fit(b.left+b.width/2-w/2,w,innerWidth),y=fit(b.top+b.height/2-h/2,h,innerHeight);
+  c.style.left=x+'px';c.style.top=y+'px';
+  const p=v=>Math.max(0,v)+'px';
+  return `inset(${p(b.top-y)} ${p(x+w-b.right)} ${p(y+h-b.bottom)} ${p(b.left-x)} round 24px)`;
+}
+function select(i){
+  if(i===4&&window.XMMDL){window.XMMDL();return}
+  anim?.cancel();$('view').classList.remove('closing');open=i;fill(i);mark();card().scrollTop=0;fly(i);
+  const from=place(i);
+  if(!calmUI.matches)anim=card().animate([{clipPath:from,opacity:.4},{clipPath:'inset(0px 0px 0px 0px round 26px)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  $('x').focus({preventScroll:true});
+}
+function shut(){
+  if(open<0||$('view').classList.contains('closing'))return;
+  const i=open,done=()=>{anim?.cancel();anim=null;open=-1;$('view').classList.remove('closing');mark();home();labels[i].focus({preventScroll:true})};
+  if(calmUI.matches)return done();
+  anim?.cancel();const to=place(i);$('view').classList.add('closing');
+  anim=card().animate([{clipPath:'inset(0px 0px 0px 0px round 26px)'},{clipPath:to}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  anim.onfinish=done;
+}
+addEventListener('resize',()=>{if(open>=0)place(open)});
 /* 2D star burst: stars stream in from the LEFT toward the card on the right */
 let burstCanvas=null,burstCtx=null,burstParts=[],burstRAF=0;
 burstStarsIntoText=function(){
@@ -298,7 +330,7 @@ function play(){
   morph=gsap.timeline().to(uni.uMix,{value:0,duration:2.8,ease:'power3.inOut'},'+=1.6');
 }
 const lens=()=>{if(!calm)gsap.fromTo(cam,{fov:45},{fov:68,duration:.8,yoyo:true,repeat:1,ease:'power2.in',overwrite:'auto',onUpdate:()=>cam.updateProjectionMatrix()})};
-fly=i=>{morph?.kill();hover=-1;light(i);burstStarsIntoText(i)};
+fly=i=>{morph?.kill();hover=-1;light(i)};
 home=()=>{light(-1)};
 
 const ray=new THREE.Raycaster(),ball=new THREE.Sphere(),mouse=new THREE.Vector2(),el=renderer.domElement;
