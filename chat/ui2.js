@@ -240,6 +240,8 @@ async function askAuto(base,onText,signal){let last=null;
 async function ask(c,onText,signal){return askMsgs(history_(c),onText,signal)}
 async function askMsgs(messages,onText,signal,opt){errFirst=null;XDBG={tries:[],chosen:prefs.model};opt=opt||{};const code=!opt.max&&asksCode(messages),lastU=[...messages].reverse().find(m=>m.role==="user"),vid=!!lastU&&/\bvideo\b|ویدیو|ویدئو|فيديو/i.test(typeof lastU.content==="string"?lastU.content:JSON.stringify(lastU.content));
  if(code&&messages[0]&&messages[0].role==="system")messages=[{...messages[0],content:messages[0].content+CODEGUIDE},...messages.slice(1)];
+ const sheet=vid&&!opt.max&&window.XMM_SUBJECTS?window.XMM_SUBJECTS(typeof lastU.content==="string"?lastU.content:""):"";
+ if(sheet&&messages[0]&&messages[0].role==="system")messages=[{...messages[0],content:messages[0].content+"\nDrawing sheets for the SVG scenes:\n"+sheet},...messages.slice(1)];
  const e=opt.effort||prefs.effort,base={messages,stream:true,temperature:opt.temp||(code?0.3:0.6),max_tokens:opt.max||(code||vid?Math.max(8000,EFF[e].max):EFF[e].max)};
  if(prefs.model==="star")return askAuto(base,onText,signal);
  const pm=MODELS[prefs.model]||MODELS.helium,go=()=>stream(CFG.API_PROXY,Object.assign({model:pm[4]},base),onText,signal);
@@ -257,7 +259,7 @@ async function genImage(prompt,sig,status,asked){
  return url}
 async function drawImageOnce(prompt,sig,status){
  var gen=window.XMM_SVGRACE||window.XMM_RACE;
- if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1631";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
+ if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1632";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
  if(!gen)throw new Error(NOIMG);
  if(status)status("Creating your image…");
  var url=await gen(String(prompt||"").trim(),1024,1024,sig);
