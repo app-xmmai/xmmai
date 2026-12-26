@@ -1,28 +1,77 @@
-/* XMM image engine: pictures come from Pollinations (free, no key). Free limit: about 1 picture per 45 s per visitor, up to 768x768.
-   If it fails, a plain common subject (cat, cow, rose...) falls back to the built-in drawing from art.js. */
+/* XMM image engine: three fast ways to make a picture, each with a 5 second timer:
+   1. Cloudflare FLUX.1-schnell via my worker (xmmai-image.xbm-bayat.workers.dev)
+   2. Pollinations (polling)
+   3. Built-in SVG drawing (always works)
+   The first one that answers within 5 seconds wins; otherwise it moves on instantly.
+   The picture is then tagged with the xmm-ai.com mark so it persists. */
 (()=>{
+"use strict";
 window.XMM_RACE_ERR=[];
-const genImg=async(prompt,W,H,sig)=>{
- window.XMM_RACE_ERR=[];
- const k=Math.min(1,768/Math.max(W,H)),url="https://image.pollinations.ai/prompt/"+encodeURIComponent(String(prompt).slice(0,900))+"?width="+Math.round(W*k)+"&height="+Math.round(H*k)+"&seed="+Math.floor(Math.random()*1e9)+"&model=flux&nologo=true&private=true";
+
+/* ---------- 5 second timer per way (rejects so Promise.race moves on) ---------- */
+const imageTimer=(sig)=>new Promise((_,rej)=>{
+ let t=setTimeout(()=>rej(new Error("timer")),5000);
+ const stop=()=>{clearTimeout(t);rej(new Error("abort"))};
+ if(sig)sig.addEventListener("abort",stop,{once:true});
+});
+
+/* ---------- Way 1: Cloudflare FLUX.1-schnell via my worker ---------- */
+async function cloudflareFlux(prompt,W,H,sig){
+ const u="https://xmmai-image.xbm-bayat.workers.dev";
+ const ctl=new AbortController();
+ if(sig)sig.addEventListener("abort",()=>ctl.abort(),{once:true});
+ const r=await fetch(u,{method:"POST",signal:ctl.signal,
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({prompt:String(prompt||"").slice(0,1000)})});
+ if(!r.ok)throw new Error("cloudflare "+r.status);
+ const j=await r.json();
+ if(j&&j.image&&String(j.image).length>200)return j.image;
+ throw new Error("cloudflare empty");
+}
+
+/* ---------- Way 2: Pollinations (polling) ---------- */
+async function pollinationsImg(prompt,W,H,sig){
+ const k=Math.min(1,768/Math.max(W,H)),
+   url="https://image.pollinations.ai/prompt/"+encodeURIComponent(String(prompt).slice(0,900))+
+       "?width="+Math.round(W*k)+"&height="+Math.round(H*k)+"&seed="+Math.floor(Math.random()*1e6);
  const ctl=new AbortController(),stop=()=>ctl.abort(),timer=setTimeout(stop,90000);
- if(sig)sig.addEventListener("abort",stop);
+ if(sig)sig.addEventListener("abort",stop,{once:true});
  try{
-  const r=await fetch(url,{signal:ctl.signal,referrerPolicy:"strict-origin-when-cross-origin"});
-  if(r.ok&&/^image\//.test(r.headers.get("content-type")||""))return URL.createObjectURL(await r.blob());
-  XMM_RACE_ERR.push(r.status===429||r.status===402?"Pollinations is busy. Wait 45 seconds and try again.":"Pollinations error "+r.status)
+  const rr=await fetch(url,{signal:ctl.signal,referrerPolicy:"strict-origin-when-cross-origin"});
+  if(rr.ok&&/^image\//.test(rr.headers.get("content-type")||""))return URL.createObjectURL(await rr.blob());
+  XMM_RACE_ERR.push(rr.status===429||rr.status===402?"Pollinations is busy. Wait 45 seconds and try again.":"Pollinations error "+rr.status);
  }catch(e){if(sig&&sig.aborted)return null;XMM_RACE_ERR.push("Pollinations did not answer")}
  finally{clearTimeout(timer);if(sig)sig.removeEventListener("abort",stop)}
+ return null;
+}
+
+/* ---------- Way 3: built-in SVG drawing (always works) ---------- */
+async function svgDraw(prompt,W,H,sig){
+ if(sig&&sig.aborted)return null;
  const ready=window.XMM_ART&&XMM_ART(prompt);
- return ready?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ready):null};
-window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";
-/* BUILT-IN TAG: the gray "xmm-ai.com" block with the xmmgpt icon is drawn into the picture's pixels before anyone sees it. */
+ if(!ready)return null;
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ready);
+}
+
+/* ---------- try the three ways, 5 s timer each, first answer wins ---------- */
+async function tryWays(prompt,W,H,sig){
+ const ways=[()=>cloudflareFlux(prompt,W,H,sig),()=>pollinationsImg(prompt,W,H,sig),()=>svgDraw(prompt,W,H,sig)];
+ for(const way of ways){
+  try{
+   const r=await Promise.race([way(),imageTimer(sig)]);
+   if(r)return r;
+  }catch(e){}
+ }
+ return null;
+}
+
+/* ---------- tag overlay: bake the xmm-ai.com mark into the picture's pixels ---------- */
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 async function bake(src,type){
  const bl=await (await fetch(src)).blob(),u=URL.createObjectURL(bl);
- let im;try{im=await loadImg(u)}finally{}
+ let im;try{im=await loadImg(u)}finally{URL.revokeObjectURL(u)}
  const W=im.naturalWidth||1024,H=im.naturalHeight||1024,c=document.createElement("canvas");c.width=W;c.height=H;
- const x=c.getContext("2d");x.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
+ const x=c.getContext("2d");x.drawImage(im,0,0,W,H);
  let ic=null;try{ic=await loadImg("/chat/icon-192.png?v=1151")}catch(e){}
  const k=Math.max(W,H)/1024,bh=Math.round(66*k),fs=Math.round(28*k),r=Math.round(18*k);
  x.font="600 "+fs+"px system-ui,sans-serif";
@@ -35,7 +84,7 @@ async function bake(src,type){
 window.XMM_TAG_OVERLAY=false;
 window.XMM_RACE=async(prompt,W,H,sig)=>{
  window.XMM_IMG_SRC=null;window.XMM_IMG_KIND="";window.XMM_TAG_OVERLAY=false;
- const src=await genImg(prompt,W,H,sig);
+ const src=await tryWays(prompt,W,H,sig);
  if(!src)return null;
  try{const b=await bake(src,"image/png");window.XMM_IMG_KIND="png";return b}
  catch(e){XMM_RACE_ERR.push("tag bake failed: "+(e&&e.message||e));window.XMM_TAG_OVERLAY=true;window.XMM_IMG_KIND="img";return src}};

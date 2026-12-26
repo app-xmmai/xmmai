@@ -259,7 +259,7 @@ async function genImage(prompt,sig,status,asked){
  return url}
 async function drawImageOnce(prompt,sig,status){
  var gen=window.XMM_SVGRACE||window.XMM_RACE;
- if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1635";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
+ if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1636";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
  if(!gen)throw new Error(NOIMG);
  if(status)status("Creating your image…");
  var url=await gen(String(prompt||"").trim(),1024,1024,sig);
