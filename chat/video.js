@@ -242,7 +242,7 @@ function card(info,j){
  var name=String(info||"").trim().split(/\s+/).slice(1).join(" ").replace(/[^\w .-]/g,"").replace(/\.\w+$/,"")||"xmm-video";
  var line=el("div");line.className="vg-line";
  var sp=el("span");sp.className="vg-sp";sp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L21 10l-6.8 1.7L12 18l-2.2-6.3L3 10l6.8-1.7z"/></svg>';
- var status=el("span",null,"Creating your video…");line.append(sp,status);
+ var status=el("span",null,"Creating your video…");sp.className="gl-d";sp.innerHTML="<i></i><i></i><i></i>";line.className="vg-line gl-h";line.append(sp,status);
  var view=el("div");view.className="vg-stage";
  var btn=el("button",null,"Make video");btn.type="button";btn.style.display="none";
  box.append(line,view,btn);
@@ -257,7 +257,7 @@ function card(info,j){
   if(busy){queue.push(function(){btn.click()});return say("Queued — your video starts right after the current one finishes…")}
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){btn.style.display="";return say("This browser can't record video. Try Chrome, Edge or Safari.")}
-  busy=true;btn.disabled=true;view.textContent="";view.classList.add("genning");
+  busy=true;btn.disabled=true;sp.style.display="";view.textContent="";view.classList.add("genning");
   var ctx=null;
   try{
    ctx=window.__xmmAC||new AC();try{await Promise.race([ctx.resume(),new Promise(function(r){setTimeout(r,1500)})])}catch(e){}
@@ -278,9 +278,9 @@ function card(info,j){
    
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
    bar.append(dl2);
-   view.textContent="";view.className="gmedia vgdone";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
+   view.textContent="";view.className="gmedia vgdone";sp.style.display="none";view.append(v,bar);btn.textContent="Make again";btn.style.display="none";
    say("Here is your video. "+Math.round(r.seconds)+" s · "+(r.blob.size/1048576).toFixed(1)+" MB"+(r.noVoice?" · the voice server did not answer, so some narration is missing":""));
-  }catch(e){view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
+  }catch(e){sp.style.display="none";view.textContent="";btn.textContent="Regenerate";btn.style.display="";say(e.message||"Could not make the video.")}
   finally{view.classList.remove("genning");busy=false;btn.disabled=false;try{ctx&&ctx!==window.__xmmAC&&ctx.close()}catch(e){}
    var nx=queue.shift();if(nx)setTimeout(nx,300)}};
  async function showSaved(m){
@@ -294,7 +294,7 @@ function card(info,j){
    var bar=el("div");bar.className="gmedia-bar";
    
    var dl2=el("button",null,"Download");dl2.className="gmb";dl2.type="button";dl2.title="Download video";dl2.onclick=dlFn;
-   bar.append(dl2);view.textContent="";view.className="gmedia vgdone";view.append(v,bar);
+   bar.append(dl2);sp.style.display="none";view.textContent="";view.className="gmedia vgdone";view.append(v,bar);
    say("Here is your video.");
    return true}catch(e){return false}}
  box._showSaved=showSaved;

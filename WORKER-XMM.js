@@ -110,7 +110,7 @@ export default {
       return new Response(r.body, { status: 200, headers: { ...cors(request), "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
     }
     if (path === "/stt" && request.method === "POST") return sttRoute(request, env);
-    if ((path === "/image" || path === "/image/") && request.method === "POST") return imageRoute(request, env);
+    if (path === "/image" && request.method === "POST") return imageRoute(request, env);
     if (path === "/video") return videoRoute(request, env);
     if (path === "/keys" && request.method === "GET") return json(request, 200, keysStatus(env));
     if (path === "/test" && request.method === "GET") return json(request, 200, await selfTest(env));

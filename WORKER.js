@@ -72,7 +72,7 @@ const WORKER = {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
     const path = new URL(request.url).pathname;
 
-    if (path === "/image" || path === "/image/") return handleImage(request, env);
+    if (path === "/image") return handleImage(request, env);
     if (path === "/weather") return handleWeather(request);
 
     if (path === "/tts" && request.method === "GET") {

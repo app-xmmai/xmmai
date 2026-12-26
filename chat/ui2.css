@@ -727,3 +727,23 @@ html body .tk .tkt i.on{background:var(--tc)}
 .lvt .lvb u{width:3px;height:calc(4px + var(--j)*1.6px);border-radius:2px;background:rgba(255,255,255,.22);text-decoration:none}
 .lvt .lvb u.on{background:var(--tc)}
 @media(prefers-reduced-motion:reduce){.tkfx .spin,.tkfx .aura{animation:none}}
+
+/* one Gemini-style block for images and videos: label with three dots, plain rounded box, rounded result */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gload.image,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gload.video{display:block!important;position:static!important;width:100%!important;max-width:680px!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;background:none!important;border:0!important;box-shadow:none!important;animation:none!important;overflow:visible!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gload::before,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gload::after,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning::before,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning::after{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;color:#e8e8ee}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d{position:relative;width:22px;height:22px;flex:none;display:block;animation:gldots 1.6s linear infinite}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d i{position:absolute;display:block!important;width:7px;height:7px;border-radius:50%;background:#8fa0c4}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d i:nth-child(1){left:1px;top:1px}html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d i:nth-child(2){right:0;top:6px}html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d i:nth-child(3){left:5px;bottom:0}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-b,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning{width:100%!important;max-width:680px!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:32px!important;box-shadow:none!important;background:#303030!important;animation:glpulse 1.8s ease-in-out infinite!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning .vg-dots,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning canvas{visibility:hidden!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gcap{margin:0 0 12px;font-size:16px;line-height:1.5;color:#e8e8ee}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gmedia,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vgwrap{max-width:680px!important;width:100%!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gmedia{position:relative;border-radius:32px!important;overflow:hidden}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gmedia.vgdone{max-height:none!important;height:auto!important;aspect-ratio:auto!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gmedia-bar .gmb{height:44px;min-width:44px;padding:0 20px;border:0;border-radius:22px;background:rgba(32,32,32,.72);color:#fff}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gmedia-bar .gmb.ic{padding:0!important;width:44px!important;display:grid!important;place-items:center;font-size:20px}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg .gmedia-bar{opacity:1!important;visibility:visible!important;display:flex!important;position:absolute!important;top:14px!important;right:14px!important;z-index:3}
+@keyframes gldots{to{transform:rotate(360deg)}}
+@keyframes glpulse{50%{opacity:.72}}
+@media(prefers-reduced-motion:reduce){html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-b,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning{animation:none!important}}
