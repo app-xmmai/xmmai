@@ -257,7 +257,7 @@ async function genImage(prompt,sig,status,asked){
  return url}
 async function drawImageOnce(prompt,sig,status){
  var gen=window.XMM_SVGRACE||window.XMM_RACE;
- if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1628";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
+ if(!gen){try{await new Promise(function(res,rej){var s=document.createElement("script");s.src="/chat/imgrace.js?v=1629";s.onload=res;s.onerror=rej;document.head.appendChild(s)});gen=window.XMM_SVGRACE||window.XMM_RACE}catch(e){}}
  if(!gen)throw new Error(NOIMG);
  if(status)status("Creating your image…");
  var url=await gen(String(prompt||"").trim(),1024,1024,sig);
@@ -369,12 +369,12 @@ async function send(text,retry){if(ended(cur))return;
    if(ip||imagePending(chunk)){armImage(a);status("Creating your image…");return}
    if(!xs){const k=xstOf(chunk);if(k)xs=xstInit(a,k)}if(xs)xs.chunk();paint(chunk);},ac.signal);THK=null;SRCH=null;
   const ip=imagePromptOf(raw);
-  if(ip){try{const um=cur.m[cur.m.indexOf(a)-1];const src=await genImage(ip,ac.signal,status,um&&um.content);if(src){a.img=src;a.prompt=ip;a.content=genImage.note}}catch(e){a.err={code:"image",prov:"gemini",msg:GENERR};a.content=""}}
+  if(ip){try{const um=cur.m[cur.m.indexOf(a)-1];const src=await genImage(ip,ac.signal,status,um&&um.content);if(src){a.img=src;a.prompt=ip;a.content=genImage.note}}catch(e){const why=(window.XMM_RACE_ERR||[]).slice(-1)[0];a.err={code:"image",prov:"gemini",msg:why?"The image server said: "+String(why).slice(0,200):GENERR};a.content=""}}
   else{const mo=window.XMM_MEM?XMM_MEM.parse(raw):{text:raw,ops:[]};a.content=mo.text||raw;if(xs)await xs.finish();rv.feed(a.content);await rv.finish();if(mo.ops.length&&!ac.signal.aborted){const done=XMM_MEM.commit(mo.ops);if(done.length){a.mem=done;await memStep(a)}}}}
  catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv,msg:String(x&&x.msg||"").slice(0,300)};a.content="Error "+a.err.code}}
  THK=null;SRCH=null;if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
- if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid)c.m.splice(c.m.indexOf(a),1);
+ if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid&&!a.err)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();maybeAutoTitle(c);if((voiceMode||d.body.classList.contains("ds2-read"))&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
@@ -626,7 +626,7 @@ function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${es
  const live=busy&&busy.msg===m;
  return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="gorb"><circle cx="320" cy="200" r="92" fill="none" stroke="#5b8cff" stroke-width="2" stroke-dasharray="3 14" opacity=".7"/><circle cx="412" cy="200" r="5" fill="#5b8cff"/><circle cx="228" cy="200" r="4" fill="#a78bfa"/><circle cx="320" cy="108" r="4" fill="#ec4899"/></g><path d="M320 168l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" fill="#8ab4f8"/></svg></div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgdl" data-v="${i}">Download</button></div>`}</div>`:""}${m.vid?`<div class="gmedia"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata"></video>${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gviddl" data-v="${i}">Download</button></div>`}</div>`:""}${live?(m.think?rsnHtml(m,true):""):(m.img||m.vid?"":stepsHtml(m)+rsnHtml(m))}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(stripImageTag(m.content)):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
-function errCard(e,btn){return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
+function errCard(e,btn){if(e&&e.code==="image")return`<div class="ecard"><div class="ech"><span class="ecn">Image failed</span></div><div class="ect">${esc(e.msg||GENERR)}</div>${btn||""}</div>`;return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_MSG_GET=function(id){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m)return m}return null};
 window.XMM_MSG_ASK=function(id){for(const c of chats){const i=(c.m||[]).findIndex(x=>x.id===id);if(i>=0){for(let k=i-1;k>=0;k--)if(c.m[k].role==="user")return String(c.m[k].content||"");return""}}return""};
 window.XMM_MSG_SAVE=function(id,patch){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m){Object.assign(m,patch);save(c);return m}}return null};
