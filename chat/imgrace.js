@@ -10,7 +10,7 @@ const genImg=async(prompt,W,H,sig)=>{
  try{
   const r=await fetch(url,{signal:ctl.signal,referrerPolicy:"strict-origin-when-cross-origin"});
   if(r.ok&&/^image\//.test(r.headers.get("content-type")||""))return URL.createObjectURL(await r.blob());
-  XMM_RACE_ERR.push(r.status===429?"Pollinations is busy. Wait 45 seconds and try again.":"Pollinations error "+r.status)
+  XMM_RACE_ERR.push(r.status===429||r.status===402?"Pollinations is busy. Wait 45 seconds and try again.":"Pollinations error "+r.status)
  }catch(e){if(sig&&sig.aborted)return null;XMM_RACE_ERR.push("Pollinations did not answer")}
  finally{clearTimeout(timer);if(sig)sig.removeEventListener("abort",stop)}
  const ready=window.XMM_ART&&XMM_ART(prompt);
