@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><script data-xmm-guard>(function(){try{
+<html lang="en"><head>
+<script data-xmm-guard>(function(){try{
 var h=location.hostname.toLowerCase(),p=location.pathname,q=location.search+location.hash,X="xmm-ai.com";
 var dev=h==="localhost"||h==="127.0.0.1"||h==="[::1]"||location.protocol==="file:";
 var S={app:1,auth:1,support:1,status:1};
@@ -34,18 +35,30 @@ window.open=function(){return null};
 }catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Page not found – XMM AI</title><meta name="robots" content="noindex">
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07070c;color:#f3f4f6;font:16px/1.5 system-ui,sans-serif}
-body{display:grid;place-items:center;text-align:center;min-height:100vh;min-height:100dvh;padding:24px;overflow:hidden;background:radial-gradient(60% 50% at 50% 35%,#1d1f4a,#07070c 70%)}
-.n{font-size:clamp(110px,30vw,220px);font-weight:900;line-height:1;letter-spacing:-.06em;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#6b74ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.p{width:.74em;height:.74em;margin:0 .04em;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 30%,#9fe9ff,#4d6bfe 45%,#26105e);box-shadow:0 0 60px rgba(77,107,254,.55);animation:f 4s ease-in-out infinite}
-.p::after{content:"";position:absolute;left:-28%;right:-28%;top:38%;height:24%;border:3px solid rgba(255,255,255,.7);border-radius:50%;rotate:-18deg}
-@keyframes f{50%{translate:0 -14px}}
-.s{position:fixed;inset:-50% 0 0;z-index:-1;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#aab,transparent),radial-gradient(1px 1px at 160px 60px,#fff,transparent);background-size:200px 180px;animation:d 14s linear infinite;opacity:.6}
-@keyframes d{to{translate:0 180px}}
-h1{margin:18px 0 6px;font-size:clamp(24px,6vw,34px)}p{margin:0 0 26px;color:#a7aabf}
+*{box-sizing:border-box}html,body{margin:0;min-height:100dvh;background:#05060d;color:#f3f4f6;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+body{display:grid;place-items:center;text-align:center;padding:24px}
+#g404{position:fixed;inset:0;z-index:-1}
+.n{font-size:clamp(100px,28vw,210px);font-weight:900;line-height:1;letter-spacing:-.05em;display:inline-flex;align-items:center;background:linear-gradient(180deg,#fff,#6b74ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p{width:.78em;height:.78em;margin:0 .05em;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 30%,#cfe0ff,#4d6bfe 50%,#1a1040);box-shadow:0 0 50px rgba(77,107,254,.6);animation:f 3.5s ease-in-out infinite;border:1px solid rgba(255,255,255,.35)}
+.p img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;opacity:.92}
+.p::after{content:"";position:absolute;left:-30%;right:-30%;top:35%;height:26%;border:3px solid rgba(255,255,255,.55);border-radius:50%;rotate:-16deg}
+@keyframes f{50%{translate:0 -12px}}
+h1{margin:20px 0 6px;font-size:clamp(22px,5.5vw,32px)}p{margin:0 0 24px;color:#a7aabf}
 nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-a{color:#f3f4f6;text-decoration:none;padding:12px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);transition:transform .2s}
+a{color:#f3f4f6;text-decoration:none;padding:11px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);transition:transform .2s}
 a:first-child{background:#fff;color:#0b0b10;font-weight:700}a:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><script src="/chat/xicon.js?v=551" defer></script><link rel="stylesheet" href="/fx.css?v=1"><script defer src="/fx.js?v=1"></script></head>
-<body><i class="s" aria-hidden="true"></i><main><div class="n" aria-label="404">4<span class="p"></span>4</div><h1>Lost in space</h1><p>This page doesn't exist or has moved.</p><nav><a href="https://www.xmm-ai.com/">Go home</a><a href="https://www.xmm-ai.com/">Open XMM AI</a><a href="https://support.xmm-ai.com/">Support</a></nav></main></body></html>
+</style>
+<script src="/chat/xicon.js?v=551" defer></script><link rel="stylesheet" href="/fx.css?v=1"><script defer src="/fx.js?v=1"></script></head>
+<body>
+<canvas id="g404" aria-hidden="true"></canvas>
+<main><div class="n" aria-label="404">4<span class="p"><img src="/chat/icon.svg" alt="0"></span>4</div><h1>Lost in space</h1><p>This page doesn’t exist or has moved.</p><nav><a href="https://www.xmm-ai.com/">Go home</a><a href="https://www.xmm-ai.com/chat/">Open XMM AI</a><a href="https://support.xmm-ai.com/">Support</a></nav></main>
+<script>
+(function(){
+var c=document.getElementById('g404'),x=c.getContext('2d'),W,H,layers=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(var l=0;l<3;l++)for(var i=0;i<(l===0?50:l===1?90:130);i++)layers.push({x:Math.random(),y:Math.random(),z:0.18+l*0.35,col:l===0?'rgba(255,255,255,'+(0.35+Math.random()*0.45)+')':l===1?'rgba(160,175,255,'+(0.25+Math.random()*0.35)+')':'rgba(197,139,255,'+(0.2+Math.random()*0.3)+')'});
+(function f(){x.clearRect(0,0,W,H);layers.forEach(function(s){s.x-=s.z*0.0009;if(s.x<0){s.x=1;s.y=Math.random()}x.fillStyle=s.col;x.fillRect(s.x*W,s.y*H,s.z*1.6,s.z*1.6)});requestAnimationFrame(f)})();
+})();
+</script>
+</body></html>
