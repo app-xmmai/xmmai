@@ -25,6 +25,14 @@ header>*{pointer-events:auto}
 .r{display:flex;gap:14px;align-items:center}
 .r button{background:none;border:0;padding:4px;opacity:.75}
 .r a{color:#fff;text-decoration:none;border:1px solid #ffffff40;border-radius:99px;padding:6px 16px}
+.brand,.r>*,.r summary{white-space:nowrap}
+@media(max-width:380px){header{padding-left:14px;padding-right:14px}.r{gap:8px}.r>a,.r summary{padding:6px 11px}}
+.r details{position:relative}
+.r summary{list-style:none;cursor:pointer;color:#fff;border:1px solid #ffffff40;border-radius:99px;padding:6px 16px}
+.r summary::-webkit-details-marker{display:none}
+.r #dlm{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;padding:6px;border-radius:16px;background:#10142f;border:1px solid #b9c6ff40;box-shadow:0 16px 40px #0009}
+.r #dlm a{border:0;border-radius:10px;padding:11px 12px;white-space:nowrap}
+.r #dlm a:hover,.r #dlm a:focus-visible{background:#2b3a8f}
 .legal{bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:16px;justify-content:center;font-size:12px;opacity:.7}
 #labels button{position:fixed;left:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid #b9c6ff40;background:#0a0f2e8c;backdrop-filter:blur(8px);font-weight:600;font-size:13.5px;transition:border-color .25s,box-shadow .25s,background .25s}
 #labels button::before{content:"";width:7px;height:7px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 10px 3px #6f8cff}
@@ -66,7 +74,7 @@ body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 </style>
 </head>
 <body>
-<header class="ui"><a class="brand" href="/">XMM AI</a><div class="r"><button id="lang" type="button">فارسی</button><a href="/login" id="signin">Sign in</a></div></header>
+<header class="ui"><a class="brand" href="/">XMM AI</a><div class="r"><button id="lang" type="button">فارسی</button><details id="getapp"><summary id="dlt">Download</summary><div id="dlm"><a href="/downloads/XMM-AI.mobileconfig" data-os="ios" download>iPhone and iPad</a><a href="/downloads/XMM-AI.apk" data-os="android" download>Android</a><a href="/downloads/XMM-AI.exe" data-os="windows" download>Windows</a><a href="/downloads/XMM-AI-x86_64.AppImage" data-os="linux" download>Linux (AppImage)</a><a href="/downloads/xmm-ai.deb" data-os="deb" download>Linux (.deb)</a><a href="/downloads/xmm-ai.rpm" data-os="rpm" download>Linux (.rpm)</a></div></details><a href="/login" id="signin">Sign in</a></div></header>
 <div id="labels"></div>
 <div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
 <div class="bar ui" id="top"></div><div class="bar ui" id="bot"></div>
@@ -106,7 +114,7 @@ if(!C[lang])lang='en';
 const labels=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('labels').append(b);return b});
 function setLang(){
   const fa=lang==='fa';document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
-  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('close').lastChild.textContent=fa?'بازگشت به کهکشان':'Back to galaxy';
+  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('dlt').textContent=fa?'دانلود':'Download';$('close').lastChild.textContent=fa?'بازگشت به کهکشان':'Back to galaxy';
   labels.forEach((b,i)=>b.textContent=C[lang][i][0]);if(open>=0)fill(open);
 }
 function fill(i){
@@ -317,5 +325,11 @@ if(calm)uni.uMix.value=0;else{play();gsap.from(cam.position,{z:dist()*2.6,y:5,du
 }
 </script>
 <script src="/dl.js?v=1627"></script>
+<script>(function(){var d=document.getElementById('getapp'),m=document.getElementById('dlm'),u=navigator.userAgent,
+os=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Linux/.test(u)?'linux':'';
+var a=os&&m.querySelector('[data-os="'+os+'"]');if(a)m.prepend(a);
+addEventListener('pointerdown',function(e){if(!d.contains(e.target))d.open=false});
+addEventListener('keydown',function(e){if(e.key==='Escape')d.open=false});
+m.addEventListener('click',function(){setTimeout(function(){d.open=false},100)})})()</script>
 </body>
 </html>
