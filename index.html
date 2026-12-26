@@ -31,7 +31,7 @@ header>*{pointer-events:auto}
 #labels button:hover{border-color:#cfe0ff;background:#2b3a8fcc;box-shadow:0 0 26px #6f8cffaa}
 #view{position:fixed;inset:0;z-index:4;display:flex;padding:60px 24px 90px;overflow:auto;text-align:right;opacity:0;visibility:hidden;transform:translateX(115%);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .5s;background:rgba(3,5,12,.45);backdrop-filter:blur(2px) brightness(.75);-webkit-backdrop-filter:blur(2px) brightness(.75);pointer-events:none}
 #view.open{opacity:1;visibility:visible;transform:none}
-#view>div{margin-left:auto;width:min(480px,82vw);max-width:480px;text-align:right;pointer-events:auto;align-self:center;background:linear-gradient(160deg,#141833,#0a0d26);border:1px solid rgba(185,198,255,.35);border-radius:22px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset}
+#view>div{margin-left:auto;width:min(640px,88vw);max-width:640px;text-align:right;pointer-events:auto;align-self:center;background:linear-gradient(160deg,#141833,#0a0d26);border:1px solid rgba(185,198,255,.35);border-radius:26px;padding:36px 34px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset}
 body.in header{opacity:0;pointer-events:none}
 #burst2d{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:5}
 #title{font-size:clamp(28px,4.2vw,42px);line-height:1.12;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
@@ -51,8 +51,7 @@ body.in .bar{opacity:0;visibility:hidden}
 body.in .legal{opacity:0;visibility:hidden}
 body.in #labels{opacity:0;visibility:hidden;pointer-events:none}
 body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
-#nav{left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,36px);padding:0 12px;z-index:6;opacity:0;visibility:hidden;transform:translateY(30px);transition:.6s .2s}
-body.in #nav{opacity:1;visibility:visible;transform:none}
+#nav{display:none!important}
 #nav button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;font-size:13.5px;font-weight:600}
 #nav i{font-style:normal;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #cfe0ff55;background:#ffffff0a;backdrop-filter:blur(10px);font-size:22px;transition:.35s}
 #nav button:hover i{background:#fff;color:#0b1030;box-shadow:0 0 30px #8fa4ff;transform:scale(1.1)}
