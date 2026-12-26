@@ -71,6 +71,11 @@ body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 #view.open #subs{animation-delay:.62s}#view.open #text{animation-delay:.74s}#view.open #go{animation-delay:.88s}
 @keyframes rise{from{opacity:0;translate:26px 28px;filter:blur(12px)}to{opacity:1;translate:0 0;filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#view.open>div>*{animation:none}.bar,#nav{transition:none}}
+#view>div{position:relative;overflow:hidden;flex:none;margin-block:auto;--h:228;padding:0 30px 30px!important;border-color:hsl(var(--h) 90% 72%/.5)!important;background:linear-gradient(170deg,hsl(var(--h) 48% 15%),#080a1c 62%)!important;box-shadow:0 30px 80px #000a,0 0 60px hsl(var(--h) 90% 60%/.28)!important}
+#art{margin:0 -30px 6px;height:clamp(150px,30vh,240px)}
+#art svg{display:block;width:100%;height:100%}
+#x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid #fff4;background:#0008;color:#fff}
+#go{background:linear-gradient(120deg,hsl(var(--h) 85% 58%),hsl(calc(var(--h) + 50) 80% 60%))!important;box-shadow:0 0 34px hsl(var(--h) 90% 62%/.55)!important}
 </style>
 </head>
 <body>
@@ -79,7 +84,7 @@ body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 <div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
 <div class="bar ui" id="top"></div><div class="bar ui" id="bot"></div>
 <nav id="nav" class="ui"><button id="prev" type="button"><i>‹</i><span></span></button><button id="close" type="button"><i>✕</i><span></span></button><button id="next" type="button"><span></span><i>›</i></button></nav>
-<main id="view" class="ui" aria-live="polite"><div><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a>
+<main id="view" class="ui" aria-live="polite"><div><div id="art" aria-hidden="true"></div><button id="x" type="button" aria-label="Close">✕</button><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a>
 </div></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -117,7 +122,16 @@ function setLang(){
   $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('dlt').textContent=fa?'دانلود':'Download';$('close').lastChild.textContent=fa?'بازگشت به کهکشان':'Back to galaxy';
   labels.forEach((b,i)=>b.textContent=C[lang][i][0]);if(open>=0)fill(open);
 }
+const HUES=[228,265,190,150,205,330,25,170,45];
+const ICONS=['M12 11v6M12 7h.01M12 2a10 10 0 100 20 10 10 0 000-20z','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','M12 3v12M7 11l5 5 5-5M4 21h16','M4 4h16v12H9l-5 4z','M8 5l11 7-11 7z','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z','M5 19c0-8 5-15 14-15 0 9-7 14-14 15zM5 19l7-7'];
+function paint(i){
+  const h=HUES[i%9];let seed=i*97+13;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let st='';for(let k=0;k<70;k++)st+=`<circle cx="${r()*640|0}" cy="${r()*240|0}" r="${(r()*1.6+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.2).toFixed(2)}"/>`;
+  $('view').firstElementChild.style.setProperty('--h',h);
+  $('art').innerHTML=`<svg viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="ng"><stop stop-color="hsl(${h},95%,66%)" stop-opacity=".85"/><stop offset="1" stop-color="hsl(${h},95%,50%)" stop-opacity="0"/></radialGradient><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mk"><rect width="640" height="240" fill="url(#fd)"/></mask></defs><g mask="url(#mk)"><ellipse cx="320" cy="115" rx="270" ry="150" fill="url(#ng)"/><ellipse cx="470" cy="60" rx="170" ry="120" fill="url(#ng)" opacity=".5" style="filter:hue-rotate(55deg)"/>${st}<g fill="none" stroke="#fff" transform="rotate(-14 320 115)"><ellipse cx="320" cy="115" rx="130" ry="44" opacity=".5"/><ellipse cx="320" cy="115" rx="215" ry="76" opacity=".22"/><circle cx="450" cy="115" r="6" fill="#fff"/><circle cx="105" cy="115" r="4" fill="#fff"/></g><circle cx="320" cy="115" r="58" fill="hsl(${h},60%,12%)" stroke="hsl(${h},100%,80%)" stroke-width="2"/><path d="${ICONS[i%9]}" transform="translate(284 79) scale(3)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+}
 function fill(i){
+  paint(i);
   const L=C[lang],n=L.length;$('prev').lastChild.textContent=L[(i+n-1)%n][0];$('next').firstChild.textContent=L[(i+1)%n][0];
   const [,title,subs,link]=C[lang][i];$('title').textContent=title;$('subs').textContent='';
   const bs=subs.map(([n,t])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('text').textContent=t};$('subs').append(b);return b});
@@ -165,7 +179,7 @@ burstStarsIntoText=function(){
 };
 $('view').addEventListener('pointerdown',e=>{if(e.target===$('view')&&open>=0)shut()});
 $('prev').onclick=()=>select((open+C.en.length-1)%C.en.length);$('next').onclick=()=>select((open+1)%C.en.length);
-$('close').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('close').onclick=shut;$('x').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 $('lang').onclick=()=>{lang=lang==='en'?'fa':'en';try{localStorage.setItem('xmm.land.lang',lang);localStorage.setItem('xmm.lang2',JSON.stringify(lang))}catch(e){}setLang()};
 setLang();
 
