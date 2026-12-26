@@ -29,12 +29,12 @@ header>*{pointer-events:auto}
 #labels button{position:fixed;left:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid #b9c6ff40;background:#0a0f2e8c;backdrop-filter:blur(8px);font-weight:600;font-size:13.5px;transition:border-color .25s,box-shadow .25s,background .25s}
 #labels button::before{content:"";width:7px;height:7px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 10px 3px #6f8cff}
 #labels button:hover{border-color:#cfe0ff;background:#2b3a8fcc;box-shadow:0 0 26px #6f8cffaa}
-#view{position:fixed;inset:0;z-index:4;display:flex;padding:60px 24px 90px;overflow:auto;text-align:right;opacity:0;visibility:hidden;transform:translateX(115%);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .5s;background:transparent;pointer-events:none}
+#view{position:fixed;inset:0;z-index:4;display:flex;padding:60px 24px 90px;overflow:auto;text-align:right;opacity:0;visibility:hidden;transform:translateX(115%);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .5s;background:rgba(3,5,12,.45);backdrop-filter:blur(2px) brightness(.75);-webkit-backdrop-filter:blur(2px) brightness(.75);pointer-events:none}
 #view.open{opacity:1;visibility:visible;transform:none}
-#view>div{margin-left:auto;width:min(520px,82vw);max-width:520px;text-align:right;pointer-events:auto;align-self:center}
+#view>div{margin-left:auto;width:min(480px,82vw);max-width:480px;text-align:right;pointer-events:auto;align-self:center;background:linear-gradient(160deg,#141833,#0a0d26);border:1px solid rgba(185,198,255,.35);border-radius:22px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset}
 body.in header{opacity:0;pointer-events:none}
 #burst2d{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;z-index:5}
-#title{font-size:clamp(34px,6vw,64px);line-height:1.15;margin:0 0 22px;font-weight:800;letter-spacing:-.02em;text-shadow:0 0 40px #6f8cff}
+#title{font-size:clamp(28px,4.2vw,42px);line-height:1.12;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
 [dir=rtl] #title{letter-spacing:0}
 .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .row button,#go{border:1px solid #b9c6ff4d;border-radius:99px;padding:9px 18px;background:#ffffff0d;text-decoration:none;color:#fff;transition:background .25s,transform .2s}
@@ -47,8 +47,10 @@ body.in header{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#view{transition:none;transform:none}}
 .bar{left:0;right:0;height:64px;background:linear-gradient(#000,#0000);z-index:1;pointer-events:none;transition:transform .9s cubic-bezier(.7,0,.2,1)}
 #top{top:0;transform:translateY(-100%)}#bot{bottom:0;rotate:180deg;transform:translateY(-100%)}
-body.in .bar{transform:none;height:16vh}
+body.in .bar{opacity:0;visibility:hidden}
 body.in .legal{opacity:0;visibility:hidden}
+body.in #labels{opacity:0;visibility:hidden;pointer-events:none}
+body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 #nav{left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,36px);padding:0 12px;z-index:6;opacity:0;visibility:hidden;transform:translateY(30px);transition:.6s .2s}
 body.in #nav{opacity:1;visibility:visible;transform:none}
 #nav button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;font-size:13.5px;font-weight:600}
