@@ -45,11 +45,6 @@ func main() {
 			px.ServeHTTP(w, r)
 			return
 		}
-		if r.URL.Path == "/_shell" {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			io.WriteString(w, shell)
-			return
-		}
 		p := strings.TrimPrefix(r.URL.Path, "/")
 		f, err := z.Open(p)
 		if err != nil || p == "" || strings.HasSuffix(p, "/") {
@@ -106,21 +101,13 @@ func main() {
 			user32.NewProc("SendMessageW").Call(hw, 0xA1, 2, 0)
 		}
 	})
-	w.Navigate("http://" + addr + "/_shell")
+	if f, err := z.Open("desktop-native/bar.js"); err == nil {
+		b, _ := io.ReadAll(f)
+		w.Init(string(b))
+	}
+	w.Navigate("http://" + addr + "/chat/")
 	w.Run()
 }
-
-const shell = `<!doctype html><meta charset="utf-8"><title>XMM AI</title><style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0c0c0c}
-body{display:flex;flex-direction:column}
-header{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px;color:#e6e6e6;font:600 12px system-ui;user-select:none}
-nav{display:flex;gap:4px;background:#17171c;border-radius:14px;padding:3px 6px}
-button{width:36px;height:28px;border:0;border-radius:9px;background:none;color:#f2f2f2;font:15px "Segoe UI Symbol",system-ui}
-button:hover{background:#2c2c34}#x:hover{background:#e5484d}
-iframe{flex:1;border:0;width:100%}
-</style><header onmousedown="if(event.button==0&&!event.target.closest('nav'))xwin(event.detail==2?'max':'drag')">XMM AI<nav>
-<button title="Minimize" onclick="xwin('min')">&#8211;</button><button title="Maximize" onclick="xwin('max')">&#9634;</button><button id="x" title="Close" onclick="xwin('close')">&#10005;</button></nav></header>
-<iframe src="/chat/" allow="microphone; geolocation; clipboard-read; clipboard-write; fullscreen"></iframe>`
 
 var user32 = syscall.NewLazyDLL("user32.dll")
 

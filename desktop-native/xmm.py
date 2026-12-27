@@ -67,20 +67,17 @@ def popup(view,action):
     return None
 v.connect('create',popup)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
-# v1402: no gray line on top. Undecorated window + our own near-black drag/title bar.
+# no title bar: bar.js draws the window buttons inside the page
 w.set_decorated(False); w.set_border_width(0)
-css=Gtk.CssProvider(); css.load_from_data(b"#xmmbar,#xmmbar box{background:#0c0c0c}#xmmbar label{color:#e6e6e6;font:600 12px system-ui;padding-left:14px}#xmmbar #pill{background:#17171c;border-radius:14px;padding:0 6px}#xmmbar button{background:transparent;color:#f2f2f2;border:0;box-shadow:none;border-radius:9px;padding:0;margin:3px 2px;min-width:36px;min-height:28px;font:15px system-ui}#xmmbar button:hover{background:#2c2c34}#xmmbar button#x:hover{background:#e5484d}")
-Gtk.StyleContext.add_provider_for_screen(w.get_screen(),css,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-bar=Gtk.EventBox(); bar.set_name('xmmbar'); bar.set_size_request(-1,44)
-row=Gtk.Box(); box=Gtk.Box()
-def ctl(label,tip,fn):
-    b=Gtk.Button(label=label); b.set_relief(Gtk.ReliefStyle.NONE); b.set_focus_on_click(False); b.set_tooltip_text(tip); b.connect('clicked',fn); return b
-pill=Gtk.Box(); pill.set_name('pill'); pill.set_valign(Gtk.Align.CENTER); pill.set_margin_end(8)
-x=ctl('✕','Close',lambda b:w.destroy()); x.set_name('x')
-for c in (ctl('–','Minimize',lambda b:w.iconify()),ctl('▢','Maximize',lambda b:w.unmaximize() if w.is_maximized() else w.maximize()),x): pill.pack_start(c,False,False,0)
-box.pack_start(Gtk.Label(label='XMM AI'),False,False,0)
-box.pack_end(pill,False,False,0)
-row.pack_start(box,True,True,0); bar.add(row)
-bar.connect('button-press-event',lambda b,e:w.begin_move_drag(1,int(e.x_root),int(e.y_root),e.time) if e.button==1 and e.type==Gdk.EventType.BUTTON_PRESS else (w.unmaximize() if w.is_maximized() else w.maximize()) if e.type==Gdk.EventType._2BUTTON_PRESS else False)
-outer=Gtk.Box(orientation=Gtk.Orientation.VERTICAL); outer.pack_start(bar,False,False,0); outer.pack_start(v,True,True,0)
-w.add(outer); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
+cm=v.get_user_content_manager()
+cm.add_script(WebKit2.UserScript(Z.read('desktop-native/bar.js').decode(),WebKit2.UserContentInjectedFrames.TOP_FRAME,WebKit2.UserScriptInjectionTime.START,None,None))
+def win(m,r):
+    a=r.get_js_value().to_string()
+    if a=='min': w.iconify()
+    elif a=='max': w.unmaximize() if w.is_maximized() else w.maximize()
+    elif a=='close': w.destroy()
+    elif a=='drag':
+        p=Gdk.Display.get_default().get_default_seat().get_pointer().get_position()
+        w.begin_move_drag(1,p[1],p[2],Gtk.get_current_event_time())
+cm.connect('script-message-received::xwin',win); cm.register_script_message_handler('xwin')
+w.add(v); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
