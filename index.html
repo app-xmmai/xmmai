@@ -13,7 +13,33 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0c0e2a,#03050a 70%);color:#e8ecff;font:15px/1.55 Figtree,Tahoma,sans-serif}
+html,body{margin:0;height:100%;overflow-x:hidden;background:radial-gradient(ellipse at 50% 45%,#0c0e2a,#03050a 70%);color:#e8ecff;font:15px/1.55 Figtree,Tahoma,sans-serif}
+body{overflow-y:auto}
+#scrollwrap{position:relative;z-index:2;margin-top:100vh}
+.landsec{max-width:1180px;margin:0 auto;padding:70px 20px 10px;text-align:center}
+.landsec h2{font-size:clamp(26px,4.5vw,40px);font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:#fff}
+.landsec p{color:#aab3d9;margin:0 auto 30px;max-width:640px;font-size:16px;line-height:1.6}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.box{background:#0d1024;border:1px solid #23284d;border-radius:20px;overflow:hidden;text-align:left}
+.box:nth-child(2){transform:translateY(18px)}
+.box:nth-child(4){transform:translateY(26px)}
+.box:nth-child(5){transform:translateY(10px)}
+.box img{width:100%;height:auto;display:block;aspect-ratio:5/2;object-fit:cover}
+.box b{display:block;padding:14px 16px 4px;font-size:16px;color:#fff}
+.box span{display:block;padding:0 16px 16px;font-size:13.5px;color:#9aa3c7;line-height:1.55}
+@media(max-width:900px){.boxes{grid-template-columns:repeat(2,1fr)}.box{transform:none!important}}
+@media(max-width:520px){.boxes{grid-template-columns:1fr}}
+.anniv{max-width:860px;margin:0 auto}
+.anniv video{width:100%;border-radius:22px;border:1px solid #23284d;box-shadow:0 24px 70px rgba(0,0,0,.5);display:block}
+.sqfoot{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1180px;margin:0 auto;padding:10px 20px 60px}
+.sq{background:#0d1024;border:1px solid #23284d;border-radius:18px;overflow:hidden}
+.sq img{width:100%;height:120px;object-fit:cover;display:block}
+.sq div{padding:14px 16px 18px}
+.sq b{color:#fff;font-size:15px}
+.sq p{margin:6px 0 0;color:#9aa3c7;font-size:13.5px;line-height:1.55}
+.sq a{color:#b9c6ff;text-decoration:none;font-weight:600;font-size:13.5px}
+@media(max-width:900px){.sqfoot{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.sqfoot{grid-template-columns:1fr}}
 canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;touch-action:none}
 a{color:#b9c6ff}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -94,6 +120,32 @@ body.in #labels{opacity:1;visibility:visible}
 <nav id="nav" class="ui"><button id="prev" type="button"><i>‹</i><span></span></button><button id="close" type="button"><i>✕</i><span></span></button><button id="next" type="button"><span></span><i>›</i></button></nav>
 <main id="view" class="ui" aria-live="polite"><div><div id="art" aria-hidden="true"></div><button id="x" type="button" aria-label="Close">✕</button><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a>
 </div></main>
+<div id="scrollwrap">
+  <section class="landsec">
+    <h2>Everything in one place</h2>
+    <p>Chat, code, pictures, voice, files and videos &mdash; free, with no ads and no tracking.</p>
+    <div class="boxes">
+      <div class="box"><img src="/img/puffy/puffy-1.png" alt="XMM AI"><b>Chat</b><span>Ask anything and explore together.</span></div>
+      <div class="box"><img src="/img/puffy/puffy-2.png" alt="XMM AI"><b>Code</b><span>Write and work through code with you.</span></div>
+      <div class="box"><img src="/img/puffy/puffy-3.png" alt="XMM AI"><b>Pictures</b><span>Generate images from a short prompt.</span></div>
+      <div class="box"><img src="/img/puffy/puffy-4.png" alt="XMM AI"><b>Voice &amp; files</b><span>Talk to it, upload files, get answers.</span></div>
+      <div class="box"><img src="/img/puffy/puffy-5.png" alt="XMM AI"><b>Videos</b><span>Short vertical videos with voice and music.</span></div>
+    </div>
+  </section>
+  <section class="landsec">
+    <div class="anniv">
+      <h2>Our anniversary film</h2>
+      <p>Watch XMM AI in motion.</p>
+      <video controls playsinline poster="/media/anniversary-poster.jpg" preload="metadata"><source src="/media/anniversary.mp4" type="video/mp4"></video>
+    </div>
+  </section>
+  <div class="sqfoot">
+    <div class="sq"><img src="/chat/tips/heart.svg?v=1" alt=""><div><b>Support XMM AI</b><p>Tap the heart in the sidebar.</p></div></div>
+    <div class="sq"><img src="/chat/tips/code.svg?v=1" alt=""><div><b>Build with code</b><p>Write, run and fix code in chat.</p></div></div>
+    <div class="sq"><img src="/chat/tips/image.svg?v=1" alt=""><div><b>Make pictures</b><p>Describe it, get an image back.</p></div></div>
+    <div class="sq"><img src="/chat/tips/video.svg?v=1" alt=""><div><b>Make videos</b><p>Short clips with voice and music.</p></div></div>
+  </div>
+</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 const APP_ICON_URL='/chat/icon.svg'; // swap in your own PNG/SVG path
