@@ -34,3 +34,15 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #homec .ds-think{display:none!important}
 }
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .comp .ds-bar .ib,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .comp #go .ib{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important;flex:none!important}
+@media(min-width:701px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #view .col.home{max-width:860px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .comp .ds-box{max-width:820px!important;min-height:72px!important;padding:12px 16px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .comp textarea#ta{font-size:18px!important;line-height:26px!important;padding:10px 8px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .comp .ds-model{font-size:14px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .comp .ds-bar .ib,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .comp #go .ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-height:44px!important}
+}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xst,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk:not(.live){display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live{border:0!important;background:none!important;padding:6px 0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live>*{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live::after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#4d6bfe;animation:hxp .9s ease-in-out infinite alternate}
+@keyframes hxp{to{opacity:.25;transform:scale(.7)}}

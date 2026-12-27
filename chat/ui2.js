@@ -300,7 +300,7 @@ const endedHtml=()=>`<div class="comp xended"><div class="xe-t">Sorry, I can't h
 const XST_V=["Thinking","Thought","Request","Generating voice","Presenting voice"],XST_C=["Thinking","Thought","Request","Generating code","Presenting code"];
 function xstKind(x){x=String(x||"");if(/\b(voice|audio|speak|tts|aloud|text to speech|narrat\w*)\b/i.test(x))return"voice";if(/\b(code|coding|script|program|function|html|css|javascript|python|website|site|web ?page|page|landing|app|game|calculator|tool|bot|extension|plugin|mod|ui|design|build|develop|clone|bug|component|api|sql|bash|react|java|c\+\+)\b/i.test(x))return"code";return""}
 function xstOf(t){for(const m of String(t||"").matchAll(/^[ \t]*```[ \t]*([\w+#-]+)[^\n]*\n/gm)){const l=m[1].toLowerCase();if(l==="audio")return"voice";if(!XF.has(l))return"code"}return""}
-function xstInit(a,kind){if(!kind)return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,tm=0,stopped=false,wait=null,fin=false;
+function xstInit(a,kind){return null;const L=kind==="voice"?XST_V:XST_C;let idx=0,target=2,tm=0,stopped=false,wait=null,fin=false;
  const paint=()=>{const root=document.querySelector('[data-id="'+a.id+'"]');if(!root)return;let el=root.querySelector(".xst");if(!el){el=document.createElement("details");el.className="xst";el.open=true;el.innerHTML="<summary></summary><div class=\"xst-b\"></div>";const md=root.querySelector(".md");try{root.insertBefore(el,md)}catch(e){root.appendChild(el)}}
   el.querySelector("summary").textContent=fin?"Ran "+L.length+" steps":"Working… step "+(idx+1)+" of "+L.length;
   const b=el.querySelector(".xst-b");for(let i=b.children.length;i<=idx&&i<L.length;i++){const c=document.createElement("div");c.className="xst-c";c.innerHTML="<span>"+L[i]+"</span><i></i>";b.appendChild(c)}
