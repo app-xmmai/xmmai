@@ -747,3 +747,115 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #msgs .msg .gmedia-b
 @keyframes gldots{to{transform:rotate(360deg)}}
 @keyframes glpulse{50%{opacity:.72}}
 @media(prefers-reduced-motion:reduce){html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-d,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .gl-b,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) .vg-stage.genning{animation:none!important}}
+
+
+/* v1720: premium live voice mode */
+body.vmode{
+ --voice-blue:#7896ff;--voice-violet:#a68cff;
+ background:#070911!important;
+}
+body.vmode #view{
+ background:
+  radial-gradient(ellipse 70% 44% at 50% 78%,rgba(75,100,210,.13),transparent 72%),
+  linear-gradient(180deg,#080b14 0%,#080b13 58%,#05070d 100%)!important;
+}
+body.vmode #view::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:
+  radial-gradient(1px 1px at 15% 19%,rgba(255,255,255,.34) 99%,transparent),
+  radial-gradient(1px 1px at 83% 23%,rgba(255,255,255,.25) 99%,transparent),
+  radial-gradient(1px 1px at 73% 71%,rgba(255,255,255,.2) 99%,transparent),
+  radial-gradient(1px 1px at 24% 78%,rgba(255,255,255,.2) 99%,transparent);
+ opacity:.6;
+}
+body.vmode #dock{
+ position:relative!important;z-index:4!important;
+ padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+ background:linear-gradient(180deg,transparent,rgba(5,7,13,.82) 24%,#05070d 100%)!important;
+}
+body.vmode .comp{
+ width:min(680px,100%)!important;margin:0 auto!important;
+ padding:10px!important;gap:10px!important;align-items:stretch!important;
+ border:1px solid rgba(174,190,255,.16)!important;border-radius:25px!important;
+ background:rgba(18,23,42,.78)!important;
+ box-shadow:0 18px 65px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(1.3)!important;
+ backdrop-filter:blur(28px) saturate(1.3)!important;
+}
+body.vmode .comp .xbox{display:contents!important}
+body.vmode .comp .ds-model,
+body.vmode .comp #plus,
+body.vmode .comp .ds-voicebtn{display:none!important}
+body.vmode .comp .bar{display:flex!important;flex:1!important;gap:10px!important;align-items:center!important}
+body.vmode .comp .bar .sp,body.vmode .comp .atts{display:none!important}
+body.vmode .comp .vptt{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:8px!important;
+ min-height:104px!important;width:auto!important;margin:0!important;padding:18px 16px!important;
+ border:1px solid rgba(157,180,255,.25)!important;border-radius:19px!important;
+ background:
+  radial-gradient(ellipse 42% 120% at 50% 0%,rgba(107,137,255,.22),transparent 76%),
+  linear-gradient(145deg,rgba(43,57,105,.65),rgba(19,25,47,.9))!important;
+ color:#f4f6ff!important;font:600 14px/1.2 Inter,system-ui,sans-serif!important;
+ letter-spacing:.025em!important;text-align:center!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 30px rgba(32,54,130,.18)!important;
+ cursor:pointer!important;touch-action:none!important;
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease!important;
+}
+body.vmode .comp .vptt::before{
+ content:"";position:absolute;z-index:-1;left:50%;top:16px;
+ width:38px;height:38px;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle at 34% 27%,#fff 0%,#dce5ff 12%,#8faaff 36%,#536de0 68%,#283a88 100%);
+ box-shadow:0 0 0 7px rgba(132,157,255,.08),0 0 30px rgba(104,137,255,.35),inset -5px -7px 12px rgba(12,20,58,.5);
+ transition:transform .25s ease,box-shadow .25s ease,filter .25s ease;
+}
+body.vmode .comp .vptt canvas{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ z-index:0!important;opacity:.48!important;pointer-events:none!important;
+}
+body.vmode .comp .vptt span{
+ position:relative!important;z-index:2!important;margin-top:45px!important;
+ color:rgba(241,245,255,.92)!important;font:600 13px/1.25 Inter,system-ui,sans-serif!important;
+ letter-spacing:.04em!important;
+}
+body.vmode .comp .vptt.on{
+ transform:scale(.99)!important;border-color:rgba(155,178,255,.72)!important;
+ background:radial-gradient(ellipse 52% 140% at 50% 0%,rgba(95,130,255,.36),transparent 75%),linear-gradient(145deg,#273b78,#111a36)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 4px rgba(116,145,255,.1),0 10px 44px rgba(66,100,235,.28)!important;
+}
+body.vmode .comp .vptt.on::before{
+ transform:translateX(-50%) scale(1.14)!important;
+ box-shadow:0 0 0 10px rgba(132,157,255,.12),0 0 42px rgba(115,150,255,.72),inset -5px -7px 12px rgba(12,20,58,.4)!important;
+}
+body.vmode .comp #go{display:flex!important;align-items:center!important}
+body.vmode .comp #go .ib.send{
+ width:48px!important;height:48px!important;flex:none!important;
+ border:1px solid rgba(255,255,255,.13)!important;border-radius:16px!important;
+ background:rgba(255,255,255,.07)!important;color:#f1f3ff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+body.vmode .comp #go .ib.send:hover{background:rgba(255,255,255,.13)!important}
+body.vmode #vglow{
+ position:fixed!important;inset:0!important;z-index:1!important;pointer-events:none!important;
+ box-shadow:inset 0 0 100px rgba(70,95,210,.09)!important;
+ animation:voiceAtmosphere 5s ease-in-out infinite!important;
+}
+body.vmode #vglow::after{
+ content:"";position:absolute;left:50%;bottom:0;width:min(900px,130vw);height:34%;
+ transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(ellipse,rgba(92,119,255,.2),rgba(113,91,220,.07) 48%,transparent 74%);
+ filter:blur(30px);
+}
+@keyframes voiceAtmosphere{0%,100%{opacity:.55}50%{opacity:1}}
+body.vmode #view,body.vmode #dock{isolation:isolate}
+body.vmode .msg,body.vmode .u,body.vmode .a{position:relative;z-index:1}
+@media(max-width:650px){
+ body.vmode #dock{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+ body.vmode .comp{padding:8px!important;border-radius:21px!important;gap:8px!important}
+ body.vmode .comp .vptt{min-height:94px!important;border-radius:16px!important}
+ body.vmode .comp #go .ib.send{width:44px!important;height:44px!important;border-radius:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.vmode #vglow,body.vmode .comp .vptt,body.vmode .comp .vptt::before{animation:none!important;transition:none!important}
+}
