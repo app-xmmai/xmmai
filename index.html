@@ -110,324 +110,60 @@ body.in #nav{opacity:0;visibility:hidden;pointer-events:none}
 #view #x{transition:transform .25s,background .25s}#view #x:hover{background:#fff;color:#0b1030;transform:rotate(90deg)}
 #view #x:active{transform:scale(.88)}
 body.in #labels{opacity:1;visibility:visible}
+
+/* v1656 landing without galaxy: full-screen puffy cards */
+html,body{overflow-y:auto!important;overflow-x:hidden}
+canvas.galaxy{display:none!important}
+#labels,#view,#nav,.bar{display:none!important}
+.landhero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 20px 40px;position:relative;z-index:2}
+.landhero h1{font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.02em;color:#fff;margin:0 0 14px}
+.landhero p{color:#aab3d9;font-size:17px;max-width:560px;margin:0 auto 26px;line-height:1.6}
+.landhero .go{display:inline-block;background:#fff;color:#0b1030;font-weight:700;border-radius:99px;padding:14px 32px;text-decoration:none}
+.landhero .go:hover{background:#e8ecff}
+.fullcards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:10px 18px 20px;position:relative;z-index:2}
+@media(max-width:1000px){.fullcards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.fullcards{grid-template-columns:1fr}}
+.fcard{background:linear-gradient(170deg,#171b38,#0b0e24);border:1px solid #262c55;border-radius:22px;overflow:hidden;text-align:left}
+.fcard img{width:100%;height:auto;display:block;aspect-ratio:5/2.4;object-fit:cover}
+.fcard b{display:block;padding:16px 18px 4px;font-size:17px;color:#fff}
+.fcard span{display:block;padding:0 18px 18px;font-size:14px;color:#9aa3c7;line-height:1.55}
+@media(min-width:1001px){.fcard:nth-child(2){transform:translateY(22px)}.fcard:nth-child(4){transform:translateY(30px)}.fcard:nth-child(5){transform:translateY(12px)}}
 </style>
 </head>
 <body>
 <header class="ui"><a class="brand" href="/">XMM AI</a><div class="r"><button id="lang" type="button">فارسی</button><details id="getapp"><summary id="dlt">Download</summary><div id="dlm"><a href="/downloads/XMM-AI.mobileconfig" data-os="ios" download>iPhone and iPad</a><a href="/downloads/XMM-AI.apk" data-os="android" download>Android</a><a href="/downloads/XMM-AI.exe" data-os="windows" download>Windows</a><a href="/downloads/XMM-AI-x86_64.AppImage" data-os="linux" download>Linux (AppImage)</a><a href="/downloads/xmm-ai.deb" data-os="deb" download>Linux (.deb)</a><a href="/downloads/xmm-ai.rpm" data-os="rpm" download>Linux (.rpm)</a></div></details><a href="/login" id="signin">Sign in</a></div></header>
-<div id="labels"></div>
-<div class="ui legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div>
-<div class="bar ui" id="top"></div><div class="bar ui" id="bot"></div>
-<nav id="nav" class="ui"><button id="prev" type="button"><i>‹</i><span></span></button><button id="close" type="button"><i>✕</i><span></span></button><button id="next" type="button"><span></span><i>›</i></button></nav>
-<main id="view" class="ui" aria-live="polite"><div><div id="art" aria-hidden="true"></div><button id="x" type="button" aria-label="Close">✕</button><h2 id="title"></h2><div id="subs" class="row"></div><p id="text"></p><a id="go"></a>
-</div></main>
-<div id="scrollwrap">
-  <section class="landsec">
-    <h2>Everything in one place</h2>
-    <p>Chat, code, pictures, voice, files and videos &mdash; free, with no ads and no tracking.</p>
-    <div class="boxes">
-      <div class="box"><img src="/img/puffy/puffy-1.png" alt="XMM AI"><b>Chat</b><span>Ask anything and explore together.</span></div>
-      <div class="box"><img src="/img/puffy/puffy-2.png" alt="XMM AI"><b>Code</b><span>Write and work through code with you.</span></div>
-      <div class="box"><img src="/img/puffy/puffy-3.png" alt="XMM AI"><b>Pictures</b><span>Generate images from a short prompt.</span></div>
-      <div class="box"><img src="/img/puffy/puffy-4.png" alt="XMM AI"><b>Voice &amp; files</b><span>Talk to it, upload files, get answers.</span></div>
-      <div class="box"><img src="/img/puffy/puffy-5.png" alt="XMM AI"><b>Videos</b><span>Short vertical videos with voice and music.</span></div>
-    </div>
-  </section>
-  <section class="landsec">
-    <div class="anniv">
-      <h2>Our anniversary film</h2>
-      <p>Watch XMM AI in motion.</p>
-      <video controls playsinline poster="/media/anniversary-poster.jpg" preload="metadata"><source src="/media/anniversary.mp4" type="video/mp4"></video>
-    </div>
-  </section>
-  <div class="sqfoot">
-    <div class="sq"><img src="/chat/tips/heart.svg?v=1" alt=""><div><b>Support XMM AI</b><p>Tap the heart in the sidebar.</p></div></div>
-    <div class="sq"><img src="/chat/tips/code.svg?v=1" alt=""><div><b>Build with code</b><p>Write, run and fix code in chat.</p></div></div>
-    <div class="sq"><img src="/chat/tips/image.svg?v=1" alt=""><div><b>Make pictures</b><p>Describe it, get an image back.</p></div></div>
-    <div class="sq"><img src="/chat/tips/video.svg?v=1" alt=""><div><b>Make videos</b><p>Short clips with voice and music.</p></div></div>
+<section class="landhero">
+  <img src="/img/puffy-xmm-ai.png" alt="XMM AI" style="width:min(520px,80vw);height:auto;display:block;margin:0 auto 8px">
+  <h1>Into the Unknown</h1>
+  <p>Chat, code, pictures, voice, files and videos &mdash; free, with no ads and no tracking.</p>
+  <a class="go" href="/login">Start chatting</a>
+</section>
+<section class="landsec">
+  <h2>Everything in one place</h2>
+  <p>Five ways XMM AI helps you every day.</p>
+  <div class="fullcards">
+    <div class="fcard"><img src="/img/puffy/puffy-1.png" alt="XMM AI"><b>Chat</b><span>Ask anything and explore together.</span></div>
+    <div class="fcard"><img src="/img/puffy/puffy-2.png" alt="XMM AI"><b>Code</b><span>Write and work through code with you.</span></div>
+    <div class="fcard"><img src="/img/puffy/puffy-3.png" alt="XMM AI"><b>Pictures</b><span>Generate images from a short prompt.</span></div>
+    <div class="fcard"><img src="/img/puffy/puffy-4.png" alt="XMM AI"><b>Voice &amp; files</b><span>Talk to it, upload files, get answers.</span></div>
+    <div class="fcard"><img src="/img/puffy/puffy-5.png" alt="XMM AI"><b>Videos</b><span>Short vertical videos with voice and music.</span></div>
   </div>
+</section>
+<section class="landsec">
+  <div class="anniv">
+    <h2>Our anniversary film</h2>
+    <p>Watch XMM AI in motion.</p>
+    <video controls playsinline poster="/media/anniversary-poster.jpg" preload="metadata"><source src="/media/anniversary.mp4" type="video/mp4"></video>
+  </div>
+</section>
+<div class="sqfoot">
+  <div class="sq"><img src="/chat/tips/heart.svg?v=1" alt=""><div><b>Support XMM AI</b><p>Tap the heart in the sidebar.</p></div></div>
+  <div class="sq"><img src="/chat/tips/code.svg?v=1" alt=""><div><b>Build with code</b><p>Write, run and fix code in chat.</p></div></div>
+  <div class="sq"><img src="/chat/tips/image.svg?v=1" alt=""><div><b>Make pictures</b><p>Describe it, get an image back.</p></div></div>
+  <div class="sq"><img src="/chat/tips/video.svg?v=1" alt=""><div><b>Make videos</b><p>Short clips with voice and music.</p></div></div>
 </div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-const APP_ICON_URL='/chat/icon.svg'; // swap in your own PNG/SVG path
-const FALLBACK='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#fff" d="M50 4l11 35 35 11-35 11-11 35-11-35L4 50l35-11z"/></svg>');
-const $=id=>document.getElementById(id);
-
-// [label, title, [sub, text]...], link
-const C={en:[
-['About','About XMM AI',[['What it is','A free AI assistant for chat, coding and files.'],['Privacy','No ads and no tracking.']],['/privacy/','Read the privacy policy']],
-['Features','What you can do',[['Chat','Ask anything and explore together.'],['Code','Write and work through code.'],['Files and audio','Bring files and audio into the conversation.'],['Pictures','Draws pictures as SVG.']],['/login','Start chatting']],
-['Models','Choose a model',[['XMM AI 1.5 Star','Faster answers for big, long-horizon work.'],['Gemini','Helium, Hydrogen, 3.8 Flash and 3.6 Flash.']],['/login','Try a model']],
-['Code','Build with XMM AI',[['Write','Turn an idea into code.'],['Fix','Work through bugs together.']],['/login','Start coding']],
-['Download','Take it with you',[['Apps','Pick the download for your device.']],['/login','Or use it on the web']],
-['Community','Stay in touch',[['Support','Write to support@xmm-ai.com.'],['Developer','Meet the founder page.']],['https://dev.xmm-ai.com/','Visit the developer page']],
-['Showcase','Watch and explore',[['Anniversary film','Our anniversary video.']],['/media/anniversary.mp4','Play the film']],
-['Privacy','Your privacy',[['No ads','Free, with no ads and no tracking.']],['/privacy/','Read the privacy policy']],
-['Get started','Get XMM AI',[['Web','Use it in your browser.'],['Apps','Download for your device below.']],['/login','Open XMM AI']]],
-fa:[
-['درباره','درباره XMM AI',[['چیست','دستیار هوش مصنوعی رایگان برای گفتگو، کد و فایل.'],['حریم خصوصی','بدون تبلیغ و بدون ردیابی.']],['/privacy/','سیاست حریم خصوصی']],
-['امکانات','چه کارهایی می‌کند',[['گفتگو','هرچه می‌خواهی بپرس.'],['کدنویسی','کد بنویس و اصلاح کن.'],['فایل و صدا','فایل و صدا را وارد گفتگو کن.'],['تصویر','تصویر را به صورت SVG می‌کشد.']],['/login','شروع گفتگو']],
-['مدل‌ها','انتخاب مدل',[['XMM AI 1.5 Star','پاسخ‌های سریع‌تر برای کارهای بزرگ و طولانی.'],['Gemini','Helium، Hydrogen، 3.8 Flash و 3.6 Flash.']],['/login','امتحان مدل']],
-['کد','ساختن با XMM AI',[['نوشتن','ایده را به کد تبدیل کن.'],['رفع خطا','باگ‌ها را با هم حل کنیم.']],['/login','شروع کدنویسی']],
-['دانلود','همیشه همراهت',[['اپ','نسخه دستگاهت را انتخاب کن.']],['/login','یا در وب استفاده کن']],
-['ارتباط','با ما در تماس باش',[['پشتیبانی','به support@xmm-ai.com ایمیل بزن.'],['توسعه‌دهنده','صفحه بنیان‌گذار را ببین.']],['https://dev.xmm-ai.com/','صفحه توسعه‌دهنده']],
-['نمایش','تماشا کن',[['ویدیوی سالگرد','ویدیوی سالگرد ما.']],['/media/anniversary.mp4','پخش ویدیو']],
-['حریم خصوصی','حریم خصوصی تو',[['بدون تبلیغ','رایگان، بدون تبلیغ و ردیابی.']],['/privacy/','سیاست حریم خصوصی']],
-['شروع','دریافت XMM AI',[['وب','در مرورگر استفاده کن.'],['اپ','از پایین برای دستگاهت دانلود کن.']],['/login','باز کردن XMM AI']]]};
-let lang='en',open=-1;
-try{lang=JSON.parse(localStorage.getItem('xmm.lang2'))||localStorage.getItem('xmm.land.lang')||((navigator.language||'').startsWith('fa')?'fa':'en')}catch(e){}
-if(!C[lang])lang='en';
-const labels=C.en.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>select(i);$('labels').append(b);return b});
-function setLang(){
-  const fa=lang==='fa';document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
-  $('lang').textContent=fa?'English':'فارسی';$('signin').textContent=fa?'ورود':'Sign in';$('dlt').textContent=fa?'دانلود':'Download';$('close').lastChild.textContent=fa?'بازگشت به کهکشان':'Back to galaxy';
-  labels.forEach((b,i)=>b.textContent=C[lang][i][0]);if(open>=0)fill(open);
-}
-const HUES=[228,265,190,150,205,330,25,170,45];
-const ICONS=['M12 11v6M12 7h.01M12 2a10 10 0 100 20 10 10 0 000-20z','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','M12 3v12M7 11l5 5 5-5M4 21h16','M4 4h16v12H9l-5 4z','M8 5l11 7-11 7z','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z','M5 19c0-8 5-15 14-15 0 9-7 14-14 15zM5 19l7-7'];
-function paint(i){
-  const h=HUES[i%9];let seed=i*97+13;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  let st='';for(let k=0;k<70;k++)st+=`<circle cx="${r()*640|0}" cy="${r()*240|0}" r="${(r()*1.6+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.7+.2).toFixed(2)}"/>`;
-  $('view').firstElementChild.style.setProperty('--h',h);
-  $('art').innerHTML=`<svg viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="ng"><stop stop-color="hsl(${h},95%,66%)" stop-opacity=".85"/><stop offset="1" stop-color="hsl(${h},95%,50%)" stop-opacity="0"/></radialGradient><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mk"><rect width="640" height="240" fill="url(#fd)"/></mask></defs><g mask="url(#mk)"><ellipse cx="320" cy="115" rx="270" ry="150" fill="url(#ng)"/><ellipse cx="470" cy="60" rx="170" ry="120" fill="url(#ng)" opacity=".5" style="filter:hue-rotate(55deg)"/>${st}<g fill="none" stroke="#fff" transform="rotate(-14 320 115)"><ellipse cx="320" cy="115" rx="130" ry="44" opacity=".5"/><ellipse cx="320" cy="115" rx="215" ry="76" opacity=".22"/><circle cx="450" cy="115" r="6" fill="#fff"/><circle cx="105" cy="115" r="4" fill="#fff"/></g><circle cx="320" cy="115" r="58" fill="hsl(${h},60%,12%)" stroke="hsl(${h},100%,80%)" stroke-width="2"/><path d="${ICONS[i%9]}" transform="translate(284 79) scale(3)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-}
-function fill(i){
-  paint(i);
-  const L=C[lang],n=L.length;$('prev').lastChild.textContent=L[(i+n-1)%n][0];$('next').firstChild.textContent=L[(i+1)%n][0];
-  const [,title,subs,link]=C[lang][i];$('title').textContent=title;$('subs').textContent='';
-  const bs=subs.map(([n,t])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));$('text').textContent=t};$('subs').append(b);return b});
-  bs[0].click();$('go').href=link[0];$('go').textContent=link[1];
-}
-let fly=()=>{},home=()=>{},burstStarsIntoText=()=>{};
-function mark(){document.body.classList.toggle('in',open>=0);$('view').classList.toggle('open',open>=0)}
-let anim=null;
-const card=()=>$('view').firstElementChild,calmUI=matchMedia('(prefers-reduced-motion:reduce)');
-function place(i){
-  const c=card(),b=labels[i].getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight,g=12;
-  const fit=(v,size,max)=>Math.max(g,Math.min(v,max-size-g));
-  const x=fit(b.left+b.width/2-w/2,w,innerWidth),y=fit(b.top+b.height/2-h/2,h,innerHeight);
-  c.style.left=x+'px';c.style.top=y+'px';
-  const p=v=>Math.max(0,v)+'px';
-  return `inset(${p(b.top-y)} ${p(x+w-b.right)} ${p(y+h-b.bottom)} ${p(b.left-x)} round 24px)`;
-}
-function select(i){
-  if(i===4&&window.XMMDL){window.XMMDL();return}
-  anim?.cancel();$('view').classList.remove('closing');open=i;fill(i);mark();card().scrollTop=0;fly(i);
-  const from=place(i);
-  if(!calmUI.matches)anim=card().animate([{clipPath:from,opacity:.4},{clipPath:'inset(0px 0px 0px 0px round 26px)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
-  $('x').focus({preventScroll:true});
-}
-function shut(){
-  if(open<0||$('view').classList.contains('closing'))return;
-  const i=open,done=()=>{anim?.cancel();anim=null;open=-1;$('view').classList.remove('closing');mark();home();labels[i].focus({preventScroll:true})};
-  if(calmUI.matches)return done();
-  anim?.cancel();const to=place(i);$('view').classList.add('closing');
-  anim=card().animate([{clipPath:'inset(0px 0px 0px 0px round 26px)'},{clipPath:to}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-  anim.onfinish=done;
-}
-addEventListener('resize',()=>{if(open>=0)place(open)});
-/* 2D star burst: stars stream in from the LEFT toward the card on the right */
-let burstCanvas=null,burstCtx=null,burstParts=[],burstRAF=0;
-burstStarsIntoText=function(){
-  if(!burstCanvas){burstCanvas=document.createElement('canvas');burstCanvas.id='burst2d';document.body.appendChild(burstCanvas);burstCtx=burstCanvas.getContext('2d');}
-  const W=innerWidth,H=innerHeight;
-  burstCanvas.width=W;burstCanvas.height=H;
-  const card=$('view').querySelector(':scope>div');
-  const cr=card?card.getBoundingClientRect():{left:W*0.55,top:H*0.3,right:W*0.92,bottom:H*0.65};
-  burstParts=[];
-  const N=Math.min(220,Math.floor(W/6));
-  for(let i=0;i<N;i++){
-    burstParts.push({x:-40-Math.random()*W*0.1,y:Math.random()*H,tx:cr.left+Math.random()*(cr.right-cr.left),ty:cr.top+Math.random()*(cr.bottom-cr.top),t:Math.random()*0.35,sp:0.012+Math.random()*0.02,r:1+Math.random()*2.4,h:Math.random()});
-  }
-  cancelAnimationFrame(burstRAF);
-  const cols=['#ffffff','#9db4ff','#c3a6ff','#9fe8ff','#ffe2b8'];
-  (function tick(){
-    burstCtx.clearRect(0,0,W,H);
-    let alive=false;
-    for(const p of burstParts){
-      p.t+=p.sp;
-      if(p.t>=1)continue;
-      alive=true;
-      const e=1-Math.pow(1-p.t,3);
-      const x=p.x+(p.tx-p.x)*Math.min(1,e*1.4);
-      const y=p.y+(p.ty-p.y)*e;
-      burstCtx.globalAlpha=Math.sin(Math.min(1,p.t)*Math.PI);
-      burstCtx.fillStyle=cols[(p.h*5)|0];
-      burstCtx.beginPath();burstCtx.arc(x,y,p.r,0,6.283);burstCtx.fill();
-      burstCtx.globalAlpha*=0.35;
-      burstCtx.beginPath();burstCtx.arc(x-p.sp*900,y-p.sp*300,p.r*0.6,0,6.283);burstCtx.fill();
-    }
-    burstCtx.globalAlpha=1;
-    if(alive)burstRAF=requestAnimationFrame(tick);
-    else burstCtx.clearRect(0,0,W,H);
-  })();
-};
-$('view').addEventListener('pointerdown',e=>{if(e.target===$('view')&&open>=0)shut()});
-$('prev').onclick=()=>select((open+C.en.length-1)%C.en.length);$('next').onclick=()=>select((open+1)%C.en.length);
-$('close').onclick=shut;$('x').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-$('lang').onclick=()=>{lang=lang==='en'?'fa':'en';try{localStorage.setItem('xmm.land.lang',lang);localStorage.setItem('xmm.lang2',JSON.stringify(lang))}catch(e){}setLang()};
-setLang();
-
-async function sampleLogoPoints(src,count){
-  let url=src;
-  if(/\.svg(\?|$)/.test(src)){const r=await fetch(src);if(!r.ok)throw 0;
-    url='data:image/svg+xml,'+encodeURIComponent((await r.text()).replace('<svg','<svg width="256" height="256"'))}
-  const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();
-  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0,256,256);
-  const d=g.getImageData(0,0,256,256).data,p=[];
-  for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(d[(y*256+x)*4+3]>128)p.push([(x/256-.5)*4.6,(.5-y/256)*4.6]);
-  if(!p.length)throw 0;
-  return Array.from({length:count},()=>p[Math.random()*p.length|0]);
-}
-
-try{
-const THREE=await import('three');
-const [{OrbitControls},{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{gsap}]=await Promise.all([
-  import('three/addons/controls/OrbitControls.js'),import('three/addons/postprocessing/EffectComposer.js'),
-  import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),
-  import('three/addons/postprocessing/OutputPass.js'),import('https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm')]);
-
-const small=innerWidth<700,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const R=2,SHELL=420,N=small?8000:18000,V=THREE.Vector3;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));document.body.prepend(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#03050a');
-const cam=new THREE.PerspectiveCamera(45,1,.1,100);
-const controls=new OrbitControls(cam,renderer.domElement);
-Object.assign(controls,{enableDamping:true,enablePan:false,minDistance:3,maxDistance:22});
-const composer=new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,cam));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.8,.55,.12));
-composer.addPass(new OutputPass());
-const dist=()=>Math.max(5.7,4.8/cam.aspect+.6);
-function resize(){renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-resize();cam.position.set(0,0,dist());addEventListener('resize',resize);
-
-const icon=await sampleLogoPoints(APP_ICON_URL,N).catch(()=>sampleLogoPoints(FALLBACK,N));
-const rand=(a,b)=>a+Math.random()*(b-a);
-const pos=[],target=[],size=[],seed=[],col=[],group=new THREE.Group();scene.add(group);
-for(let i=0;i<N;i++){
-  let v;
-  if(i<SHELL){const y=1-2*(i+.5)/SHELL,r=Math.sqrt(1-y*y),a=i*2.39996;v=new V(Math.cos(a)*r,y,Math.sin(a)*r).multiplyScalar(R)}
-  else v=new V().randomDirection().multiplyScalar(R*(i%3?Math.cbrt(Math.random())*.96:[.35,.6,.82][i%9/3]+rand(-.04,.04)));
-  pos.push(v);target.push(new V(icon[i][0],icon[i][1],rand(-.08,.08)));
-  size.push(i<SHELL?rand(.07,.12):rand(.012,.045));seed.push(Math.random());
-  const c=new THREE.Color(['#ffffff','#9db4ff','#c3a6ff','#9fe8ff','#ffe2b8'][Math.random()*5|0]);col.push(c);
-}
-const uni={uMix:{value:1},uTime:{value:0},uFace:{value:new THREE.Matrix3()},uScale:{value:1},uWarp:{value:0},uSpin:{value:0},uPx:{value:1}};
-const vert=`attribute vec3 aIcon,color;attribute float aSize,aSeed,aLit;uniform float uMix,uTime,uScale,uWarp,uSpin,uPx;uniform mat3 uFace;varying vec3 vC;varying float vA;
-void main(){float m=smoothstep(0.,1.,clamp(uMix*1.35-aSeed*.35,0.,1.));
-vec3 p=mix(position,uFace*aIcon,m);p+=normalize(position+.001)*sin(m*3.14159)*(aSeed-.3)*1.4;
-vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
-float depth=mix(clamp(1.+(mv.z-modelViewMatrix[3].z)*.32,.25,1.25),1.,m);
-float tw=.78+.22*sin(uTime*(1.+aSeed*3.)+aSeed*40.);
-gl_PointSize=aSize*uScale*(1.+aLit)/-mv.z*(1.+(1.-depth)*.5);
-vC=color*(1.+aLit*1.5);vA=depth*tw*(1.-m*.45);
-float k=smoothstep(0.,1.,clamp(uWarp*1.4-aSeed*.4,0.,1.));
-float q=fract(aSeed*97.13),a=fract(aSeed*7.77)*6.2832+uSpin*(.5+q);
-vec2 ring=vec2(cos(a),sin(a))*(.74+q*q*.5);
-gl_Position=mix(gl_Position,vec4(ring*gl_Position.w,gl_Position.zw),k);
-gl_PointSize=mix(gl_PointSize,(2.+aSize*70.)*uPx,k);vA=mix(vA,tw*.9,k);}`;
-function geo(ids){
-  const g=new THREE.BufferGeometry(),a=(n,k,f)=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(ids.flatMap(f)),k));
-  a('position',3,i=>pos[i].toArray());a('aIcon',3,i=>target[i].toArray());a('color',3,i=>col[i].toArray());
-  a('aSize',1,i=>[size[i]]);a('aSeed',1,i=>[seed[i]]);a('aLit',1,()=>[0]);return g;
-}
-const mat=(frag,extra)=>new THREE.ShaderMaterial({uniforms:{...uni,uOp:{value:extra}},vertexShader:vert,fragmentShader:'varying vec3 vC;varying float vA;uniform float uOp;'+frag,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-const starGeo=geo([...pos.keys()]);
-group.add(new THREE.Points(starGeo,mat('void main(){float d=length(gl_PointCoord-.5)*2.;float g=exp(-d*d*14.)+.35*max(0.,1.-d);gl_FragColor=vec4(vC,g*vA);}',1)));
-
-const pairs=(from,to,k,max)=>{const out=[],seen=new Set();for(let i=from;i<to;i++){
-  const near=[];for(let j=from;j<to;j++){const d=pos[i].distanceTo(pos[j]);if(j!==i&&d<max)near.push([d,j])}
-  near.sort((a,b)=>a[0]-b[0]).slice(0,k).forEach(([,j])=>{const key=Math.min(i,j)+'-'+Math.max(i,j);if(!seen.has(key)){seen.add(key);out.push([i,j])}})}return out};
-const lineFrag='void main(){gl_FragColor=vec4(vC,vA*uOp*(1.-uWarp));}';
-const threads=pairs(0,SHELL,3,.65),threadGeo=geo(threads.flat());
-group.add(new THREE.LineSegments(threadGeo,mat(lineFrag,.2)));
-group.add(new THREE.LineSegments(geo(pairs(SHELL,SHELL+500,2,.55).flat()),mat(lineFrag,.07)));
-
-function tex(draw){const c=document.createElement('canvas');c.width=c.height=128;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
-const glow=(color,opacity,map)=>new THREE.Sprite(new THREE.SpriteMaterial({map,color,opacity,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-const soft=tex(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,128,128)});
-const flare=tex(g=>{g.translate(64,64);g.fillStyle='#fff';for(let i=0;i<2;i++){g.fillRect(-62,-.7,124,1.4);g.fillRect(-.7,-62,1.4,124)}g.beginPath();g.arc(0,0,7,0,7);g.fill();g.beginPath();g.arc(0,0,38,0,7);g.strokeStyle='#ffffffaa';g.stroke()});
-[['#3a2a8c',-6,2],['#1c2f7a',6,-3],['#4b237a',3,4]].forEach(([c,x,y])=>{const s=glow(c,.16,soft);s.position.set(x,y,-9);s.scale.setScalar(14);scene.add(s)});
-
-// spiral disc around the globe, plus a far starfield
-function cloud(n,px,place){
-  const p=[],c=[];for(let i=0;i<n;i++){const [v,hex]=place(i);p.push(v.x,v.y,v.z);const k=new THREE.Color(hex);c.push(k.r,k.g,k.b)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
-  return new THREE.Points(g,new THREE.PointsMaterial({size:px,map:soft,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
-}
-const disc=cloud(small?12000:30000,.055,i=>{
-  const r=2.35+Math.pow(Math.random(),1.7)*8,a=(i%4)*Math.PI/2+r*.75+rand(-.5,.5)*Math.random();
-  return [new V(Math.cos(a)*r,rand(-.3,.3)*Math.random(),Math.sin(a)*r),r<3.6?'#ffd9b0':r<6?(Math.random()<.12?'#ff8fd0':'#8fa4ff'):'#5b4bd6']});
-const tilt=new THREE.Group();tilt.rotation.set(.34,0,-.22);tilt.add(disc);scene.add(tilt);
-const sky=cloud(small?1500:4000,.16,()=>[new V().randomDirection().multiplyScalar(rand(28,60)),['#ffffff','#9db4ff','#ffe2b8'][Math.random()*3|0]]);scene.add(sky);
-const core=glow('#6a5cff',.3,soft);core.scale.setScalar(3.6);scene.add(core);
-const meteor=glow('#cfe0ff',0,soft);meteor.material.rotation=-.35;meteor.scale.set(2.4,.05,1);scene.add(meteor);
-
-const hero=C.en.map((_,k)=>{const y=.75-1.5*k/(C.en.length-1),r=Math.sqrt(1-y*y);return new V(Math.cos(k*2.4)*r,y,Math.sin(k*2.4)*r)}).map(d=>{
-  d.normalize();let best=0;for(let i=1;i<SHELL;i++)if(pos[i].dot(d)>pos[best].dot(d))best=i;
-  const s=glow('#bcd0ff',1,flare);s.position.copy(pos[best]);group.add(s);
-  const near=[...pos.keys()].filter(i=>pos[i].distanceTo(pos[best])<.55);
-  return {i:best,s,near};
-});
-
-let hover=-1,morph=null;
-function light(h){
-  const a=starGeo.attributes.aLit;a.array.fill(0);if(h>=0)hero[h].near.forEach(i=>a.array[i]=.9);a.needsUpdate=true;
-  const t=threadGeo.attributes.aLit;t.array.fill(0);
-  if(h>=0){const set=new Set(hero[h].near);threads.forEach(([x,y],n)=>{if(set.has(x)||set.has(y))t.array[n*2]=t.array[n*2+1]=4})}
-  t.needsUpdate=true;
-}
-function play(){
-  morph=gsap.timeline().to(uni.uMix,{value:0,duration:2.8,ease:'power3.inOut'},'+=1.6');
-}
-const lens=()=>{if(!calm)gsap.fromTo(cam,{fov:45},{fov:68,duration:.8,yoyo:true,repeat:1,ease:'power2.in',overwrite:'auto',onUpdate:()=>cam.updateProjectionMatrix()})};
-fly=i=>{morph?.kill();hover=-1;light(i)};
-home=()=>{light(-1)};
-
-const ray=new THREE.Raycaster(),ball=new THREE.Sphere(),mouse=new THREE.Vector2(),el=renderer.domElement;
-function pick(e){
-  mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(mouse,cam);
-  let best=-1,d=1e9;hero.forEach((h,i)=>{ball.set(h.s.getWorldPosition(new V()),.2);
-    if(ray.ray.intersectsSphere(ball)){const k=ball.center.distanceTo(cam.position);if(k<d){d=k;best=i}}});
-  return uni.uMix.value<.1&&open<0?best:-1;
-}
-let down;
-el.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-el.addEventListener('pointermove',e=>{const h=pick(e);el.style.cursor=h<0?'grab':'pointer';if(h!==hover&&open<0){hover=h;light(h)}});
-el.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<7){if(open>=0){shut();return}const h=pick(e);if(h>=0)select(h)}});
-labels.forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>{hover=i;if(open<0)light(i)};b.onpointerleave=b.onblur=()=>{hover=-1;if(open<0)light(-1)}});
-
-let speed=0,last=0;const inv=new THREE.Quaternion(),m4=new THREE.Matrix4(),w=new V();
-renderer.setAnimationLoop(ms=>{
-  const t=ms/1000,dt=Math.min(t-last,.05);last=t;uni.uTime.value=t;
-  speed+=((open>=0||calm?0:hover>=0?.015:.09)-speed)*Math.min(dt*4,1);group.rotation.y+=speed*dt;
-  if(!calm)uni.uSpin.value+=dt*.12;uni.uPx.value=renderer.getPixelRatio();controls.update();group.updateMatrixWorld();
-  if(!calm){disc.rotation.y+=dt*.035;sky.rotation.y+=dt*.004;const q=t%7;meteor.position.set(-9+q*13,4.5-q*4.6,-4);meteor.material.opacity=q<1.4?Math.sin(q/1.4*Math.PI):0}
-  disc.material.opacity=1-uni.uWarp.value*.75;core.material.opacity=.3*(1-uni.uWarp.value)*(1-uni.uMix.value);disc.material.opacity*=1-uni.uMix.value*.85;
-  inv.copy(group.quaternion).invert().multiply(cam.quaternion);uni.uFace.value.setFromMatrix4(m4.makeRotationFromQuaternion(inv));
-  uni.uScale.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));
-  const vis=(1-Math.min(uni.uMix.value*4,1))*(1-Math.min(uni.uWarp.value*3,1));
-  hero.forEach((h,i)=>{
-    h.s.scale.setScalar(.55*(hover===i||open===i?1.35+Math.sin(t*6)*.15:1));h.s.material.opacity=vis;h.s.material.rotation=Math.sin(t*.4+i)*.2;
-    h.s.getWorldPosition(w);const front=w.dot(cam.position)>0;w.project(cam);
-    const b=labels[i];b.style.transform=`translate(${(w.x+1)*innerWidth/2}px,${(1-w.y)*innerHeight/2+14}px) translateX(-50%)`;
-    b.style.opacity=vis*(front?1:.35);b.style.visibility=vis&&w.z<1?'visible':'hidden';
-  });
-  composer.render();
-});
-if(calm)uni.uMix.value=0;else{play();gsap.from(cam.position,{z:dist()*2.6,y:5,duration:5,ease:'power3.inOut'})}
-}catch(err){
-  console.error(err);
-  $('labels').style.cssText='position:fixed;inset:35% 0;text-align:center';labels.forEach(b=>b.style.position='static');
-}
-</script>
+<footer style="text-align:center;padding:10px 20px 40px;color:#7c8aa8;font-size:13px;position:relative;z-index:2"><a href="/privacy/" style="color:#9aa3c7">Privacy</a> &middot; <a href="/terms/" style="color:#9aa3c7">Terms</a> &middot; <a href="/child-safety/" style="color:#9aa3c7">Child safety</a> &middot; <a href="mailto:support@xmm-ai.com" style="color:#9aa3c7">Support</a></footer>
 <script src="/dl.js?v=1627"></script>
-<script>(function(){var d=document.getElementById('getapp'),m=document.getElementById('dlm'),u=navigator.userAgent,
-os=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Linux/.test(u)?'linux':'';
-var a=os&&m.querySelector('[data-os="'+os+'"]');if(a)m.prepend(a);
-addEventListener('pointerdown',function(e){if(!d.contains(e.target))d.open=false});
-addEventListener('keydown',function(e){if(e.key==='Escape')d.open=false});
-m.addEventListener('click',function(){setTimeout(function(){d.open=false},100)})})()</script>
+<script>(function(){var d=document.getElementById('getapp'),m=document.getElementById('dlm'),u=navigator.userAgent,os=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Linux/.test(u)?'linux':'';var a=os&&m.querySelector('[data-os="'+os+'"]');if(a)m.prepend(a);addEventListener('pointerdown',function(e){if(d&&!d.contains(e.target))d.open=false});addEventListener('keydown',function(e){if(e.key==='Escape'&&d)d.open=false});if(m)m.addEventListener('click',function(){setTimeout(function(){if(d)d.open=false},100)})})()</script>
 </body>
 </html>
