@@ -62,10 +62,6 @@ html body .col.home .hi{flex-direction:column!important;gap:14px!important;text-
 html body .col.home .ds-gicon{width:64px!important;height:64px!important}
 html body .col.home .ds-gicon img{border-radius:18px!important}
 html body .col.home .ds-gt-d{font-size:clamp(26px,5vw,40px)!important;font-weight:500!important;letter-spacing:-.02em!important}
-/* suggestion chips */
-.nb-suggs{display:flex;flex-direction:column;gap:2px;margin:26px auto 0;max-width:640px;width:100%}
-.nb-suggs button{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;border:0;border-radius:14px;background:transparent;color:#d8d8dc;font:400 15px inherit;cursor:pointer}
-.nb-suggs button:hover{background:#1d1d21;color:#fff}
 /* composer: pill, centered, soft */
 html body .comp .ds-box,html body .comp .xbox{border-radius:28px!important;background:#1d1d21!important;border-color:#2c2c31!important}
 html body .comp #ta{font-size:16px!important}

@@ -1,4 +1,4 @@
-/* v1655 new layer (loaded last): splash + onboarding + Gemini-style chat restyle. Icon unchanged. */
+/* v1656 new layer - clean, no suggestions, no mistake text */
 (function(){
 "use strict";
 var d=document,w=window;
@@ -7,7 +7,6 @@ function $$(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))}
 var ICON='/chat/icon-512.png?v=1151';
 var KEY='xmm.nb.onboard.v1';
 
-/* ---------- splash: hide when app ready ---------- */
 function hideSplash(){
   var s=d.getElementById('nbsplash'); if(!s||s.dataset.done)return; s.dataset.done='1';
   s.classList.add('done'); setTimeout(function(){ s.remove(); },650);
@@ -19,7 +18,6 @@ function watchReady(){
   setTimeout(function(){clearInterval(iv);hideSplash()},6000);
 }
 
-/* ---------- onboarding ---------- */
 function lang(){
   try{ var L=localStorage.getItem('xmm.land.lang')||localStorage.getItem('xmm.lang2'); L=L&&JSON.parse(L); if(L==='fa')return 'fa'; }catch(e){}
   return (navigator.language||'en').toLowerCase().indexOf('fa')===0?'fa':'en';
@@ -48,7 +46,7 @@ var SCREENS=[
  {k:'terms',
   t:{en:'Before you start building',fa:'قبل از شروع ساخت'},
   s:{en:'Accept the terms to continue.',fa:'برای ادامه شرایط را بپذیرید.'},
-  box:{en:'Chats and files stay on your device. XMM AI may make mistakes &mdash; double-check important answers. Learn more about <a href="/privacy/">privacy</a> and <a href="/terms/">safety</a>.',fa:'گفتگوها و فایل‌ها روی دستگاه شما می‌مانند. XMM AI ممکن است اشتباه کند &mdash; پاسخ‌های مهم را بررسی کنید. بیشتر بدانید درباره <a href="/privacy/">حریم خصوصی</a> و <a href="/terms/">ایمنی</a>.'},
+  box:{en:'Chats and files stay on your device. XMM AI is free, with no ads and no tracking.',fa:'گفتگوها و فایل‌ها روی دستگاه شما می‌مانند. XMM AI رایگان است، بدون تبلیغ و بدون ردیابی.'},
   checks:[
    {req:1,t:{en:'I acknowledge that I am at least 18 years old, and that I am using XMM AI for personal or professional purposes.',fa:'تأیید می‌کنم که حداقل ۱۸ سال دارم و از XMM AI برای اهداف شخصی یا حرفه‌ای استفاده می‌کنم.'}},
    {req:0,t:{en:"I'd like to receive emails for model updates, offers and useful tips.",fa:'دوست دارم ایمیل‌های به‌روزرسانی مدل، پیشنهادها و نکات مفید را دریافت کنم.'}}
@@ -120,18 +118,12 @@ function maybeOnboard(){
   render(0);
 }
 
-/* ---------- Gemini-style chat restyle ---------- */
 function restyle(){
   var h1=d.querySelector('.col.home .hi .ds-gt-d');
   if(h1){
     var nm=''; try{ nm=(JSON.parse(localStorage.getItem('xmm.name')||'""')||''); }catch(e){}
     var want="What's next"+(nm?', '+nm:'')+'?';
     if(h1.textContent!==want) h1.textContent=want;
-  }
-  if(d.getElementById('dock')&&!d.getElementById('nbfoot')){
-    var f=d.createElement('div'); f.id='nbfoot'; f.className='nb-foot';
-    f.textContent=(lang()==='fa'?'XMM AI ممکن است اشتباه کند. پاسخ‌های مهم را بررسی کنید.':'XMM AI can make mistakes. Check important info.');
-    d.getElementById('dock').appendChild(f);
   }
 }
 function watchChat(){
