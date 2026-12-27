@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import os,sys,json,shutil,subprocess,pathlib,threading,zipfile,mimetypes,urllib.request,urllib.error
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+# WebKitGTK's DMA-BUF renderer flickers and garbles the window on many Linux graphics drivers
+os.environ.setdefault('WEBKIT_DISABLE_DMABUF_RENDERER','1')
 import gi
 gi.require_version('Gtk','3.0')
 try: gi.require_version('WebKit2','4.1')
