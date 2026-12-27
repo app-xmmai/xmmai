@@ -36,6 +36,8 @@ function linuxView(o){
  +'</div><p style="margin-top:20px">Or download the desktop app</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px">'+F.map(function(f){return '<a class="go" style="text-decoration:none" href="/downloads/'+f[0]+'" download>'+f[1]+'</a>'}).join("")+'</div>';
  o.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}});
 }
+function outside(url){var a='open:'+url;
+ if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin)webkit.messageHandlers.xwin.postMessage(a);else if(window.xwin)window.xwin(a)}
 function open(kind,host){
  var map=kind==="map";
  if(!host&&document.getElementById("xdl"))return;
@@ -55,6 +57,8 @@ function open(kind,host){
   requestAnimationFrame(snow)})();
  var h=o.querySelector(".h");
  o.onclick=function(e){e.stopPropagation();if(e.target.closest(".x"))return o.close();var a=e.target.closest(".c");if(!a)return;
+  /* the desktop app does not carry the download files: fetch them with the real browser */
+  if(/XMMDesktop/.test(ua)){e.preventDefault();outside("https://www.xmm-ai.com"+a.getAttribute("href"));h.textContent="Opening your browser to download it.";return}
   if(a.dataset.os==="linux"){e.preventDefault();linuxView(o);if(host){var k=document.createElement("button");k.type="button";k.className="go";k.textContent="Back";k.style.cssText="border:0;cursor:pointer;margin-top:24px";k.onclick=function(){open(kind,host)};o.querySelector(".w").appendChild(k)}return}
   h.textContent={win:"Downloading. Open the .exe when it finishes. If Windows warns you, choose More info, then Run anyway.",
    linux:"Downloading. Make the file executable (right-click, Properties), then open it.",

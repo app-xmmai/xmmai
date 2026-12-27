@@ -81,6 +81,15 @@ def popup(view,action):
     elif u.startswith('https://'): Gtk.show_uri_on_window(None,u,0)
     return None
 v.connect('create',popup)
+def download(c,dl):
+    def dest(dl,name):
+        folder=GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or os.path.expanduser('~')
+        os.makedirs(folder,exist_ok=True); stem,ext=os.path.splitext(os.path.basename(name) or 'download'); n=1
+        path=os.path.join(folder,stem+ext)
+        while os.path.exists(path): path=os.path.join(folder,f'{stem} ({n}){ext}'); n+=1
+        dl.set_destination(pathlib.Path(path).as_uri()); return True
+    dl.connect('decide-destination',dest)
+ctx.connect('download-started',download)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
 # no title bar: bar.js draws the window buttons inside the page
 w.set_decorated(False); w.set_border_width(0)
@@ -96,7 +105,7 @@ def deep(u):
 def win(m,r):
     a=r.get_js_value().to_string()
     if a=='ready': deliver()
-    elif a.startswith('open:https://www.xmm-ai.com/login/desktop/'): Gtk.show_uri_on_window(None,a[5:],0)
+    elif a.startswith('open:https://www.xmm-ai.com/'): Gtk.show_uri_on_window(None,a[5:],0)
     elif a=='min': w.iconify()
     elif a=='max': w.unmaximize() if w.is_maximized() else w.maximize()
     elif a=='close': w.destroy()

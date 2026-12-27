@@ -141,6 +141,7 @@ function buildVoiceChrome(){
   if(d.getElementById('nbVoiceTop'))return;
   var top=d.createElement('div'); top.id='nbVoiceTop'; top.className='nb-voicetop';
   top.innerHTML='<div class="nb-time" id="nbVTime">0:00</div><div class="nb-pill"><button type="button" id="nbCC" aria-label="Captions">CC</button><button type="button" id="nbVSet" aria-label="Voice settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1-1.5 2.6-.2-.1a2 2 0 0 0-2.1 0l-.2.1-1.5-2.6.1-.1a2 2 0 0 0 0-2.2l-.1-.1 1.5-2.6.2.1a2 2 0 0 0 2.1 0l.2-.1 1.5 2.6-.1.1a2 2 0 0 0 0 2.2Z" transform="translate(-2 -2)"/></svg></button></div>';
+  top.insertAdjacentHTML('beforeend','<i class="nb-vorb" aria-hidden="true"></i><div class="nb-vsay" aria-live="polite">Hold the mic to talk</div>');
   d.body.appendChild(top);
   var cc=top.querySelector('#nbCC');
   cc.onclick=function(){ cc.classList.toggle('on'); var on=cc.classList.contains('on'); try{localStorage.setItem('xmm.nb.cc',on?'1':'0')}catch(e){} };
@@ -149,10 +150,10 @@ function buildVoiceChrome(){
   vs.onclick=function(){ var b=d.querySelector('[data-a="settings"]'); if(b)b.click(); };
   /* bottom pill: keyboard (back to typing), camera (disabled note), mic (hold = the .vptt) */
   var bar=d.createElement('div'); bar.id='nbVBar'; bar.className='nb-vbar';
-  bar.innerHTML='<button type="button" id="nbVKb" aria-label="Keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 13.5h.01M18 13.5h.01M9 13.5h6" stroke-linecap="round"/></svg></button><button type="button" id="nbVCam" aria-label="Camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="7" width="13" height="11" rx="2"/><path d="M15.5 10.5 21 7v11l-5.5-3.5"/></svg></button><button type="button" id="nbVMic" aria-label="Mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>';
+  bar.innerHTML='<button type="button" id="nbVKb" aria-label="Keyboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M6 13.5h.01M18 13.5h.01M9 13.5h6" stroke-linecap="round"/></svg></button><button type="button" id="nbVCam" aria-label="Exit voice mode" title="Exit voice mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="nbVMic" aria-label="Mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>';
   d.body.appendChild(bar);
   d.getElementById('nbVKb').onclick=function(){ var c=d.querySelector('[data-a="vclose"]'); if(c)c.click(); setTimeout(function(){ var t=d.getElementById('ta'); if(t)t.focus(); },80); };
-  d.getElementById('nbVCam').onclick=function(){ if(window.toast)toast('Camera is not available in voice mode'); };
+  d.getElementById('nbVCam').onclick=function(){ var c=d.querySelector('[data-a="vclose"]'); if(c)c.click(); };
   var mic=d.getElementById('nbVMic');
   mic.addEventListener('pointerdown',function(e){ var v=d.querySelector('.vptt'); if(v)v.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:e.pointerId})); });
   mic.addEventListener('pointerup',function(e){ d.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:e.pointerId})); });
@@ -166,6 +167,12 @@ function watchVoice(){
     if(on&&!was){ buildVoiceChrome(); setVTimer(true); }
     if(!on&&was){ setVTimer(false); }
     was=on;
+    if(on){ /* mirror the hidden talk button's state: Listening / Thinking */
+      var src=d.querySelector('.vptt'), say=d.querySelector('.nb-vsay'), orb=d.querySelector('.nb-vorb');
+      var tx=src?src.textContent.trim():'';
+      if(say)say.textContent=/^hold/i.test(tx)||!tx?'Hold the mic to talk':tx;
+      if(orb)orb.classList.toggle('on',/listening|thinking/i.test(tx));
+    }
     /* hide bottom pill when not in voice */
     var bar=d.getElementById('nbVBar'); if(bar) bar.style.display = on?'flex':'none';
     var top=d.getElementById('nbVoiceTop'); if(top) top.style.display = on?'flex':'none';

@@ -1,10 +1,10 @@
 #!/bin/sh -e
 # builds downloads/xmm-ai.deb and xmm-ai.rpm (desktop app)
-cd "$(dirname "$0")/.."; V=1.3.2; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; R=$T/root; A=$R/usr/lib/xmm-ai
+cd "$(dirname "$0")/.."; V=1.4.0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; R=$T/root; A=$R/usr/lib/xmm-ai
 mkdir -p $A $R/usr/bin $R/usr/share/applications $R/usr/share/icons/hicolor/512x512/apps $T/deb/DEBIAN
 zip -qr $A/site.zip chat maps *.js *.css *.svg icon*.png rules.txt img desktop-native/bar.js -x 'WORKER*' 'chat/*.md'
-cp desktop-native/xmm.py $A/; cp icon-512.png $A/xmm-ai.png
-cp icon-512.png $R/usr/share/icons/hicolor/512x512/apps/xmm-ai.png
+cp desktop-native/xmm.py $A/; cp desktop-native/icon.png $A/xmm-ai.png
+cp desktop-native/icon.png $R/usr/share/icons/hicolor/512x512/apps/xmm-ai.png
 printf '#!/bin/sh\nexec python3 /usr/lib/xmm-ai/xmm.py "$@"\n' >$R/usr/bin/xmm-ai; chmod 755 $R/usr/bin/xmm-ai
 printf '[Desktop Entry]\nType=Application\nName=XMM AI\nExec=xmm-ai %u\nMimeType=x-scheme-handler/xmmai;\nIcon=xmm-ai\nCategories=Utility;\nStartupWMClass=xmm-ai\n' >$R/usr/share/applications/xmm-ai.desktop
 chmod -R u=rwX,go=rX $R

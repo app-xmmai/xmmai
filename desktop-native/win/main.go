@@ -126,7 +126,7 @@ func main() {
 		if a == "ready" {
 			deliver()
 		}
-		if strings.HasPrefix(a, "open:https://www.xmm-ai.com/login/desktop/") {
+		if strings.HasPrefix(a, "open:https://www.xmm-ai.com/") {
 			exec.Command("rundll32", "url.dll,FileProtocolHandler", a[5:]).Start()
 		}
 		switch a {
