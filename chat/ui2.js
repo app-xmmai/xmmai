@@ -404,10 +404,6 @@ function vcap(x){}
 function vstop(){if(vrec){const r=vrec;vrec=null;try{r.cancel()}catch{}}}
 function vlisten(){}
 function vpttLabel(t){d.querySelectorAll(".vptt").forEach(b=>{(b.querySelector("span")||b).textContent=t})}
-let vT=0;(function vwave(){requestAnimationFrame(vwave);if(!voiceMode)return;const b=d.querySelector(".vptt");if(!b)return;let c=b.querySelector("canvas");
- if(!c){c=d.createElement("canvas");b.prepend(c)}const w=b.clientWidth,h=b.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext("2d");g.clearRect(0,0,w,h);
- const lv=b.classList.contains("on")?.25+(window.XMM_VLEVEL||0):.08;if(!matchMedia("(prefers-reduced-motion:reduce)").matches)vT+=.12;
- for(let x=4;x<w;x+=6){const y=h/2+Math.sin(x*.045+vT)*Math.sin(x*.013-vT*.6)*lv*h*.45;for(let j=6;j<h;j+=6){const near=Math.abs(j-y)<4;g.fillStyle=near?"#fff":"#ffffff1c";g.fillRect(x,j,near?3:2,near?3:2)}}})();
 function openVoice(){if(voiceMode)return;const V=window.XMM_VOICE;if(!V||!V.canRecord)return toast("This browser cannot use the microphone");
  try{V.unlock()}catch{}
  voiceMode=true;d.body.classList.add("vmode");drawDock()}
@@ -585,7 +581,7 @@ function composer(home){
  if(voiceMode)return `<section class="vscreen" aria-label="Voice mode">
   <div class="vs-top"><span class="vs-time">0:02</span><div class="vs-tools"><button data-a="vcc" aria-label="Captions" class="vs-cc">CC</button><button data-a="vset2" aria-label="Voice settings" class="vs-settings">${ic("sliders")}</button></div></div>
   <div class="vs-center" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><div class="vs-pill"><button data-a="vkb" aria-label="Keyboard">${ic("keyboard")}</button><button data-a="vcam" aria-label="Camera">${ic("video")}</button><button class="vptt" aria-label="Hold to speak">${ic("mic")}</button></div><button class="vs-exit" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button></div>
+  <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><button class="vs-mic vptt" aria-label="Hold to talk"><span class="vs-sr">Hold to talk</span>${ic("mic")}</button><button class="vs-exit" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button></div>
  </section>`;
  const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
  return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
