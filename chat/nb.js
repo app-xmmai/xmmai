@@ -4,12 +4,12 @@
 var d=document,w=window;
 function $(s,r){return (r||d).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))}
-var ICON='/chat/icon.svg?v=1700';
+var ICON='/chat/icon-mark.svg?v=1705';
 var KEY='xmm.nb.onboard.v1';
 
 function hideSplash(){
   var s=d.getElementById('nbsplash'); if(!s||s.dataset.done)return; s.dataset.done='1';
-  setTimeout(function(){ s.classList.add('done'); setTimeout(function(){ s.remove(); },650); }, Math.max(0,3000-performance.now()));
+  setTimeout(function(){ s.classList.add('done'); setTimeout(function(){ s.remove(); },650); }, w.__nb?Math.max(0,3000-(performance.now()-w.__nb)):3000);
 }
 function watchReady(){
   var iv=setInterval(function(){
@@ -85,7 +85,7 @@ function render(i){
     h+='<p class="nb-fine">'+tx(sc.fine)+'</p>';
     h+='<div class="nb-actions"><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+' →</button></div>';
   }
-  h+='</div></div><img class="nb-word" src="/xmm-word.svg?v=1703" alt="XMM AI">';
+  h+='</div></div><img class="nb-word" src="/xmm-word.svg?v=1705" alt="XMM AI">';
   root.innerHTML=h;
   var nxt=$('#nbNext',root);
   if(nxt) nxt.onclick=function(){
