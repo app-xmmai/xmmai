@@ -6,7 +6,7 @@ html body #app #main,html body #main{background:#1a1a1a!important;border:0!impor
 html body #top{background:transparent!important}
 html body .xb,html body #side .it,html body #rp .it,html body .xb:disabled{color:#e4e4e1!important}
 html body .xb:hover{background:#333333!important}
-html body .xlogo img,html body #view .home .hi img{filter:brightness(0) invert(.9)!important}
+html body .xlogo img,html body #view .home .hi img{filter:none!important}
 html body .xmnew{display:none}
 @media(min-width:761px){
 html body #top{right:auto!important;width:256px!important;background:#1f1f1f!important;box-sizing:border-box}

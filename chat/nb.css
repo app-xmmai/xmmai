@@ -76,3 +76,4 @@ html body .foot{display:none!important}
 .nb-opt{border-radius:14px}
 @media(max-width:820px){.nb-ov{grid-template-columns:1fr;align-content:start}.nb-word{order:-1;width:70%;margin-top:24px}}
 #nbsplash{background:#191919!important}#nbsplash img{width:min(560px,82vw)!important;animation:none!important}
+#nbsplash img,#xsp>img{width:min(820px,94vw)!important}.nb-word{width:96%}
