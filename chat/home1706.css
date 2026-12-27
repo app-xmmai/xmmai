@@ -47,3 +47,9 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live::after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#4d6bfe;animation:hxp .9s ease-in-out infinite alternate}
 @keyframes hxp{to{opacity:.25;transform:scale(.7)}}
 #msgs .msg .hx-hide{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think{order:3!important;margin:0!important;flex:none!important}
+@media(max-width:700px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think{order:2!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;align-items:center!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think span{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think svg{margin:0!important}
+}
