@@ -585,7 +585,7 @@ function composer(home){
  if(voiceMode)return `<section class="vscreen" aria-label="Voice mode">
   <div class="vs-top"><span class="vs-time">0:02</span><div class="vs-tools"><button data-a="vcc" aria-label="Captions" class="vs-cc">CC</button><button data-a="vset2" aria-label="Voice settings" class="vs-settings">${ic("sliders")}</button></div></div>
   <div class="vs-center" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><div class="vs-pill"><button data-a="vkb" aria-label="Keyboard">${ic("keyboard")}</button><button data-a="vcam" aria-label="Camera">${ic("video")}</button><button class="vptt" aria-label="Hold to speak">${ic("mic")}</button></div><span id="go"></span></div>
+  <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><div class="vs-pill"><button data-a="vkb" aria-label="Keyboard">${ic("keyboard")}</button><button data-a="vcam" aria-label="Camera">${ic("video")}</button><button class="vptt" aria-label="Hold to speak">${ic("mic")}</button></div><button class="vs-exit" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button></div>
  </section>`;
  const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
  return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
