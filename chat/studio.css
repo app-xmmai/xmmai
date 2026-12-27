@@ -16,3 +16,23 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .st-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 12px 0}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .st-chips button{border:1px solid #333;border-radius:99px;background:#222;color:#ddd;font:500 14px system-ui;padding:10px 16px;cursor:pointer}
 html:root,html:root:has(body){background:#181818!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #side .st-nav{max-height:none;overflow:visible}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #side #list{display:block!important;flex:1 1 0!important;min-height:90px!important;overflow:auto!important;border-top:1px solid #2a2a2a;margin-top:8px}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #side #list::before{content:"Your chats";display:block;padding:12px 18px 4px;font:500 11px system-ui;color:#777}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #side #list:empty::after{content:"No chats yet";display:block;padding:4px 18px;font:14px system-ui;color:#666}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #view .col.home{max-width:980px!important;justify-content:flex-end!important;padding-bottom:12px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #view .col.home h1.hi, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-chips{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #top .dsb-ttl{display:inline-block!important;opacity:1!important;font:500 16px system-ui!important;color:#ddd!important;margin-right:auto}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-hero{flex:1;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-content:center;padding:16px;text-align:left}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-hero h2{margin:0 0 10px;font:500 30px system-ui;color:#ddd}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-hero p{margin:0 0 14px;font:15px/1.5 system-ui;color:#888}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-hero [data-p]{display:block;width:100%;text-align:left;border:0;background:none;color:#ccc;font:15px system-ui;padding:9px 0;cursor:pointer}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-cards button{display:flex;align-items:flex-end;min-height:140px;padding:14px;border:1px solid #fff2;border-radius:14px;color:#fff;font:600 14px system-ui;cursor:pointer;background:linear-gradient(140deg,#3b2a6b,#1f4a63)}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-cards button:first-child{grid-column:span 2;min-height:210px;background:linear-gradient(140deg,#5a2942,#5b4a1f)}
+@media(max-width:760px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-hero{grid-template-columns:1fr;gap:18px;align-content:start;padding-top:24px}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-cards button, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .st-cards button:first-child{min-height:96px}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) #top .dsb-ttl{display:none!important}
+}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) #top .dsb-ttl{white-space:nowrap!important;max-width:none!important}

@@ -165,7 +165,7 @@ function enter(){show("app");$("#me").textContent=(who()[0]||"X").toUpperCase();
 function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(first||!chats.length){show("boot");bar.style.width="14%"}else enter();
  session().then(function(s){if(!s){signedOut();return}tok=s;bar.style.width="50%";stat("Syncing…");
   return pull().catch(function(){stat("Sync paused")}).then(function(){bar.style.width="92%";return new Promise(function(r){setTimeout(r,first?Math.max(0,1500-(Date.now()-t0)):0)})}).then(function(){put(FIRST,1);bar.style.width="100%";setTimeout(enter,first?250:0)})})}
-var STD=matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
+var STD=window.parent!==window||/XMMDesktop/.test(navigator.userAgent)||matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
 (function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://www.xmm-ai.com/"}})();
