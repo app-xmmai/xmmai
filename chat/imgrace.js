@@ -1,16 +1,15 @@
-/* XMM image engine: three fast ways to make a picture, each with a 5 second timer:
-   1. Cloudflare FLUX.1-schnell via my worker (xmmai-image.xbm-bayat.workers.dev)
-   2. Pollinations (polling)
-   3. Built-in SVG drawing (always works)
-   The first one that answers within 5 seconds wins; otherwise it moves on instantly.
+/* XMM image engine:
+   1. Pollinations (main image maker, up to 60 s)
+   2. Cloudflare FLUX.1-schnell via my worker (backup, up to 20 s)
+   3. Built-in SVG drawing (last resort)
    The picture is then tagged with the xmm-ai.com mark so it persists. */
 (()=>{
 "use strict";
 window.XMM_RACE_ERR=[];
 
-/* ---------- 5 second timer per way (rejects so Promise.race moves on) ---------- */
-const imageTimer=(sig)=>new Promise((_,rej)=>{
- let t=setTimeout(()=>rej(new Error("timer")),5000);
+/* ---------- timer per way (rejects so Promise.race moves on) ---------- */
+const imageTimer=(ms,sig)=>new Promise((_,rej)=>{
+ let t=setTimeout(()=>rej(new Error("timer")),ms);
  const stop=()=>{clearTimeout(t);rej(new Error("abort"))};
  if(sig)sig.addEventListener("abort",stop,{once:true});
 });
@@ -33,8 +32,8 @@ async function cloudflareFlux(prompt,W,H,sig){
 async function pollinationsImg(prompt,W,H,sig){
  const k=Math.min(1,768/Math.max(W,H)),
    url="https://image.pollinations.ai/prompt/"+encodeURIComponent(String(prompt).slice(0,900))+
-       "?width="+Math.round(W*k)+"&height="+Math.round(H*k)+"&seed="+Math.floor(Math.random()*1e6);
- const ctl=new AbortController(),stop=()=>ctl.abort(),timer=setTimeout(stop,90000);
+       "?width="+Math.round(W*k)+"&height="+Math.round(H*k)+"&seed="+Math.floor(Math.random()*1e6)+"&model=flux&nologo=true&private=true";
+ const ctl=new AbortController(),stop=()=>ctl.abort(),timer=setTimeout(stop,60000);
  if(sig)sig.addEventListener("abort",stop,{once:true});
  try{
   const rr=await fetch(url,{signal:ctl.signal,referrerPolicy:"strict-origin-when-cross-origin"});
@@ -53,12 +52,13 @@ async function svgDraw(prompt,W,H,sig){
  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ready);
 }
 
-/* ---------- try the three ways, 5 s timer each, first answer wins ---------- */
+/* ---------- Pollinations first, the others only if it fails ---------- */
 async function tryWays(prompt,W,H,sig){
- const ways=[()=>cloudflareFlux(prompt,W,H,sig),()=>pollinationsImg(prompt,W,H,sig),()=>svgDraw(prompt,W,H,sig)];
- for(const way of ways){
+ const ways=[[pollinationsImg,61000],[cloudflareFlux,20000],[svgDraw,5000]];
+ for(const [way,ms] of ways){
+  if(sig&&sig.aborted)return null;
   try{
-   const r=await Promise.race([way(),imageTimer(sig)]);
+   const r=await Promise.race([way(prompt,W,H,sig),imageTimer(ms,sig)]);
    if(r)return r;
   }catch(e){}
  }
