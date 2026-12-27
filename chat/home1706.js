@@ -35,4 +35,6 @@ function run(){
 }
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 run();
-})();
+.hx-seg button[data-m="1"] {
+    display: none !important;
+} 
