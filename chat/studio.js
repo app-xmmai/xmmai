@@ -8,16 +8,37 @@ var NAV='<nav class="st-nav"><h4>Explore</h4>'+b('chat','Chat')+b('img','Images'
 function type(t){var a=q('#ta');if(!a)return;a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}));a.focus()}
 function hit(s){var e=q(s);if(e)e.click();return !!e}
 var GO={chat:function(){hit('#side [data-a="new"]')},
- img:function(){if(!hit('#side [data-a="images"]'))type('Create an image of ')},
- vid:function(){hit('#side [data-a="new"]');setTimeout(function(){type('Create a video of ')},80)},
- aud:function(){hit('[data-a="voice"]')},
+ img:function(){page('img')},
+ vid:function(){page('vid')},
+ aud:function(){page('aud')},
  exp:function(){hit('#side [data-a="explore"]')},
  his:function(){hit('#side [data-a="xsearch"]')},
  code:function(){if(window.XMM_CODE)window.XMM_CODE.open()}};
 d.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-st]');
+ if(e.target.closest&&e.target.closest('#side button,#top [data-a="new"]'))shut();
  if(window.XMM_CODE&&e.target.closest&&e.target.closest('#side button')&&!(x&&x.dataset.st==='code'))window.XMM_CODE.close();
  if(!x)return;GO[x.dataset.st]();if(x.dataset.st==='code'){var o=q('#codetab'),n=q('#side');if(o&&innerWidth>760)o.style.left=n.offsetWidth+'px'}
  if(matchMedia('(max-width:760px)').matches&&x.dataset.st!=='chat')d.body.classList.remove('open')});
+function shut(){var p=q('#stp');if(p){p.remove();if(window.speechSynthesis)speechSynthesis.cancel()}}
+var M={img:{t:'Images',h:'Make an image',p:'Describe it and XMM AI draws it in your chat.',pre:'Create an image of ',c:[['Black hole','a black hole with a glowing accretion disk, photorealistic','blackhole'],['Nebula','a red and blue nebula full of stars, photorealistic','nebula'],['Galaxy','a spiral galaxy seen from above, photorealistic','galaxy']]},
+ vid:{t:'Video',h:'Make a video',p:'Describe the scene and XMM AI creates it in your chat.',pre:'Create a video of ',c:[['Fly past a black hole','a slow flight past a black hole','blackhole'],['Into a nebula','a camera drifting into a nebula','nebula'],['Spinning galaxy','a spiral galaxy slowly turning','galaxy']]},
+ aud:{t:'Audio',h:'Turn text into speech',p:'Type something, pick a voice and press Play.',c:[['Calm guide','Take a slow breath in, and let it out.',.8,.9],['Announcer','Ladies and gentlemen, the show is about to begin!',1.2,1.1],['Storyteller','Once upon a time, far beyond the last star.',.9,.8]]}};
+function sel(id,l,o){return '<label>'+l+'<select id="'+id+'">'+o.map(function(v){return '<option>'+v+'</option>'}).join('')+'</select></label>'}
+function page(k){shut();if(window.XMM_CODE)window.XMM_CODE.close();var m=M[k],a=k==='aud',p=d.createElement('section');p.id='stp';
+ p.innerHTML='<div class="stm"><header>'+m.t+'<button type="button" class="stx" aria-label="Close">×</button></header><div class="stb"><h2>'+m.h+'</h2><p>'+m.p+'</p><div class="stc">'+m.c.map(function(c,i){return '<button type="button" data-i="'+i+'"'+(a?'':' style="background-image:linear-gradient(transparent 50%,#000c),url(/chat/space/'+c[2]+'.jpg)"')+'>'+c[0]+'</button>'}).join('')+'</div></div><div class="stq"><textarea placeholder="'+(a?'Text to read aloud':'Describe what you want')+'"></textarea><div><span class="stn" role="status"></span>'+(a?'<button type="button" class="stop">Stop</button>':'')+'<button type="button" class="run">'+(a?'Play':'Create')+'</button></div></div></div><aside><b>Settings</b>'+(a?sel('stv','Voice',['Default'])+'<label>Speed<input id="str" type="range" min=".5" max="1.8" step=".1" value="1"></label><label>Pitch<input id="sth" type="range" min=".5" max="1.5" step=".1" value="1"></label>':sel('sta','Aspect ratio',['Auto','Square 1:1','Wide 16:9','Tall 9:16'])+sel('sts','Style',['Auto','Photorealistic','Cinematic','Illustration']))+'</aside>';
+ d.body.appendChild(p);var n=q('#side');p.style.left=(innerWidth>760&&!d.body.classList.contains('sbc')?n.offsetWidth:0)+'px';
+ var t=p.querySelector('textarea'),note=p.querySelector('.stn'),sy=window.speechSynthesis,V=[];
+ function voices(){if(!a||!sy)return;V=sy.getVoices();var s=p.querySelector('#stv');s.innerHTML='<option>Default</option>'+V.map(function(v,i){return '<option value="'+i+'">'+v.name.replace(/</g,'')+'</option>'}).join('')}
+ voices();if(a&&sy)sy.onvoiceschanged=function(){if(p.isConnected)voices()};
+ p.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.className==='stx')return shut();
+  if(b.dataset.i){var c=m.c[b.dataset.i];t.value=c[1];if(a){p.querySelector('#str').value=c[2];p.querySelector('#sth').value=c[3]}return}
+  if(b.className==='stop'){if(sy)sy.cancel();return}
+  if(b.className!=='run')return;var x=t.value.trim();if(!x){t.focus();return}
+  if(a){if(!sy){note.textContent='This app can’t read aloud here. Try it in your browser.';return}
+   var u=new SpeechSynthesisUtterance(x),v=V[p.querySelector('#stv').value];if(v)u.voice=v;u.rate=+p.querySelector('#str').value;u.pitch=+p.querySelector('#sth').value;u.onerror=function(){note.textContent='No voice could play on this device.'};sy.cancel();sy.speak(u);return}
+  var r=p.querySelector('#sta').value,s=p.querySelector('#sts').value,full=m.pre+x+(r!=='Auto'?', aspect ratio '+r:'')+(s!=='Auto'?', '+s.toLowerCase()+' style':'');
+  hit('#side [data-a="new"]');shut();setTimeout(function(){type(full);setTimeout(function(){hit('#go button')},80)},120)})}
 var S=['Review my code before I ship it','Explain this error to me','Plan my week','Draft an email for me'],S2=['Review this code before I ship it:\n','Explain this error:\n','Help me plan my week','Draft an email about '];
 function hero(){var h=d.createElement('div');h.className='st-hero';
  h.innerHTML='<div><h2>Chat with XMM AI</h2><p>Quick answers, careful reasoning and help with everyday coding.</p>'+S.map(function(t,i){return '<button type="button" data-p="'+i+'">'+t+'</button>'}).join('')+'</div><div class="st-cards"><button type="button" data-st="img">Make images</button><button type="button" data-st="code">Code workspace</button><button type="button" data-st="aud">Talk by voice</button></div>';

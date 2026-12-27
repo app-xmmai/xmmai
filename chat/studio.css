@@ -49,3 +49,31 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .st-cards button[data-st="img"]{background-image:linear-gradient(transparent 55%,#000b),url(/chat/space/blackhole.jpg)!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .st-cards button[data-st="code"]{background-image:linear-gradient(transparent 45%,#000b),url(/chat/space/nebula.jpg)!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .st-cards button[data-st="aud"]{background-image:linear-gradient(transparent 45%,#000b),url(/chat/space/galaxy.jpg)!important}
+html:root body #stp{position:fixed;top:0;right:0;bottom:0;z-index:1500;display:flex;background:#181818;color:#ddd;font:14px system-ui;padding-top:env(safe-area-inset-top,0px)}
+html:root body #stp .stm{flex:1;min-width:0;display:flex;flex-direction:column}
+html:root body #stp header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:17px}
+html:root body #stp .stx{border:0;background:none;color:#aaa;font-size:24px;cursor:pointer}
+html:root body #stp .stb{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;justify-content:safe center;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+html:root body #stp h2{font:500 32px system-ui;margin:0 0 8px;color:#eee}
+html:root body #stp p{color:#888;margin:0 0 24px}
+html:root body #stp .stc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+html:root body #stp .stc button{height:170px;display:flex;align-items:flex-end;padding:14px;border:1px solid #333;border-radius:14px;background:#222 center/cover;color:#fff;font:600 14px system-ui;cursor:pointer}
+html:root body #stp .stq{margin:0 16px 16px;border:1px solid #3a3a3a;border-radius:20px;background:#262626;padding:8px 12px}
+html:root body #stp textarea{width:100%;box-sizing:border-box;min-height:48px;border:0;outline:0;resize:none;background:none;color:#eee;font:15px system-ui}
+html:root body #stp .stq div{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+html:root body #stp .stn{margin-right:auto;color:#f0a0a0}
+html:root body #stp .stq button{border:0;border-radius:99px;padding:8px 18px;background:#3a3a3a;color:#fff;font:600 14px system-ui;cursor:pointer}
+html:root body #stp aside{width:270px;border-left:1px solid #2a2a2a;padding:18px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+html:root body #stp label{display:flex;flex-direction:column;gap:8px}
+html:root body #stp select{background:#242424;color:#eee;border:1px solid #333;border-radius:8px;padding:8px;max-width:100%}
+@media(max-width:760px){html:root body #stp{flex-direction:column;overflow:auto}html:root body #stp .stm{flex:1 0 auto}html:root body #stp aside{width:auto;border:0}}
+@media(min-width:761px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m) #side{top:0!important;bottom:0!important;height:100%!important;z-index:40!important;background:#181818!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m).sbc #side{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(.sbc) #top{left:256px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(.sbc) #top .dsb-wm, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(.sbc) #top .dsb-pill{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m).sbc #top{left:0!important;width:auto!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m).sbc #main{left:0!important;margin:0!important;width:100%!important;border:0!important;border-radius:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m) #side .ds-shead{display:flex!important;align-items:center;justify-content:space-between;flex:none;padding:10px 12px!important;visibility:visible!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m) #side .ds-shead::before{content:"XMM AI";font:600 17px system-ui;color:#eee;order:-1}
+}

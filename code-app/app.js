@@ -13,7 +13,8 @@ var PC=matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matc
 var fr,frP,tok=null,pend={};
 function bridge(){return frP||(frP=new Promise(function(ok){fr=d.createElement("iframe");fr.hidden=true;fr.title="sync";fr.onload=function(){ok()};fr.onerror=function(){ok()};fr.src=SYNC;d.body.appendChild(fr)}))}
 addEventListener("message",function(e){var m=e.data;if(!m||m.t!=="xmm-session"||!pend[m.id]||e.origin!==new URL(SYNC,location.href).origin)return;pend[m.id](m.s);delete pend[m.id]});
-function session(){return bridge().then(function(){return new Promise(function(res){var id=Math.random().toString(36).slice(2);pend[id]=res;
+function host(){try{return window.parent!==window&&parent.XMMACC&&parent.XMMACC.token?parent.XMMACC:null}catch(e){return null}}
+function session(){var h=host();if(h)return h.token().then(function(t){var p=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return{access_token:t,expires_at:p.exp}},function(){return null});return bridge().then(function(){return new Promise(function(res){var id=Math.random().toString(36).slice(2);pend[id]=res;
  setTimeout(function(){if(pend[id]){delete pend[id];res(null)}},7000);try{fr.contentWindow.postMessage({t:"xmm-get",id:id},new URL(SYNC,location.href).origin)}catch(e){res(null)}})})}
 function token(){if(tok&&tok.expires_at*1000-Date.now()>60000)return Promise.resolve(tok.access_token);
  return session().then(function(s){tok=s;if(!s){signedOut();throw new Error("signed out")}return s.access_token})}
