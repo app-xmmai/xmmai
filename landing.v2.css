@@ -23,3 +23,5 @@ article{max-width:780px;margin:auto;padding:50px 24px}article h2{margin:40px 0 1
 .c.pink{background-position:center}.film video{width:100%;border-radius:16px}.d i img{width:32px}.d em{width:auto;padding:0 14px;font-size:13px}
 @media(max-width:860px){.sp .g{grid-auto-rows:min(150px,15vh)}.c span{font-size:13px}.c{padding:14px}}
 .globe{display:grid;place-items:center;width:42px;height:42px;padding:0}.made{display:block;max-width:1150px;margin:70px auto 0;padding:0 12px;text-align:center}.made canvas{display:none;width:100%}.made.on canvas{display:block}.made.on span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.anniv{display:block;text-align:center;padding:9px 16px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#2456d6,#7c3aed,#c2413a,#b45309,#15803d)}.anniv:hover{filter:brightness(1.15)}.news{display:block;margin-bottom:16px;padding:22px;border-radius:22px;background:#15161cdd;border:1px solid #ffffff1c}.news:hover{border-color:#8b5cf6}.news small,.news span{display:block;color:#aaa}.news b{display:block;font-size:22px}.av{width:100%;border-radius:18px;margin-bottom:20px}
