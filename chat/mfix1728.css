@@ -49,3 +49,4 @@ html body .nb-ov .nb-cta{display:flex;align-items:center;justify-content:center;
  html body .nb-ov{justify-content:flex-start!important}
  html body .nb-ov .nb-panel{margin:0!important;padding-top:14px!important;padding-bottom:18px!important}
 }
+html body.vmode .nb-vbar{position:fixed!important;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));top:auto;z-index:2147483750}

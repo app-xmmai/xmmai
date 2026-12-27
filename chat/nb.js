@@ -30,9 +30,9 @@ var SCREENS=[
   t:{en:'Welcome to XMM AI',fa:'به XMM AI خوش آمدید'},
   s:{en:'The fastest way to chat, code and create.',fa:'سریع‌ترین راه برای گفتگو، کدنویسی و ساخت.'},
   rows:[
-   {i:'✦',h:{en:'Meet XMM AI 1.6 Star',fa:'XMM AI 1.6 Star را بشناسید'},p:{en:'Deep reasoning that moves fast, plus image and speech models to try.',fa:'استدلال عمیقی که سریع حرکت می‌کند، به‌علاوه مدل‌های تصویر و صدا برای امتحان.'}},
-   {i:'✦',h:{en:'Turn ideas into apps',fa:'ایده‌ها را به اپ تبدیل کنید'},p:{en:'Describe an app and Build writes, runs and deploys it for you.',fa:'یک اپ توصیف کنید و Build آن را برایتان می‌نویسد، اجرا و منتشر می‌کند.'}},
-   {i:'◆',h:{en:'Create anything',fa:'هر چیزی بسازید'},p:{en:'Write, draw, build and explore — all in one place.',fa:'بنویسید، بکشید، بسازید و کاوش کنید — همه در یک جا.'}}
+   {i:'1',h:{en:'Meet XMM AI 1.6 Star',fa:'XMM AI 1.6 Star را بشناسید'},p:{en:'Deep reasoning that moves fast, plus image and speech models to try.',fa:'استدلال عمیقی که سریع حرکت می‌کند، به‌علاوه مدل‌های تصویر و صدا برای امتحان.'}},
+   {i:'2',h:{en:'Turn ideas into apps',fa:'ایده‌ها را به اپ تبدیل کنید'},p:{en:'Describe an app and Build writes, runs and deploys it for you.',fa:'یک اپ توصیف کنید و Build آن را برایتان می‌نویسد، اجرا و منتشر می‌کند.'}},
+   {i:'3',h:{en:'Create anything',fa:'هر چیزی بسازید'},p:{en:'Write, draw, build and explore — all in one place.',fa:'بنویسید، بکشید، بسازید و کاوش کنید — همه در یک جا.'}}
   ],
   cta:{en:'Get started',fa:'شروع کنید'}},
  {k:'purpose',
@@ -72,17 +72,17 @@ function render(i){
   if(sc.k==='welcome'){
     h+='<h1>'+esc(tx(sc.t))+'</h1><p class="nb-sub">'+esc(tx(sc.s))+'</p>';
     sc.rows.forEach(function(r){ h+='<div class="nb-row"><span class="nb-rimg">'+esc(r.i)+'</span><div><b>'+esc(tx(r.h))+'</b><p>'+esc(tx(r.p))+'</p></div></div>'; });
-    h+='<button class="nb-cta" id="nbNext">'+esc(tx(sc.cta))+' →</button>';
+    h+='<button class="nb-cta" id="nbNext">'+esc(tx(sc.cta))+'</button>';
   } else if(sc.k==='purpose'){
     h+='<h1>'+esc(tx(sc.t))+'</h1><div class="nb-dots"><i class="on"></i><i></i></div>';
     sc.opts.forEach(function(o,idx){ h+='<button class="nb-opt'+(picked.indexOf(idx)>=0?' sel':'')+'" data-pick="'+idx+'">'+esc(tx(o))+'<span class="nb-plus">'+(picked.indexOf(idx)>=0?'✓':'+')+'</span></button>'; });
-    h+='<div class="nb-actions"><button class="nb-skip" id="nbSkip">'+esc(tx(sc.skip))+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+' →</button></div>';
+    h+='<div class="nb-actions"><button class="nb-skip" id="nbSkip">'+esc(tx(sc.skip))+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+'</button></div>';
   } else if(sc.k==='terms'){
     h+='<h1>'+esc(tx(sc.t))+'</h1><p class="nb-sub">'+esc(tx(sc.s))+'</p>';
     h+='<div class="nb-box">'+tx(sc.box)+'</div>';
     sc.checks.forEach(function(c,idx){ h+='<label class="nb-check"><input type="checkbox" data-chk="'+idx+'" '+(checks[idx]?'checked':'')+'><span>'+(c.req?'<em class="nb-req">*</em> ':'')+esc(tx(c.t))+'</span></label>'; });
     h+='<p class="nb-fine">'+tx(sc.fine)+'</p>';
-    h+='<div class="nb-actions"><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+' →</button></div>';
+    h+='<div class="nb-actions"><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+'</button></div>';
   }
   h+='</div></div><img class="nb-word" src="/xmm-word.svg?v=1706" alt="XMM AI">';
   root.innerHTML=h;
