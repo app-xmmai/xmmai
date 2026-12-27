@@ -9,3 +9,7 @@ html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go b
 html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) :is(#dock,#view):has(textarea#ta:not(:placeholder-shown)) #go button[data-a="send"],
 html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go.ready button[data-a="send"],
 html:root body:has(.atts .att):not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go button[data-a="send"]{background-color:#1d6fff!important;border-color:#8ab8ff!important;box-shadow:0 0 0 3px #2f81ff40,0 0 18px 4px #2f81ffb3!important}
+/* v1749: no send button while the box is empty (the stop button still shows) */
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z):not(:has(.atts .att)) :is(#dock,#view):has(textarea#ta:placeholder-shown) #go:not(:has(button:not([data-a="send"]))){display:none!important}
+/* Images / Video / Audio: typed text sat against the top edge of the box */
+html:root body #stp#stp .stq textarea{padding:14px 6px 2px!important;line-height:22px!important}
