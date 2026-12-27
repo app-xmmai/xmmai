@@ -4,7 +4,7 @@
 var d=document,w=window;
 function $(s,r){return (r||d).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))}
-var ICON='/chat/icon-512.png?v=1151';
+var ICON='/chat/icon.svg?v=1700';
 var KEY='xmm.nb.onboard.v1';
 
 function hideSplash(){
@@ -52,15 +52,7 @@ var SCREENS=[
    {req:0,t:{en:"I'd like to receive emails for model updates, offers and useful tips.",fa:'دوست دارم ایمیل‌های به‌روزرسانی مدل، پیشنهادها و نکات مفید را دریافت کنم.'}}
   ],
   fine:{en:'By clicking &ldquo;Continue&rdquo; you agree to the <a href="/terms/">Terms of Service</a>, and the <a href="/privacy/">Privacy Policy</a>.',fa:'با کلیک روی «ادامه» با <a href="/terms/">شرایط خدمات</a> و <a href="/privacy/">سیاست حریم خصوصی</a> موافقت می‌کنید.'},
-  cta:{en:'Continue',fa:'ادامه'}},
- {k:'first',
-  t:{en:'Make your first API call',fa:'اولین تماس API خود را برقرار کنید'},
-  s:{en:'Use the snippet below to start building with the XMM API.',fa:'از قطعه‌کد زیر برای شروع ساخت با API‏ XMM استفاده کنید.'},
-  code:{
-   py:'from xmm import Client\n\nclient = Client(api_key="your-key")\n\nreply = client.chat.create(\n    model="gemini-helium",\n    input="Explain how AI works in a few words",\n)\nprint(reply.text)',
-   js:'import { XMM } from "@xmm/sdk";\n\nconst client = new XMM({ apiKey: "your-key" });\n\nconst reply = await client.chat.create({\n  model: "gemini-helium",\n  input: "Explain how AI works in a few words",\n});\nconsole.log(reply.text);',
-   curl:'curl https://xmm-ai.com/api/chat \\\n  -H "Authorization: Bearer your-key" \\\n  -d \'{"model":"gemini-helium","input":"Explain how AI works in a few words"}\''},
-  cta:{en:'Continue to XMM AI',fa:'ادامه به XMM AI'}, skip:{en:'Skip',fa:'رد کردن'}}
+  cta:{en:'Continue',fa:'ادامه'}}
 ];
 var cur=0, picked=[], checks={};
 function saveDone(){ try{localStorage.setItem(KEY,'1')}catch(e){} }
@@ -92,12 +84,8 @@ function render(i){
     sc.checks.forEach(function(c,idx){ h+='<label class="nb-check"><input type="checkbox" data-chk="'+idx+'" '+(checks[idx]?'checked':'')+'><span>'+(c.req?'<em class="nb-req">*</em> ':'')+esc(tx(c.t))+'</span></label>'; });
     h+='<p class="nb-fine">'+tx(sc.fine)+'</p>';
     h+='<div class="nb-actions"><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+' →</button></div>';
-  } else if(sc.k==='__first_unused__'){
-    h+='<h1>'+esc(tx(sc.t))+'</h1><div class="nb-dots"><i></i><i class="on"></i></div><p class="nb-sub">'+esc(tx(sc.s))+'</p>';
-    h+='<div class="nb-code"><div class="nb-code-h"><span class="nb-k on" data-k="py">Python</span><span class="nb-k" data-k="js">JavaScript</span><span class="nb-k" data-k="curl">cURL</span><button class="nb-copy" id="nbCopy" title="Copy">⧉</button></div><pre class="nb-pre">'+esc(sc.code.py)+'</pre></div>';
-    h+='<div class="nb-actions"><button class="nb-skip" id="nbSkip">'+esc(tx(sc.skip))+'</button><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext">'+esc(tx(sc.cta))+' →</button></div>';
   }
-  h+='</div></div>';
+  h+='</div></div><img class="nb-word" src="/xmm-word.svg" alt="XMM AI">';
   root.innerHTML=h;
   var nxt=$('#nbNext',root);
   if(nxt) nxt.onclick=function(){

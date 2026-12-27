@@ -69,3 +69,10 @@ html body .comp #ta{font-size:16px!important}
 .nb-foot{text-align:center;font-size:11.5px;color:#6f6f76;padding:6px 12px 2px}
 /* hide old footer text duplicated by ds2 */
 html body .foot{display:none!important}
+
+.nb-ov{display:grid!important;grid-template-columns:1fr 1fr;align-items:center;background:#191919!important;overflow:auto}
+.nb-ov .nb-panel{justify-self:center;width:min(520px,100%);padding:30px 24px}
+.nb-word{width:88%;justify-self:center}
+.nb-opt{border-radius:14px}
+@media(max-width:820px){.nb-ov{grid-template-columns:1fr;align-content:start}.nb-word{order:-1;width:70%;margin-top:24px}}
+#nbsplash{background:#191919!important}#nbsplash img{width:min(560px,82vw)!important;animation:none!important}
