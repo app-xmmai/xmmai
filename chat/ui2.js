@@ -485,6 +485,8 @@ function toggles(title,list,links){const o=S().dk();
 function sset(v,el){
  const FL=Object.keys(LANGS).map(k=>[k,LANGS[k]]);
  if(v==="dl"){window.XMMDL&&XMMDL()}
+ else if(v==="donate"){mclose();A.donate()}
+ else if(v==="dlmap")A.dlmap()
  else if(v==="lang")pickList("App language",FL,lang,k=>{setLang(k);render();settings()});
  else if(v==="mlang")pickList("Main language",FL,prefs.voiceLang||lang,k=>{prefs.voiceLang=k;savePrefs();settings()});
  else if(v==="font")pickList("Font size",FS.map((n,i)=>[String(i),n]),String(fsI()),i=>{ls.set("x847.fs",+i);applyFont();settings()});
