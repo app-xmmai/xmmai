@@ -140,7 +140,7 @@ function setVTimer(on){
 function buildVoiceChrome(){
   if(d.getElementById('nbVoiceTop'))return;
   var top=d.createElement('div'); top.id='nbVoiceTop'; top.className='nb-voicetop';
-  top.innerHTML='<div class="nb-time" id="nbVTime">0:00</div><div class="nb-pill"><button type="button" id="nbCC" aria-label="Captions">CC</button><button type="button" id="nbVSet" aria-label="Voice settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></button></div>';
+  top.innerHTML='<div class="nb-time" id="nbVTime">0:00</div><div class="nb-pill"><button type="button" id="nbCC" aria-label="Captions">CC</button><button type="button" id="nbVSet" aria-label="Voice settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1-1.5 2.6-.2-.1a2 2 0 0 0-2.1 0l-.2.1-1.5-2.6.1-.1a2 2 0 0 0 0-2.2l-.1-.1 1.5-2.6.2.1a2 2 0 0 0 2.1 0l.2-.1 1.5 2.6-.1.1a2 2 0 0 0 0 2.2Z" transform="translate(-2 -2)"/></svg></button></div>';
   d.body.appendChild(top);
   var cc=top.querySelector('#nbCC');
   cc.onclick=function(){ cc.classList.toggle('on'); var on=cc.classList.contains('on'); try{localStorage.setItem('xmm.nb.cc',on?'1':'0')}catch(e){} };
