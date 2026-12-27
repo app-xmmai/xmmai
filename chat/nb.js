@@ -9,7 +9,7 @@ var KEY='xmm.nb.onboard.v1';
 
 function hideSplash(){
   var s=d.getElementById('nbsplash'); if(!s||s.dataset.done)return; s.dataset.done='1';
-  s.classList.add('done'); setTimeout(function(){ s.remove(); },650);
+  setTimeout(function(){ s.classList.add('done'); setTimeout(function(){ s.remove(); },650); }, Math.max(0,3000-performance.now()));
 }
 function watchReady(){
   var iv=setInterval(function(){
