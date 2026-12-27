@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var d = document;
-  var WHALE = '<img src="/chat/icon-192.png?v=1151" alt="XMM AI">';
+  var WHALE = '<img src="/chat/icon.svg" alt="XMM AI">';
 
   function pop(root, html) {
     var old = root.querySelector(".ds-pop"); if (old) old.remove();

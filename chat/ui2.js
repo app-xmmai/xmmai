@@ -550,7 +550,7 @@ const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|websi
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
 /* ---------- v1610 DeepSeek-style layer icons ---------- */
-const DS_WHALE='<img src="/chat/icon-192.png?v=1151" alt="XMM AI">';
+const DS_WHALE='<img src="/chat/icon.svg" alt="XMM AI">';
 const DS_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8.5h15M4.5 15.5h15"/></svg>';
 const DS_SIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/></svg>';
 const DS_SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
