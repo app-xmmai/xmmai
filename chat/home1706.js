@@ -1,3 +1,4 @@
+
 (function(){
 var S=['Analyze my app codebase','Design a poster based on my taste','Parts list for my Linux PC'];
 function add(){
@@ -6,12 +7,12 @@ function add(){
   var think=h.querySelector('.ds-think'), box=h.parentNode.querySelector('.hx');
   if(!box){
     box=document.createElement('div'); box.className='hx';
-    box.innerHTML='<div class="hx-seg"><button type="button" data-m="0">Chat</button><button type="button" data-m="1">Think</button></div><div class="hx-sug">'+S.map(function(t){return '<button type="button">'+t+'</button>'}).join('')+'</div>';
+    box.innerHTML='<div class="hx-seg"><button type="button" data-m="0">Chat</button></div><div class="hx-sug">'+S.map(function(t){return '<button type="button">'+t+'</button>'}).join('')+'</div>';
     h.parentNode.appendChild(box);
     box.addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b)return;
       var t=h.querySelector('.ds-think'), ta=h.querySelector('#ta');
-      if(b.dataset.m){ if(t&&t.classList.contains('on')!==(b.dataset.m==='1'))t.click(); setTimeout(add,50); }
+      if(b.dataset.m){ if(t&&t.classList.contains('on'))t.click(); setTimeout(add,50); }
       else if(ta){ ta.value=b.textContent; ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); }
     });
   }
@@ -35,6 +36,4 @@ function run(){
 }
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
 run();
-.hx-seg button[data-m="1"] {
-    display: none !important;
-} 
+})();
