@@ -93,6 +93,9 @@ export default async function middleware(request) {
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
     }
+    if (/^\/login\/desktop\/[a-f0-9]{32}$/.test(url.pathname)) {
+      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/login/desktop/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
+    }
     // /login is its own address for the login screen (no redirect, so the URL keeps saying "login")
     if (url.pathname === '/login') {
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });

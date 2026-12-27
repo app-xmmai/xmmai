@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import os,shutil,subprocess,pathlib,threading,zipfile,mimetypes,urllib.request,urllib.error
+import os,sys,json,shutil,subprocess,pathlib,threading,zipfile,mimetypes,urllib.request,urllib.error
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import gi
 gi.require_version('Gtk','3.0')
@@ -22,6 +22,11 @@ class H(BaseHTTPRequestHandler):
         s.send_response(r.status); s.send_header('Content-Type',r.headers.get('Content-Type','application/json')); s.end_headers()
         while c:=r.read1(4096): s.wfile.write(c); s.wfile.flush()
     def do_POST(s):
+        if s.path=='/_deep':
+            # sent by a second copy of the app; the custom header keeps web pages out
+            if s.headers.get('Host')!=f'localhost:{PORT}' or s.headers.get('X-XMM')!='1': return s.send(403,'text/plain',b'')
+            u=s.rfile.read(min(int(s.headers.get('Content-Length',0)),8192)).decode()
+            GLib.idle_add(deep,u); return s.send(200,'text/plain',b'ok')
         if s.headers.get('Host')!=f'localhost:{PORT}' or not s.path.startswith('/_w'): return s.send(403,'text/plain',b'')
         s.proxy()
     def do_GET(s):
@@ -32,18 +37,26 @@ class H(BaseHTTPRequestHandler):
         with L: b=Z.read(p)
         if p.endswith('.js'): b=b.replace(API.encode(),b'/_w')
         s.send(200,mimetypes.guess_type(p)[0] or 'application/octet-stream',b)
-srv=ThreadingHTTPServer(('127.0.0.1',PORT),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+LINK=next((a for a in sys.argv[1:] if a.startswith('xmmai:')),'')
+try: srv=ThreadingHTTPServer(('127.0.0.1',PORT),H)
+except OSError:
+    urllib.request.urlopen(urllib.request.Request(f'http://localhost:{PORT}/_deep',LINK.encode(),{'X-XMM':'1'}),timeout=5); sys.exit()
+threading.Thread(target=srv.serve_forever,daemon=True).start()
 def integrate():
     # first run: menu entry, dock icon and file icon for the AppImage itself
     app=os.environ.get('APPIMAGE')
-    if not app: return
+    if not app:
+        try: subprocess.run(['xdg-mime','default','xmm-ai.desktop','x-scheme-handler/xmmai'],timeout=5)
+        except Exception as e: print('link setup failed:',e)
+        return
     try:
         share=os.path.expanduser('~/.local/share'); icon=share+'/xmm-ai/icon.png'
         os.makedirs(share+'/xmm-ai',exist_ok=True); os.makedirs(share+'/applications',exist_ok=True)
         shutil.copyfile(HERE+'/xmm-ai.png',icon)
         q=app.replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
         with open(share+'/applications/xmm-ai.desktop','w') as f:
-            f.write(f'[Desktop Entry]\nType=Application\nName=XMM AI\nExec="{q}"\nIcon={icon}\nCategories=Utility;\nTerminal=false\nStartupWMClass=xmm-ai\n')
+            f.write(f'[Desktop Entry]\nType=Application\nName=XMM AI\nExec="{q}" %u\nMimeType=x-scheme-handler/xmmai;\nIcon={icon}\nCategories=Utility;\nTerminal=false\nStartupWMClass=xmm-ai\n')
+        subprocess.run(['xdg-mime','default','xmm-ai.desktop','x-scheme-handler/xmmai'],timeout=5)
         subprocess.run(['gio','set',app,'metadata::custom-icon',pathlib.Path(icon).as_uri()],stderr=subprocess.DEVNULL,timeout=5)
     except Exception as e: print('icon setup failed:',e)
 integrate()
@@ -71,9 +84,18 @@ w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file
 w.set_decorated(False); w.set_border_width(0)
 cm=v.get_user_content_manager()
 cm.add_script(WebKit2.UserScript(Z.read('desktop-native/bar.js').decode(),WebKit2.UserContentInjectedFrames.TOP_FRAME,WebKit2.UserScriptInjectionTime.START,None,None))
+def deliver():
+    global LINK
+    if LINK: v.run_javascript('window.xmmDeskAuth&&xmmDeskAuth('+json.dumps(LINK)+')',None,None,None); LINK=''
+def deep(u):
+    global LINK
+    if u.startswith('xmmai:'): LINK=u; deliver()
+    w.present(); return False
 def win(m,r):
     a=r.get_js_value().to_string()
-    if a=='min': w.iconify()
+    if a=='ready': deliver()
+    elif a.startswith('open:https://www.xmm-ai.com/login/desktop/'): Gtk.show_uri_on_window(None,a[5:],0)
+    elif a=='min': w.iconify()
     elif a=='max': w.unmaximize() if w.is_maximized() else w.maximize()
     elif a=='close': w.destroy()
     elif a=='drag':

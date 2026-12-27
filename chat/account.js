@@ -245,6 +245,7 @@ function screen(kind,note){
   m.querySelector(".ok").focus()}
  function oa(b,prov){if(!b)return;b.onclick=function(){askTerms(function(){start(b,prov)})}}
  function start(b,prov){
+  if(DESK){deskBrowser(prov);er.textContent="Finish signing in in your browser, then press “Log in on desktop”.";return}
   var u=URL_+"/auth/v1/authorize?provider="+prov+"&redirect_to="+encodeURIComponent(location.origin+"/login");
   /* open the popup first, in the same tap, so the browser allows it */
   var w=oauthPopup(u);busy(true,b);oGot=false;
@@ -317,6 +318,19 @@ async function signedIn(s){
 
 /* desktop app: log in with a one-time code made on the website */
 var DESK=/XMMDesktop/.test(navigator.userAgent);
+function native(a){
+ if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin)webkit.messageHandlers.xwin.postMessage(a);else if(window.xwin)window.xwin(a)}
+/* Google / GitHub in the desktop app: sign in in the real browser, which hands the session back through xmmai:// */
+var DL="xmm.desklogin";
+function deskBrowser(prov){
+ var id=Array.from(crypto.getRandomValues(new Uint8Array(16)),function(b){return(b+256).toString(16).slice(1)}).join("");
+ put(DL,{id:id,at:Date.now()});
+ native("open:https://www.xmm-ai.com/login/desktop/"+id+"?p="+prov)}
+window.xmmDeskAuth=function(url){
+ var q=new URLSearchParams(String(url).split("?")[1]||""),w=get(DL,null);
+ /* only accept the sign-in this app started, within 10 minutes */
+ if(S||!w||q.get("id")!==w.id||Date.now()-w.at>6e5||!q.get("t")||!q.get("r"))return;
+ drop(DL);finishOauth({t:q.get("t"),r:q.get("r"),e:+q.get("e")})};
 function deskScreen(){
  xcCss();
  var o=shell('<div class="xk-brand">XMM AI</div><div class="xk-form"><h1>Log in</h1><p style="text-align:center;margin:0 0 20px">On a device that is already signed in, open <b>Settings</b>, tap <b>Login code</b> and type the code here.</p><form novalidate><div class="xk-f"><input name="code" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Login code" style="text-transform:uppercase"></div><button type="submit" class="xk-go rdy"><i class="sp"></i><span>Continue</span></button></form><div class="xk-er" aria-live="polite"></div><div class="xk-ft"><img src="/chat/icon-192.png" alt="" width="24" height="24"></div></div>');
@@ -324,11 +338,11 @@ function deskScreen(){
  var f=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go");
  f.onsubmit=function(ev){ev.preventDefault();if(btn.disabled)return;er.textContent="";btn.disabled=true;btn.classList.add("xk-ld");
   authCall({action:"device_login",code:f.code.value}).then(signedIn).catch(function(x){er.textContent=x.message;btn.disabled=false;btn.classList.remove("xk-ld")})};
- if(!DESK){var b=d.createElement("button");b.type="button";b.className="ln";b.textContent="Use password instead";b.onclick=function(){screen("login")};f.after(b)}
+ {var b=d.createElement("button");b.type="button";b.className="ln";b.textContent="Use password instead";b.onclick=function(){screen("login")};f.after(b)}
  setTimeout(function(){f.code.focus()},80)}
 
 function start(){
- if(!S&&DESK){deskScreen();return}
+ if(!S&&DESK)setTimeout(function(){native("ready")},0);
  var ret=oauthReturn();
  if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}

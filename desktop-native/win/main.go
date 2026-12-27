@@ -11,11 +11,14 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"os/exec"
+	"encoding/json"
 	"path"
 	"strings"
 	"syscall"
 	"unsafe"
 	"github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows/registry"
 )
 
 //go:embed site.zip
@@ -32,13 +35,47 @@ func main() {
 		r.Out.URL.RawPath = ""
 		r.Out.Header.Set("Origin", "https://www.xmm-ai.com")
 	}}
+	link := ""
+	if len(os.Args) > 1 && strings.HasPrefix(os.Args[1], "xmmai:") {
+		link = os.Args[1]
+	}
 	l, err := net.Listen("tcp", addr)
 	if err != nil {
+		req, _ := http.NewRequest("POST", "http://"+addr+"/_deep", strings.NewReader(link))
+		req.Header.Set("X-XMM", "1")
+		http.DefaultClient.Do(req)
 		return
+	}
+	register()
+	var view webview2.WebView
+	deliver := func() {
+		if link != "" && view != nil {
+			j, _ := json.Marshal(link)
+			view.Eval("window.xmmDeskAuth&&xmmDeskAuth(" + string(j) + ")")
+			link = ""
+		}
 	}
 	go http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != addr {
 			w.WriteHeader(403)
+			return
+		}
+		if r.URL.Path == "/_deep" {
+			// sent by a second copy of the app; the custom header keeps web pages out
+			if r.Method != "POST" || r.Header.Get("X-XMM") != "1" || view == nil {
+				w.WriteHeader(403)
+				return
+			}
+			b, _ := io.ReadAll(io.LimitReader(r.Body, 8192))
+			view.Dispatch(func() {
+				if strings.HasPrefix(string(b), "xmmai:") {
+					link = string(b)
+					deliver()
+				}
+				h := uintptr(view.Window())
+				user32.NewProc("ShowWindow").Call(h, 9)
+				user32.NewProc("SetForegroundWindow").Call(h)
+			})
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/_w") {
@@ -72,6 +109,7 @@ func main() {
 		return
 	}
 	defer w.Destroy()
+	view = w
 	// v1402: make the native title bar and window border near-black (no gray line on top).
 	if hwnd := uintptr(w.Window()); hwnd != 0 {
 		dwm := syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
@@ -85,6 +123,12 @@ func main() {
 	frameless(uintptr(w.Window()))
 	hw := uintptr(w.Window())
 	w.Bind("xwin", func(a string) {
+		if a == "ready" {
+			deliver()
+		}
+		if strings.HasPrefix(a, "open:https://www.xmm-ai.com/login/desktop/") {
+			exec.Command("rundll32", "url.dll,FileProtocolHandler", a[5:]).Start()
+		}
 		switch a {
 		case "min":
 			user32.NewProc("ShowWindow").Call(hw, 6)
@@ -136,4 +180,25 @@ func frameless(h uintptr) {
 	gwl := -4
 	oldProc, _, _ = user32.NewProc("SetWindowLongPtrW").Call(h, uintptr(gwl), cb)
 	user32.NewProc("SetWindowPos").Call(h, 0, 0, 0, 0, 0, 0x27) // apply the new frame
+}
+
+// register makes Windows open xmmai:// links with this exe.
+func register() {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\xmmai`, registry.SET_VALUE)
+	if err != nil {
+		return
+	}
+	defer k.Close()
+	k.SetStringValue("", "URL:XMM AI")
+	k.SetStringValue("URL Protocol", "")
+	c, _, err := registry.CreateKey(k, `shell\open\command`, registry.SET_VALUE)
+	if err != nil {
+		return
+	}
+	defer c.Close()
+	c.SetStringValue("", `"`+exe+`" "%1"`)
 }
