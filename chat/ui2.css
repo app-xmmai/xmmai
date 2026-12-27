@@ -797,3 +797,30 @@ body.vmode .vs-cc.on{background:#1680f5!important;color:white!important}
  body.vmode .vs-time{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){body.vmode .vs-center i{animation:none}}
+
+/* v1722: force true edge-to-edge voice overlay and restore all controls */
+body.vmode #app{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;z-index:2147482000!important}
+body.vmode #app>#side,body.vmode #side{display:none!important;visibility:hidden!important;width:0!important;min-width:0!important}
+body.vmode #main{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+body.vmode #top,body.vmode #view{display:none!important}
+body.vmode #dock{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;padding:0!important;margin:0!important;overflow:hidden!important;z-index:2147482001!important}
+body.vmode .vscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;box-sizing:border-box!important;z-index:2147482002!important}
+body.vmode .vs-top{flex:none!important}
+body.vmode .vs-center{flex:1 1 auto!important}
+body.vmode .vs-bottom{position:absolute!important;left:max(4vw,18px)!important;right:max(4vw,18px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 20px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(14px,4vw,40px)!important;z-index:2147482004!important}
+body.vmode .vs-round,body.vmode .vs-exit{width:108px!important;height:108px!important;min-width:108px!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex:none!important;color:#fff!important}
+body.vmode .vs-round{border:1px solid #414145!important;background:transparent!important}
+body.vmode .vs-round svg,body.vmode .vs-exit svg{width:44px!important;height:44px!important}
+body.vmode .vs-pill{display:flex!important;visibility:visible!important;opacity:1!important;flex:1 1 auto!important;min-width:0!important;height:108px!important;align-items:center!important;justify-content:space-evenly!important;border:1px solid #414145!important;border-radius:60px!important;background:transparent!important}
+body.vmode .vs-pill button{display:grid!important;visibility:visible!important;opacity:1!important;width:76px!important;height:76px!important;place-items:center!important;background:transparent!important;color:#fff!important}
+body.vmode .vs-pill button svg{width:42px!important;height:42px!important}
+body.vmode .vs-pill .vptt{display:grid!important}
+body.vmode .vs-pill .vptt canvas{display:none!important}
+body.vmode .vs-exit{background:#0874ed!important;border:0!important}
+@media(max-width:600px){
+ body.vmode .vs-bottom{left:7vw!important;right:7vw!important;gap:14px!important}
+ body.vmode .vs-round,body.vmode .vs-exit{width:clamp(66px,15vw,108px)!important;height:clamp(66px,15vw,108px)!important;min-width:clamp(66px,15vw,108px)!important}
+ body.vmode .vs-pill{height:clamp(66px,15vw,108px)!important}
+ body.vmode .vs-pill button{width:clamp(42px,11vw,76px)!important;height:clamp(42px,11vw,76px)!important}
+ body.vmode .vs-pill button svg{width:clamp(25px,6vw,42px)!important;height:clamp(25px,6vw,42px)!important}
+}
