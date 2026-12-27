@@ -1,6 +1,6 @@
 #!/bin/sh -e
 # builds downloads/xmm-ai.deb and xmm-ai.rpm (desktop app)
-cd "$(dirname "$0")/.."; V=1.3.0; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; R=$T/root; A=$R/usr/lib/xmm-ai
+cd "$(dirname "$0")/.."; V=1.3.1; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; R=$T/root; A=$R/usr/lib/xmm-ai
 mkdir -p $A $R/usr/bin $R/usr/share/applications $R/usr/share/icons/hicolor/512x512/apps $T/deb/DEBIAN
 zip -qr $A/site.zip chat maps *.js *.css *.svg icon*.png rules.txt img desktop-native/bar.js -x 'WORKER*' 'chat/*.md'
 cp desktop-native/xmm.py $A/; cp icon-512.png $A/xmm-ai.png

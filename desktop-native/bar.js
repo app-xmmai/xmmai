@@ -39,7 +39,10 @@
         if (r.right > p.left - 6) dx = Math.max(dx, r.right - p.left + 6);
       });
       moved = dx ? top.filter(function (el) { return !top.some(function (o) { return o !== el && o.contains(el); }); }) : [];
-      moved.forEach(function (el) { el.style.translate = -dx + 'px 0'; });
+      moved.forEach(function (el) {
+        var r = el.getBoundingClientRect(), dy = p.top + p.height / 2 - (r.top + r.height / 2); // same line as the buttons
+        el.style.translate = -dx + 'px ' + (Math.abs(dy) <= 24 ? dy : 0) + 'px';
+      });
     }, 400);
   }
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
