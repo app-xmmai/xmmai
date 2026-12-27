@@ -45,7 +45,7 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xst,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk:not(.live){display:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live{border:0!important;background:none!important;padding:6px 0!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live>*{display:none!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live::after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#4d6bfe;animation:hxp .9s ease-in-out infinite alternate}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k) .xthk.live::after{content:'';display:block;width:24px;height:24px;background:linear-gradient(120deg,#ffb3c7,#ffd6a5,#fdf3a7,#b9f5c4,#a8d8ff,#d3bfff,#ffb3c7) 0 50%/300% 100%;animation:xliq 7s cubic-bezier(.65,0,.35,1) infinite,xbow 7s linear infinite}
 @keyframes hxp{to{opacity:.25;transform:scale(.7)}}
 #msgs .msg .hx-hide{display:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think{order:3!important;margin:0!important;flex:none!important}
