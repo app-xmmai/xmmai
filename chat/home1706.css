@@ -1,4 +1,8 @@
 /* home + composer */
+html:root body .comp .ds-think,
+html:root body #homec .ds-think {
+    display: none !important;
+}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view:has(.col.home){background:radial-gradient(60% 45% at 50% 62%,rgba(46,84,200,.45),transparent 75%),#111113!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home{max-width:640px!important;background:transparent!important;box-shadow:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home h1.hi{justify-content:center!important;text-align:center;font-weight:400!important}
