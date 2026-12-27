@@ -18,3 +18,5 @@ html:root body #stx .mine button{height:90px!important;border-radius:12px!import
 #xnew{display:none!important}
 @media(min-width:761px){html.emb #xnew{display:block!important;font:600 13px system-ui}html.emb #main.home #top{display:none!important}}
 #mp .ls a.it{color:var(--tx);text-decoration:none}
+html:root body #main.home{justify-content:safe center!important;padding:48px 0 24px!important;box-sizing:border-box!important}
+html:root body #main.home #stage{min-height:0!important;overflow:visible!important}
