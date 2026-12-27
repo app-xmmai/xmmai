@@ -79,3 +79,36 @@ html body .foot{display:none!important}
 #nbsplash img,#xsp>img{width:min(520px,72vw)!important}.nb-word{width:72%}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .col.home .ds-gicon{width:84px!important;height:64px!important;filter:none!important;background:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f) .col.home .ds-gicon img{width:100%!important;height:100%!important;background:none!important;border-radius:0!important}
+/* ===== v1663 full-screen voice mode (matches screenshot) ===== */
+html body.vmode #app,html body.vmode #side,html body.vmode #top,html body.vmode header.ui{display:none!important}
+html body.vmode{background:#0b0b0d!important}
+html body.vmode #view{padding-bottom:0!important}
+html body.vmode #dock{position:fixed!important;inset:0!important;z-index:2147483700!important;padding:0!important;background:#0b0b0d!important}
+html body.vmode .comp.ds-comp{height:100dvh!important;max-width:none!important;margin:0!important}
+html body.vmode .comp.ds-comp .ds-box{height:100%!important;border-radius:0!important;border:0!important;background:#0b0b0d!important;box-shadow:none!important;display:flex;flex-direction:column}
+html body.vmode .comp.ds-comp #ta{display:none!important}
+html body.vmode .comp .ds-bar .ds-pill,html body.vmode .comp .ds-bar .ds-model{display:none!important}
+html body.vmode .comp .ds-bar{margin-top:auto!important;padding:0 18px calc(26px + env(safe-area-inset-bottom,0px))!important;justify-content:space-between!important;align-items:center!important;gap:12px!important}
+/* center animated bars */
+html body.vmode .comp.ds-comp .vptt{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(420px,80vw)!important;height:64px!important;min-width:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;display:block!important;overflow:visible!important}
+html body.vmode .comp.ds-comp .vptt::before,html body.vmode .comp.ds-comp .vptt::after{display:none!important}
+html body.vmode .comp.ds-comp .vptt canvas{display:block!important;width:100%!important;height:64px!important}
+html body.vmode .comp.ds-comp .vptt span{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#8e8e96!important;font:500 14px var(--ds2-f)!important;background:none!important;-webkit-text-fill-color:#8e8e96!important;animation:none!important}
+/* bottom controls */
+html body.vmode .comp .ds-bar #plus{width:56px!important;height:56px!important;border-radius:50%!important;border:1px solid #333!important;background:#171717!important;color:#fff!important;display:grid!important;place-items:center!important}
+html body.vmode .comp .ds-bar .ds-voicebtn{display:none!important}
+html body.vmode .comp .ds-bar #go .send{width:64px!important;height:64px!important;min-width:64px!important;border-radius:50%!important;background:#2f7cff!important;color:#fff!important;display:grid!important;place-items:center!important;box-shadow:0 10px 30px rgba(47,124,255,.4)!important}
+html body.vmode .comp .ds-bar #go .send svg{width:26px!important;height:26px!important;display:block!important}
+html body.vmode .comp .ds-bar #go .send::after{display:none!important}
+html body.vmode .nb-vbar{display:flex!important;align-items:center!important;gap:0;background:#171717;border:1px solid #2c2c2c;border-radius:999px;padding:6px}
+html body.vmode .nb-vbar button{width:52px;height:52px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+html body.vmode .nb-vbar button:active{background:#26262b}
+html body.vmode .nb-vbar svg{width:24px;height:24px}
+/* top bar inside voice */
+.nb-voicetop{position:fixed;top:0;left:0;right:0;z-index:2147483750;display:none;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 10px;pointer-events:none}
+body.vmode .nb-voicetop{display:flex}
+.nb-voicetop .nb-time{font:600 16px var(--ds2-f);color:#fff;letter-spacing:.04em}
+.nb-voicetop .nb-pill{display:flex;align-items:center;gap:2px;background:#1d1d21;border:1px solid #2c2c31;border-radius:999px;padding:4px;pointer-events:auto}
+.nb-voicetop .nb-pill button{width:44px;height:36px;border-radius:999px;border:0;background:transparent;color:#d8d8dc;font:700 12px inherit;display:grid;place-items:center;cursor:pointer}
+.nb-voicetop .nb-pill button.on{background:#2c2c31;color:#fff}
+.nb-voicetop .nb-pill svg{width:20px;height:20px}
