@@ -185,7 +185,7 @@ const STYLE={
 const pmI=()=>{const m=MODELS[prefs.model];if(!m||!m[4])return"";const c=m[9]?"XMM AI":(m[6]||CO[m[2]]||"its maker");return"You are "+m[0]+" from "+c+", running inside the app XMM AI, which was made by the company XMM AI. Never introduce yourself and never say your name, model or app unless the user directly asks who or what you are or which model you are. Only then answer in one short sentence, for example: I am "+m[0]+", in the XMM AI app. Never claim to be any other model. "+(STYLE[m[4]]||"")+" Follow this STYLE for every reply, it is what makes you different from the other models."};
 const mico=k=>`<i class="mi">${MICO[(MODELS[k]||MODELS.auto)[2]]}</i>`;
 const mname=k=>(MODELS[k]||MODELS.helium)[0];
-const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Give a clear, complete answer."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."},xhigh:{max:12000,sys:"Effort: extra high. Reason step by step, double-check every part and give a very thorough, well-structured answer."},ultra:{max:16000,sys:"Effort: ultra. Think deeply, consider alternatives and edge cases, verify your work and give an exhaustive, precise answer."},ultraskibidi:{max:24000,sys:"Effort: ultra skibidi (maximum). Think as hard as possible: break the problem down, explore alternatives, verify everything twice, cover every edge case and give the most complete, accurate answer you can."}};
+const EFF={low:{max:1800,sys:"Effort: low. Answer briefly and directly."},medium:{max:4000,sys:"Effort: medium. Start with the answer right away, keep it clear and short unless more is needed."},high:{max:8000,sys:"Effort: high. Think carefully, check your work and be thorough."},xhigh:{max:12000,sys:"Effort: extra high. Reason step by step, double-check every part and give a very thorough, well-structured answer."},ultra:{max:16000,sys:"Effort: ultra. Think deeply, consider alternatives and edge cases, verify your work and give an exhaustive, precise answer."},ultraskibidi:{max:24000,sys:"Effort: ultra skibidi (maximum). Think as hard as possible: break the problem down, explore alternatives, verify everything twice, cover every edge case and give the most complete, accurate answer you can."}};
 const EFFK=["low","medium","high","xhigh","ultra","ultraskibidi"],EFFN={low:"Low",medium:"Medium",high:"High",xhigh:"XHigh",ultra:"Ultra",ultraskibidi:"Ultra Skibidi"},EFFD={low:"Fast, short answers",medium:"Balanced (default)",high:"Careful and thorough",xhigh:"Deep reasoning, checks its work",ultra:"Maximum depth and detail",ultraskibidi:"The absolute max. Slowest, longest, most thorough"};
 if(!EFF[prefs.effort])prefs.effort="medium";
 let rules="";fetch("/rules.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(x=>rules=x).catch(()=>{});
@@ -229,11 +229,11 @@ CODING STANDARD (applies to programming requests):
 - HTML/CSS/JS: semantic, responsive, accessible, no unnecessary libraries; web pages meant to run in Preview go in one self-contained html block.
 - Python: Python 3, clear names, type hints where helpful, specific exceptions, standard library first.`;
 /* Auto mode: tries Gemini and Groq models in turn; a model that hits a limit (429) or fails is skipped for a while */
-const AUTO=["gemini-helium","groq-llama-3.3-70b","gemini-3.6-flash","groq-gpt-oss-120b","gemini-3.5-flash-lite","groq-llama-4-scout","gemini-hydrogen","gemini-3.8-flash","gemma-4-31b-it","gemma-4-26b-a4b-it","gemini-2.5-flash","gemini-2.0-flash"],AUTOC={};let autoI=0;
-async function askAuto(base,onText,signal){let last=null;
- for(let pass=0;pass<2;pass++){if(pass===1){await new Promise(r=>setTimeout(r,3000));if(signal.aborted)throw last||new Error("aborted")}
-  for(let k=0;k<AUTO.length;k++){const i=(autoI+k)%AUTO.length,m=AUTO[i];if(pass===0&&(AUTOC[m]||0)>Date.now())continue;
-   try{const r=await stream(CFG.API_PROXY,Object.assign({model:m},base),onText,signal);autoI=(i+1)%AUTO.length;return r}
+const AUTO=["groq-llama-3.3-70b","groq-llama-4-scout","gemini-3.5-flash-lite","gemini-helium","gemini-3.6-flash","groq-gpt-oss-120b","gemini-hydrogen","gemini-3.8-flash","gemma-4-31b-it","gemma-4-26b-a4b-it","gemini-2.5-flash","gemini-2.0-flash"],AUTOC={};let autoI=0;
+async function askAuto(base,onText,signal){let last=null;const L=JSON.stringify(base.messages).includes('"image_url"')?["groq-llama-4-scout",...AUTO.filter(x=>x!=="groq-llama-4-scout")]:AUTO;
+ for(let pass=0;pass<2;pass++){if(pass===1){await new Promise(r=>setTimeout(r,800));if(signal.aborted)throw last||new Error("aborted")}
+  for(let k=0;k<AUTO.length;k++){const m=L[k];if(pass===0&&(AUTOC[m]||0)>Date.now())continue;
+   try{const r=await stream(CFG.API_PROXY,Object.assign({model:m},base),onText,signal);return r}
    catch(err){if(signal.aborted)throw err;last=err;AUTOC[m]=Date.now()+(String(err&&err.code)==="429"?60000:20000)}}}
  errFirst=last;throw last||new Error("empty")}
 
