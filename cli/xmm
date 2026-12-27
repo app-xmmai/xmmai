@@ -5,7 +5,7 @@ API=os.environ.get('XMM_API','https://xllm-api-2.xbm-bayat.workers.dev')
 SUPA=os.environ.get('XMM_SUPA','https://kapvamkfrpzxnchoecju.supabase.co')
 KEY='sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo'
 AUTH=os.path.expanduser('~/.config/xmm/auth.json')
-MODELS=[('XMM AI 1.5 Star','auto'),('Gemini Helium','gemini-helium'),('Gemini Hydrogen','gemini-hydrogen'),('Gemini 3.8 Flash','gemini-3.8-flash'),
+MODELS=[('XMM AI 1.6 Star','auto'),('Gemini Helium','gemini-helium'),('Gemini Hydrogen','gemini-hydrogen'),('Gemini 3.8 Flash','gemini-3.8-flash'),
  ('Gemini 3.6 Flash','gemini-3.6-flash'),('Gemini 3.5 Flash Lite','gemini-3.5-flash-lite'),('Gemma 4 31B','gemma-4-31b-it'),('Gemma 4 26B A4B','gemma-4-26b-a4b-it'),
  ('Llama 3.3 70B','groq-llama-3.3-70b'),('GPT-OSS 120B','groq-gpt-oss-120b'),('Llama 4 Scout','groq-llama-4-scout')]
 EFF=[('Low',1800,'Answer briefly and directly.'),('Medium',4000,'Give a clear, complete answer.'),('High',8000,'Think carefully and check your work.'),

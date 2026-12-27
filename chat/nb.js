@@ -30,7 +30,7 @@ var SCREENS=[
   t:{en:'Welcome to XMM AI',fa:'به XMM AI خوش آمدید'},
   s:{en:'The fastest way to chat, code and create.',fa:'سریع‌ترین راه برای گفتگو، کدنویسی و ساخت.'},
   rows:[
-   {i:'✦',h:{en:'Meet XMM AI 4 Neon',fa:'XMM AI 4 Neon را بشناسید'},p:{en:'Deep reasoning that moves fast, plus image and speech models to try.',fa:'استدلال عمیقی که سریع حرکت می‌کند، به‌علاوه مدل‌های تصویر و صدا برای امتحان.'}},
+   {i:'✦',h:{en:'Meet XMM AI 1.6 Star',fa:'XMM AI 1.6 Star را بشناسید'},p:{en:'Deep reasoning that moves fast, plus image and speech models to try.',fa:'استدلال عمیقی که سریع حرکت می‌کند، به‌علاوه مدل‌های تصویر و صدا برای امتحان.'}},
    {i:'✦',h:{en:'Turn ideas into apps',fa:'ایده‌ها را به اپ تبدیل کنید'},p:{en:'Describe an app and Build writes, runs and deploys it for you.',fa:'یک اپ توصیف کنید و Build آن را برایتان می‌نویسد، اجرا و منتشر می‌کند.'}},
    {i:'◆',h:{en:'Create anything',fa:'هر چیزی بسازید'},p:{en:'Write, draw, build and explore — all in one place.',fa:'بنویسید، بکشید، بسازید و کاوش کنید — همه در یک جا.'}}
   ],
