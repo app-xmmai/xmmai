@@ -45,6 +45,11 @@ func main() {
 			px.ServeHTTP(w, r)
 			return
 		}
+		if r.URL.Path == "/_shell" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			io.WriteString(w, shell)
+			return
+		}
 		p := strings.TrimPrefix(r.URL.Path, "/")
 		f, err := z.Open(p)
 		if err != nil || p == "" || strings.HasSuffix(p, "/") {
@@ -82,6 +87,66 @@ func main() {
 		_, _, _ = dwm.Call(hwnd, 34, uintptr(unsafe.Pointer(&nearBlack)), 4)   // DWMWA_BORDER_COLOR
 	}
 	w.Init(`Object.defineProperty(navigator,"userAgent",{value:navigator.userAgent+" XMMDesktop"})`)
-	w.Navigate("http://" + addr + "/chat/")
+	frameless(uintptr(w.Window()))
+	hw := uintptr(w.Window())
+	w.Bind("xwin", func(a string) {
+		switch a {
+		case "min":
+			user32.NewProc("ShowWindow").Call(hw, 6)
+		case "max":
+			n := uintptr(3)
+			if z, _, _ := user32.NewProc("IsZoomed").Call(hw); z != 0 {
+				n = 9
+			}
+			user32.NewProc("ShowWindow").Call(hw, n)
+		case "close":
+			user32.NewProc("PostMessageW").Call(hw, 0x10, 0, 0)
+		case "drag":
+			user32.NewProc("ReleaseCapture").Call()
+			user32.NewProc("SendMessageW").Call(hw, 0xA1, 2, 0)
+		}
+	})
+	w.Navigate("http://" + addr + "/_shell")
 	w.Run()
+}
+
+const shell = `<!doctype html><meta charset="utf-8"><title>XMM AI</title><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0c0c}
+body{display:flex;flex-direction:column}
+header{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px;color:#e6e6e6;font:600 12px system-ui;user-select:none}
+nav{display:flex;gap:4px;background:#17171c;border-radius:14px;padding:3px 6px}
+button{width:36px;height:28px;border:0;border-radius:9px;background:none;color:#f2f2f2;font:15px "Segoe UI Symbol",system-ui}
+button:hover{background:#2c2c34}#x:hover{background:#e5484d}
+iframe{flex:1;border:0;width:100%}
+</style><header onmousedown="if(event.button==0&&!event.target.closest('nav'))xwin(event.detail==2?'max':'drag')">XMM AI<nav>
+<button title="Minimize" onclick="xwin('min')">&#8211;</button><button title="Maximize" onclick="xwin('max')">&#9634;</button><button id="x" title="Close" onclick="xwin('close')">&#10005;</button></nav></header>
+<iframe src="/chat/" allow="microphone; geolocation; clipboard-read; clipboard-write; fullscreen"></iframe>`
+
+var user32 = syscall.NewLazyDLL("user32.dll")
+
+type rect struct{ L, T, R, B int32 }
+
+var oldProc uintptr
+
+// frameless drops the native title bar but keeps resizing, snapping and the minimize animation.
+func frameless(h uintptr) {
+	cb := syscall.NewCallback(func(hw, msg, wp, lp uintptr) uintptr {
+		if msg == 0x83 && wp != 0 { // WM_NCCALCSIZE
+			r := (*rect)(unsafe.Pointer(lp))
+			top := r.T
+			user32.NewProc("CallWindowProcW").Call(oldProc, hw, msg, wp, lp)
+			r.T = top
+			if z, _, _ := user32.NewProc("IsZoomed").Call(hw); z != 0 {
+				x, _, _ := user32.NewProc("GetSystemMetrics").Call(33)
+				p, _, _ := user32.NewProc("GetSystemMetrics").Call(92)
+				r.T += int32(x + p)
+			}
+			return 0
+		}
+		v, _, _ := user32.NewProc("CallWindowProcW").Call(oldProc, hw, msg, wp, lp)
+		return v
+	})
+	gwl := -4
+	oldProc, _, _ = user32.NewProc("SetWindowLongPtrW").Call(h, uintptr(gwl), cb)
+	user32.NewProc("SetWindowPos").Call(h, 0, 0, 0, 0, 0, 0x27) // apply the new frame
 }
