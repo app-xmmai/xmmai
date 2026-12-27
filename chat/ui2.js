@@ -581,15 +581,19 @@ function drawTop(){track();const has=!!(cur&&cur.m.length);
  $("#top").innerHTML=`<button class="xb dsb-wm" data-a="appmenu" aria-label="Menu"><span class="dsb-whale">${DS_WHALE}</span><span class="dsb-word">XMM AI</span></button><span class="dsb-pill"><button class="xb dsb-ic" data-a="xside" aria-label="Toggle sidebar">${DS_SIDE}</button><button class="xb dsb-ic" data-a="xsearch" aria-label="Search">${DS_SEARCH}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span><span class="sp"></span><span class="dsb-ttl">${has?esc(title(cur)):""}</span><button class="xb dsb-menu" data-a="xside" aria-label="Menu">${DS_MENU}</button><span class="dsb-right"><button class="xb dsb-ic" data-a="dsmute" aria-label="Read replies aloud" title="Read replies aloud"><span class="ic-off">${DS_MUTE}</span><span class="ic-on">${DS_SND}</span></button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${esc(mname(prefs.model).split(" — ")[0])}</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
-function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
+function composer(home){
+ if(voiceMode)return `<section class="vscreen" aria-label="Voice mode">
+  <div class="vs-top"><span class="vs-time">0:02</span><div class="vs-tools"><button data-a="vcc" aria-label="Captions" class="vs-cc">CC</button><button data-a="vset2" aria-label="Voice settings" class="vs-settings">${ic("sliders")}</button></div></div>
+  <div class="vs-center" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><div class="vs-pill"><button data-a="vkb" aria-label="Keyboard">${ic("keyboard")}</button><button data-a="vcam" aria-label="Camera">${ic("video")}</button><button class="vptt" aria-label="Hold to speak">${ic("mic")}</button></div><span id="go"></span></div>
+ </section>`;
+ const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
  return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
-
- <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button>
- <span class="sp"></span>
+ <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button><span class="sp"></span>
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}"><span class="ic-m">${ic("plus")}</span><span class="ic-d">${DS_CLIP}</span></button>
- <button class="ib ds-voicebtn" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${DS_VOICE}</button>
- <span id="go"></span>
- <button type="button" class="vptt"><span>Hold to speak</span></button></div></div></div>`}
+ <button class="ib ds-voicebtn" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${DS_VOICE}</button><span id="go"></span>
+ <button type="button" class="vptt"><span>Hold to speak</span></button></div></div></div>`
+}
 const modelsHtml=()=>{const cur=prefs.model;return`<div class="ds-sheet-h"><b>Choose a model</b><button class="ds-x" data-a="popx" aria-label="Close">${ic("x")}</button></div><div class="ds-models">`+Object.keys(MODELS).map(k=>`<button type="button" class="ds-mopt${k===cur?" on":""}" data-a="model" data-v="${k}"><span class="ds-mic">${mico(k)}</span><span class="ds-mtxt"><b>${esc(mname(k))}</b><small>${esc(MODELS[k][3]||"")}</small></span><span class="ds-ck">${k===cur?DS_CHECK:""}</span></button>`).join("")+`</div>`};
 const FLAME='<svg viewBox="0 0 24 32" aria-hidden="true"><path class="fo" d="M12 1c1 5 7 8 7 16a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5.3 2 1.2 3 2.2 3.5C9.5 9 10.5 5 12 1z"/><path class="fi" d="M12 15c.6 2.4 3 3.6 3 6.2a3 3 0 0 1-6 0c0-1.5.8-2.4 1.6-3.2.2.9.6 1.4 1.1 1.6-.4-1.4-.2-3 .3-4.6z"/></svg>';
 const SPARKI='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>';
