@@ -1,19 +1,24 @@
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view:has(.col.home){background:radial-gradient(52% 38% at 50% 66%,rgba(46,84,200,.55),transparent 72%),#111113!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home{max-width:720px!important}
+/* home + composer */
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view:has(.col.home){background:radial-gradient(60% 45% at 50% 62%,rgba(46,84,200,.45),transparent 75%),#111113!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home{max-width:640px!important;background:transparent!important;box-shadow:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home h1.hi{justify-content:center!important;text-align:center;font-weight:400!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home .ds-gicon{display:none!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-box{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px;border-radius:36px!important;padding:12px 16px!important;background:#1f1f23!important;border:0!important;min-height:64px}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-box>*:not(textarea):not(.bar){flex-basis:100%;order:0}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-bar{display:contents!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec #plus{order:1}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec textarea#ta{order:2;flex:1 1 120px!important;width:auto!important;min-height:0!important;margin:0!important;padding:8px 4px!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-model{order:3;border:0!important;background:none!important}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-voicebtn{order:4}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec #go{order:5}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .ds-think,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view #homec .sp{display:none!important}
-.hx-seg{display:flex;justify-content:center;gap:8px;margin:14px 0 22px}
-.hx-seg button{border:0;background:none;color:#ddd;border-radius:99px;padding:8px 16px;font:500 14px inherit;cursor:pointer}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .col.home .ds-gicon{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-box{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important;border-radius:999px!important;padding:5px 8px!important;background:#1f1f23!important;border:0!important;min-height:48px!important;max-width:600px!important;margin-left:auto!important;margin-right:auto!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-box:has(textarea[style*="height: 1"]),html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-box:has(.att){border-radius:24px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-box>*:not(textarea):not(.bar){flex-basis:100%!important;order:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-bar{display:contents!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp #plus{order:1!important;margin:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp textarea#ta{order:2!important;flex:1 1 80px!important;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:7px 4px!important;line-height:22px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-model{order:3!important;border:0!important;background:none!important;margin:0!important;font-size:12.5px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-voicebtn{order:4!important;margin:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp #go{order:5!important;margin:0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .ds-bar .ib,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp #go .ib{width:34px!important;height:34px!important;min-width:34px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #homec .ds-think,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .comp .sp{display:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .dsb-whale{width:30px!important;height:24px!important;flex:none!important;margin-right:8px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .dsb-whale img{width:30px!important;height:24px!important;transform:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) *{scrollbar-width:thin;scrollbar-color:#3a3a40 transparent}
+.hx-seg{display:flex;justify-content:center;gap:8px;margin:12px 0 18px}
+.hx-seg button{border:0;background:none;color:#ddd;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer}
 .hx-seg button.on{background:#38383d}
-.hx-sug button{display:block;width:100%;text-align:left;background:none;border:0;color:#e4e4e8;padding:14px 30px;border-radius:16px;font:inherit;cursor:pointer}
+.hx-sug button{display:block;width:100%;text-align:left;background:none;border:0;color:#e4e4e8;padding:10px 22px;border-radius:99px;font-size:14px;cursor:pointer}
 .hx-sug button:hover{background:#ffffff10}
-html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .dsb-pill [data-a="new"],html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) [data-a="new"].dsb-new{border-radius:99px!important}
