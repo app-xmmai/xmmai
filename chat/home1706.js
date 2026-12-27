@@ -1,6 +1,7 @@
 (function(){
 var S=['Analyze my app codebase','Design a poster based on my taste','Parts list for my Linux PC'];
 function add(){
+  document.querySelectorAll('textarea#ta').forEach(function(x){ if(x.placeholder!=='Ask XMM AI')x.placeholder='Ask XMM AI'; });
   var h=document.getElementById('homec'); if(!h)return;
   var think=h.querySelector('.ds-think'), box=h.parentNode.querySelector('.hx');
   if(!box){

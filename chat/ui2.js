@@ -582,7 +582,7 @@ function drawTop(){track();const has=!!(cur&&cur.m.length);
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${esc(mname(prefs.model).split(" — ")[0])}</button>`;
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
- return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Type a message or hold to speak" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
+ return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
  <button type="button" class="ds-pill ds-think${deep()?" on":""}" data-a="think">${DS_THINK}<span>Think</span></button>
  <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button>
  <span class="sp"></span>

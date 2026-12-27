@@ -22,3 +22,15 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 .hx-seg button.on{background:#38383d}
 .hx-sug button{display:block;width:100%;text-align:left;background:none;border:0;color:#e4e4e8;padding:10px 22px;border-radius:99px;font-size:14px;cursor:pointer}
 .hx-sug button:hover{background:#ffffff10}
+@media(max-width:700px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp .ds-box{border-radius:26px!important;padding:6px 8px 8px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp textarea#ta{order:0!important;flex:1 0 100%!important;padding:6px 8px!important;font-size:16px!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp #plus{order:1!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp .ds-think{order:2!important;flex:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp .ds-model{order:3!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden;white-space:nowrap}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp .sp{display:block!important;order:3!important;flex:1 1 0!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp .ds-voicebtn{order:4!important;flex:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) .comp #go{order:5!important;flex:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i) #homec .ds-think{display:none!important}
+}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .comp .ds-bar .ib,html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j) .comp #go .ib{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important;flex:none!important}
