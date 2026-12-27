@@ -53,6 +53,14 @@ var SCREENS=[
   ],
   fine:{en:'By clicking &ldquo;Continue&rdquo; you agree to the <a href="/terms/">Terms of Service</a>, and the <a href="/privacy/">Privacy Policy</a>.',fa:'با کلیک روی «ادامه» با <a href="/terms/">شرایط خدمات</a> و <a href="/privacy/">سیاست حریم خصوصی</a> موافقت می‌کنید.'},
   cta:{en:'Continue',fa:'ادامه'}},
+ {k:'first',
+  t:{en:'Make your first API call',fa:'اولین تماس API خود را برقرار کنید'},
+  s:{en:'Use the snippet below to start building with the XMM API.',fa:'از قطعه‌کد زیر برای شروع ساخت با API‏ XMM استفاده کنید.'},
+  code:{
+   py:'from xmm import Client\n\nclient = Client(api_key="your-key")\n\nreply = client.chat.create(\n    model="gemini-helium",\n    input="Explain how AI works in a few words",\n)\nprint(reply.text)',
+   js:'import { XMM } from "@xmm/sdk";\n\nconst client = new XMM({ apiKey: "your-key" });\n\nconst reply = await client.chat.create({\n  model: "gemini-helium",\n  input: "Explain how AI works in a few words",\n});\nconsole.log(reply.text);',
+   curl:'curl https://xmm-ai.com/api/chat \\\n  -H "Authorization: Bearer your-key" \\\n  -d \'{"model":"gemini-helium","input":"Explain how AI works in a few words"}\''},
+  cta:{en:'Continue to XMM AI',fa:'ادامه به XMM AI'}, skip:{en:'Skip',fa:'رد کردن'}}
 ];
 var cur=0, picked=[], checks={};
 function saveDone(){ try{localStorage.setItem(KEY,'1')}catch(e){} }
