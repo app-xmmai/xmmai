@@ -16,7 +16,7 @@ function apply(){
  for(var i=0;i<document.styleSheets.length;i++)try{walk(document.styleSheets[i].cssRules)}catch(e){}
  H.setAttribute("data-theme",now());
  if(pick)H.style.setProperty("color-scheme",pick,"important");
- var m=document.querySelector('meta[name="theme-color"]'),c=now()==="light"?"#f6f6f7":"#0e0e10";if(m&&m.content!==c)m.content=c;
+ var m=document.querySelector('meta[name="theme-color"]'),c=now()==="light"?"#f6f6f7":"#181818";if(m&&m.content!==c)m.content=c;
  [].forEach.call(document.querySelectorAll("#lgth button"),function(b){var on=b.dataset.th===now();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
 function set(v){pick="dark";try{localStorage.setItem(K,"dark")}catch(e){}apply()}
 function addButtons(){
