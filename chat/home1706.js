@@ -22,3 +22,17 @@ function add(){
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','placeholder']});
 add();
 })();
+(function(){
+var re=/^\s*Thinking\s*(…|\.\.\.)\s*$/;
+function run(){
+  var root=document.getElementById('msgs'); if(!root)return;
+  root.querySelectorAll('.hx-hide').forEach(function(e){ if(!re.test(e.textContent))e.classList.remove('hx-hide') });
+  root.querySelectorAll('.msg *').forEach(function(e){
+    if(!re.test(e.textContent)||e.closest('.hx-hide,.xthk'))return;
+    if(e.matches('.md'))return;
+    e.classList.add('hx-hide');
+  });
+}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true});
+run();
+})();
