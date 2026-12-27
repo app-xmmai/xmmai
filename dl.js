@@ -41,9 +41,9 @@ function outside(url){var a='open:'+url;
 function open(kind,host){
  var map=kind==="map";
  if(!host&&document.getElementById("xdl"))return;
- if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS;document.head.appendChild(s)}
+ if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS+"#xdl.map .g{display:flex;flex-wrap:wrap;justify-content:center;width:100%}#xdl.map .g>*{width:min(260px,100%)}";document.head.appendChild(s)}
  var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
- var o=document.createElement(host?"div":"dialog");if(host)o.className="box";o.id="xdl";o.setAttribute("aria-label","Download XMM AI");
+ var o=document.createElement(host?"div":"dialog");if(host)o.className="box";o.id="xdl";if(map)o.className+=" map";o.setAttribute("aria-label","Download XMM AI");
  o.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="w"><img class="logo" src="/icon-512.png" alt=""><h2>'+(map?"Get XMM Maps":"Get XMM AI")+'</h2><p>Choose your device.</p><div class="g">'
  +(map?card("android","XMM-Maps.apk",AND,"Android","XMM Maps for Android 7+ (.apk)",droid)+card("ios","XMM-Maps.mobileconfig",IOS,"iPhone and iPad","XMM Maps Home Screen profile",ios):card("win","XMM-AI.exe",WIN,"Windows","Windows 10 and 11 (.exe)",win)+card("linux","XMM-AI-x86_64.AppImage",LIN,"Linux","AppImage, 64-bit",linux)+card("android","XMM-AI.apk",AND,"Android","Android 7 and up (.apk)",droid)+card("ios","XMM-AI.mobileconfig",IOS,"iPhone and iPad","Home Screen profile",ios))+'</div><p class="h" role="status"></p></div>';
  if(host){host.textContent="";host.appendChild(o)}else{document.body.appendChild(o);o.showModal()}
@@ -69,14 +69,6 @@ function open(kind,host){
  if(kind==="linux")linuxView(o);
 }
 window.XMMDL=open;
-/* desktop apps are still beta: warn before any desktop download */
-var DESK=/\/downloads\/(XMM-AI\.exe|XMM-AI-x86_64\.AppImage|xmm-ai\.(deb|rpm))(\?|$)/;
-function betaWarn(a){var fa=document.documentElement.lang==="fa",w=document.createElement("dialog");w.dir=fa?"rtl":"ltr";
- w.style.cssText="max-width:min(420px,90vw);box-sizing:border-box;padding:24px;border:1px solid #444;border-radius:20px;background:#161616;color:#ececea;font:15px/1.6 system-ui,sans-serif;text-align:center";
- w.innerHTML='<h3 style="margin:0 0 10px;font-size:19px">'+(fa?"نسخه آزمایشی":"Desktop app is in beta")+'</h3><p style="margin:0 0 18px">'+(fa?"برنامه دسکتاپ هنوز آزمایشی است و باگ‌های زیادی دارد. لطفاً مشکلات را به این ایمیل گزارش کنید:":"The desktop app is still in beta and has a lot of bugs. Please report them to")+' <a href="mailto:support@xmm-ai.com" style="color:#8ab4ff" dir="ltr">support@xmm-ai.com</a></p><button type="button" data-ok style="font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 18px;margin:4px;background:#ececea;color:#111">'+(fa?"دانلود":"Download anyway")+'</button><button type="button" data-no style="font:inherit;cursor:pointer;border:1px solid #444;border-radius:12px;padding:9px 18px;margin:4px;background:none;color:inherit">'+(fa?"انصراف":"Cancel")+'</button>';
- w.onclick=function(e){e.stopPropagation();if(e.target.closest("[data-ok]")){w.close();var l=document.createElement("a");l.href=a.getAttribute("href");l.download="";l.dataset.ok="1";document.body.appendChild(l);l.click();l.remove()}else if(e.target.closest("[data-no]"))w.close()};
- w.onclose=function(){w.remove()};(document.body).appendChild(w);w.showModal()}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.dataset.ok||a.dataset.os==="linux"||!DESK.test(a.getAttribute("href")))return;e.preventDefault();e.stopPropagation();betaWarn(a)},true);
 var box=document.querySelector("[data-dlbox]");if(box)open(undefined,box);
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dllinux]")){e.preventDefault();open("linux")}});
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-dlmap]"))open("map")});
