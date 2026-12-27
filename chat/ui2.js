@@ -605,7 +605,7 @@ function tkUpd(){const i=effI(),a=$("#tkv"),b=$("#tkd"),p=$(".tk");if(a)a.textCo
 function drawSend(){const g=$("#go");if(!g)return;const stop=busy&&busy.chat===cur,has=draft.trim()||atts.length;
  if(voiceMode){g.innerHTML=`<button class="ib send" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button>`;return}
  g.innerHTML=stop?`<button class="ib send" data-a="stop" aria-label="${t("stop")}">${ic("stop")}</button>`:has?`<button class="ib send" data-a="send" aria-label="${t("send")}">${DS_SEND}</button>`:""}
-function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+``}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span></div>`;const ta=$("#ta");if(ta)grow(ta);drawSend();fitMdl()}
+function drawDock(){const has=cur&&cur.m.length,dk=$("#dock");if(voiceMode){dk.innerHTML=composer(false)}else if(!has){dk.innerHTML="";const h=$("#homec");if(h)h.innerHTML=composer(true)+``}else dk.innerHTML=composer(false)+`<div class="foot"><span class="d-desk">${t("disc")}</span></div>`;const ta=$("#ta");if(ta)grow(ta);drawSend();fitMdl()}
 function fitMdl(){d.querySelectorAll(".comp").forEach(c=>{const pl=c.querySelector("#plus"),mb=c.querySelector(".mdl");if(pl&&mb){const h=pl.offsetHeight;if(h)mb.style.height=h+"px"}})}
 addEventListener("resize",()=>{requestAnimationFrame(fitMdl)});
 const plusObs=()=>{const p=$("#pop");if(!p||p.__po)return;p.__po=1;new MutationObserver(()=>{if(p.hidden)d.querySelectorAll("#plus.x").forEach(b=>b.classList.remove("x"))}).observe(p,{attributes:true,attributeFilter:["hidden"]})};setTimeout(plusObs,0);setTimeout(plusObs,800);setTimeout(fitMdl,300);
