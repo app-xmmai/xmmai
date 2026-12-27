@@ -1,0 +1,16 @@
+/* v1664 mobile: no bottom gap, roomier welcome screens */
+html,body{background:#1a1a1a!important}
+@media(max-width:760px){
+html:not(.xkb) body #app,html:not(.xkb) body #app #main{position:fixed!important;top:0!important;bottom:0!important;height:auto!important}
+}
+html body .nb-ov{min-height:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+html body .nb-ov .nb-panel{padding:28px 28px 40px}
+html body .nb-ov h1{line-height:1.25;margin-bottom:14px}
+html body .nb-ov .nb-sub{font-size:17px;line-height:1.6;margin-bottom:28px}
+html body .nb-ov .nb-row{gap:16px;margin-bottom:26px}
+html body .nb-ov .nb-row b{font-size:17px;line-height:1.4}
+html body .nb-ov .nb-row p{font-size:15px;line-height:1.65;margin-top:6px}
+html body .nb-ov .nb-box,html body .nb-ov .nb-check,html body .nb-ov .nb-fine{line-height:1.65;margin-bottom:16px}
+html body .nb-ov .nb-opt{min-height:58px;padding:14px 18px;margin-bottom:12px;line-height:1.45}
+html body .nb-ov .nb-cta{display:flex;align-items:center;justify-content:center;height:54px;padding:0 24px;font-size:17px;font-weight:600}
+@media(max-width:760px){html body .nb-ov{align-content:safe center!important}}

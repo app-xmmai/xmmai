@@ -7,3 +7,6 @@ const s=document.getElementById("view");if(s)s.scrollTop=s.scrollHeight}
 else{m.style.removeProperty("bottom");m.style.removeProperty("padding-bottom")}}
 v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
 addEventListener("focusin",()=>setTimeout(fit,300));addEventListener("focusout",()=>setTimeout(fit,100))})();
+/* v1664: .xkb only while a text field is focused */
+(()=>{const r=document.documentElement,f=()=>{const a=document.activeElement;r.classList.toggle("xkb",!!a&&a.matches("textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])"))};
+addEventListener("focusin",f);addEventListener("focusout",()=>setTimeout(f,100))})();

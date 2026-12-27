@@ -48,7 +48,6 @@ var SCREENS=[
   s:{en:'Accept the terms to continue.',fa:'برای ادامه شرایط را بپذیرید.'},
   box:{en:'Chats and files stay on your device. XMM AI is free, with no ads and no tracking.',fa:'گفتگوها و فایل‌ها روی دستگاه شما می‌مانند. XMM AI رایگان است، بدون تبلیغ و بدون ردیابی.'},
   checks:[
-   {req:1,t:{en:'I acknowledge that I am at least 18 years old, and that I am using XMM AI for personal or professional purposes.',fa:'تأیید می‌کنم که حداقل ۱۸ سال دارم و از XMM AI برای اهداف شخصی یا حرفه‌ای استفاده می‌کنم.'}},
    {req:0,t:{en:"I'd like to receive emails for model updates, offers and useful tips.",fa:'دوست دارم ایمیل‌های به‌روزرسانی مدل، پیشنهادها و نکات مفید را دریافت کنم.'}}
   ],
   fine:{en:'By clicking &ldquo;Continue&rdquo; you agree to the <a href="/terms/">Terms of Service</a>, and the <a href="/privacy/">Privacy Policy</a>.',fa:'با کلیک روی «ادامه» با <a href="/terms/">شرایط خدمات</a> و <a href="/privacy/">سیاست حریم خصوصی</a> موافقت می‌کنید.'},
