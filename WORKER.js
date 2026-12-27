@@ -46,7 +46,31 @@ const GROQ_MODELS = {
 // tried in this order when the picked Gemini model is rate limited (429) or down
 const GEMINI_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-26b-a4b-it", "gemini-2.5-flash", "gemini-2.0-flash"];
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
-// ---- You.com web search ----
+
+// Multiple Gemini API keys - the worker rotates between them on 429/403
+const GEMINI_KEYS = [env.GEMINI_API_KEY, env.GEMINI_API_KEY_2, env.GEMINI_API_KEY_3].filter(Boolean);
+let keyIdx = 0;
+
+const callGeminiWithKeys = async (model) => {
+  const payload = { contents: JSON.parse(JSON.stringify(contents)), generationConfig: gen };
+  const isGemma = /^gemma/.test(model);
+  if (system && isGemma) { const f = payload.contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
+  else if (system) payload.systemInstruction = { parts: [{ text: system }] };
+  // Try each available key; on 429/403 move to the next key
+  for (let ki = 0; ki < GEMINI_KEYS.length; ki++) {
+    const key = GEMINI_KEYS[ki];
+    const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + key;
+    try {
+      const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (resp.ok) return resp;
+      // 429 (rate limit) or 403 (bad key) - try next key
+      if (resp.status === 429 || resp.status === 403) continue;
+      // Some other error - return it as-is
+      return resp;
+    } catch { continue; }
+  }
+  return null;
+};---
 const YDC_URL = "https://ydc-index.io/v1/search";
 const YDC_TIMEOUT_MS = 6000;        // one try, no retry loops
 const PLAN_TIMEOUT_MS = 3500;       // "does this need a web search?" decision call
@@ -95,7 +119,7 @@ const WORKER = {
       return json(request, 200, {
         ok: true,
         provider: "gemini",
-        has_key: !!env.GEMINI_API_KEY,
+        has_key: !!GEMINI_KEYS[0],
         has_groq: !!env.GROQ_API_KEY,
         has_search: !!env.YDC_API_KEY,
         default_model: DEFAULT_MODEL,
@@ -104,7 +128,7 @@ const WORKER = {
     }
     if (request.method !== "POST") return json(request, 405, { error: { message: "Method not allowed" } });
 
-    if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) return json(request, 500, { error: { message: "No API key on the Worker. Set GEMINI_API_KEY and/or GROQ_API_KEY (wrangler secret put ...).", type: "config" } });
+    if (!GEMINI_KEYS[0] && !env.GROQ_API_KEY) return json(request, 500, { error: { message: "No API key on the Worker. Set GEMINI_API_KEY and/or GROQ_API_KEY (wrangler secret put ...).", type: "config" } });
 
     let body;
     try { body = await request.json(); } catch { return json(request, 400, { error: { message: "Body must be JSON", type: "bad_request" } }); }
@@ -139,14 +163,7 @@ const WORKER = {
 
     const stream = body.stream === true;
 
-    const callGemini = (model) => {
-      const payload = { contents: JSON.parse(JSON.stringify(contents)), generationConfig: gen };
-      const isGemma = /^gemma/.test(model);
-      if (system && isGemma) { const f = payload.contents[0]; if (f && f.parts) f.parts.unshift({ text: system + "\n\n" }); } // Gemma: no systemInstruction, put the rules in the first user turn
-      else if (system) payload.systemInstruction = { parts: [{ text: system }] };
-      const url = API + model + (stream ? ":streamGenerateContent?alt=sse&key=" : ":generateContent?key=") + env.GEMINI_API_KEY;
-      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    };
+    const callGemini = (model) => callGeminiWithKeys(model);
     const callGroq = (model) => {
       const vision = model === GROQ_VISION;
       const msgs = [];
@@ -178,7 +195,7 @@ const WORKER = {
     }
     let r = null, kind = "", used = "", firstErr = null;
     for (const it of order) {
-      if (it.k === "gemini" && !env.GEMINI_API_KEY) continue;
+      if (it.k === "gemini" && !GEMINI_KEYS[0]) continue;
       if (it.k === "groq" && !env.GROQ_API_KEY) continue;
       let x = null;
       try { x = it.k === "gemini" ? await callGemini(it.m) : await callGroq(it.m); } catch { x = null; }
@@ -338,9 +355,9 @@ async function planSearch(env, messages, text, forced) {
       (forced ? "The user switched web search on, so search must be true. " : "") +
       "The query must make sense alone (use the conversation for context). Today is " + new Date().toISOString().slice(0, 10) + ".";
     let out = "";
-    if (env.GEMINI_API_KEY) {
+    if (GEMINI_KEYS[0]) {
       try {
-        const r = await fetchT(API + MODELS["gemini-3.5-flash-lite"] + ":generateContent?key=" + env.GEMINI_API_KEY, { method: "POST", headers: { "Content-Type": "application/json" },
+        const r = await fetchT(API + MODELS["gemini-3.5-flash-lite"] + ":generateContent?key=" + GEMINI_KEYS[0], { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: convo }] }], generationConfig: { temperature: 0, maxOutputTokens: 120, responseMimeType: "application/json" } }) }, PLAN_TIMEOUT_MS);
         if (r.ok) { const j = await r.json(); out = (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.map((x) => x.text || "").join(""); }
       } catch {}
@@ -486,14 +503,14 @@ async function upstreamError(request, r) {
 }
 
 async function handleStt(request, env) {
-  if (!env.GEMINI_API_KEY) return json(request, 500, { error: { message: "GEMINI_API_KEY is not set on the Worker" } });
+  if (!GEMINI_KEYS[0]) return json(request, 500, { error: { message: "GEMINI_API_KEY is not set on the Worker" } });
   let inc; try { inc = await request.formData(); } catch { return json(request, 400, { error: { message: "Bad form data" } }); }
   const f = inc.get("file");
   if (!f || !f.arrayBuffer) return json(request, 400, { error: { message: "No audio" } });
   const bytes = new Uint8Array(await f.arrayBuffer());
   let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const lang = inc.get("language");
-  const r = await fetch(API + MODELS[DEFAULT_MODEL] + ":generateContent?key=" + env.GEMINI_API_KEY, {
+  const r = await fetch(API + MODELS[DEFAULT_MODEL] + ":generateContent?key=" + GEMINI_KEYS[0], {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ contents: [{ role: "user", parts: [{ inlineData: { mimeType: (f.type || "audio/webm").split(";")[0], data: btoa(bin) } }, { text: "Transcribe this audio exactly. Reply with only the transcript" + (lang ? " (language: " + lang + ")" : "") + "." }] }], generationConfig: { maxOutputTokens: 1024, temperature: 0 } })
   });
