@@ -29,7 +29,9 @@ const MODELS = {
   "gemini-3.6-flash": "gemini-3.6-flash",
   "gemini-3.5-flash-lite": "gemini-3.5-flash-lite",
   "gemma-4-31b-it": "gemma-4-31b-it",
-  "gemma-4-26b-a4b-it": "gemma-4-26b-a4b-it"
+  "gemma-4-26b-a4b-it": "gemma-4-26b-a4b-it",
+  "gemini-2.5-flash": "gemini-2.5-flash",
+  "gemini-2.0-flash": "gemini-2.0-flash"
 };
 const DEFAULT_MODEL = "gemini-helium";
 // Groq (OpenAI-compatible). Used as the automatic backup when Gemini answers 429, and when picked in the app.  Secret: GROQ_API_KEY (free: console.groq.com/keys)
@@ -42,7 +44,7 @@ const GROQ_MODELS = {
   "groq-llama-4-scout": GROQ_VISION
 };
 // tried in this order when the picked Gemini model is rate limited (429) or down
-const GEMINI_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-26b-a4b-it"];
+const GEMINI_BACKUPS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemma-4-26b-a4b-it", "gemini-2.5-flash", "gemini-2.0-flash"];
 const API = "https://generativelanguage.googleapis.com/v1beta/models/";
 // ---- You.com web search ----
 const YDC_URL = "https://ydc-index.io/v1/search";
