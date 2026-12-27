@@ -86,3 +86,16 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box #go{order:6!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box .ib, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box .ds-model, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box #go button{height:32px!important;min-height:32px!important;margin:0!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box .ib, html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #dock .comp .ds-box #go button{width:32px!important;min-width:32px!important}
+/* v1742: More menu, Code on PC only, MP3 player, chat name at the side */
+html:root .st-build,html:root .st-extra{display:flex;flex-direction:column;flex:none}
+html:root .st-extra[hidden]{display:none}
+html:root .st-extra .st-i{padding-left:22px!important}
+html:root #stp .st-out{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:18px}
+html:root #stp .st-out[hidden]{display:none}
+html:root #stp .st-out audio{width:100%;max-width:520px}
+html:root #stp .st-out a{color:#9db4ff;font:600 14px system-ui}
+@media(max-width:760px){html:root body #side .st-build,html:root body .st-cards button[data-st="code"]{display:none!important}}
+@media(min-width:761px){
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(.sbc) #top{right:0!important;width:auto!important;justify-content:flex-start!important;padding-left:14px!important;padding-right:14px!important;margin:0!important;max-width:none!important}
+html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n) #top .dsb-ttl{font:500 14px system-ui!important;color:#aaa!important;margin:0 auto 0 0!important;padding:0!important;max-width:46ch!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}

@@ -525,15 +525,14 @@ const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a=
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
 function closeCode(){const o=document.getElementById("codetab");if(o)o.hidden=true;document.body.classList.remove("xcode");window.dispatchEvent(new Event("xmm:view"))}
-function openCode(){let o=document.getElementById("codetab");const ph=phone();document.body.classList.add("xcode");
- if(o){o.hidden=false;window.dispatchEvent(new Event("xmm:view"));return}
- o=document.createElement("div");o.id="codetab";
- if(ph){o.style.cssText="position:fixed;inset:0;z-index:18;background:#0b0b0b;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)";
-  o.innerHTML='<iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#0b0b0b;margin-bottom:calc(88px + env(safe-area-inset-bottom,0px))" allow="clipboard-read; clipboard-write"></iframe>';document.body.appendChild(o)}
- else{o.style.cssText="position:fixed;inset:0;z-index:2000;background:#111;display:flex;flex-direction:column";
-  o.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:#161616;color:#eee;font:600 14px system-ui"><button type="button" id="codeback" style="border:0;border-radius:99px;padding:7px 14px;background:#2a2a2a;color:#eee;font:600 13px system-ui;cursor:pointer">\u2190 Chat</button><span>Code</span></div><iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#111" allow="clipboard-read; clipboard-write"></iframe>';
-  document.body.appendChild(o);o.querySelector("#codeback").onclick=closeCode}
- window.dispatchEvent(new Event("xmm:view"))}
+/* Code sits beside the sidebar; when the sidebar is hidden it starts below the top bar so the toggle stays reachable */
+function placeCode(){const o=document.getElementById("codetab");if(!o||o.hidden)return;if(phone())return closeCode();
+ const s=document.getElementById("side"),r=s&&!document.body.classList.contains("sbc")?s.offsetWidth:0;o.style.left=r+"px";o.style.top=r?"0":"56px"}
+function openCode(){if(phone()){toast("Code is available on PC");return}let o=document.getElementById("codetab");document.body.classList.add("xcode");
+ if(!o){o=document.createElement("div");o.id="codetab";o.style.cssText="position:fixed;inset:0;z-index:2000;background:#181818;display:flex;flex-direction:column";
+  o.innerHTML='<iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#181818" allow="clipboard-read; clipboard-write"></iframe>';document.body.appendChild(o);
+  new MutationObserver(placeCode).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",placeCode)}
+ o.hidden=false;placeCode();window.dispatchEvent(new Event("xmm:view"))}
 window.XMM_CODE={open:()=>openCode(),close:()=>closeCode()};
 function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;return}
  modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}

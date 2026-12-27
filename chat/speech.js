@@ -50,7 +50,7 @@ function speak(raw){stop();var t=clean(raw).slice(0,6000);if(!t)return;var l=lan
    player.onended=function(){try{URL.revokeObjectURL(u)}catch(e){}i++;step()};player.onerror=backup;player.src=u;var pp=player.play();if(pp)pp.catch(backup)}).catch(backup)}
  step()}
 /* same voice as speak(), saved as one mp3 file */
-function audio(raw){var t=clean(raw).slice(0,6000),l=langOf(t),list=chunks(t,180),out=[];if(!t)return Promise.reject(new Error("nothing to say"));
+function audio(raw,lang){var t=clean(raw).slice(0,6000),l=lang||langOf(t),list=chunks(t,180),out=[];if(!t)return Promise.reject(new Error("nothing to say"));
  return list.reduce(function(p,c){return p.then(function(){return tts(c,l).then(function(b){out.push(b)})})},Promise.resolve()).then(function(){return new Blob(out,{type:"audio/mpeg"})})}
 function download(raw,name){return audio(raw).then(function(b){var a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download=(name||"xmm-ai-voice")+".mp3";document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}a.remove()},4000);return true})}
 function stop(){job++;window.XMM_SPEAKING=false;try{syn&&syn.cancel()}catch(e){}try{player.onended=player.onerror=null;player.pause()}catch(e){}}

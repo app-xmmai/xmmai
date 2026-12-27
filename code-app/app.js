@@ -16,9 +16,10 @@ addEventListener("message",function(e){var m=e.data;if(!m||m.t!=="xmm-session"||
 function host(){try{return window.parent!==window&&parent.XMMACC&&parent.XMMACC.token?parent.XMMACC:null}catch(e){return null}}
 function session(){var h=host();if(h)return h.token().then(function(t){var p=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return{access_token:t,expires_at:p.exp}},function(){return null});return bridge().then(function(){return new Promise(function(res){var id=Math.random().toString(36).slice(2);pend[id]=res;
  setTimeout(function(){if(pend[id]){delete pend[id];res(null)}},7000);try{fr.contentWindow.postMessage({t:"xmm-get",id:id},new URL(SYNC,location.href).origin)}catch(e){res(null)}})})}
+function inApp(){var h=host();return!!(h&&h.signedIn)}
 function token(){if(tok&&tok.expires_at*1000-Date.now()>60000)return Promise.resolve(tok.access_token);
- return session().then(function(s){tok=s;if(!s){signedOut();throw new Error("signed out")}return s.access_token})}
-function who(){try{var p=JSON.parse(atob(tok.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))),m=p.user_metadata||{};return m.username||m.name||(p.email||"").split("@")[0]||"You"}catch(e){return"You"}}
+ return session().then(function(s){tok=s;if(!s){if(!inApp())signedOut();throw new Error("signed out")}return s.access_token})}
+function who(){var h=host();if(h&&h.user)return h.user;try{var p=JSON.parse(atob(tok.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))),m=p.user_metadata||{};return m.username||m.name||(p.email||"").split("@")[0]||"You"}catch(e){return"You"}}
 function rest(path,o){o=o||{};return token().then(function(t){return fetch(SB+"/rest/v1/"+path,{method:o.m||"GET",headers:Object.assign({apikey:KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},o.h||{}),body:o.b}).then(function(r){if(!r.ok)throw new Error("sync "+r.status);return o.m&&o.m!=="GET"?null:r.json()})})}
 /* ---------- chats (local copy + Supabase) ---------- */
 var chats=ls(LS,[]),cur=null,busy=null,dirty={},pushT,sel=null,tab="code",panelOn=false;
@@ -32,8 +33,9 @@ function pull(){return rest("xmm_projects?select=id,data&id=like.cc_*&order=upda
  chats=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return(b.u||0)-(a.u||0)});save();chats.forEach(function(c){if(!seen[c.id])dirty[c.id]=1});if(Object.keys(dirty).length)push();stat("Synced")})}
 function del(id){chats=chats.filter(function(c){return c.id!==id});save();delete dirty[id];rest("xmm_projects?id=eq.cc_"+encodeURIComponent(id),{m:"DELETE"}).catch(function(){});if(cur&&cur.id===id)cur=null}
 /* ---------- model ---------- */
-var SYS="You are XMM Code, a fast coding assistant inside the XMM Code app, made by XMM AI. Never greet the user and never say 'how can I help you'; answer the request directly. For every file, put its file name on its own line (like **index.html**) and then the complete file in a fenced code block. Keep the text outside the code short.";
-var MODELS=[["auto","Auto","Best model for code, picked for you"],["7.1","XMMGPT 7.1","Newest, fast and smart"],["7.0","XMMGPT 7.0","Deep answers"]],mdl=ls("xmm.code.model",{k:"auto"}),cat=(ls("xmm.code.cat",{})||{}).list||[],OLD="https://xmmai.xbm-bayat.workers.dev",TXT="openai/gpt-oss-120b",VIS="qwen/qwen3.8-27b";
+var SYS="You are XMM AI 1.6 Star Code, the coding mode of XMM AI, made by XMM AI. You focus on programming: writing, fixing, explaining and reviewing code. Never greet the user and never say 'how can I help you'; answer the request directly. Before answering, check the code for bugs, missing imports and unhandled errors. When fixing a bug, state the cause in one line. Give complete working files, not fragments. For every file, put its file name on its own line (like **index.html**) and then the complete file in a fenced code block. Keep the text outside the code short.";
+var MODELS=[["auto","XMM AI 1.6 Star Code","Focused on coding"]],mdl=ls("xmm.code.model",{k:"auto"}),cat=(ls("xmm.code.cat",{})||{}).list||[],OLD="https://xmmai.xbm-bayat.workers.dev",TXT="openai/gpt-oss-120b",VIS="qwen/qwen3.8-27b";
+if(mdl.k!=="pick")mdl={k:"auto"};
 function mlabel(){if(mdl.k==="pick")return mdl.disp||mdl.name;var m=MODELS.filter(function(x){return x[0]===mdl.k})[0];return(m||MODELS[0])[1]}
 function drawModel(){$("#mb b").textContent=mlabel()}
 function msgsOf(c){var list=c.m.filter(function(m){return(m.c||m.d)&&!m.err});return[{role:"system",content:SYS}].concat(list.map(function(m,i){var t=String(m.c||"")+(m.d||"");
@@ -45,9 +47,8 @@ function stream(url,body,ac,onText){return fetch(url,{method:"POST",signal:ac.si
    while((i=buf.indexOf("\n"))>=0){var l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l.indexOf("data:")!==0)continue;l=l.slice(5).trim();if(l==="[DONE]")continue;
     try{var j=JSON.parse(l),dl=j.choices&&j.choices[0]&&j.choices[0].delta;if(dl&&dl.content){out+=dl.content;onText(out)}}catch(e){}}return loop()})})()})}
 function ask(c,onText){var ac=new AbortController();busy={ac:ac};var ms=msgsOf(c),vis=Array.isArray(ms[ms.length-1].content),
- base={messages:ms,stream:true,temperature:.3,max_tokens:16000},main=function(extra){return stream(API,Object.assign({xmm_mode:"code",xmm_search:false},base,extra||{}),ac,onText)};
+ base={messages:ms,stream:true,temperature:.2,max_tokens:16000},main=function(extra){return stream(API,Object.assign({xmm_mode:"code",xmm_search:false},base,extra||{}),ac,onText)};
  if(mdl.k==="pick"&&(!vis||/^gemini|^qwen/.test(mdl.id))){var o={model:mdl.id,xmm_pick:mdl.id,xmm_prov:mdl.prov||"",xmm_name:mdl.disp||mdl.name,xmm_co:mdl.disp?"XMM AI":(mdl.co||""),xmm_strict:true};if(/^gemini|gpt-oss/.test(mdl.id))o.reasoning_effort="high";return main(o)}
- if(mdl.k==="7.0"&&!vis)return stream(OLD,Object.assign({model:TXT,reasoning_effort:"high"},base),ac,onText).catch(function(e){if(ac.signal.aborted)throw e;return main()});
  return main(vis?{model:VIS}:{})}
 /* ---------- model menu ---------- */
 function catLoad(){return fetch(API+"/models").then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){if(!j)return cat;var no=/omni|banana|nano|embed|whisper|tts|speech|audio|image|imagen|flux|diffusion|sdxl|stable|dall|veo|video|lyria|rerank|moderation|guard|ocr|transcri|-live|translate|robotics|aqa|computer-use/i,out=[];
@@ -57,6 +58,7 @@ var CK='<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
 function drawMenu(q){q=(q||"").toLowerCase();var h="",any=0,row=function(k,n,sub,on){any=1;return'<button type="button" class="it" data-k="'+esc(k)+'"><span><b>'+esc(n)+"</b><small>"+esc(sub)+"</small></span>"+(on?CK:"")+"</button>"};
  var base=MODELS.filter(function(m){return!q||m[1].toLowerCase().indexOf(q)>-1}).map(function(m){return row(m[0],m[1],m[2],mdl.k===m[0])}).join("");if(base)h+='<div class="lbl">XMM AI</div>'+base;var fk=(window.XMM_FAKE||[]).map(function(m,i){return[m,i]}).filter(function(x){return!q||x[0][0].toLowerCase().indexOf(q)>-1});if(fk.length){any=1;h+='<div class="lbl">Grok, Claude, GPT</div>'+fk.map(function(x){return'<button type="button" class="it" data-k="f'+x[1]+'"><i class="mi">'+(window.XMM_ICONS[x[0][1]]||"")+'</i><span><b>'+esc(x[0][0])+"</b></span>"+(mdl.k==="pick"&&mdl.disp===x[0][0]?CK:"")+"</button>"}).join("")}
  var last="";cat.forEach(function(m,i){if(q&&(m.name+" "+m.id).toLowerCase().indexOf(q)<0)return;if(m.prov!==last){last=m.prov;h+='<div class="lbl">'+(m.prov==="gemini"?"Google Gemini":"Groq")+"</div>"}h+=row("c"+i,m.name,m.co+" · "+m.id,mdl.k==="pick"&&mdl.id===m.id)});
+ if(any&&!q)h+='<a class="it" href="/xmm-ai-1.6-code/" target="_blank" rel="noopener"><span><b>About 1.6 Star Code</b><small>What it is and how it works</small></span></a>';
  $("#mp .ls").innerHTML=any?h:'<div class="em">No models found</div>'}
 function openMenu(){var p=$("#mp");if(!p.hidden){p.hidden=true;return}p.innerHTML='<input type="search" placeholder="Search models" aria-label="Search models" autocomplete="off"><div class="ls"></div>';p.hidden=false;
  var r=$("#mb").getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.right-300,innerWidth-308))+"px";p.style.bottom=(innerHeight-r.top+8)+"px";drawMenu();
@@ -164,12 +166,11 @@ function signedOut(){show("login");if(!poll)poll=setInterval(function(){session(
 $("#lgo").onclick=function(){window.open(XMMGPT,"_blank");$("#lmsg").textContent="Waiting for you to sign in…"};
 function enter(){show("app");$("#me").textContent=(who()[0]||"X").toUpperCase();drawModel();drawList();drawMsgs();$("#in").focus()}
 function boot(){var first=!ls(FIRST,0),t0=Date.now(),bar=$("#boot .bar i");if(first||!chats.length){show("boot");bar.style.width="14%"}else enter();
- session().then(function(s){if(!s){signedOut();return}tok=s;bar.style.width="50%";stat("Syncing…");
+ session().then(function(s){if(!s){if(inApp()){stat("Sync paused");enter()}else signedOut();return}tok=s;bar.style.width="50%";stat("Syncing…");
   return pull().catch(function(){stat("Sync paused")}).then(function(){bar.style.width="92%";return new Promise(function(r){setTimeout(r,first?Math.max(0,1500-(Date.now()-t0)):0)})}).then(function(){put(FIRST,1);bar.style.width="100%";setTimeout(enter,first?250:0)})})}
 var STD=window.parent!==window||/XMMDesktop/.test(navigator.userAgent)||matchMedia("(display-mode:standalone)").matches||navigator.standalone;var dip=null;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/code-app/sw.js",{scope:"/code-app/"}).catch(function(){});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-(function(){var xb=$("#xback");if(xb)xb.onclick=function(){try{if(parent!==window&&parent.XMM_CODE){parent.XMM_CODE.close();return}}catch(e){}location.href="https://www.xmm-ai.com/"}})();
 (function(){var app=$("#app"),mb=$("#mbtn"),sc=$("#scrim");if(!app||!mb)return;
  function sb(x){app.classList.toggle("sb",x)}
  mb.onclick=function(){sb(!app.classList.contains("sb"))};if(sc)sc.onclick=function(){sb(false)};

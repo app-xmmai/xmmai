@@ -14,4 +14,7 @@ html:root body #stx .mine{margin-top:48px!important;border:1px solid #2a2a2a!imp
 html:root body #stx .mine b{display:block!important;color:#ddd!important;margin-bottom:12px!important}
 html:root body #stx .mine div{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:10px!important}
 html:root body #stx .mine button{height:90px!important;border-radius:12px!important;text-align:left!important;overflow:hidden!important;background:#232838!important}
-@media(min-width:761px){html.emb #rail,html.emb #side,html.emb #rzs,html.emb #xback,html.emb #mbtn{display:none!important}html.emb #app{grid-template-columns:1fr!important}html.emb #main{grid-column:1/-1!important}}
+@media(min-width:761px){html.emb #rail,html.emb #side,html.emb #rzs,html.emb #mbtn{display:none!important}html.emb #app{grid-template-columns:1fr!important}html.emb #main{grid-column:1/-1!important}}
+#xnew{display:none!important}
+@media(min-width:761px){html.emb #xnew{display:block!important;font:600 13px system-ui}html.emb #main.home #top{display:none!important}}
+#mp .ls a.it{color:var(--tx);text-decoration:none}

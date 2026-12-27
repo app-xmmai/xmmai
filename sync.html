@@ -4,7 +4,7 @@
 (function(){
 var URL_="https://kapvamkfrpzxnchoecju.supabase.co",KEY="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",SK="xmm.session";
 var DEV=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-function ok(o){return o==="https://code.xmm-ai.com"||(DEV&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))}
+function ok(o){return o===location.origin||o==="https://code.xmm-ai.com"||(DEV&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o))}
 function get(){try{return JSON.parse(localStorage.getItem(SK))}catch(e){return null}}
 async function fresh(){var S=get();if(!S)return null;if(S.expires_at*1000-Date.now()>120000)return S;
  var r;try{r=await fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({refresh_token:S.refresh_token})})}catch(e){return S}
