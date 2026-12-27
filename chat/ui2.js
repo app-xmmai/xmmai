@@ -558,7 +558,7 @@ const DS_PLUSC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const DS_MUTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l4.2 3.3V6.2L7 9.5H4z"/><path d="M16 9.4l4.5 5.2M20.5 9.4L16 14.6"/></svg>';
 const DS_SND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3l4.2 3.3V6.2L7 9.5H4z"/><path d="M15 9.3a3.6 3.6 0 0 1 0 5.4M17.8 6.8a7 7 0 0 1 0 10.4"/></svg>';
 const DS_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5v-14"/><path d="M6 11.5 12 5l6 6.5"/></svg>';
-const DS_THINK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>';
+
 const DS_MODEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.8L17.5 10.5l-4.8 1.7L11 17l-1.7-4.8L4.5 10.5l4.8-1.7L11 4z"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg>';
 const DS_VOICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7.5v9M12 4.5v15M16 7.5v9M20 10v4"/></svg>';
 const DS_CLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 1 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
@@ -583,7 +583,7 @@ const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${es
 const attsHtml=()=>atts.length?`<div class="atts">${atts.map((a,i)=>`<div class="att">${a.img?`<img src="${a.img}" alt="">`:esc(a.name)}<button data-a="unatt" data-v="${i}" aria-label="${t("delete")}">${ic("x")}</button></div>`).join("")}</div>`:"";
 function composer(home){if(!home&&cur&&ended(cur))return endedHtml();const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
  return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
- <button type="button" class="ds-pill ds-think${deep()?" on":""}" data-a="think">${DS_THINK}<span>Think</span></button>
+
  <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button>
  <span class="sp"></span>
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}"><span class="ic-m">${ic("plus")}</span><span class="ic-d">${DS_CLIP}</span></button>
@@ -803,7 +803,7 @@ const A={
   menu(el,`<button class="it" data-a="gimgdl" data-v="${v}">${ic("dl")}<span>Download image</span></button><button class="it" data-a="gimgredo" data-v="${v}">${ic("retry")}<span>Regenerate</span></button><button class="it" data-a="gimgedit" data-v="${v}">${ic("sliders")}<span>Edit prompt</span></button>`)},
  models(v,el){if(el&&el.closest&&el.closest("#pop")){if($("#pop").dataset.tk&&anchor){menu(anchor,modelsHtml());return}$("#pop").innerHTML=modelsHtml();return}menu(el,modelsHtml())},
  model(v){prefs.model=MODELS[v]?v:"helium";prefs.pk=null;savePrefs();$("#pop").innerHTML=modelsHtml();drawDock()},
- think(){prefs.effort=deep()?"medium":"high";savePrefs();drawDock();toast(deep()?"Deep thinking on":"Deep thinking off")}, dsmute(){const on=d.body.classList.toggle("ds2-read");try{localStorage.setItem("xmm.ds2.read",on?"1":"0")}catch(e){}if(!on){try{window.XMM_VOICE&&XMM_VOICE.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}toast(on?"Replies will be read aloud":"Auto-read off")},
+ dsmute(){const on=d.body.classList.toggle("ds2-read");try{localStorage.setItem("xmm.ds2.read",on?"1":"0")}catch(e){}if(!on){try{window.XMM_VOICE&&XMM_VOICE.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}toast(on?"Replies will be read aloud":"Auto-read off")},
  efforts(){menu(anchor,`<div class="popfs-h"><b>Thinking effort</b><button class="ib" data-a="popx" aria-label="Close">${ic("x")}</button></div>`+Object.keys(EFF).map(k=>opt("effort",k,t(k),k===prefs.effort)).join(""))},
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
