@@ -2,7 +2,7 @@
 # builds downloads/XMM-AI-x86_64.AppImage (needs mksquashfs)
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); D=$T/AppDir; mkdir $D
-zip -qr $D/site.zip chat maps code-app *.js *.css *.svg icon*.png rules.txt img desktop-native/bar.js -x 'WORKER*' 'chat/*.md'
+zip -qr $D/site.zip chat maps *.js *.css *.svg icon*.png rules.txt img desktop-native/bar.js -x 'WORKER*' 'chat/*.md'
 cp desktop-native/xmm.py $D/; cp desktop-native/icon.png $D/xmm-ai.png; cp desktop-native/icon.png $D/.DirIcon
 printf '#!/bin/sh\nexec python3 "$(dirname "$(readlink -f "$0")")/xmm.py" "$@"\n' >$D/AppRun; chmod +x $D/AppRun
 printf '[Desktop Entry]\nType=Application\nName=XMM AI\nExec=AppRun %u\nMimeType=x-scheme-handler/xmmai;\nIcon=xmm-ai\nCategories=Utility;\nStartupWMClass=xmm-ai\n' >$D/xmm-ai.desktop

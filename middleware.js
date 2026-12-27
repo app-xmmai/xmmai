@@ -22,7 +22,6 @@ const PAGES = {
   jojoamrok: '/jojoamrok/index.html',
   dev: '/dev/index.html',
   map: '/maps/index.html',
-  code: '/code-app/index.html',   // XMM Code (PC only), code.xmm-ai.com
 };
 // old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
 const OLD = { app: 1, xllm: 1, web: 1, 'xllm-pwa': 1 };

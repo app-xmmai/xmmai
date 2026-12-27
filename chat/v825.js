@@ -212,7 +212,7 @@ function syncThink(on){try{if(window.XMM_X&&XMM_X.isThink&&XMM_X.isThink()!==on)
 function pillBox(){
  var box=el("div","x825pl");
  var st={};try{st=JSON.parse(g(PILLS,"{}"))||{}}catch(e){}
- [["think","DeepThink",I.think],["code","Code",CODE_I]].forEach(function(p){
+ [["think","DeepThink",I.think]].forEach(function(p){
   var b=el("button","",p[2]+(p[0]==="code"?'<span class="t">Code</span>':p[1]));b.type="button";b.dataset.p=p[0];b.setAttribute("aria-pressed",st[p[0]]?"true":"false");if(p[0]==="code"?w.XMM_CODE_ON:st[p[0]])b.classList.add("on");
   b.dataset.tip=p[0]==="think"?"Think before responding to solve reasoning problems":"Code mode: maximum power for coding";
   b.addEventListener("click",function(e){e.stopPropagation();var on=!b.classList.contains("on");if(p[0]==="code"){w.XMM_CODE_ON=on;d.querySelectorAll('.x825pl [data-p="code"]').forEach(function(x){x.classList.toggle("on",on);x.setAttribute("aria-pressed",on?"true":"false")});return}st[p[0]]=on;s(PILLS,JSON.stringify(st));

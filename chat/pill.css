@@ -1,0 +1,11 @@
+/* v1748: closed-sidebar buttons sit in one bordered pill; send button matches and glows blue when ready */
+@media(min-width:761px){
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z).sbc #top .dsb-pill{display:inline-flex!important;align-items:center!important;gap:2px!important;margin-left:8px!important;padding:3px!important;background:#1d1d1f!important;border:1px solid #ffffff2e!important;border-radius:999px!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z).sbc #top .dsb-pill .xb{width:36px!important;height:36px!important;min-width:36px!important;border-radius:999px!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z).sbc #top .dsb-pill .xb:hover{background:#ffffff14!important}
+}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go button{width:44px!important;height:36px!important;border-radius:999px!important;background-color:#1d1d1f!important;border:1px solid #ffffff2e!important;transition:box-shadow .2s,border-color .2s,background-color .2s}
+/* ready = there is typed text or an attached file */
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) :is(#dock,#view):has(textarea#ta:not(:placeholder-shown)) #go button[data-a="send"],
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go.ready button[data-a="send"],
+html:root body:has(.atts .att):not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #go button[data-a="send"]{background-color:#1d6fff!important;border-color:#8ab8ff!important;box-shadow:0 0 0 3px #2f81ff40,0 0 18px 4px #2f81ffb3!important}

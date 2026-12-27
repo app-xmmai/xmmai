@@ -494,7 +494,7 @@ function sset(v,el){
  else if(v==="eff")pickList("Thinking effort",EFFK.map(k=>[k,EFFN[k]+" · "+EFFD[k]]),prefs.effort||"medium",k=>{prefs.effort=k;savePrefs();drawDock();settings()});
  else if(v==="ntfm")toggles("Notifications",[["snd","Sound when a reply finishes"],["ntf","Desktop notification when away"]]);
  else if(v==="brw")toggles("Browser",[["newtab","Open links in a new tab"],["spell","Spell check in the message box"]],[["inst","Install the app"],["cache","Clear cache and reload"]]);
- else if(v==="inst")codeInstall();
+ 
  else if(v==="cache"){modal(`<h2>Clear cache and reload?</h2><p style="font-size:14px;line-height:1.5">This refreshes the app files. Your chats and settings stay.</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">Clear and reload</button></div>`);$("#yes").onclick=()=>S().clearCache()}
 
  else if(v==="mem")memUI();
@@ -524,18 +524,6 @@ prefs.search=false;if(prefs.zoom)d.body.style.zoom=prefs.zoom;
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon&&P[icon]?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
-function closeCode(){const o=document.getElementById("codetab");if(o)o.hidden=true;document.body.classList.remove("xcode");window.dispatchEvent(new Event("xmm:view"))}
-/* Code sits beside the sidebar; when the sidebar is hidden it starts below the top bar so the toggle stays reachable */
-function placeCode(){const o=document.getElementById("codetab");if(!o||o.hidden)return;if(phone())return closeCode();
- const s=document.getElementById("side"),r=s&&!document.body.classList.contains("sbc")?s.offsetWidth:0;o.style.left=r+"px";o.style.top=r?"0":"56px"}
-function openCode(){if(phone()){toast("Code is available on PC");return}let o=document.getElementById("codetab");document.body.classList.add("xcode");
- if(!o){o=document.createElement("div");o.id="codetab";o.style.cssText="position:fixed;inset:0;z-index:2000;background:#181818;display:flex;flex-direction:column";
-  o.innerHTML='<iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#181818" allow="clipboard-read; clipboard-write"></iframe>';document.body.appendChild(o);
-  new MutationObserver(placeCode).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",placeCode)}
- o.hidden=false;placeCode();window.dispatchEvent(new Event("xmm:view"))}
-window.XMM_CODE={open:()=>openCode(),close:()=>closeCode()};
-function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;return}
- modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}
 const ago=x=>{const m=Math.max(0,(Date.now()-(x||0))/6e4);return m<1?"now":m<60?(m|0)+"m":m<1440?(m/60|0)+"h":(m/1440|0)+"d"};
 const projects=()=>[...new Set([...(prefs.projects||[]),...chats.map(c=>c.project).filter(Boolean)])];
 const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

@@ -1,0 +1,6 @@
+Card photos (cropped and resized).
+mountains: Aniket Doele. calm: Peter Thomas. city: Viktor Forgacs. (Unsplash License)
+ocean, announcer: Unsplash, CC0 (announcer: Ashim D'Silva). story: Pexels License.
+aurora: Ryan Gorley, featuring work by Brendon Porter, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+planet: NASA Hubble deep field (public domain). rocket: SpaceX (CC0). Both via scikit-image.
+Unsplash, Pexels and aurora files come from https://github.com/elementary/wallpapers
