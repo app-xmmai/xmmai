@@ -1,8 +1,5 @@
 /* home + composer */
-html:root body .comp .ds-think,
-html:root body #homec .ds-think {
-    display: none !important;
-}
+
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view:has(.col.home){background:radial-gradient(60% 45% at 50% 62%,rgba(46,84,200,.45),transparent 75%),#111113!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home{max-width:640px!important;background:transparent!important;box-shadow:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) #view .col.home h1.hi{justify-content:center!important;text-align:center;font-weight:400!important}
@@ -56,4 +53,18 @@ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):no
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think{order:2!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;align-items:center!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think span{display:none!important}
 html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) .comp .ds-think svg{margin:0!important}
+html:root body .ds-think,
+html:root body button.ds-think,
+html:root body .comp .ds-think,
+html:root body #homec .ds-think,
+html:root body .ds-box .ds-think,
+html:root body .ds-bar .ds-think {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    pointer-events: none !important;
 }
