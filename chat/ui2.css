@@ -824,3 +824,15 @@ body.vmode .vs-exit{background:#0874ed!important;border:0!important}
  body.vmode .vs-pill button{width:clamp(42px,11vw,76px)!important;height:clamp(42px,11vw,76px)!important}
  body.vmode .vs-pill button svg{width:clamp(25px,6vw,42px)!important;height:clamp(25px,6vw,42px)!important}
 }
+
+/* v1723: single circular push-to-talk microphone */
+body.vmode .vs-bottom{display:flex!important;align-items:center!important;justify-content:space-between!important}
+body.vmode .vs-mic{width:108px!important;height:108px!important;min-width:108px!important;flex:none!important;display:grid!important;place-items:center!important;border-radius:50%!important;border:1px solid #414145!important;background:#242428!important;color:#fff!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;box-shadow:0 8px 30px #0005!important;transition:background .16s,transform .16s,box-shadow .16s!important}
+body.vmode .vs-mic svg{width:43px!important;height:43px!important;stroke-width:1.9!important}
+body.vmode .vs-mic.on{background:#0874ed!important;border-color:#1685ff!important;transform:scale(.96)!important;box-shadow:0 0 0 9px #0874ed25,0 0 35px #0874ed65!important}
+body.vmode .vs-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+body.vmode .vs-round,body.vmode .vs-exit{width:108px!important;height:108px!important;min-width:108px!important}
+@media(max-width:600px){
+ body.vmode .vs-mic{width:clamp(66px,15vw,108px)!important;height:clamp(66px,15vw,108px)!important;min-width:clamp(66px,15vw,108px)!important}
+ body.vmode .vs-mic svg{width:clamp(30px,6.5vw,43px)!important;height:clamp(30px,6.5vw,43px)!important}
+}
