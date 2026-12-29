@@ -26,7 +26,7 @@ html body #modeSheet,html body #settings,html body #installBanner{display:none!i
 
 /* ---- shell / push drawer ---- */
 html body #shell-chat{position:fixed!important;inset:0!important;display:block!important;overflow:hidden!important;background:var(--cl-bg2)!important;padding:0!important}
-html body #mainChat{position:absolute!important;left:0!important;top:0!important;right:0!important;width:auto!important;height:var(--vvh,100%)!important;margin:0!important;padding:0!important;
+html body #mainChat{position:absolute!important;left:0!important;top:0!important;right:0!important;width:auto!important;height:100%!important;bottom:0!important;margin:0!important;padding:0!important;
   background:var(--cl-bg)!important;z-index:2;overflow:hidden!important;transform:translate3d(0,0,0);border-radius:0;
   transition:transform .55s var(--ez),border-radius .55s var(--ez),box-shadow .55s var(--ez);will-change:transform}
 html body.cl-drawer #mainChat{transform:translate3d(var(--dw),0,0);border-radius:30px;box-shadow:-24px 0 70px rgba(0,0,0,.55)}
