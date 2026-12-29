@@ -2,7 +2,7 @@
 """Builds index.html and /download/*/ pages. Run: python3 site/build.py"""
 import os
 os.chdir(os.path.join(os.path.dirname(__file__),'..'))
-V='1752'
+V='1753'
 def icon(path,a,b,cls='ic'):
     g='g'+a[1:]+b[1:]
     return f'<svg class="{cls}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="{g}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#{g})"/><rect x="2.5" y="2.5" width="43" height="43" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".28"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">{path}</g></svg>'
