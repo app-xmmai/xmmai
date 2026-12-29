@@ -107,3 +107,21 @@ html:root body #stp#stp .stc button{height:auto!important;aspect-ratio:3/2;backg
 @media(max-width:760px){html:root body:not(#_a) .st-hero .st-cards{display:none!important}}
 
 html:root body .st-hero .st-cards button[data-st="code"]{background-image:linear-gradient(transparent 55%,#000c),url(/chat/cards/city.jpg)!important;background-size:cover;background-position:center}
+html:root body #stp .stb{justify-content:flex-start}
+html:root body #stp .st-auds{display:flex;flex-direction:column;gap:10px}html:root body #stp .st-auds>div{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #333;border-radius:14px;background:#222}html:root body #stp .st-auds span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html:root body #stp .st-auds audio{width:100%;height:36px}
+html:root body #stp .st-list{flex:1 0 auto}html:root body #stp .st-list.st-empty{display:flex;align-items:center;justify-content:center;min-height:180px}
+html:root body #stp .st-now{font:800 clamp(30px,5vw,56px)/1.15 system-ui;text-align:center;letter-spacing:-.02em;background:linear-gradient(90deg,#7aa2ff,#c48bff,#ff8fb1,#ffc36b,#7aa2ff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:stflow 6s linear infinite}
+html:root body #stp .stc button.st-made{position:relative;padding:0;overflow:hidden;background:#222}
+html:root body #stp .st-made img,html:root body #stp .st-made video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html:root body #stp .st-made span{position:relative;width:100%;padding:24px 12px 10px;text-align:left;background:linear-gradient(transparent,#000c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body #stp .stq{margin:0 12px 6px}
+html:root body #stp .stq button.run{position:relative;overflow:hidden;background:linear-gradient(100deg,#4f6bff,#8b5cf6);box-shadow:0 0 18px #6d5cff66}
+html:root body #stp .stq button.run::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);transform:skewX(-20deg);animation:stshine 2.4s ease-in-out infinite}
+@keyframes stshine{0%{left:-60%}60%,100%{left:140%}}@keyframes stflow{to{background-position:200% center}}
+@media(prefers-reduced-motion:reduce){html:root body #stp .st-now,html:root body #stp .stq button.run::after{animation:none}}
+@media(max-width:760px){html:root body #stp{display:grid;grid-template-columns:100%;grid-template-rows:auto 1fr auto auto;overflow:hidden}html:root body #stp .stm{display:contents}html:root body #stp header{grid-row:1}html:root body #stp .stb{grid-row:2;min-height:0}html:root body #stp aside{grid-row:3;max-height:26vh;width:auto;padding:8px 16px;gap:8px;flex-direction:row;flex-wrap:wrap}html:root body #stp aside b{display:none}html:root body #stp aside label{flex:1 1 130px;gap:4px}html:root body #stp .stq{grid-row:4}}
+html:root body #stp .stm .stb{flex:1 1 0;min-height:0;margin:0 auto}
+html:root body #stp .stm .stq{margin:0 auto 6px;margin-top:0}
+html:root body #stp .stm .stq button.run{background:linear-gradient(100deg,#4f6bff,#8b5cf6)!important;box-shadow:0 0 18px #6d5cff88!important;color:#fff!important}
+@media(max-width:760px){html:root body #stp .stm .stb{grid-row:2;width:100%;box-sizing:border-box}html:root body #stp .stm .stq{width:calc(100% - 24px)}}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #stp .stq button.run{background:linear-gradient(100deg,#4f6bff,#8b5cf6)!important;box-shadow:0 0 18px #6d5cff88!important;color:#fff!important}
