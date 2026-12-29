@@ -4,7 +4,6 @@
 //   v1185: the main app now lives on www.xmm-ai.com itself:
 //     www "/" + cookie xmm_in=1 (set by chat/account.js when signed in) -> app; /login -> app (login screen) (/chat/index.html, rewrite)
 //     www "/" signed out -> landing page (index.html) with a Sign in button
-//   platforms.xmm-ai.com -> API dashboard (/developers/index.html); signs in through www /login. platform. -> 308 to platforms.
 //   app. / xllm. / web. / xllm-pwa. / auth. -> 308 to www.xmm-ai.com (same path + query)
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
@@ -26,7 +25,7 @@ const PAGES = {
   code: '/code-app/index.html',   // XMM Code (PC only), code.xmm-ai.com
 };
 // old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
-const OLD = { xllm: 1, web: 1, 'xllm-pwa': 1 };
+const OLD = { app: 1, xllm: 1, web: 1, 'xllm-pwa': 1 };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
 /* Human check (Cloudflare Turnstile): asked on page load, passes for 20 minutes.
@@ -80,37 +79,31 @@ export default async function middleware(request) {
   if (LOCAL.includes(host)) return new Response(null, { headers: { 'x-middleware-next': '1' } });
 
   // main domain
-  const isApp = host === 'app.' + ROOT, isPlatform = host === 'platforms.' + ROOT;
+  const isPlatform = host === 'platforms.' + ROOT;
   // old name -> new name
   if (host === 'platform.' + ROOT) return new Response(null, { status: 308, headers: { Location: 'https://platforms.' + ROOT + url.pathname + url.search, 'Cache-Control': 'no-store' } });
-  if (host === ROOT || host === 'www.' + ROOT || isApp || isPlatform) {
+  if (host === ROOT || host === 'www.' + ROOT || isPlatform) {
     if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
     // the API platform has no login of its own: it uses the one on www
     if (isPlatform && url.pathname === '/login') return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=platforms', 'Cache-Control': 'no-store' } });
-    if (isPlatform && /^\/login\/id\/[a-f0-9]{32}$/.test(url.pathname)) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
     const secret = process.env.TURNSTILE_SECRET;
     if (url.pathname === '/__human' && request.method === 'POST') return verify(request, secret);
-    const page = /^\/(?:|index\.html|login|login\/id\/[a-f0-9]{32}|chat\/index\.html|chat\/[^/.]+-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})$/.test(url.pathname);
+    const page = /^\/(?:|index\.html|login|chat\/index\.html|chat\/[^/.]+-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})$/.test(url.pathname);
     const installed = /(?:^|;\s*)xmm_pwa=1(?:;|$)/.test(request.headers.get('cookie') || '');
     if (page && !installed && !BOTS.test(request.headers.get('user-agent') || '') && !(await passed(request, secret))) return challenge();
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '');
-      const ua = request.headers.get('user-agent') || '';
       if (isPlatform) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
-      if (isApp || installed || (signedIn && /XMMDesktop|; wv\)/.test(ua))) {
+      if (signedIn) {
         return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
     }
     if (url.pathname === '/api' || url.pathname === '/api/') {
-      if (isApp) return new Response(null, { status: 307, headers: { Location: MAIN + '/api' } });
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
     }
     if (/^\/login\/desktop\/[a-f0-9]{32}$/.test(url.pathname)) {
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/login/desktop/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
-    }
-    if (isApp && /^\/login\/id\/[a-f0-9]{32}$/.test(url.pathname)) {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
     }
     // /login is its own address for the login screen (no redirect, so the URL keeps saying "login")
     if (url.pathname === '/login') {

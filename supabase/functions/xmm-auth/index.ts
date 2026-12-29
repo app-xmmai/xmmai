@@ -167,29 +167,6 @@ async function handle(req: Request, b: any) {
     if (ins.error) throw new Fail("Server error", 500);
     return { code: c.slice(0, 4) + "-" + c.slice(4), expires_in: 300 };
   }
-  // www.xmm-ai.com/login -> app.xmm-ai.com/login/id/<id>: one use, 30 seconds. The app gets its own session.
-  if (b.action === "handoff_code") {
-    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
-    const { data } = await admin.auth.getUser(token);
-    if (!data.user) throw new Fail("Please log in again.", 401);
-    await limit("handmake:" + data.user.id, 60, "Too many sign-ins.");
-    const id = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join("");
-    const ins = await admin.from("xmm_device_codes").insert({ code_hash: await sha("h:" + id), user_id: data.user.id, expires_at: new Date(Date.now() + 30000).toISOString() });
-    if (ins.error) throw new Fail("Server error", 500);
-    return { id };
-  }
-  if (b.action === "handoff_login") {
-    await limit("hand:" + ip, 60, "Too many tries.");
-    const got = await admin.from("xmm_device_codes").delete().eq("code_hash", await sha("h:" + String(b.id ?? ""))).gt("expires_at", new Date().toISOString()).select("user_id").maybeSingle();
-    if (got.error) throw new Fail("Server error", 500);
-    if (!got.data) throw new Fail("This sign-in link expired. Please log in again.", 401);
-    const who = await admin.auth.admin.getUserById(got.data.user_id);
-    const link = await admin.auth.admin.generateLink({ type: "magiclink", email: who.data.user?.email ?? "" });
-    if (link.error) throw new Fail("Server error", 500);
-    const r = await pub().auth.verifyOtp({ token_hash: link.data.properties.hashed_token, type: "magiclink" });
-    if (r.error || !r.data.session) throw new Fail("Server error", 500);
-    return session(r.data.session);
-  }
   if (b.action === "twostep") {
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
     const { data } = await admin.auth.getUser(token);
