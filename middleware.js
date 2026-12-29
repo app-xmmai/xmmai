@@ -93,6 +93,9 @@ export default async function middleware(request) {
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
     }
+    if (url.pathname === '/api' || url.pathname === '/api/') {
+      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
+    }
     if (/^\/login\/desktop\/[a-f0-9]{32}$/.test(url.pathname)) {
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/login/desktop/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
     }
