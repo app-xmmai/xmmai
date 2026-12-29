@@ -779,7 +779,7 @@ const A={
  go(v){closePop();window.open(v,"_blank","noopener")},
  library,
  user(v,el){menu(el,item("settings","gear",t("settings"))+item("languages","globe",t("language"))+item("help","help",t("help"))+"<hr>"+item("apps","apps",t("apps"))+(window.XMMACC&&XMMACC.signedIn?"<hr>"+item("logout","out",t("logout")):""))},
- dlmap(){closePop();mclose();window.XMMDL?XMMDL("map"):window.open("/downloads/XMM-Maps.apk")},
+ dlmap(){closePop();mclose();window.XMMDL?XMMDL("map"):location.href="/downloads/maps"},
  donate(){closePop();window.XMM_DONATE?XMM_DONATE():toast("Donate is not available")}, settings(){closePop();settings()},
  languages(){menu(anchor,Object.entries(LANGS).map(([k,v])=>opt("lang",k,v,k===lang)).join(""))},
  lang(v){closePop();setLang(v);render()},

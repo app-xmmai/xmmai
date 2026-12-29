@@ -40,6 +40,9 @@ function outside(url){var a='open:'+url;
  if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin)webkit.messageHandlers.xwin.postMessage(a);else if(window.xwin)window.xwin(a)}
 function open(kind,host){
  var map=kind==="map";
+ /* the Download buttons open the download pages; only an embedded box still draws here */
+ if(!host){var to=map?"/downloads/maps":"/downloads";
+  if(/XMMDesktop/.test(navigator.userAgent))outside("https://www.xmm-ai.com"+to);else location.href=to;return}
  if(!host&&document.getElementById("xdl"))return;
  if(!document.getElementById("xdlcss")){var s=document.createElement("style");s.id="xdlcss";s.textContent=CSS+"#xdl.map .g{display:flex;flex-wrap:wrap;justify-content:center;width:100%}#xdl.map .g>*{width:min(260px,100%)}";document.head.appendChild(s)}
  var ua=navigator.userAgent,droid=/Android/.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),linux=/Linux/.test(ua)&&!droid,win=/Windows/.test(ua);
