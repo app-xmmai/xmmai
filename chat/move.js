@@ -16,6 +16,7 @@ var to="/";try{var h=decodeURIComponent(location.hash.slice(1));if(h.charAt(0)==
 var done=false;function go(){if(done)return;done=true;sessionStorage.setItem("xmm.tried","1");location.replace(to)}
 var f=document.createElement("iframe"),timer=setTimeout(go,10000);f.hidden=true;
 addEventListener("message",function(e){if(e.origin!==FROM)return;if(e.data==="xmm-ready")f.contentWindow.postMessage("xmm-get",FROM);
- else if(e.data&&e.data.xmm){clearTimeout(timer);write(e.data.xmm).then(function(){localStorage.setItem("xmm.moved","1")}).catch(function(){}).then(go)}});
+ else if(e.data&&e.data.xmm){clearTimeout(timer);if(to.indexOf("/login/id/")===0)delete e.data.xmm.ls["xmm.session"]; /* the id gives the app its own session */
+  write(e.data.xmm).then(function(){localStorage.setItem("xmm.moved","1")}).catch(function(){}).then(go)}});
 f.src=FROM+"/chat/move.html";document.body.appendChild(f);
 })();

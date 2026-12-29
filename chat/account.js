@@ -11,7 +11,13 @@ function drop(k){try{localStorage.removeItem(k)}catch(e){}}
 var S=get(SK,null),leaving=false,timer=0,running=null;
 function cookie(on){try{document.cookie="xmm_in="+(on?"1":"")+"; path=/; max-age="+(on?31536000:0)+"; SameSite=Lax"+(/(^|\.)xmm-ai\.com$/.test(location.hostname)?"; Domain=xmm-ai.com":"")+(location.protocol==="https:"?"; Secure":"")}catch(e){}}
 cookie(!!S);
-if(!S&&location.pathname==="/")location.replace("/"+location.hash);
+var APP="https://app.xmm-ai.com",WWW="https://www.xmm-ai.com",ONAPP=location.origin===APP;
+var HAND=ONAPP&&location.pathname.match(/^\/login\/id\/([a-f0-9]{32})$/);
+try{if(ONAPP&&/[?&]local=1/.test(location.search))sessionStorage.setItem("xmm.local","1")}catch(e){}
+function local(){try{return sessionStorage.getItem("xmm.local")==="1"}catch(e){return false}}
+/* the app has no login page of its own: it uses www.xmm-ai.com/login */
+if(!S&&ONAPP&&!HAND&&!local()&&!/XMMDesktop|; wv\)/.test(navigator.userAgent)&&!/access_token=|error_description=/.test(location.hash))location.replace(WWW+"/login");
+else if(!S&&!ONAPP&&location.pathname==="/")location.replace("/"+location.hash);
 if(S)document.documentElement.classList.add("xok"); /* the app stays hidden (see index.html) until a login session exists */
 
 /* ---------- server ---------- */
@@ -20,8 +26,29 @@ async function authCall(body,token){
  catch(e){throw new Error("No connection. Try again.")}
  var j=await r.json().catch(function(){return{}});
  if(!r.ok)throw new Error(j.error||"Something went wrong.");return j}
-function expired(){if(leaving)return;leaving=true;drop(SK);cookie(false);location.reload()}
+function expired(){if(leaving)return;leaving=true;drop(SK);cookie(false);out()}
 var refreshing=null;
+/* after logging out: the app also logs out www, so it does not sign you straight back in */
+function out(){if(!ONAPP)return location.reload();try{sessionStorage.removeItem("xmm.local")}catch(e){}location.replace(WWW+"/login?out=1")}
+/* www in a browser (not the installed or desktop app) hands the login over to app.xmm-ai.com */
+function handsOver(){return location.origin===WWW&&!/XMMDesktop|; wv\)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches}
+function back(){try{return sessionStorage.getItem("xmm.back")||""}catch(e){return""}}
+function toApp(){
+ var b=back(),plat=b==="platforms"||b==="api",to=plat?"https://platforms.xmm-ai.com":APP;
+ try{sessionStorage.removeItem("xmm.back")}catch(e){}
+ if(b&&!plat){cookie(true);location.replace("https://"+b+".xmm-ai.com/");return}
+ wait("Signing you in…");
+ token().then(function(t){return authCall({action:"handoff_code"},t)}).then(function(r){
+  document.cookie="xmm_hand="+r.id+"; path=/; max-age=30; SameSite=Lax; Secure; Domain=xmm-ai.com";
+  location.replace(to+"/login/id/"+r.id)})
+ .catch(function(x){if(/log in again/i.test(x.message))return expired();if(plat){wait("Sign-in to the API platform is not ready yet. Try again later.");return}location.replace(APP+"/login?local=1")})}
+function fromWww(id){
+ var mine=d.cookie.split("; ").indexOf("xmm_hand="+id)>=0; /* only the browser that signed in may use the id */
+ try{history.replaceState(null,"","/login")}catch(e){}
+ function fail(m){try{sessionStorage.setItem("xmm.local","1")}catch(e){}screen("login",m)}
+ if(!mine){fail("This sign-in link expired. Please log in again.");return}
+ wait("Signing you in…");
+ authCall({action:"handoff_login",id:id}).then(signedIn).catch(function(x){fail(x.message)})}
 function token(){
  if(!S)return Promise.reject(new Error("signed out"));
  if(S.expires_at*1000-Date.now()>60000)return Promise.resolve(S.access_token);
@@ -128,12 +155,12 @@ async function logout(){
  catch(e){if(!confirm("Some recent chats are not saved to your account yet. Log out anyway?"))return}
  leaving=true;
  try{var t=await token();await fetch(URL_+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+t}})}catch(e){}
- await wipeLocal();drop(SK);cookie(false);location.reload()}
+ await wipeLocal();drop(SK);cookie(false);out()}
 function deleteAccount(){
  var o=modal('<h2>Delete account</h2><p>This permanently deletes your account and all your chats. It cannot be undone.</p><form>'+(S&&S.user&&S.user.hasPw===false?"":'<input type="password" name="pw" placeholder="Your password" autocomplete="current-password" required>')+'<div class="er" role="alert"></div><button class="dg">Delete my account</button><button type="button" class="ln">Cancel</button></form>');
  o.querySelector(".ln").onclick=function(){o.remove()};
  o.querySelector("form").onsubmit=function(e){e.preventDefault();var f=e.target,b=f.querySelector(".dg");b.disabled=true;
-  token().then(function(t){return authCall({action:"delete",password:f.pw?f.pw.value:""},t)}).then(async function(){leaving=true;await wipeLocal();drop(SK);cookie(false);location.reload()})
+  token().then(function(t){return authCall({action:"delete",password:f.pw?f.pw.value:""},t)}).then(async function(){leaving=true;await wipeLocal();drop(SK);cookie(false);out()})
   .catch(function(err){b.disabled=false;f.querySelector(".er").textContent=err.message})}}
 
 /* ---------- screens ---------- */
@@ -313,7 +340,7 @@ async function signedIn(s){
  put(OK,s.user.id);put(SK,s);
  var a=get("xmm5.auth",null)||{type:"free"};a.type="free";delete a.key;delete a.base;delete a.model;
  a.name=s.user.name;put("xmm5.auth",a);put("xmm.name",a.name);
- try{var b=sessionStorage.getItem("xmm.back");if(b&&location.hostname==="www.xmm-ai.com"){sessionStorage.removeItem("xmm.back");cookie(true);location.replace(b==="api"?"/api":"https://platforms.xmm-ai.com/");return}}catch(e){}
+ if(handsOver()||(location.origin===WWW&&back())){S=s;cookie(true);toApp();return}
  try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
  location.reload()}
 
@@ -344,11 +371,13 @@ function deskScreen(){
 
 function start(){
  if(!S&&DESK)setTimeout(function(){native("ready")},0);
+ if(HAND&&!S){fromWww(HAND[1]);return}
  var ret=oauthReturn();
  if(ret&&!S&&window.BroadcastChannel&&(window.name==="xmm-oauth"||popMark())){oauthHandoff(ret);return}
  if(ret&&!S){if(ret.t){finishOauth(ret);return}screen("login",ret.error);return}
  if(!S){try{if(location.pathname==="/"||location.pathname==="/chat/"||location.pathname==="/chat")history.replaceState(null,"","/login")}catch(e){}screen("login");try{new MutationObserver(function(){if(!S&&!d.getElementById("xl"))screen("login")}).observe(d.body,{childList:true})}catch(e){}return}
- try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
+ if(location.pathname==="/login"&&(handsOver()||(location.origin===WWW&&back()))){toApp();return}
+ try{if(location.pathname==="/login"||HAND)history.replaceState(null,"","/")}catch(e){}
  sync(true).catch(quiet);
  setInterval(function(){if(!d.hidden)sync(true).catch(quiet)},60000);
  d.addEventListener("visibilitychange",function(){sync(!d.hidden).catch(quiet)})}
