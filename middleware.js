@@ -124,9 +124,9 @@ export default async function middleware(request) {
   if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: MAIN + '/login', 'Cache-Control': 'no-store' } });
   if (OLD[sub]) return new Response(null, { status: 308, headers: { Location: MAIN + url.pathname + url.search, 'Cache-Control': 'no-store' } });
   if (PAGES[sub]) {
-    // XMM Code and Maps need an account
-    if ((sub === 'code' || sub === 'map') && (url.pathname === '/' || url.pathname === '/index.html') && !/(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '') && !BOTS.test(request.headers.get('user-agent') || '')) {
-      return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=' + sub, 'Cache-Control': 'no-store' } });
+    // XMM Code needs an account (Maps and the API endpoint stay open)
+    if (sub === 'code' && (url.pathname === '/' || url.pathname === '/index.html') && !/(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '') && !BOTS.test(request.headers.get('user-agent') || '')) {
+      return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=code', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname === '/') {
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL(PAGES[sub], request.url).toString() } });
