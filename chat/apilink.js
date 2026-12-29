@@ -11,5 +11,6 @@ setInterval(function(){
  document.querySelectorAll(".ds-new").forEach(function(n){if(n.nextElementSibling&&n.nextElementSibling.classList.contains("xapi"))return;
   var b=document.createElement("button");b.type="button";b.className="xapi";b.textContent="</>  API";
   b.style.cssText="display:block;width:calc(100% - 24px);margin:6px 12px;padding:9px 14px;text-align:left;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer";
-  b.onclick=go;n.after(b)})},700);
+  var cs=getComputedStyle(n);["width","height","margin","borderRadius","backgroundColor","color","fontSize","fontWeight","fontFamily"].forEach(function(k){b.style[k]=cs[k]});
+  b.style.display="flex";b.style.alignItems=b.style.justifyContent="center";b.style.padding="0";b.style.marginTop="8px";b.style.flex="none";b.textContent="</>  API";b.onclick=go;n.after(b)})},700);
 })();
