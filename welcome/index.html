@@ -47,8 +47,7 @@ footer{text-align:center;color:#7b86a0;font-size:13px;padding:0 20px 28px}
 @media(prefers-reduced-motion:reduce){.bg i{animation:none}}
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i></div>
-<header><a class="logo" href="/"><img src="/icon-192.png" alt="">XMM AI</a>
-<nav><a class="hide" href="/support/">Support</a><button data-dl>Get app</button><a class="go" href="/login">Log in</a></nav></header>
+<header class="xc"><a class="logo" href="/"><img src="/chat/icon-mark.svg" alt="">XMM AI</a><nav><a href="/models/xmm-ai-1.6/">XMM AI 1.6</a><a href="/models/xmm-ai-1.6-code/">1.6 Star Code</a><a href="/news/">News</a><a href="/#download">Download</a></nav><a class="btn sm" href="/login">Start chatting</a></header>
 <main>
 <a class="news" href="/login"><b>New</b> XMM just got Helium, faster answers for chat, images and code. &rarr;</a>
 <h1>Ask anything, build anything</h1>
@@ -59,15 +58,13 @@ footer{text-align:center;color:#7b86a0;font-size:13px;padding:0 20px 28px}
 <a href="https://dev.xmm-ai.com/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 15h3"/></svg>Developers</a>
 <button data-dl><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M9 20h6M12 16v4"/></svg>Download apps</button></div>
 </main>
-<footer><div id="prof" hidden><i id="pi"></i><span id="pn"></span><button id="lo" type="button">Log out</button></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/support/">Support</a></div></footer>
+
 <script src="/dl.js?v=1733"></script>
 <script>
 var f=document.getElementById("f"),q=document.getElementById("q");
 f.addEventListener("submit",function(e){e.preventDefault();location.href="/login"});
 q.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();location.href="/login"}});
-(function(){var prof=document.getElementById("prof"),go=document.querySelector("a.go"),n="";
-try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}
-if(n){prof.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase();go.textContent="Open chat";go.href="/chat/"}
-document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}location.reload()}})();
-</script><link rel="stylesheet" href="/ui.css?v=1755">
+(function(){try{if(localStorage.getItem("xmm.session")){var go=document.querySelector("header.xc a.btn");go.textContent="Open chat";go.href="/chat/"}}catch(e){}})();
+</script><link rel="stylesheet" href="/ui.css?v=1756">
+<footer class="xc"><div><a class="logo" href="/"><img src="/chat/icon-mark.svg" alt="">XMM AI</a><p>© XMM AI</p></div><div><b>Models</b><a href="/models/xmm-ai-1.6/">XMM AI 1.6 Star</a><a href="/models/xmm-ai-1.6-code/">1.6 Star Code</a><a href="/models/xmm-ai-1.5/">XMM AI 1.5 Star</a></div><div><b>Download</b><a href="/download/ios/">iPhone and iPad</a><a href="/download/android/">Android</a><a href="/download/windows/">Windows</a><a href="/download/appimage/">Linux AppImage</a><a href="/download/deb/">Debian and Ubuntu</a><a href="/download/rpm/">Fedora and RHEL</a><a href="/download/maps-android/">XMM Maps for Android</a><a href="/download/maps-ios/">XMM Maps for iPhone</a></div><div><b>Terms and help</b><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/child-safety/">Child safety</a><a href="mailto:support@xmm-ai.com">Support</a></div></footer>
 </body></html>

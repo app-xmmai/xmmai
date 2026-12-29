@@ -17,3 +17,20 @@ html body .box{border:1px solid #2e2e2e!important;border-radius:20px}
 html body .box textarea{border:0!important;background:transparent!important}
 html body :is(.chip,.news){background:#222!important;color:#bbb!important;border-color:#333!important}
 html body .news b{color:#eee!important}
+
+/* One header and footer on every public page */
+html body header.xc{position:sticky;top:0;z-index:50;display:flex!important;align-items:center;flex-wrap:nowrap;gap:28px;width:100%;max-width:none!important;margin:0!important;box-sizing:border-box;padding:12px clamp(16px,5vw,64px)!important;border:0!important;border-bottom:1px solid #2a2a2a!important;background:#181818!important;font:600 15px/1.4 Figtree,system-ui,sans-serif!important;text-align:left}
+html body header.xc .logo,html body footer.xc .logo{display:flex;align-items:center;gap:10px;font:800 20px Figtree,system-ui,sans-serif!important;color:#eee!important;white-space:nowrap;text-decoration:none}
+html body header.xc .logo img,html body footer.xc .logo img{width:28px!important;height:28px!important}
+html body header.xc nav{display:flex!important;gap:22px;margin:0 auto 0 0!important;padding:0!important;background:none!important;border:0!important}
+html body header.xc nav a{color:#ccc!important;text-decoration:none;font:600 15px Figtree,system-ui,sans-serif!important;white-space:nowrap}
+html body header.xc .btn{display:inline-flex;align-items:center;min-height:36px;padding:0 18px!important;border-radius:99px;background:#eee!important;color:#111!important;font:600 14px Figtree,system-ui,sans-serif!important;text-decoration:none;white-space:nowrap;margin-left:auto}
+html body footer.xc{display:grid!important;grid-template-columns:repeat(4,1fr);gap:28px;width:100%;max-width:none!important;margin:48px 0 0!important;box-sizing:border-box;padding:40px clamp(16px,5vw,64px)!important;border-top:1px solid #2a2a2a!important;text-align:left;font:14px/1.6 Figtree,system-ui,sans-serif!important}
+html body footer.xc div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+html body footer.xc b{color:#eee!important}
+html body footer.xc a:not(.logo){color:#aaa!important;text-decoration:none;font:14px Figtree,system-ui,sans-serif!important}
+@media(max-width:760px){html body header.xc{gap:12px}html body header.xc nav{display:none!important}html body footer.xc{grid-template-columns:1fr 1fr}}
+html body header.xc a,html body footer.xc a{border:0!important;background:none!important;padding:0!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
+html body header.xc a.btn{padding:0 18px!important;border-radius:99px!important;background:#eee!important}
+html body footer.xc{align-self:stretch;flex:none}
+html body footer.xc{align-items:start!important;justify-content:normal!important;color:#aaa}
