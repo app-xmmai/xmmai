@@ -56,3 +56,10 @@ html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .vptt
 /* phones: your own bubbles are long-press only; the button stays for screen readers */
 @media(hover:none),(max-width:760px){html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg.u .uacts .xmore{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
 html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg.u .uacts .xmore:focus-visible{position:static!important;width:44px!important;height:44px!important;clip-path:none!important}}
+
+/* v1759: phones: the chat box sits lower, just above the bottom edge (ids outrank the older ds2.css rules) */
+@media (max-width:700px){
+ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(.vmode).xhome:not(#_h):not(#_i):not(#_j):not(#_k):not(#_l) #view .col.home{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(.vmode).xhome #homec{padding-bottom:0!important}
+ html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(.vmode) #dock{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+}
