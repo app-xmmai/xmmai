@@ -26,7 +26,7 @@ b.onclick=function(){var go=function(){location.reload()};try{Promise.all([windo
 <link rel="manifest" href="/chat/manifest.webmanifest?v=1084">
 <link rel="icon" href="/chat/favicon.ico?v=1777">
 <link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1777">
-<link rel="stylesheet" href="/chat/ui2.css?v=1783">
+<link rel="stylesheet" href="/chat/ui2.css?v=1784">
 <meta name="apple-mobile-web-app-title" content="xmmgpt">
 <style>/* iPhone home-screen app: fixed full-screen layers stop short of the bottom; size them with 100vh instead */
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (orientation:portrait) and (max-width:760px){
@@ -84,7 +84,7 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <script src="/chat/readfile.js?v=1369"></script>
 <script src="/chat/subjects.js?v=1632"></script>
 <script src="/chat/art.js?v=1633"></script>
-<script src="/chat/ui2.js?v=1783"></script>
+<script src="/chat/ui2.js?v=1784"></script>
 <script src="/chat/dropglow.js?v=1241"></script>
 <script src="/chat/homeglow.js?v=1242"></script>
 <script src="/chat/v872.js?v=1195"></script>
@@ -111,5 +111,26 @@ html body #app #side{padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px)
 <link rel="stylesheet" href="/chat/pill.css?v=1749">
 <link rel="stylesheet" href="/chat/msgx.css?v=1759">
 <script src="/chat/msgx.js?v=1750" defer></script>
+<style id="xforcefit">
+/* v1784 FORCE mobile fit+animation (inline so no stylesheet cache can override) */
+@media(max-width:900px){
+ html,body{height:100dvh!important;min-height:100dvh!important;width:100%!important;overflow:hidden!important}
+ html body #app{position:fixed!important;left:0!important;right:0!important;width:100%!important;max-width:none!important}
+ html body #shell-chat,html body .shell{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;height:auto!important;min-height:0!important;max-height:none!important}
+ html body #mainChat,html body #viewChat,html body #main{height:100%!important;min-height:0!important;max-height:100%!important}
+ html body #clDrawer{height:100%!important;max-height:100%!important;top:0!important;bottom:0!important}
+ html body .wait .tdots b,html body .xthk.live .xthk-i{animation:tdotsm 1.6s ease-in-out infinite!important;border-radius:50%!important}
+ html body .wait .tshim{animation:tsh 1.6s linear infinite!important}
+ html body .nb-vorb{animation:nborbm 9s ease-in-out infinite!important;border-radius:50%!important}
+}
+@keyframes tdotsm{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.2);opacity:1}}
+@keyframes nborbm{0%,100%{transform:scale(1) rotate(0deg);border-radius:58% 42% 55% 45%/55% 58% 42% 45%}50%{transform:scale(1.12) rotate(180deg);border-radius:42% 58% 45% 55%/58% 42% 55% 45%}}
+@media(prefers-reduced-motion:reduce){html body .wait .tdots b,html body .xthk.live .xthk-i,html body .nb-vorb{animation-play-state:running!important}}
+</style>
+<script id="xforcefitjs">
+/* v1784: force #app to fill the real screen; only shrink for the keyboard so the input sits on top of it */
+(function(){var d=document;function fit(){if(!matchMedia("(max-width:900px)").matches)return;var a=d.getElementById("app");if(!a)return;var v=window.visualViewport;var kb=false;if(v){kb=(innerHeight-v.height-v.offsetTop)>160}var h=kb?v.height:innerHeight,t=kb?v.offsetTop:0;var want=h+"px";if(a.style.height!==want||a.style.top!==t+"px"){a.style.setProperty("position","fixed","important");a.style.setProperty("left","0px","important");a.style.setProperty("right","0px","important");a.style.setProperty("width","100%","important");a.style.setProperty("top",t+"px","important");a.style.setProperty("height",want,"important")}var r=d.documentElement;r.style.setProperty("--app-h",want);r.style.setProperty("--vvh",want);r.style.setProperty("--xh",want)}
+fit();addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,150)});if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}addEventListener("focusin",function(){setTimeout(fit,120);setTimeout(fit,350)});addEventListener("focusout",function(){setTimeout(fit,120);setTimeout(fit,400)});setInterval(fit,400)})();
+</script>
 </body>
 </html>
