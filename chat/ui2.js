@@ -65,24 +65,20 @@ window.XMM_SYNC={get:()=>chats,loading(b){skelOn=!!b;clearTimeout(skelT);if(b)sk
  merge(got,keep){got.forEach(c=>{const i=chats.findIndex(x=>x.id==c.id);if(i<0)chats.push(c);else if(!(busy&&busy.chat===chats[i])){const old=chats[i];chats[i]=c;if(cur===old)cur=c}});
   chats=chats.filter(keep).sort((a,b)=>(b.t||0)-(a.t||0));store();setTimeout(backfillTitles,1500);if(!busy){const m=!cur&&location.pathname.match(/^\/chat\/[^/]*-([A-Za-z0-9]{10})\/?$/);if(m)cur=chats.find(c=>c.sid===m[1])||null;render()}},
  async wipe(){chats=[];cur=null;["xmm5.chats","xmm5.cur","xmm5.auth","xmm.name"].forEach(ls.del);await db("readwrite",s=>s.put([],"chats"))}};
-const title=c=>c.name||c.autoT||String((c.m.find(m=>m.role==="user")||{}).content||t("new")).slice(0,60);
-/* AI-written short chat titles (like Gemini): a 2-5 word summary of the conversation, generated after the first replies */
-const _titling=new Set();
-async function maybeAutoTitle(c){
- if(!c||!chats.includes(c)||_titling.has(c.id)||!c.m||!c.m.length)return;
- /* chats that already have a name are NEVER renamed */
- if(c.autoT&&!c.name){_titling.add(c.id);c.name=c.autoT;c.auto=1;delete c.autoT;save(c);_titling.delete(c.id);if(cur===c)render();else drawSide();return}
- if(c.name)return;
- const u=c.m.find(m=>m.role==="user"),a=c.m.find(m=>(m.role==="assistant"&&m.content&&!m.err)||m.img||m.vid);
- if(!u||!a)return;
- const firstTxt=String(u.content||"");
- _titling.add(c.id);
- try{
-  const t=await XMM_API.ai([{role:"system",content:"First examine the conversation carefully: what the user asked for and how the assistant answered. Then generate a very short name for this chat: 2 to 5 words (about 5 to 30 characters), Title Case, no quotes, no trailing punctuation, never starting with 'Chat'. It must summarize what this chat is actually about. Reply with ONLY the name."},{role:"user",content:"User: "+firstTxt.slice(0,500)+"\nAssistant: "+String(a.content||a.prompt||"Here is an image").slice(0,800)}],{maxTokens:40});
-  const nt=String(t||"").replace(/["“”‘’`*]/g,"").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"").slice(0,48);
-  if(nt&&chats.includes(c)&&!c.name){c.name=nt;c.auto=1;delete c.autoT;save(c);if(cur===c)render();else drawSide()}
- }catch(e){}
- _titling.delete(c.id)}
+const GREET=/^(h+i+|hello+|hey+|yo|sup|salam|سلام|hallo|hola|bonjour|good (morning|afternoon|evening|night)|how are (you|u)|what'?s up|thanks?( you)?|ok(ay)?|test)([ ,]+(there|xmm( ai)?|bro|guys))?[\s!.?,،؟]*$/i;
+const tidy=x=>{let v=String(x||"").replace(/```[\s\S]*?(```|$)/g," ").replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g," ").replace(/\S+@\S+\.\S+/g," ").replace(/[*_#>`~\[\]{}|"“”]/g," ").replace(/\s+/g," ").trim();
+ v=v.replace(/^((hi|hello|hey)[,! ]+)?((can|could|would) you |please |pls |i want you to |i need you to |help me (to )?)+/i,"");
+ let w=v.split(" ").slice(0,6).join(" ");if(w.length>40)w=w.slice(0,40).replace(/\s+\S*$/,"");
+ w=w.replace(/[\s.,;:!?،؟-]+$/,"").replace(/( (in|on|at|to|for|of|the|a|an|and|with|my))+$/i,"");return w?w[0].toUpperCase()+w.slice(1):""};
+const firstReal=c=>{for(const m of c.m){if(m.role!=="user")continue;const x=String(m.content||"").trim();if(x&&!GREET.test(x)){const v=tidy(x);if(v)return v}}return""};
+const generic=n=>/^(general |simple |friendly |casual )?(greetings?|hello|conversation|chat)( exchange| and introduction)?$/i.test(n||"");
+const title=c=>(c.name&&!(c.auto&&generic(c.name))?c.name:"")||firstReal(c)||t("new");
+/* titles come from the first meaningful user message; locked once the assistant has answered it */
+function maybeAutoTitle(c){
+ if(!c||!chats.includes(c)||!c.m||!c.m.length)return;
+ if(c.name&&!(c.auto&&generic(c.name)))return;
+ const v=firstReal(c);if(!v||!c.m.some(m=>m.role==="assistant"&&(m.content||m.img||m.vid)&&!m.err&&!(busy&&busy.msg===m)))return;
+ c.name=v;c.auto=1;delete c.autoT;store();try{window.XMMACC&&XMMACC.dirty()}catch{}drawSide()}
 /* older chats created before AI titles existed get one too, filled in one by one */
 let _tbf=false;
 async function backfillTitles(){if(_tbf)return;_tbf=true;
@@ -197,7 +193,7 @@ const deep=()=>!["low","medium"].includes(prefs.effort);
 const memI=()=>window.XMM_MEM?XMM_MEM.prompt():"";
 const thinkI=()=>" REASONING: Start every normal reply with a short private reasoning block written as <think>2 to 5 short plain sentences in the first person: what is being asked, what matters, how you will answer</think> and then write the final answer right after it. Write the reasoning in the language of the user's latest message. Do not put the final answer inside the block, do not repeat the block, and skip it only for one-word replies.";
 const ADDON=" Plugins for the XMM AI desktop app are .xmmaddon files. When the user asks for a plugin or addon, reply with one ```xmmaddon code block holding only valid JSON: {\"xmmaddon\":1,\"name\":\"short name\",\"description\":\"one sentence\",\"lang\":\"js\",\"code\":\"...\"}. lang is js, py or html. For js the code is the body of an async function that receives args (args.input is a string) and returns a string; it runs in a Web Worker without DOM, fetch works. In the desktop app the block has Install plugin and Save .xmmaddon buttons.";
-const sys0=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are XMM AI, a helpful assistant made by the company XMM AI.")+" If the user only says hi, hello or another greeting, greet them back warmly in their language and ask how you can help. Otherwise answer the request straight away without a greeting."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+ASKONLY+PLAIN+memI()+(deep()?thinkI():"");
+const sys0=()=>(rules?rules+"\n\n=== END OF RULES ===\n\n":"")+(pmI()||"You are XMM AI, a helpful assistant made by the company XMM AI.")+" If the user only says hi, hello or another greeting, answer briefly in their language: one short greeting, then four short bullet points (chat and writing; code; images; audio and video), then one suggested prompt they could try. Never claim other abilities. In such a reply you may offer to help. Otherwise answer the request straight away without a greeting."+" The company name is exactly \"XMM AI\" (never \"XMM AI Cloud\" or \"XMM AI Claude\"). "+(pmI()?"":"Never say you are Claude, ChatGPT or any other model. ")+"Always reply ONLY in the language of the user's latest message and never mix in another language or add translations, even if earlier messages, these instructions or the page are in a different language; if the language is unclear use "+LANGS[lang]+". When you make a file, always put it in a fenced code block with the language and a file name on the opening line, for example ```html index.html. Today is "+new Date().toDateString()+". "+FEAT+CAP+EFF[prefs.effort].sys+ASKONLY+PLAIN+memI()+(deep()?thinkI():"");
 const sys=()=>sys0()+ADDON;
 function projMem(c){return"";if(!c.project)return"";let out="";for(const x of chats.filter(x=>x!==c&&x.id!==c.id&&x.project===c.project&&!x.hidden).slice(0,8)){const ms=x.m.filter(m=>m.content&&!m.err);const canvas=[...ms].reverse().map(m=>String(m.content).match(/```[\s\S]*?```/g)).find(Boolean);
  out+="\n## Chat: "+title(x)+"\n"+ms.slice(-6).map(m=>m.role+": "+String(m.content).slice(0,500)).join("\n")+(canvas?"\nLatest canvas/code:\n"+canvas[canvas.length-1].slice(0,3000):"");if(out.length>9000)break}
@@ -384,7 +380,7 @@ async function send(text,retry){if(ended(cur))return;
  catch(e){THK=null;SRCH=null;if(xs)xs.stop();rv.stop();if(!a.content&&!ac.signal.aborted){const x=errFirst||e,pv="gemini";a.err={code:x&&x.code||(x&&x.message==="empty"?"empty":"network"),prov:pv,msg:String(x&&x.msg||"").slice(0,300)};a.content="Error "+a.err.code}}
  THK=null;SRCH=null;if(quiet){delete a.think;delete a.steps}if(a.think&&a.think.trim())a.thinkMs=Date.now()-tk0;else delete a.think;
  if(prefs.debug&&!ac.signal.aborted)try{a.dbg=JSON.parse(JSON.stringify(XDBG))}catch(e){}
- if(xs)xs.stop();busy=null;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid&&!a.err)c.m.splice(c.m.indexOf(a),1);
+ if(xs)xs.stop();busy=null;delete a.regen;delete a.gk;delete a._ip;if(!a.content&&!a.img&&!a.vid&&!a.err)c.m.splice(c.m.indexOf(a),1);
  if(chats.includes(c)){save(c);if(c.shared&&c.m.includes(a))push(c,[a]).catch(()=>toast(t("failed")))}
  render();maybeAutoTitle(c);if((voiceMode||d.body.classList.contains("ds2-read"))&&cur===c&&a.content)vspeak(a.content);
  try{window.dispatchEvent(new CustomEvent("xmm:reply",{detail:{text:a.content||"",ok:!a.err&&!!a.content&&!ac.signal.aborted}}))}catch(e){}
@@ -494,7 +490,7 @@ function sset(v,el){
  else if(v==="eff")pickList("Thinking effort",EFFK.map(k=>[k,EFFN[k]+" · "+EFFD[k]]),prefs.effort||"medium",k=>{prefs.effort=k;savePrefs();drawDock();settings()});
  else if(v==="ntfm")toggles("Notifications",[["snd","Sound when a reply finishes"],["ntf","Desktop notification when away"]]);
  else if(v==="brw")toggles("Browser",[["newtab","Open links in a new tab"],["spell","Spell check in the message box"]],[["inst","Install the app"],["cache","Clear cache and reload"]]);
- 
+ else if(v==="inst")codeInstall();
  else if(v==="cache"){modal(`<h2>Clear cache and reload?</h2><p style="font-size:14px;line-height:1.5">This refreshes the app files. Your chats and settings stay.</p><div class="btns"><button class="btn" data-a="mclose">${t("cancel")}</button><button class="btn pri" id="yes">Clear and reload</button></div>`);$("#yes").onclick=()=>S().clearCache()}
 
  else if(v==="mem")memUI();
@@ -524,6 +520,18 @@ prefs.search=false;if(prefs.zoom)d.body.style.zoom=prefs.zoom;
 const item=(a,icon,label,extra="",attr="")=>`<button class="it ${extra}" data-a="${a}" ${attr} title="${esc(label)}">${icon&&P[icon]?ic(icon):""}<span>${esc(label)}</span></button>`;
 function chatRow(c){return`<div class="row"><button class="it ${c===cur?"on":""}" data-a="open" data-v="${c.id}">${ic("chat")}<span>${esc(title(c))}</span></button><button class="ib more" data-a="cmenu" data-v="${c.id}" aria-label="${esc(title(c))}">${ic("dots")}</button></div>`}
 const phone=()=>matchMedia("(max-width:760px)").matches;
+function closeCode(){const o=document.getElementById("codetab");if(o)o.hidden=true;document.body.classList.remove("xcode");window.dispatchEvent(new Event("xmm:view"))}
+/* Code sits beside the sidebar; when the sidebar is hidden it starts below the top bar so the toggle stays reachable */
+function placeCode(){const o=document.getElementById("codetab");if(!o||o.hidden)return;if(phone())return closeCode();
+ const s=document.getElementById("side"),r=s&&!document.body.classList.contains("sbc")?s.offsetWidth:0;o.style.left=r+"px";o.style.top=r?"0":"56px"}
+function openCode(){if(phone()){toast("Code is available on PC");return}let o=document.getElementById("codetab");document.body.classList.add("xcode");
+ if(!o){o=document.createElement("div");o.id="codetab";o.style.cssText="position:fixed;inset:0;z-index:2000;background:#181818;display:flex;flex-direction:column";
+  o.innerHTML='<iframe title="Code" src="/code-app/" style="flex:1;border:0;width:100%;background:#181818" allow="clipboard-read; clipboard-write"></iframe>';document.body.appendChild(o);
+  new MutationObserver(placeCode).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",placeCode)}
+ o.hidden=false;placeCode();window.dispatchEvent(new Event("xmm:view"))}
+window.XMM_CODE={open:()=>openCode(),close:()=>closeCode()};
+function codeInstall(){if(window.__bip){window.__bip.prompt();window.__bip=null;return}
+ modal(`<h2>Install to use Code</h2><p style="font-size:14px;line-height:1.55;text-align:left">Code mode only works in the installed app on a PC.</p><ol style="font-size:14px;line-height:1.6;text-align:left;padding-left:20px"><li>Use <b>Chrome</b> or <b>Edge</b> on your PC.</li><li>Click the install icon in the address bar, or open the browser menu and choose <b>Install XMM AI</b>.</li><li>Open the installed app and tap <b>Code</b>.</li></ol><button type="button" class="btn" onclick="document.getElementById('modal').hidden=true">Got it</button>`)}
 const ago=x=>{const m=Math.max(0,(Date.now()-(x||0))/6e4);return m<1?"now":m<60?(m|0)+"m":m<1440?(m/60|0)+"h":(m/1440|0)+"d"};
 const projects=()=>[...new Set([...(prefs.projects||[]),...chats.map(c=>c.project).filter(Boolean)])];
 const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -620,9 +628,14 @@ const cardNames=m=>[...new Set(cardFiles(m).map(f=>f.name))];
 function fileMeta(f){if(f.body!=null){const n=f.body.replace(/\n+$/,"").split("\n").length;return n+(n===1?" line":" lines")}
  const u=String(f.url||"");if(!u.startsWith("data:"))return"File";const n=(u.length-u.indexOf(",")-1)*.75;return n<1024?Math.round(n)+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1)+" MB"}
 function userCards(m){const l=cardFiles(m);return l.length?`<div class="ufiles">${l.map(f=>{const x=/^(.+)\.([^.]{1,5})$/.exec(f.name);return`<button type="button" class="ufile" data-a="gpv" data-v="${esc(f.name)}" title="${esc(f.name)}"><i>${esc(x?x[2].toUpperCase():"FILE")}</i><span><b>${esc(x?x[1]:f.name)}</b><small>${fileMeta(f)}</small></span></button>`}).join("")}</div>`:""}
-function msgHtml(m,i){if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${userCards(m)}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}${m.content&&m.content!==cardNames(m).join(", ")?`<div class="b">${esc(m.content)}</div>`:""}</div>`;
+let EDIT=null,EDTX="";
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
+const uacts=(m,i)=>`<div class="uacts">${cur.shared?"":`<button type="button" class="ib" data-a="uedit" data-v="${i}" title="Edit" aria-label="Edit message">${PEN}</button>`}<button type="button" class="ib" data-a="copy" data-v="${i}" title="${t("copy")}" aria-label="${t("copy")}">${ic("copy")}</button></div>`;
+const editHtml=(m,i)=>`<div class="msg u editing" data-id="${esc(m.id)}"><div class="uedit"><textarea id="xedit" rows="3" aria-label="Edit your message">${esc(EDTX)}</textarea><div class="uerow"><button type="button" data-a="ucancel">Cancel</button><button type="button" class="pri" data-a="usave" data-v="${i}">Save &amp; resubmit</button></div></div></div>`;
+function msgHtml(m,i){if(m.role==="user"&&EDIT===m.id)return editHtml(m,i);if(m.role==="user")return`<div class="msg u" data-id="${esc(m.id)}">${cur.shared&&m.by?`<div class="who">${esc(m.by)}</div>`:""}${userCards(m)}${(m.imgs||(m.img?[m.img]:[])).map(u=>`<img data-a="gpv" data-v="${esc((pfiles(cur).find(f=>f.url===u)||{}).name||"")}" class="gen" style="cursor:pointer;max-width:220px;margin-bottom:6px" src="${esc(u)}" alt="">`).join("")}${m.content&&m.content!==cardNames(m).join(", ")?`<div class="b">${esc(m.content)}</div>`:""}${uacts(m,i)}</div>`;
  const live=busy&&busy.msg===m;
- return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}">${GLOAD(m.gk)}</div>`:""}${m.img&&m.prompt?`<div class="gcap">Here is your image of ${esc(m.prompt)}</div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgedit" data-v="${i}">Edit</button><button type="button" class="gmb ic" data-a="gimgmenu" data-v="${i}" aria-label="More">⋯</button></div>`}</div>`:""}${m.vid?`<div class="gmedia"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata"></video>${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gviddl" data-v="${i}">Download</button></div>`}</div>`:""}${live?(m.think?rsnHtml(m,true):""):(m.img||m.vid?"":stepsHtml(m)+rsnHtml(m))}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(stripImageTag(m.content)):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live?"":`<div class="acts">
+ return`<div class="msg" data-id="${esc(m.id)}">${m.app?appHead():""}${live&&m.gk?`<div class="gload ${m.gk}">${GLOAD(m.gk)}</div>`:""}${m.img&&m.prompt?`<div class="gcap">Here is your image of ${esc(m.prompt)}</div>`:""}${m.img?`<div class="gmedia"><img class="gen" src="${esc(m.img)}" alt="">${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gimgedit" data-v="${i}">Edit</button><button type="button" class="gmb ic" data-a="gimgmenu" data-v="${i}" aria-label="More">⋯</button></div>`}</div>`:""}${m.vid?`<div class="gmedia"><video class="gen" src="${esc(m.vid)}" controls loop playsinline preload="metadata"></video>${live?"":`<div class="gmedia-bar"><button type="button" class="gmb" data-a="gviddl" data-v="${i}">Download</button></div>`}</div>`:""}${live?(m.think?rsnHtml(m,true):""):(m.img||m.vid?"":stepsHtml(m)+rsnHtml(m))}<div class="md">${m.err?errCard(m.err,`<button class="ecbtn" data-a="retry" data-v="${i}">Try again</button>`):m.content?md(m.role==="assistant"?visCode(stripImageTag(m.content)):m.content):live?`<span class="wait"><i class="tdots"><b></b><b></b><b></b></i><span class="tshim">${t("thinking")}</span></span>`:""}</div>${live?"":srcList(m)}${m.app?appChips():""}${live?"":genCard(m,i)}${live?"":dbgHtml(m)}${live&&m.regen?`<div class="acts"><button class="ib spin" disabled aria-label="Regenerating">${ic("retry")}</button></div>`:""}${live?"":`<div class="acts">
  ${[["copy","copy","copy"],["speak","spk","read"],["good","up","good"],["bad","dn","bad"]].concat(i===cur.m.length-1?[["retry","retry","retry"]]:[]).map(([a,n,l])=>`<button class="ib ${m.vote===a?"on":""}" data-a="${a}" data-v="${i}" title="${t(l)}" aria-label="${t(l)}">${ic(n)}</button>`).join("")}</div>`}</div>`}
 function errCard(e,btn){if(e&&e.code==="image")return`<div class="ecard"><div class="ech"><span class="ecn">Image failed</span></div><div class="ect">${esc(e.msg||GENERR)}</div>${btn||""}</div>`;return`<div class="ecard"><div class="ech"><span class="ecn">Server overloaded</span></div><div class="ect">Please wait a minute and try again.</div>${btn||""}</div>`}
 window.XMM_MSG_GET=function(id){for(const c of chats){const m=(c.m||[]).find(x=>x.id===id);if(m)return m}return null};
@@ -820,7 +833,10 @@ const A={
  copy(v){copy(cur.m[+v].content)},
  ccode(v,el){const blk=el&&el.closest&&el.closest(".cblk"),code=blk&&blk.querySelector("code");if(code)copy(code.textContent)},speak(v){if(window.XMM_VOICE){if(window.XMM_SPEAKING)XMM_VOICE.stop();else{XMM_VOICE.unlock();XMM_VOICE.speak(cur.m[+v].content)}}else speechSynthesis.speaking?speechSynthesis.cancel():speak(cur.m[+v].content)},
  good(v){const m=cur.m[+v];m.vote=m.vote==="good"?"":"good";save(cur);drawMsgs()},bad(v){const m=cur.m[+v];m.vote=m.vote==="bad"?"":"bad";save(cur);drawMsgs()},
- retry(v){if(busy)return;cur.m.splice(+v,1);send("",true)},
+ retry(v){if(busy)return;cur.m.splice(+v,1);send("",true);const a=busy&&busy.msg;if(a){a.regen=1;drawMsgs()}},
+ uedit(v){if(busy){toast("Wait for the answer to finish, then edit.");return}const m=cur.m[+v];if(!m||cur.shared)return;EDIT=m.id;EDTX=String(m.content||"");drawMsgs();const x=$("#xedit");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length);x.scrollIntoView({block:"nearest"})}},
+ ucancel(){EDIT=null;drawMsgs()},
+ usave(v){const m=cur.m[+v],tx=EDTX.trim();if(!m||busy)return;if(!tx){toast("Message can’t be empty.");return}EDIT=null;m.content=tx;m.at=Date.now();cur.m.length=+v+1;if(cur.auto){delete cur.name;delete cur.auto}save(cur);send("",true)},
  share(){share(cur)},
  codemode(){},
  preview(){panel={};drawPanel()},docs(){panel=panel?null:{};drawPanel()},
@@ -876,4 +892,6 @@ if(vv){let raf=0;const fit=()=>{const a=$("#app");if(!a)return;if(!phone()){a.st
  /* new account: start a first chat on its own (user says hi, the AI answers) */
  try{if(localStorage.getItem("xmm.newacct")){localStorage.removeItem("xmm.newacct");
    if(!cur&&!chats.some(c=>c.m&&c.m.length)&&!/^#|\/s\//.test(location.hash||""))welcomeApp()}}catch(e){}})();
+d.addEventListener("input",e=>{if(e.target.id==="xedit")EDTX=e.target.value});
+d.addEventListener("keydown",e=>{if(e.target.id!=="xedit")return;e.stopPropagation();if(e.key==="Escape"){e.preventDefault();EDIT=null;drawMsgs()}else if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();const b=d.querySelector('[data-a="usave"]');if(b)b.click()}},true);
 })();

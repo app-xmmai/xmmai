@@ -28,11 +28,11 @@ function esc(s){ return String(s||'').replace(/</g,'&lt;'); }
 var SCREENS=[
  {k:'welcome',
   t:{en:'Welcome to XMM AI',fa:'به XMM AI خوش آمدید'},
-  s:{en:'The fastest way to chat and create.',fa:'سریع‌ترین راه برای گفتگو و ساخت.'},
+  s:{en:'The fastest way to chat, code and create.',fa:'سریع‌ترین راه برای گفتگو، کدنویسی و ساخت.'},
   rows:[
    {i:'1',h:{en:'Meet XMM AI 1.6 Star',fa:'XMM AI 1.6 Star را بشناسید'},p:{en:'Deep reasoning that moves fast, plus image and speech models to try.',fa:'استدلال عمیقی که سریع حرکت می‌کند، به‌علاوه مدل‌های تصویر و صدا برای امتحان.'}},
-   {i:'2',h:{en:'Turn ideas into pictures',fa:'ایده‌ها را به تصویر تبدیل کنید'},p:{en:'Describe an image and XMM AI draws it for you.',fa:'یک تصویر را توصیف کنید تا XMM AI آن را برایتان بکشد.'}},
-   {i:'3',h:{en:'Create anything',fa:'هر چیزی بسازید'},p:{en:'Write, draw and explore — all in one place.',fa:'بنویسید، بکشید و کاوش کنید — همه در یک جا.'}}
+   {i:'2',h:{en:'Turn ideas into apps',fa:'ایده‌ها را به اپ تبدیل کنید'},p:{en:'Describe an app and Build writes, runs and deploys it for you.',fa:'یک اپ توصیف کنید و Build آن را برایتان می‌نویسد، اجرا و منتشر می‌کند.'}},
+   {i:'3',h:{en:'Create anything',fa:'هر چیزی بسازید'},p:{en:'Write, draw, build and explore — all in one place.',fa:'بنویسید، بکشید، بسازید و کاوش کنید — همه در یک جا.'}}
   ],
   cta:{en:'Get started',fa:'شروع کنید'}},
  {k:'purpose',

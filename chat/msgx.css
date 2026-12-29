@@ -1,0 +1,58 @@
+/* message actions, editor, sheet, motion */
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #top .dsb-ttl{display:none!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #dock button,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #homec button,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #top .xb{transition:transform .18s ease-out,color .18s ease-out,background-color .18s ease-out,box-shadow .2s ease-out}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib{color:#b9b9b9!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib:active,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #dock button:active,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #homec button:active,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #top .xb:active{transform:scale(.96)!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) button:focus-visible,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) textarea#xedit:focus-visible,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) a:focus-visible{outline:2px solid #7db3ff!important;outline-offset:2px!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs svg path,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsheet svg path{vector-effect:non-scaling-stroke}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .xmore,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsheet svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg.u{display:flex!important;flex-direction:column!important;align-items:flex-end!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uacts{display:flex!important;gap:4px;margin-top:4px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uacts .ib{width:32px;height:32px;display:inline-grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uacts .ib svg,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .acts .spin svg,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .xmore svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .xmore{display:none!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib.on{color:#7db3ff!important;background:#2f81ff26!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib.on svg{fill:currentColor!important;fill-opacity:.35}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib.xok2{color:#6fd68d!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib.pulse svg{animation:xpulse .25s ease-out}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib.spin svg{animation:xspin .9s linear infinite}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg.u.editing .uedit{width:min(100%,640px);background:#262626;border:1px solid #ffffff2e;border-radius:18px;padding:10px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uedit textarea{width:100%;box-sizing:border-box;background:none;border:0;color:#eee;font:inherit;font-size:16px;line-height:1.45;resize:vertical;min-height:72px;padding:4px 6px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uerow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uerow button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffffff2e;background:none;color:#eee;font:600 14px system-ui;cursor:pointer}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .uerow button.pri{background:#1d6fff;border-color:#1d6fff;color:#fff}
+@media(hover:hover) and (min-width:761px){
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .acts,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .uacts{opacity:0;transition:opacity .18s ease-out}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg:hover .acts,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg:hover .uacts,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg:focus-within .acts,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg:focus-within .uacts{opacity:1}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib:hover,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #dock button:hover{transform:translateY(-1px)}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib:hover{color:#fff!important;background:#ffffff14}
+}
+@media(hover:none),(max-width:760px){
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .acts,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .uacts{opacity:1!important;display:flex!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .acts>:not(.xmore):not(.spin),html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .uacts>:not(.xmore){display:none!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg .xmore{display:inline-grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px;border:0;background:none;border-radius:999px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg:not(.xsel):not(.editing){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg.xsel{-webkit-user-select:text;user-select:text}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .att button,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #dock button.ib{min-width:44px;min-height:44px}
+}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsheet{position:fixed;inset:0;z-index:2147483000;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsp{width:100%;max-width:480px;max-height:80%;overflow:auto;background:#222;border:1px solid #ffffff1f;border-radius:20px 20px 0 0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));animation:xup .2s ease-out}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsp button{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 16px;border:0;border-radius:12px;background:none;color:#eee;font:500 16px system-ui;text-align:start;cursor:pointer}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsp button:active{background:#ffffff14;transform:scale(.98)}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xsp svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xfly{position:fixed;width:20px;height:20px;z-index:2147483000;pointer-events:none;color:#7db3ff}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .xfly svg{width:20px;height:20px}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z).xup #plus{position:relative}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z).xup #plus::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid #7db3ff40;border-top-color:#7db3ff;animation:xspin .8s linear infinite}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .vscreen:has(.vs-mic.on) .vs-center i{animation:xbeat 1s ease-in-out infinite}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .vscreen:has(.vs-mic.on) .vs-center i:nth-child(even){animation-delay:.25s}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .vptt.on{animation:xglow 1.4s ease-in-out infinite}
+@keyframes xglow{50%{box-shadow:0 0 0 8px #2f81ff33}}
+@keyframes xpulse{50%{transform:scale(1.22)}}
+@keyframes xspin{to{transform:rotate(360deg)}}
+@keyframes xbeat{50%{transform:scaleY(.7);opacity:.7}}
+@keyframes xup{from{transform:translateY(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) *,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) *::before,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib:hover,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) .msg .ib:active,html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #dock button:active{transform:none!important}}
+/* phones: your own bubbles are long-press only; the button stays for screen readers */
+@media(hover:none),(max-width:760px){html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg.u .uacts .xmore{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
+html:root body:not(#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z#_z) #msgs .msg.u .uacts .xmore:focus-visible{position:static!important;width:44px!important;height:44px!important;clip-path:none!important}}

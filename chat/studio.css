@@ -106,4 +106,4 @@ html:root body #stp#stp .stc button{height:auto!important;aspect-ratio:3/2;backg
 @media(min-width:761px){html:root body:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n) #top .sp{display:none!important}}
 @media(max-width:760px){html:root body:not(#_a) .st-hero .st-cards{display:none!important}}
 
-html:root body .st-hero .st-cards button[data-st="aud"]{grid-column:span 2}
+html:root body .st-hero .st-cards button[data-st="code"]{background-image:linear-gradient(transparent 55%,#000c),url(/chat/cards/city.jpg);background-size:cover;background-position:center}
