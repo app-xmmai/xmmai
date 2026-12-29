@@ -34,3 +34,8 @@ html body header.xc a,html body footer.xc a{border:0!important;background:none!i
 html body header.xc a.btn{padding:0 18px!important;border-radius:99px!important;background:#eee!important}
 html body footer.xc{align-self:stretch;flex:none}
 html body footer.xc{align-items:start!important;justify-content:normal!important;color:#aaa}
+html body header.xc a.btn{margin-left:0!important}
+@media(max-width:760px){html body header.xc a.btn{margin-left:auto!important}html body header.xc .langbtn{margin-left:auto}html body header.xc .langbtn~a.btn{margin-left:0!important}}
+html body a.made{display:block;width:100%;max-width:1150px;margin:0 auto!important;padding:8px 12px 32px!important;box-sizing:border-box;text-align:center;color:#999;background:none!important;border:0!important;flex:none;align-self:center}
+html body a.made canvas{display:none;width:100%}html body a.made.on canvas{display:block}
+html body a.made.on span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
