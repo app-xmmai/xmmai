@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><script>if(location.hostname==="www.xmm-ai.com"){var i=new Image();i.onload=function(){location.replace("https://platform.xmm-ai.com/")};i.src="https://platform.xmm-ai.com/mark.svg"}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>XMM AI API</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><script>if(location.hostname==="www.xmm-ai.com"){var i=new Image();i.onload=function(){location.replace("https://platforms.xmm-ai.com/")};i.src="https://platforms.xmm-ai.com/mark.svg"}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>XMM AI API</title>
 <style>body{margin:0;background:#000;color:#ececec;font:15px/1.6 system-ui,sans-serif}main{max-width:960px;margin:0 auto;padding:28px 20px 80px}a{color:inherit}h1{margin:24px 0 4px}h2{font-size:17px;margin:32px 0 10px}p,small,th{color:#888}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.c{border:1px solid #242424;background:#0d0d0d;border-radius:16px;padding:16px}.c b{display:block;font-size:28px}button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 20px;background:#fff;color:#000;cursor:pointer}button.x{background:#1d1d1d;color:#ff7a7a;padding:4px 14px}input{font:inherit;background:#0d0d0d;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 16px;margin-right:8px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #1c1c1c;font-weight:400}pre,code{background:#0d0d0d;border-radius:8px}pre{padding:16px;overflow:auto;border:1px solid #242424}.w{overflow-x:auto}#new{word-break:break-all}[hidden]{display:none}</style>
 <main><a href="/">← XMM AI</a><h1>API dashboard</h1><p id="msg" role="status">Loading…</p>
 <div id="app" hidden><div class="g"><div class="c">All requests<b id="total"></b></div><div class="c">Last 24 hours<b id="today"></b><small>limit 500</small></div></div>
@@ -12,14 +12,23 @@
 <p>Models: xmm-ai, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemma-4-31b-it, groq, groq-gpt-oss-120b, groq-llama-4-scout. Limits: 6,000 tokens a minute for each key (prompt and reply), 20 requests a minute. Keep your key on a server, not in public code.</p>
 <h2>Recent requests</h2><div class="w"><table id="recent"></table></div></div></main>
 <script>
-var U="https://kapvamkfrpzxnchoecju.supabase.co",K="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",$=function(i){return document.getElementById(i)},S=null;
-try{S=JSON.parse(localStorage.getItem("xmm.session"))}catch(e){}
-function login(){location.replace("/login?next=/api")}
+var U="https://kapvamkfrpzxnchoecju.supabase.co",K="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",$=function(i){return document.getElementById(i)};
+/* No login here: the session lives on www.xmm-ai.com. A hidden frame there hands over a short-lived access token. */
+var AUTH="https://www.xmm-ai.com",frame=null,waiting={},seq=0;
+function login(){location.replace(AUTH+"/login?next="+(location.hostname==="platforms.xmm-ai.com"?"platforms":"api"))}
+function bridge(){return frame||(frame=new Promise(function(ok,no){var f=document.createElement("iframe");f.hidden=true;
+  var t=setTimeout(function(){frame=null;f.remove();no(new Error("No connection. Refresh to try again."))},10000);
+  addEventListener("message",function(e){if(e.origin!==AUTH||e.source!==f.contentWindow||!e.data)return;
+    if(e.data==="xmm-ready"){clearTimeout(t);ok(f);return}
+    var w=waiting[e.data.id];if(w){delete waiting[e.data.id];w(e.data)}});
+  f.src=AUTH+"/chat/bridge.html";document.body.appendChild(f)}))}
 async function token(){
-  if((S.expires_at||0)*1000>Date.now()+60000)return S.access_token;
-  var r=await fetch(U+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.refresh_token})});
-  if(!r.ok){if(r.status<500){localStorage.removeItem("xmm.session");login()}throw new Error("Please log in again")}
-  var j=await r.json();S=Object.assign(S,{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at});localStorage.setItem("xmm.session",JSON.stringify(S));return S.access_token}
+  var f=await bridge(),id=++seq;
+  var r=await new Promise(function(ok,no){var t=setTimeout(function(){delete waiting[id];no(new Error("No connection. Refresh to try again."))},15000);
+    waiting[id]=function(d){clearTimeout(t);ok(d)};f.contentWindow.postMessage({xmm:"token",id:id},AUTH)});
+  if(r.token)return r.token;
+  if(r.signedOut){login();throw new Error("Please log in")}
+  throw new Error("No connection. Refresh to try again.")}
 async function rpc(fn,a){var r=await fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(a||{})});
   var t=await r.text();if(!r.ok)throw new Error(/too_many/.test(t)?"You already have 5 keys. Delete one first.":"Something went wrong ("+r.status+")");return t?JSON.parse(t):null}
 function row(table,cells,head){var tr=table.insertRow();cells.forEach(function(c){var d=document.createElement(head?"th":"td");c instanceof Node?d.appendChild(c):d.textContent=c;tr.appendChild(d)})}
@@ -33,5 +42,6 @@ async function load(){
   $("app").hidden=false;$("msg").textContent=""}
 function show(e){$("msg").textContent=e.message}
 $("make").onclick=function(){$("make").disabled=true;rpc("xmm_api_create",{p_name:$("name").value}).then(function(k){$("new").hidden=false;$("new").textContent="Copy this key now, it is shown only once: "+k;return load()}).catch(show).finally(function(){$("make").disabled=false})};
-if(S&&S.refresh_token){load().catch(show);setInterval(function(){if(!document.hidden)load().catch(show)},15000)}else{localStorage.removeItem("xmm.session");login()}
+if(location.origin!==AUTH)localStorage.removeItem("xmm.session");
+load().catch(show);setInterval(function(){if(!document.hidden)load().catch(show)},15000);
 </script></html>

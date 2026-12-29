@@ -313,6 +313,7 @@ async function signedIn(s){
  put(OK,s.user.id);put(SK,s);
  var a=get("xmm5.auth",null)||{type:"free"};a.type="free";delete a.key;delete a.base;delete a.model;
  a.name=s.user.name;put("xmm5.auth",a);put("xmm.name",a.name);
+ try{var b=sessionStorage.getItem("xmm.back");if(b&&location.hostname==="www.xmm-ai.com"){sessionStorage.removeItem("xmm.back");cookie(true);location.replace(b==="api"?"/api":"https://platforms.xmm-ai.com/");return}}catch(e){}
  try{if(location.pathname==="/login")history.replaceState(null,"","/")}catch(e){}
  location.reload()}
 

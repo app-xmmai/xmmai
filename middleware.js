@@ -4,6 +4,7 @@
 //   v1185: the main app now lives on www.xmm-ai.com itself:
 //     www "/" + cookie xmm_in=1 (set by chat/account.js when signed in) -> app; /login -> app (login screen) (/chat/index.html, rewrite)
 //     www "/" signed out -> landing page (index.html) with a Sign in button
+//   platforms.xmm-ai.com -> API dashboard (/developers/index.html); signs in through www /login. platform. -> 308 to platforms.
 //   app. / xllm. / web. / xllm-pwa. / auth. -> 308 to www.xmm-ai.com (same path + query)
 //   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
 //   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
@@ -79,9 +80,13 @@ export default async function middleware(request) {
   if (LOCAL.includes(host)) return new Response(null, { headers: { 'x-middleware-next': '1' } });
 
   // main domain
-  const isApp = host === 'app.' + ROOT, isPlatform = host === 'platform.' + ROOT;
+  const isApp = host === 'app.' + ROOT, isPlatform = host === 'platforms.' + ROOT;
+  // old name -> new name
+  if (host === 'platform.' + ROOT) return new Response(null, { status: 308, headers: { Location: 'https://platforms.' + ROOT + url.pathname + url.search, 'Cache-Control': 'no-store' } });
   if (host === ROOT || host === 'www.' + ROOT || isApp || isPlatform) {
     if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
+    // the API platform has no login of its own: it uses the one on www
+    if (isPlatform && url.pathname === '/login') return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=platforms', 'Cache-Control': 'no-store' } });
     const secret = process.env.TURNSTILE_SECRET;
     if (url.pathname === '/__human' && request.method === 'POST') return verify(request, secret);
     const page = /^\/(?:|index\.html|login|chat\/index\.html|chat\/[^/.]+-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})$/.test(url.pathname);
