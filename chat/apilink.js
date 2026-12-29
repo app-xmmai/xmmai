@@ -8,9 +8,9 @@ function go(){var u="https://www.xmm-ai.com/api";
  else if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin)webkit.messageHandlers.xwin.postMessage("open:"+u);else if(window.xwin)window.xwin("open:"+u)}
 setInterval(function(){
  if(sessionStorage.getItem("xmm.next")&&signed()){sessionStorage.removeItem("xmm.next");location.replace("/api");return}
- document.querySelectorAll(".ds-new").forEach(function(n){if(n.nextElementSibling&&n.nextElementSibling.classList.contains("xapi"))return;
-  var b=document.createElement("button");b.type="button";b.className="xapi";b.textContent="</>  API";
-  b.style.cssText="display:block;width:calc(100% - 24px);margin:6px 12px;padding:9px 14px;text-align:left;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer";
-  var cs=getComputedStyle(n);["width","height","margin","borderRadius","backgroundColor","color","fontSize","fontWeight","fontFamily"].forEach(function(k){b.style[k]=cs[k]});
-  b.style.display="flex";b.style.alignItems=b.style.justifyContent="center";b.style.padding="0";b.style.marginTop="8px";b.style.flex="none";b.textContent="</>  API";b.onclick=go;n.after(b)})},700);
+ /* a normal sidebar row, right under Code */
+ document.querySelectorAll(".st-nav .st-build").forEach(function(n){if(n.parentNode.querySelector(".xapi"))return;
+  var b=document.createElement("button");b.type="button";b.className="st-i xapi";
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8a4 4 0 1 1-1.2 2.8L4 19.6V21h4v-2h2v-2h2l1.8-1.8M16.5 7.5h.01"/></svg><span>API</span>';
+  b.onclick=go;n.after(b)})},700);
 })();

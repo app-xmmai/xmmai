@@ -1,16 +1,47 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><script>if(location.hostname==="www.xmm-ai.com"){var i=new Image();i.onload=function(){location.replace("https://platforms.xmm-ai.com/")};i.src="https://platforms.xmm-ai.com/mark.svg"}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>XMM AI API</title>
-<style>body{margin:0;background:#000;color:#ececec;font:15px/1.6 system-ui,sans-serif}main{max-width:960px;margin:0 auto;padding:28px 20px 80px}a{color:inherit}h1{margin:24px 0 4px}h2{font-size:17px;margin:32px 0 10px}p,small,th{color:#888}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.c{border:1px solid #242424;background:#0d0d0d;border-radius:16px;padding:16px}.c b{display:block;font-size:28px}button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 20px;background:#fff;color:#000;cursor:pointer}button.x{background:#1d1d1d;color:#ff7a7a;padding:4px 14px}input{font:inherit;background:#0d0d0d;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 16px;margin-right:8px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #1c1c1c;font-weight:400}pre,code{background:#0d0d0d;border-radius:8px}pre{padding:16px;overflow:auto;border:1px solid #242424}.w{overflow-x:auto}#new{word-break:break-all}[hidden]{display:none}</style>
-<main><a href="/">← XMM AI</a><h1>API dashboard</h1><p id="msg" role="status">Loading…</p>
-<div id="app" hidden><div class="g"><div class="c">All requests<b id="total"></b></div><div class="c">Last 24 hours<b id="today"></b><small>limit 500</small></div></div>
-<h2>Models requested</h2><div class="g" id="models"></div>
-<h2>API keys</h2><input id="name" placeholder="Key name" maxlength="40"><button id="make">Create API key</button><div class="c" id="new" hidden></div><div class="w"><table id="keys"></table></div>
-<h2>Use it</h2><p>Main: <code>https://www.xmm-ai.com/api/endpoint/1</code> · Backup: <code>https://www.xmm-ai.com/api/endpoint/2</code></p>
+<!doctype html><html lang="en"><meta charset="utf-8"><script>if(location.hostname==="www.xmm-ai.com"){var i=new Image();i.onload=function(){location.replace("https://platforms.xmm-ai.com/")};i.src="https://platforms.xmm-ai.com/mark.svg"}</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>XMM AI API</title><link rel="icon" type="image/svg+xml" href="/mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181818;color:#e8e8e8;font:14px/1.5 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+aside{position:fixed;inset:0 auto 0 0;width:220px;border-right:1px solid #2c2c2c;padding:20px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;padding:0 8px 16px}
+aside a.n{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;color:#a8a8a8}aside a.n:hover{background:#222}aside a.n.on{background:#2a2a2a;color:#fff}
+aside small{color:#6f6f6f;font-size:11px;letter-spacing:.04em;padding:16px 12px 6px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{margin-left:220px;padding:44px 80px 80px;max-width:1360px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}h1{font-size:24px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;margin:32px 0 14px}
+.b{font:inherit;font-weight:500;border:0;border-radius:10px;background:#303030;color:#fff;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.b:hover{background:#3a3a3a}
+input{font:inherit;background:#222;color:#fff;border:1px solid #333;border-radius:10px;padding:8px 12px}
+.w{overflow-x:auto}table{width:100%;border-collapse:collapse}th{color:#999;font-weight:500;text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #2c2c2c}td{padding:16px 12px 16px 0;border-bottom:1px solid #2c2c2c;white-space:nowrap}td small{display:block;color:#888;font-size:12px}.link{color:#8ab4f8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}.c{background:#1f1f1f;border:1px solid #2c2c2c;border-radius:14px;padding:20px}.c span{color:#aaa}.c b{display:block;font-size:26px;font-weight:600;margin-top:8px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}.charts svg{width:100%;height:auto;display:block;margin-top:12px}.leg{color:#999;font-size:12px;margin-top:8px}
+.m{display:grid;grid-template-columns:200px 1fr 60px;gap:12px;align-items:center;padding:8px 0}.m i{display:block;height:8px;border-radius:4px;background:#8ab4f8}
+pre,code{background:#222;border-radius:8px}code{padding:2px 6px}pre{padding:16px;overflow:auto;border:1px solid #2c2c2c}
+#new{margin-bottom:20px;word-break:break-all}#msg{color:#aaa}
+@media(max-width:760px){aside{position:static;width:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #2c2c2c;padding:12px}aside small{display:none}.logo{width:100%;padding-bottom:8px}main{margin:0;padding:20px 16px 60px}.charts{grid-template-columns:1fr}.m{grid-template-columns:130px 1fr 40px}}
+</style>
+<aside><a class="logo" href="/"><img src="/mark.svg" width="24" height="24" alt="">XMM AI Studio</a>
+<a class="n" href="https://www.xmm-ai.com/"><svg class="i" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>Back to chat</a>
+<small>PROJECT</small><a class="n" data-p="keys" href="#keys"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M11 12h10M18 12v4"/></svg>API Keys</a>
+<small>USAGE &amp; LIMITS</small><a class="n" data-p="usage" href="#usage"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Usage</a>
+<a class="n" data-p="limits" href="#limits"><svg class="i" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></svg>Rate limit</a>
+<small>OBSERVE</small><a class="n" data-p="logs" href="#logs"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Logs</a>
+<a class="n" data-p="start" href="#start"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>API quickstart</a></aside>
+<main><p id="msg" role="status">Loading…</p><div id="app" hidden>
+<section id="p-keys"><div class="top"><h1>API Keys</h1><div><input id="name" placeholder="Key name" maxlength="40" aria-label="Key name"> <button class="b" id="make">Create API key</button></div></div>
+<div class="c" id="new" hidden><span>Copy this key now. It is shown only once.</span><p><code id="secret"></code></p><button class="b" id="copy">Copy</button></div>
+<div class="w"><table id="keys"></table></div></section>
+<section id="p-usage"><div class="top"><h1>API Usage</h1></div>
+<div class="cards"><div class="c"><span>Total requests</span><b id="total"></b></div><div class="c"><span>Last 24 hours</span><b id="today"></b></div><div class="c"><span>Success rate (last 50)</span><b id="rate"></b></div><div class="c"><span>Average time (last 50)</span><b id="ms"></b></div></div>
+<h2>Overview</h2><div class="charts"><div class="c"><span>Requests, last 7 days</span><div id="req"></div><div class="leg">From your last 50 requests. Line: success rate.</div></div><div class="c"><span>Errors, last 7 days</span><div id="err"></div><div class="leg">From your last 50 requests.</div></div></div>
+<h2>Usage per model</h2><div class="c" id="models"></div></section>
+<section id="p-limits"><div class="top"><h1>Rate limit</h1></div><div class="cards"><div class="c"><span>Requests per minute</span><b>20</b></div><div class="c"><span>Requests per day</span><b>500</b></div><div class="c"><span>Tokens per minute, each key</span><b>6,000</b></div></div></section>
+<section id="p-logs"><div class="top"><h1>Logs</h1></div><div class="w"><table id="recent"></table></div></section>
+<section id="p-start"><div class="top"><h1>API quickstart</h1></div><p>Main: <code>https://www.xmm-ai.com/api/endpoint/1</code><br>Backup: <code>https://www.xmm-ai.com/api/endpoint/2</code></p>
 <pre>curl https://www.xmm-ai.com/api/endpoint/1 \
   -H "Authorization: Bearer xmmAPI-YOURKEY" \
   -H "Content-Type: application/json" \
   -d '{"model":"xmm-ai","messages":[{"role":"user","content":"Hello"}]}'</pre>
-<p>Models: xmm-ai, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemma-4-31b-it, groq, groq-gpt-oss-120b, groq-llama-4-scout. Limits: 6,000 tokens a minute for each key (prompt and reply), 20 requests a minute. Keep your key on a server, not in public code.</p>
-<h2>Recent requests</h2><div class="w"><table id="recent"></table></div></div></main>
+<p>Models: xmm-ai, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemma-4-31b-it, groq, groq-gpt-oss-120b, groq-llama-4-scout. Keep your key on a server, not in public code.</p></section>
+</div></main>
 <script>
 var U="https://kapvamkfrpzxnchoecju.supabase.co",K="sb_publishable_XHldgs1V_6Vue8gLmv6IWQ_29-8v_Bo",$=function(i){return document.getElementById(i)};
 /* No login here: the session lives on www.xmm-ai.com. A hidden frame there hands over a short-lived access token. */
@@ -32,16 +63,39 @@ async function token(){
 async function rpc(fn,a){var r=await fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify(a||{})});
   var t=await r.text();if(!r.ok)throw new Error(/too_many/.test(t)?"You already have 5 keys. Delete one first.":"Something went wrong ("+r.status+")");return t?JSON.parse(t):null}
 function row(table,cells,head){var tr=table.insertRow();cells.forEach(function(c){var d=document.createElement(head?"th":"td");c instanceof Node?d.appendChild(c):d.textContent=c;tr.appendChild(d)})}
+function two(top,sub,cls){var f=document.createElement("div"),a=document.createElement("div"),b=document.createElement("small");a.textContent=top;a.className=cls||"";b.textContent=sub;f.append(a,b);return f}
+/* numbers and fixed text only go into the SVG */
+function chart(days,max,bars,line){var W=440,H=190,L=30,h=150,s=(W-L-10)/days.length,o='<svg viewBox="0 0 '+W+' '+H+'">';
+ [0,.5,1].forEach(function(t){var y=10+h-h*t;o+='<path d="M'+L+' '+y+'H'+(W-10)+'" stroke="#333"/><text x="0" y="'+(y+4)+'" fill="#888" font-size="11">'+Math.round(max*t)+'</text>'});
+ var pts=[];days.forEach(function(d,i){var x=L+i*s+s/2,y=10+h;bars(d).forEach(function(p){var bh=h*p[0]/max;y-=bh;o+='<rect x="'+(x-6)+'" y="'+y+'" width="12" height="'+bh+'" fill="'+p[1]+'"/>'});
+  if(line&&d.n)pts.push(x+","+(10+h-h*d.ok/d.n));o+='<text x="'+x+'" y="'+(H-8)+'" fill="#888" font-size="11" text-anchor="middle">'+d.label+'</text>'});
+ if(pts.length)o+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="#34a853" stroke-width="2"/>'+pts.map(function(p){var q=p.split(",");return'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#34a853"/>'}).join("");
+ return o+"</svg>"}
 async function load(){
-  var d=await rpc("xmm_api_dash");$("total").textContent=d.total;$("today").textContent=d.today;
-  $("models").replaceChildren.apply($("models"),(d.models.length?d.models:[{model:"No requests yet",n:0}]).map(function(m){var e=document.createElement("div"),b=document.createElement("b");e.className="c";e.textContent=m.model;b.textContent=m.n;e.appendChild(b);return e}));
-  $("keys").replaceChildren();$("recent").replaceChildren();
-  d.keys.forEach(function(k){var b=document.createElement("button");b.className="x";b.textContent="Delete";b.onclick=function(){if(b.textContent==="Delete"){b.textContent="Tap again";return}rpc("xmm_api_revoke",{p_id:k.id}).then(load).catch(show)};row($("keys"),[k.name,k.hint,new Date(k.created_at).toLocaleDateString(),b])});
-  row($("recent"),["Time","Model","Endpoint","Status","ms"],1);
-  d.recent.forEach(function(r){row($("recent"),[new Date(r.created_at).toLocaleString(),r.model,"/"+r.endpoint,r.status||"…",r.ms])});
-  $("app").hidden=false;$("msg").textContent=""}
+ var d=await rpc("xmm_api_dash");$("total").textContent=d.total;$("today").textContent=d.today;
+ var done=d.recent.filter(function(r){return r.status}),ok=done.filter(function(r){return r.status<400});
+ $("rate").textContent=done.length?Math.round(100*ok.length/done.length)+"%":"–";
+ $("ms").textContent=done.length?Math.round(done.reduce(function(a,r){return a+r.ms},0)/done.length)+" ms":"–";
+ var days=[];for(var i=6;i>=0;i--){var t=new Date();t.setDate(t.getDate()-i);days.push({key:t.toDateString(),label:t.toLocaleDateString("en",{month:"short",day:"numeric"}),n:0,ok:0,e429:0,other:0})}
+ done.forEach(function(r){var k=new Date(r.created_at).toDateString(),x=days.find(function(y){return y.key===k});if(!x)return;x.n++;if(r.status<400)x.ok++;else if(r.status===429)x.e429++;else x.other++});
+ var max=Math.max(2,Math.max.apply(null,days.map(function(x){return x.n})));
+ $("req").innerHTML=chart(days,max,function(x){return[[x.n,"#d0d0d0"]]},true);
+ $("err").innerHTML=chart(days,max,function(x){return[[x.other,"#8ab4f8"],[x.e429,"#fff"]]})+'<div class="leg">White: 429 too many requests. Blue: other errors.</div>';
+ var top=Math.max.apply(null,d.models.map(function(m){return m.n}).concat(1));
+ $("models").replaceChildren();if(!d.models.length)$("models").textContent="No requests yet";
+ d.models.forEach(function(m){var e=document.createElement("div"),a=document.createElement("span"),w=document.createElement("div"),b=document.createElement("i"),n=document.createElement("span");e.className="m";a.textContent=m.model;n.textContent=m.n;b.style.width=100*m.n/top+"%";w.appendChild(b);e.append(a,w,n);$("models").appendChild(e)});
+ $("keys").replaceChildren();row($("keys"),["Key","Created",""],1);
+ d.keys.forEach(function(k){var b=document.createElement("button");b.className="b";b.textContent="Delete";b.onclick=function(){if(b.textContent==="Delete"){b.textContent="Tap again";return}rpc("xmm_api_revoke",{p_id:k.id}).then(load).catch(show)};
+  row($("keys"),[two("…"+k.hint.slice(-4),k.name,"link"),new Date(k.created_at).toLocaleDateString("en",{month:"short",day:"numeric",year:"numeric"}),b])});
+ $("recent").replaceChildren();row($("recent"),["Time","Model","Endpoint","Status","ms"],1);
+ d.recent.forEach(function(r){row($("recent"),[new Date(r.created_at).toLocaleString(),r.model,"/"+r.endpoint,r.status||"…",r.ms])});
+ $("app").hidden=false;$("msg").textContent=""}
 function show(e){$("msg").textContent=e.message}
-$("make").onclick=function(){$("make").disabled=true;rpc("xmm_api_create",{p_name:$("name").value}).then(function(k){$("new").hidden=false;$("new").textContent="Copy this key now, it is shown only once: "+k;return load()}).catch(show).finally(function(){$("make").disabled=false})};
+function page(){var p=location.hash.slice(1);if(!$("p-"+p))p="keys";
+ document.querySelectorAll("section").forEach(function(x){x.hidden=x.id!=="p-"+p});document.querySelectorAll("a[data-p]").forEach(function(x){x.classList.toggle("on",x.dataset.p===p)})}
+addEventListener("hashchange",page);page();
+$("copy").onclick=function(){navigator.clipboard.writeText($("secret").textContent).then(function(){$("copy").textContent="Copied"})};
+$("make").onclick=function(){$("make").disabled=true;rpc("xmm_api_create",{p_name:$("name").value}).then(function(k){$("new").hidden=false;$("secret").textContent=k;$("copy").textContent="Copy";return load()}).catch(show).finally(function(){$("make").disabled=false})};
 if(location.origin!==AUTH)localStorage.removeItem("xmm.session");
 load().catch(show);setInterval(function(){if(!document.hidden)load().catch(show)},15000);
 </script></html>
