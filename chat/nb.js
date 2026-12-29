@@ -84,7 +84,7 @@ function render(i){
     h+='<p class="nb-fine">'+tx(sc.fine)+'</p>';
     h+='<div class="nb-actions"><button class="nb-back" id="nbBack">← '+(L==='fa'?'بازگشت':'Back')+'</button><button class="nb-next" id="nbNext" disabled>'+esc(tx(sc.cta))+'</button></div>';
   }
-  h+='</div></div><img class="nb-word" src="/xmm-word.svg?v=1778" alt="XMM AI">';
+  h+='</div></div><img class="nb-word" src="/xmm-word.svg?v=1779" alt="XMM AI">';
   root.innerHTML=h;
   var nxt=$('#nbNext',root);
   if(nxt) nxt.onclick=function(){
