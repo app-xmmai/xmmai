@@ -11,6 +11,6 @@ setInterval(function(){
  /* a normal sidebar row, right under Code */
  document.querySelectorAll(".st-nav .st-build").forEach(function(n){if(n.parentNode.querySelector(".xapi"))return;
   var b=document.createElement("button");b.type="button";b.className="st-i xapi";
-  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8a4 4 0 1 1-1.2 2.8L4 19.6V21h4v-2h2v-2h2l1.8-1.8M16.5 7.5h.01"/></svg><span>API</span>';
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0M12 12h9M18 12v4M21 12v3"/></svg><span>API</span>';
   b.onclick=go;n.after(b)})},700);
 })();
