@@ -9,7 +9,7 @@ function get(k,df){try{var v=localStorage.getItem(k);return v==null?df:JSON.pars
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function drop(k){try{localStorage.removeItem(k)}catch(e){}}
 var S=get(SK,null),leaving=false,timer=0,running=null;
-function cookie(on){try{document.cookie="xmm_in="+(on?"1":"")+"; path=/; max-age="+(on?31536000:0)+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}catch(e){}}
+function cookie(on){try{document.cookie="xmm_in="+(on?"1":"")+"; path=/; max-age="+(on?31536000:0)+"; SameSite=Lax"+(/(^|\.)xmm-ai\.com$/.test(location.hostname)?"; Domain=xmm-ai.com":"")+(location.protocol==="https:"?"; Secure":"")}catch(e){}}
 cookie(!!S);
 if(!S&&location.pathname==="/")location.replace("/"+location.hash);
 if(S)document.documentElement.classList.add("xok"); /* the app stays hidden (see index.html) until a login session exists */

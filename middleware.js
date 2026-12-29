@@ -25,7 +25,7 @@ const PAGES = {
   code: '/code-app/index.html',   // XMM Code (PC only), code.xmm-ai.com
 };
 // old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
-const OLD = { app: 1, xllm: 1, web: 1, 'xllm-pwa': 1 };
+const OLD = { xllm: 1, web: 1, 'xllm-pwa': 1 };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
 /* Human check (Cloudflare Turnstile): asked on page load, passes for 20 minutes.
@@ -62,7 +62,7 @@ async function verify(request, secret) {
   } catch (e) {}
   if (!ok) return new Response('failed', { status: 403, headers: { 'Cache-Control': 'no-store' } });
   const exp = String(Math.floor(Date.now() / 1000) + TTL);
-  return new Response('ok', { headers: { 'Cache-Control': 'no-store', 'Set-Cookie': `xmm_human=${exp}.${await sign(exp, secret || SITE_KEY)}; Path=/; Max-Age=${TTL}; HttpOnly; Secure; SameSite=Lax` } });
+  return new Response('ok', { headers: { 'Cache-Control': 'no-store', 'Set-Cookie': `xmm_human=${exp}.${await sign(exp, secret || SITE_KEY)}; Path=/; Max-Age=${TTL}; HttpOnly; Secure; SameSite=Lax${/(^|\.)xmm-ai\.com$/.test(new URL(request.url).hostname) ? '; Domain=xmm-ai.com' : ''}` } });
 }
 
 function challenge() {
@@ -79,7 +79,8 @@ export default async function middleware(request) {
   if (LOCAL.includes(host)) return new Response(null, { headers: { 'x-middleware-next': '1' } });
 
   // main domain
-  if (host === ROOT || host === 'www.' + ROOT) {
+  const isApp = host === 'app.' + ROOT, isPlatform = host === 'platform.' + ROOT;
+  if (host === ROOT || host === 'www.' + ROOT || isApp || isPlatform) {
     if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
     const secret = process.env.TURNSTILE_SECRET;
     if (url.pathname === '/__human' && request.method === 'POST') return verify(request, secret);
@@ -88,12 +89,15 @@ export default async function middleware(request) {
     if (page && !installed && !BOTS.test(request.headers.get('user-agent') || '') && !(await passed(request, secret))) return challenge();
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '');
-      if (signedIn) {
+      const ua = request.headers.get('user-agent') || '';
+      if (isPlatform) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
+      if (isApp || installed || (signedIn && /XMMDesktop|; wv\)/.test(ua))) {
         return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
       }
       return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
     }
     if (url.pathname === '/api' || url.pathname === '/api/') {
+      if (isApp) return new Response(null, { status: 307, headers: { Location: MAIN + '/api' } });
       return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
     }
     if (/^\/login\/desktop\/[a-f0-9]{32}$/.test(url.pathname)) {
