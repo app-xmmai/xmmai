@@ -1,0 +1,19 @@
+/* Shared look for the public pages: same dark, flat style as the app */
+html:root{color-scheme:dark;--bg:#181818;--card:#222;--line:#2e2e2e;--tx:#eee;--mu:#999}
+html:root body{background:#181818!important;color:#ddd!important}
+html body :is(header,nav.top,.topbar){background:#181818!important;border-color:#2a2a2a!important}
+html body :is(.card,.tile,.get,.post,article a,.article,.acard,.box,.panel,table,.search,input,textarea,.status-row,.banner){background:#222!important;border-color:#2e2e2e!important;color:#ddd!important;box-shadow:none!important}
+html body :is(section,main,.hero,.band,footer,.wrap){background-color:transparent!important;background-image:none!important}
+html body :is(h1,h2,h3,h4,th,.logo){color:#eee!important;-webkit-text-fill-color:currentColor}
+html body :is(p,li,td,small){color:#aaa!important}
+html body :is(.btn,.cta a,button.primary){background:#eee!important;border-color:#eee!important;color:#111!important;box-shadow:none!important}
+html body :is(.btn.line,.cta a.line){background:transparent!important;border-color:#444!important;color:#eee!important}
+html body :is(a.card,a.tile,a.get):hover{background:#2a2a2a!important}
+html body :is(canvas.stars,#stars,.stars,.fx-bg){display:none!important}
+html body .bg{display:none!important}
+html body :is(header,.nav) :is(a,button):not(.btn):not(.go):not(.cta a){color:#ccc!important}
+html body :is(header,.nav) .logo{color:#eee!important}
+html body .box{border:1px solid #2e2e2e!important;border-radius:20px}
+html body .box textarea{border:0!important;background:transparent!important}
+html body :is(.chip,.news){background:#222!important;color:#bbb!important;border-color:#333!important}
+html body .news b{color:#eee!important}

@@ -69,4 +69,5 @@ q.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.prev
 try{var S=JSON.parse(localStorage.getItem("xmm.session")||"null");n=S&&S.user&&S.user.name||""}catch(e){}
 if(n){prof.hidden=false;document.getElementById("pn").textContent=n;document.getElementById("pi").textContent=n.charAt(0).toUpperCase();go.textContent="Open chat";go.href="/chat/"}
 document.getElementById("lo").onclick=function(){try{localStorage.removeItem("xmm.session")}catch(e){}location.reload()}})();
-</script></body></html>
+</script><link rel="stylesheet" href="/ui.css?v=1755">
+</body></html>

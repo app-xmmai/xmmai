@@ -1,6 +1,36 @@
 {
   "redirects": [
     {
+      "source": "/xmm-ai-1.6-code",
+      "destination": "/models/xmm-ai-1.6-code/",
+      "permanent": true
+    },
+    {
+      "source": "/xmm-ai-1.6-code/:path*",
+      "destination": "/models/xmm-ai-1.6-code/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/xmm-ai-1.6",
+      "destination": "/models/xmm-ai-1.6/",
+      "permanent": true
+    },
+    {
+      "source": "/xmm-ai-1.6/:path*",
+      "destination": "/models/xmm-ai-1.6/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/xmm-ai-1.5",
+      "destination": "/models/xmm-ai-1.5/",
+      "permanent": true
+    },
+    {
+      "source": "/xmm-ai-1.5/:path*",
+      "destination": "/models/xmm-ai-1.5/:path*",
+      "permanent": true
+    },
+    {
       "source": "/chat/classic.html",
       "destination": "/chat/index.html",
       "permanent": false
