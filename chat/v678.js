@@ -160,7 +160,7 @@ var P={
   (m.length?m.map(function(x,i){return'<div class="x678-mem"><span>'+esc(x)+'</span><button type="button" data-md="'+i+'" aria-label="Delete this memory" title="Delete">✕</button></div>'}).join("")+'<div style="margin-top:12px"><button class="x678-b dg" type="button" data-do="memclear">'+(armed==="memclear"?"Click again to confirm":"Delete all memory")+'</button></div>':'<p class="sub">Nothing saved yet.</p>')},
  plugins:function(){return'<h3>Plugins</h3><p class="sub">Connect MCP tools so the assistant can use them in chat.</p>'+
   row("MCP tools","Connect, list or delete servers",'<button class="x678-b pr" type="button" data-do="mcp">Manage tools</button>')},
- privacy:function(){return'<h3>Privacy</h3><p class="sub">Chats are saved to your account and deleted automatically after 7 days. Memory and settings stay on this device.</p>'+
+ privacy:function(){return'<h3>Privacy</h3><p class="sub">Chats are saved to your account. Chats older than 7 days are deleted automatically. Memory and settings stay on this device.</p>'+
   row("Export all chats","Download "+T.chats.length+" chat"+(T.chats.length===1?"":"s")+" as a JSON file",'<button class="x678-b" type="button" data-do="exportall">Export</button>')+
   row("Delete all chats","This cannot be undone",'<button class="x678-b dg" type="button" data-do="delall">'+(armed==="delall"?"Click again to confirm":"Delete all")+'</button>')+
   '<div class="x678-lk" style="margin-top:14px"><a href="https://support.xmm-ai.com/privacy" target="_blank" rel="noopener">Privacy Policy<span>↗</span></a><a href="https://support.xmm-ai.com/terms" target="_blank" rel="noopener">Terms of Use<span>↗</span></a></div>'},
