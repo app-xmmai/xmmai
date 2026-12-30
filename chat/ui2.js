@@ -341,7 +341,7 @@ async function memStep(a){const root=document.querySelector('[data-id="'+a.id+'"
 /* v1214: the welcome for brand-new accounts is written by the app itself, not by the AI */
 const WELCOME="Welcome to XMM AI! I am XMM AI, a free AI assistant. Here is what I can help with:\n\n- **Write and edit:** emails, essays, summaries, translations and rewrites\n- **Code and build:** web pages, apps, games and scripts you can preview and download\n- **Learn and research:** explanations, step by step help and web search\n- **Files and voice:** read documents, make charts, spreadsheets and audio\n- **Remember you:** I can save important things you tell me, and you can manage them in Settings → Memory\n\nPick an idea below or just type what you need.";
 const WCHIPS=["Write a polite email asking for a deadline extension","Make me a small web page with a to-do list","Explain how the internet works in simple words","Remember that I prefer short answers"];
-const appHead=()=>`<div class="xapp"><img src="/chat/icon-192.png?v=1777" alt=""><b>XMM AI</b></div>`;
+const appHead=()=>`<div class="xapp"><img src="/chat/icon-192.png?v=1787" alt=""><b>XMM AI</b></div>`;
 const appChips=()=>`<div class="xchips">${WCHIPS.map(x=>`<button type="button" class="xchip" data-a="starter" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
 function welcomeApp(){const c={id:uid(),sid:code(),name:"Welcome to XMM AI",m:[{id:uid(),role:"assistant",app:true,content:WELCOME,at:Date.now()}],t:Date.now()};save(c);cur=c;setUrl();render()}
 async function sideThink(q){const x=await XMM_API.ai([{role:"system",content:"Write the short private reasoning an assistant would think before answering the user's message: 2 to 4 plain first-person sentences about what is being asked and how you will answer it. Same language as the message. Do not answer the message itself and add no preamble."},{role:"user",content:String(q||"").slice(0,700)}],{maxTokens:170});return String(x||"").replace(/<\/?think>/g,"").trim()}
@@ -547,7 +547,7 @@ const TOPICS=[["Code",/\b(code|bug|error|html|css|javascript|js|python|app|websi
 const topicOf=c=>(TOPICS.find(x=>x[1].test(title(c)))||["Other"])[0];
 const byTopic=cs=>[...TOPICS.map(x=>x[0]),"Other"].map(n=>{const g=cs.filter(c=>topicOf(c)===n);return g.length?`<div class="xtopic">${n}</div>`+g.map(xrow).join(""):""}).join("");
 /* ---------- v1610 DeepSeek-style layer icons ---------- */
-const DS_WHALE='<img src="/chat/icon-mark.svg?v=1705" alt="XMM AI">';
+const DS_WHALE='<img src="/chat/icon-mark.svg?v=1787" alt="XMM AI">';
 const DS_MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8.5h15M4.5 15.5h15"/></svg>';
 const DS_SIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/></svg>';
 const DS_SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';

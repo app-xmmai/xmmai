@@ -4,7 +4,7 @@
 var d=document,w=window;
 function $(s,r){return (r||d).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||d).querySelectorAll(s))}
-var ICON='/chat/icon-mark.svg?v=1705';
+var ICON='/chat/icon-mark.svg?v=1787';
 var KEY='xmm.nb.onboard.v1';
 
 function hideSplash(){

@@ -152,7 +152,7 @@ async function make(j,ctx,cv,say,regen,checker,asked){
  var W=cv.width,H=cv.height,g=cv.getContext("2d"),scenes=[],total=0,noVoice=false,unchecked=false,list=j.scenes.slice(0,30);
  var totalFrames=list.reduce(function(a,s2){return a+(Array.isArray(s2&&s2.frames)?Math.min(48,s2.frames.length):1)},0),framesDone=0;
  /* render at 2x and downscale for crisp ultra-smooth edges */
- var WW=Math.round(W*SS),HH=Math.round(H*SS),work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1777";
+ var WW=Math.round(W*SS),HH=Math.round(H*SS),work=el("canvas"),wg=work.getContext("2d");work.width=WW;work.height=HH;var wmImg=new Image();wmImg.src="/chat/icon-192.png?v=1787";
  /* static backdrop rendered once (bg + grid + glow) instead of every frame */
  var bgc=el("canvas");bgc.width=WW;bgc.height=HH;var bgx=bgc.getContext("2d");
  bgx.fillStyle=j.bg||"#000";bgx.fillRect(0,0,WW,HH);

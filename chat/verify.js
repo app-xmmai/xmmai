@@ -7,7 +7,7 @@
  `;
  document.head.appendChild(css);
  var o=document.createElement("div");o.id="xv";
- o.innerHTML='<canvas id="xvg"></canvas><div class="wrap"><div class="vc"><div class="o"><img src="/chat/icon-mark.svg?v=1705" alt="XMM AI"></div><h1 id="xvH">Checking you&rsquo;re human</h1><p id="xvS">Starting&hellip;</p><div class="b"><bb id="xvB"></bb></div><button type="button">Try again</button><div id="w" style="min-height:68px;margin-top:14px"></div></div><div class="tc"><h2>Tips</h2><div id="xvT"></div></div></div></div>';
+ o.innerHTML='<canvas id="xvg"></canvas><div class="wrap"><div class="vc"><div class="o"><img src="/chat/icon-mark.svg?v=1787" alt="XMM AI"></div><h1 id="xvH">Checking you&rsquo;re human</h1><p id="xvS">Starting&hellip;</p><div class="b"><bb id="xvB"></bb></div><button type="button">Try again</button><div id="w" style="min-height:68px;margin-top:14px"></div></div><div class="tc"><h2>Tips</h2><div id="xvT"></div></div></div></div>';
  (document.body||document.documentElement).appendChild(o);
 
  /* galaxy background */

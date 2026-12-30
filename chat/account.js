@@ -167,7 +167,7 @@ function shell(inner){
  if(dlg){dlg.id="xlTop";dlg.appendChild(o);dlg.addEventListener("cancel",function(e){e.preventDefault()});d.body.appendChild(dlg);try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}gateEl=dlg}
  else{d.body.appendChild(o);gateEl=o}
  requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add("in")})});return o}
-function wait(msg){shell('<div class="xl-wait"><div class="xl-wr"><img src="/chat/icon-512.png?v=1777" alt="" width="52" height="52"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="a" cx="50" cy="50" r="46"/></svg></div><b>'+msg+'</b><small>This only takes a moment</small></div>')}
+function wait(msg){shell('<div class="xl-wait"><div class="xl-wr"><img src="/chat/icon-512.png?v=1787" alt="" width="52" height="52"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="a" cx="50" cy="50" r="46"/></svg></div><b>'+msg+'</b><small>This only takes a moment</small></div>')}
 function xcCss(){
  if(d.getElementById("xcCss"))return;var s=d.createElement("style");s.id="xcCss";
  var X="#xl.xc ";
@@ -223,7 +223,7 @@ function screen(kind,note){
   (claim?'<p class="xk-sw"><button type="button" class="bk">Cancel</button></p>':
    '<p class="xk-sw">'+(su?'Already have an account? <button type="button" class="xk-to">Log in</button>':'New here? <button type="button" class="xk-to">Create account</button>')+'</p>')+
   '<div class="xk-er" aria-live="polite"></div>'+
-  '<div class="xk-ft"><img src="/chat/icon-192.png?v=1777" alt="" width="24" height="24"></div></div>';
+  '<div class="xk-ft"><img src="/chat/icon-192.png?v=1787" alt="" width="24" height="24"></div></div>';
  var o=shell(inner);o.classList.add("xc");
  var form=o.querySelector("form"),er=o.querySelector(".xk-er"),btn=o.querySelector(".xk-go"),gh=o.querySelector(".hb"),gg=o.querySelector(".gg"),sw=o.querySelector(".xk-to"),bk=o.querySelector(".bk"),eye=o.querySelector(".eye");
  var xcv=o.querySelector("canvas");if(xcv)xkArt(xcv);

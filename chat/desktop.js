@@ -32,7 +32,7 @@ function glow(){gs=Date.now()}
 function fix(){if(!on())return;
  var n=uname(),h=$("#view .hi span");
  if(h&&n){var t="Good to see you, "+n+". What's next?";if(h.textContent!==t)h.textContent=t}
- var hm=$("#view .col.home");if(hm){var g=$(".dgreet",hm),gt="Good to see you"+(n?", "+n:"")+". What's next?";if(!g){g=d.createElement("div");g.className="dgreet";g.innerHTML='<img src="/chat/icon-192.png?v=1777" alt=""><div class="dgt"></div>';hm.insertBefore(g,hm.firstChild)}var dt=$(".dgt",g);if(dt&&dt.textContent!==gt)dt.textContent=gt}
+ var hm=$("#view .col.home");if(hm){var g=$(".dgreet",hm),gt="Good to see you"+(n?", "+n:"")+". What's next?";if(!g){g=d.createElement("div");g.className="dgreet";g.innerHTML='<img src="/chat/icon-192.png?v=1787" alt=""><div class="dgt"></div>';hm.insertBefore(g,hm.firstChild)}var dt=$(".dgt",g);if(dt&&dt.textContent!==gt)dt.textContent=gt}
  if(hm&&!hm.dataset.gl){hm.dataset.gl=1;glow()}
  var hc=$("#homec .comp"),el=Date.now()-gs;
  if(hc){if(el<GD){if(!hc.classList.contains("dglow")){hc.style.setProperty("--dgd",(-el/1000)+"s");hc.classList.add("dglow")}}else hc.classList.remove("dglow")}
