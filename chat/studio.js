@@ -6,7 +6,7 @@ var I={chat:'M4 5h16v11H9l-5 4z',img:'M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3',vid:'M
 function b(k,l){return '<button type="button" class="st-i" data-st="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[k]+'"/></svg><span>'+l+'</span></button>'}
 var more=false;
 var NAV='<nav class="st-nav"><h4>Explore</h4>'+b('chat','Chat')+b('img','Images')+'<span class="st-build">'+b('code','Code')+'</span><button type="button" class="st-i st-more" data-st="more" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6"/></svg><span>More</span><svg class="st-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="st-extra" hidden>'+b('vid','Video')+b('aud','Audio')+b('exp','Explore')+b('his','History')+'</div></nav>';
-function showMore(){var x=q('#side .st-extra'),m=q('#side .st-more');if(x&&m){x.hidden=!more;m.setAttribute('aria-expanded',more)}}
+var moreT;function showMore(){var x=q('#side .st-extra'),m=q('#side .st-more');if(x&&m){clearTimeout(moreT);m.setAttribute('aria-expanded',more);if(more){x.classList.remove('x-closing');x.hidden=false}else if(!x.hidden){x.classList.add('x-closing');moreT=setTimeout(function(){x.hidden=true;x.classList.remove('x-closing')},200)}}}
 function type(t){var a=q('#ta');if(!a)return;a.value=t;a.dispatchEvent(new Event('input',{bubbles:true}));a.focus()}
 function hit(s){var e=q(s);if(e)e.click();return !!e}
 var GO={chat:function(){hit('#side [data-a="new"]')},

@@ -11,7 +11,7 @@
     o.className = "ds-pop";
     o.innerHTML = '<div class="ds-pop-card" role="dialog" aria-modal="true">' + html + "</div>";
     o.addEventListener("click", function (e) { e.stopPropagation(); if (e.target === o) o.remove(); });
-    o.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { o.remove(); }); });
+    o.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { o.classList.add("x-closing"); setTimeout(function () { o.remove(); }, 200); }); });
     root.appendChild(o);
     return o;
   }

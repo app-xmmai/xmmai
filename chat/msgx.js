@@ -9,7 +9,7 @@ function label(){var l=d.querySelectorAll("button:not([data-xl])");for(var i=0;i
  for(var j=0;j<r.length;j++){r[j].setAttribute("data-xm","1");if(r[j].querySelector(".spin"))continue;var m=d.createElement("button");m.type="button";m.className="ib xmore";m.setAttribute("data-xl","1");m.setAttribute("aria-label","Message actions");m.setAttribute("aria-haspopup","dialog");m.innerHTML=MORE;r[j].appendChild(m)}}
 var queued=0;new MutationObserver(function(){if(!queued){queued=1;requestAnimationFrame(function(){queued=0;label()})}}).observe(d.documentElement,{childList:true,subtree:true});label();
 var sheet=null,back=null;
-function close(){if(!sheet)return;sheet.remove();sheet=null;if(back&&back.isConnected)back.focus();back=null}
+function close(){if(!sheet)return;var s=sheet;sheet=null;s.classList.add('x-closing');setTimeout(function(){s.remove()},210);if(back&&back.isConnected)back.focus();back=null}
 function open(msg){close();var acts=msg.querySelectorAll(".acts button:not(.xmore),.uacts button:not(.xmore)");if(!acts.length)return;back=d.activeElement;
  sheet=d.createElement("div");sheet.className="xsheet";var p=d.createElement("div");p.className="xsp";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","Message actions");sheet.appendChild(p);
  function item(name,icon,fn){var b=d.createElement("button");b.type="button";b.setAttribute("data-xl","1");b.innerHTML=icon+"<span></span>";b.lastChild.textContent=name;b.onclick=function(e){e.stopPropagation();close();fn&&fn()};p.appendChild(b)}
