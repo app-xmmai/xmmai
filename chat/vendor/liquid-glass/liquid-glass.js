@@ -1,6 +1,7 @@
 /* Liquid Glass from https://github.com/archisvaze/liquid-glass (commit dd9e4ac), MIT, see LICENSE beside this file.
    The refraction maps and the SVG filter are copied unchanged; only the glue at the bottom connects them to our input.
-   Draws in Chrome/Chromium only; other browsers keep a plain frosted blur. */
+   Chrome, Edge and Brave bend the live page behind the input. Firefox cannot do that, so there the same filter bends
+   a copy of the messages placed inside the input. Safari keeps a plain blur. */
 (function(){
 "use strict";
         const SURFACE_FNS = {
@@ -138,10 +139,11 @@
 
 
 /* ---- XMM glue ---- */
-if(!/Chrome\//.test(navigator.userAgent))return;
+var FF=/Firefox\//.test(navigator.userAgent);
+if(!FF&&!/Chrome\//.test(navigator.userAgent))return;
 var d=document,dock=d.getElementById("dock");if(!dock)return;
 /* the demo defaults with shine off (flat look), gentler bending and a light blur */
-var glassThick=80,bezelW=60,ior=3,scaleRatio=.6,blurAmt=1.2,specOpacity=0,specSat=1;
+var glassThick=80,bezelW=60,ior=3,scaleRatio=.6,blurAmt=2,specOpacity=0,specSat=1;
 var svg=d.createElementNS("http://www.w3.org/2000/svg","svg");
 svg.setAttribute("width","0");svg.setAttribute("height","0");svg.setAttribute("color-interpolation-filters","sRGB");
 svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;overflow:hidden";
@@ -174,7 +176,46 @@ function build(){
       <feBlend in="spec_masked" in2="displaced" mode="normal" result="with_sat" />
       <feBlend in="spec_faded" in2="with_sat" mode="normal" />
     </filter>`;
-  defs.innerHTML=markup;d.documentElement.classList.add("xlg");
+  defs.innerHTML=markup;d.documentElement.classList.add(FF?"xlg-ff":"xlg");if(FF)mirror();
+}
+/* ---- Firefox: the copy of the messages ---- */
+var view=d.getElementById("view"),layer,copy,builtAt=0,timer=0,raf=0;
+function mirror(){
+  timer=0;if(!box||!view)return;
+  if(layer)layer.remove();
+  layer=d.createElement("div");layer.setAttribute("aria-hidden","true");layer.inert=true;
+  layer.style.cssText="position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1";
+  var bent=d.createElement("div");
+  bent.style.cssText="position:absolute;inset:0;overflow:hidden;background:#22232a;filter:url(#liquid-glass-filter)";
+  copy=view.cloneNode(true);
+  var r=box.getBoundingClientRect();prune(view,copy,r.top-600,r.bottom+600);
+  copy.querySelectorAll("script,iframe,video,audio").forEach(function(n){n.remove()});
+  copy.removeAttribute("aria-live");
+  bent.appendChild(copy);layer.appendChild(bent);box.insertBefore(layer,box.firstChild);
+  builtAt=view.scrollTop;place();
+}
+/* leave out whatever is far from the input, keeping its height, so copying stays quick */
+function prune(o,c,top,bottom){
+  for(var i=0;i<o.children.length;i++){
+    var a=o.children[i],b=c.children[i],r=a.getBoundingClientRect();
+    if(!r.height)continue;
+    if(r.bottom<top||r.top>bottom){b.textContent="";b.style.cssText+=";box-sizing:border-box!important;height:"+r.height+"px!important;min-height:"+r.height+"px!important;visibility:hidden!important"}
+    else if(r.height>bottom-top)prune(a,b,top,bottom);
+  }
+}
+function place(){
+  if(!layer||!layer.isConnected)return;
+  var v=view.getBoundingClientRect(),b=layer.getBoundingClientRect();
+  var o={position:"absolute",left:(v.left-b.left)+"px",top:(v.top-b.top)+"px",width:v.width+"px",height:v.height+"px",
+    "max-height":"none",margin:"0",overflow:"hidden","scroll-behavior":"auto",opacity:".55"};
+  for(var k in o)copy.style.setProperty(k,o[k],"important");
+  copy.scrollTop=view.scrollTop;
+}
+function later(){if(FF&&!timer)timer=setTimeout(mirror,250)}
+if(FF&&view){
+  view.addEventListener("scroll",function(){if(Math.abs(view.scrollTop-builtAt)>400)later();if(!raf)raf=requestAnimationFrame(function(){raf=0;place()})},{passive:true});
+  new MutationObserver(later).observe(view,{childList:true,subtree:true,characterData:true});
+  addEventListener("resize",later);
 }
 var ro=new ResizeObserver(build);
 function find(){var b=dock.querySelector(".ds-box");if(b&&b!==box){ro.disconnect();box=b;last="";ro.observe(b);build()}}
