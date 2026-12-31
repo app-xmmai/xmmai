@@ -57,7 +57,7 @@ home+=feature('Build with Code mode.','A separate workspace for writing and fixi
 home+=feature('Turn words into pictures.','Describe it, choose a shape and a style.',[('img','Images','Pictures are made right inside your chat.','Make an image','/login')],device('pc-images','The image screen in XMM AI'))
 home+='<section class="center"><h2 data-fa="برنامه را دریافت کنید" id="download">Get the app</h2><p>Every version has its own download page.</p>'+cards()+'<div class="term"><code id="cmd">curl -fsSL https://www.xmm-ai.com/downloads/install.sh | sh</code><button class="btn sm" id="copy" type="button">Copy</button></div></section><section class="center"><h2 data-fa="فیلم سالگرد">Our anniversary film</h2><video controls playsinline preload="none" poster="/media/anniversary-poster.jpg" src="/media/anniversary.mp4"></video></section><section class="band"><h2 data-fa="همین حالا شروع کنید">Start using XMM AI</h2><a class="btn" href="/login" data-fa="شروع کنید">Create a free account</a></section>'
 login='<script>try{if(localStorage.getItem("xmm.session")){document.cookie="xmm_in=1; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");location.replace("/")}}catch(e){}</script>'
-open('index.html','w').write(page('XMM AI: free AI for chat and code','XMM AI is a free AI assistant for chat, coding and files.',home,login))
+open('site/index.generated.html','w').write(page('XMM AI: free AI for chat and code','XMM AI is a free AI assistant for chat, coding and files.',home,login))
 for s,n,f,a,h,lead,btn,steps,needs,shot in P:
     os.makedirs('download/'+s,exist_ok=True)
     st=''.join(f'<li><b>{i}</b><span>{x}</span></li>' for i,x in enumerate(steps,1))
