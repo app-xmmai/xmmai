@@ -566,8 +566,8 @@ function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  const n=userName();
  const list=vis.length?`<div class="ds-grp">Recent</div>`+vis.map(xrow).join(""):"";
  $("#side").innerHTML=`<div class="ds-shead"><span class="gs-brand">XMM AI</span><button class="ds-menu" data-a="xside" aria-label="Close sidebar">${DS_SIDE}</button></div>
- <button class="ds-new" data-a="new">${DS_PLUSC}<span>New thread</span></button>
- <button class="ds-sfind" data-a="xsearch">${DS_SEARCH}<span>Search threads</span></button>
+ <button class="ds-new" data-a="new">${DS_PLUSC}<span>New chat</span></button>
+ <button class="ds-sfind" data-a="xsearch">${DS_SEARCH}<span>Search chats</span></button>
  <div id="list">${list}${skelOn&&!vis.length?SK_SIDE:""}</div>
  <button class="ds-user gs-set" data-a="settings">${ic("sliders")}<span>${t("settings")}</span></button>`}
 function drawTop(){track();const has=!!(cur&&cur.m.length);
@@ -810,7 +810,7 @@ const A={
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button><button class="it" data-a="voice">${ic("mic")}<span>${t("voice")}</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
  gsapi(){const u="https://www.xmm-ai.com/api",w=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin;if(!/XMMDesktop/.test(navigator.userAgent))location.href="/api";else if(w)w.postMessage("open:"+u);else if(window.xwin)window.xwin("open:"+u);else window.open(u)},
  pupload(){closePop();$("#file").click()},
