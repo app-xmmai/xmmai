@@ -4,6 +4,11 @@
 var d=document,S=["Give me some ideas for a small get-together","Explain how noise-cancelling headphones work","Help me plan my week"];
 var I='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="11.5" r="6"/><path d="M15 16l5 5M18 2v6M15 5h6"/></svg>';
 function name(){try{var u=JSON.parse(localStorage.getItem("xmm.session")).user,m=u.user_metadata||{};return String(m.name||m.full_name||"").trim().split(/\s+/)[0]}catch(e){return""}}
+/* edge refraction for the input box; only Chromium can use an SVG filter behind glass */
+if(window.chrome&&!d.getElementById("lg-refract")){
+  d.body.insertAdjacentHTML("beforeend",'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
+  d.documentElement.classList.add("lg-r");
+}
 /* desktop: pointing at the closed sidebar widens it; leaving it narrows it again */
 function peek(on){
   d.body.classList.toggle("gs-peek",on);
