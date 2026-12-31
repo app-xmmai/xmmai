@@ -153,7 +153,7 @@ svg.setAttribute("width","0");svg.setAttribute("height","0");svg.setAttribute("c
 svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;overflow:hidden";
 var defs=d.createElementNS("http://www.w3.org/2000/svg","defs");svg.appendChild(defs);d.body.appendChild(svg);
 var box,last="",topLayers=new Map();
-var topSel="#top .dsb-wm,#top .dsb-ic,#top .dsb-pill button,#top .dsb-right button,#top .dsb-menu";
+var topSel="#top button";
 function build(){
   if(!box||!box.isConnected)return;
   var w=box.offsetWidth,h=box.offsetHeight;if(w<2||h<2)return;
@@ -181,7 +181,7 @@ function build(){
       <feBlend in="spec_masked" in2="displaced" mode="normal" result="with_sat" />
       <feBlend in="spec_faded" in2="with_sat" mode="normal" />
     </filter>`;
-  defs.innerHTML=markup;d.documentElement.classList.add(MIRROR?"xlg-ff":"xlg");if(MIRROR)mirror();topMirrorAll();
+  defs.innerHTML=markup;d.documentElement.classList.add(MIRROR?"xlg-ff":"xlg");if(MIRROR)mirror();
 }
 /* ---- Firefox / WebKit: the copy of the messages ---- */
 var view=d.getElementById("view"),layer,copy,builtAt=0,timer=0,raf=0;
@@ -199,7 +199,7 @@ function mirror(){
   copy.querySelectorAll("script,iframe,video,audio").forEach(function(n){n.remove()});
   copy.removeAttribute("aria-live");
   bent.appendChild(copy);layer.appendChild(bent);box.insertBefore(layer,box.firstChild);
-  builtAt=view.scrollTop;place();
+  builtAt=view.scrollTop;place();topMirrorAll();
 }
 /* leave out whatever is far from the input, keeping its height, so copying stays quick */
 function prune(o,c,top,bottom){
@@ -228,7 +228,7 @@ function topMirrorAll(){
     if(!b||!b.isConnected||b.offsetWidth<2||b.offsetHeight<2)return;
     var r=b.getBoundingClientRect();
     if(getComputedStyle(b).position==="static")b.style.position="relative";
-    var layer=d.createElement("div");layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");layer.inert=true;
+    var layer=d.createElement("div");layer.className="xlg-top";layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");layer.inert=true;
     layer.style.cssText="position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none";
     var bent=d.createElement("div");
     bent.style.cssText="position:absolute;inset:0;overflow:hidden;background:#22232a;filter:url(#liquid-glass-filter)"+(WEBKIT?";transform:translateZ(0);will-change:transform":"");
@@ -242,6 +242,7 @@ function topMirrorAll(){
     bent.appendChild(copy);layer.appendChild(bent);b.appendChild(layer);
     topLayers.set(b,layer);
   });
+  topPlace();
 }
 function topPlace(){
   if(!MIRROR)return;
@@ -257,7 +258,9 @@ if(MIRROR&&view){
   view.addEventListener("scroll",function(){if(Math.abs(view.scrollTop-builtAt)>400)later();if(!raf)raf=requestAnimationFrame(function(){raf=0;place()})},{passive:true});
   new MutationObserver(later).observe(view,{childList:true,subtree:true,characterData:true});
   addEventListener("resize",function(){later();topPlace();});
-  var topRoot=d.getElementById("top");if(topRoot)new MutationObserver(topMirrorAll).observe(topRoot,{childList:true,subtree:true});
+  var topRoot=d.getElementById("top");if(topRoot)new MutationObserver(function(ms){ /* ignore our own layers, or this loops forever */
+    if(ms.some(function(m){return [].concat([].slice.call(m.addedNodes),[].slice.call(m.removedNodes)).some(function(n){return n.className!=="xlg-top"})}))later();
+  }).observe(topRoot,{childList:true,subtree:true});
 }
 var ro=new ResizeObserver(build);
 function find(){var b=dock.querySelector(".ds-box");if(b&&b!==box){ro.disconnect();box=b;last="";ro.observe(b);build()}}
