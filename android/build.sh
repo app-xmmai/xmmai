@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")"
 : "${KEYSTORE:?set KEYSTORE}" "${KSPASS:?set KSPASS}"
 J=/usr/lib/android-sdk/platforms/android-23/android.jar; T=$(mktemp -d); mkdir $T/c
-aapt package -f -M AndroidManifest.xml -S res -I $J -F $T/a.apk
+python3 welcome.py $T/assets
+aapt package -f -M AndroidManifest.xml -S res -A $T/assets -I $J -F $T/a.apk
 javac -nowarn -source 8 -target 8 -bootclasspath $J -d $T/c src/com/xmmai/app/*.java
 dalvik-exchange --dex --min-sdk-version=24 --output=$T/classes.dex $T/c
 (cd $T && aapt add a.apk classes.dex >/dev/null)

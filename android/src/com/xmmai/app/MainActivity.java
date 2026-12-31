@@ -42,6 +42,8 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 Uri u = Uri.parse(url);
                 String h = u.getHost();
+                if ("https".equals(u.getScheme()) && ours(h) && "/login".equals(u.getPath()))
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("seen", true).apply();
                 if ("https".equals(u.getScheme()) && (ours(h) || (h != null && (h.endsWith(".supabase.co")
                         || h.equals("github.com") || h.equals("accounts.google.com"))))) return false;
                 external(u);
@@ -82,7 +84,7 @@ public class MainActivity extends Activity {
                 if (url.startsWith("http")) external(Uri.parse(url));
             }
         });
-        if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+        if (state == null || web.restoreState(state) == null) web.loadUrl(getPreferences(MODE_PRIVATE).getBoolean("seen", false) ? HOME : "file:///android_asset/welcome/index.html");
     }
 
     private void grantMic() {
