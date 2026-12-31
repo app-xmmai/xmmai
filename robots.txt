@@ -6,3 +6,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.xmm-ai.com/sitemap.xml
+# For AI assistants: https://www.xmm-ai.com/llms.txt

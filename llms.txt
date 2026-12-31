@@ -1,0 +1,13 @@
+# XMM AI
+
+> XMM AI is an AI assistant (web, desktop, Android) with a public HTTP API for chat and image generation.
+
+## API
+- [Image API](https://www.xmm-ai.com/image-api/): POST https://www.xmm-ai.com/api/images with {"prompt": "..."}; returns a tagged JPEG as base64 or a file
+- [Get an API key](https://www.xmm-ai.com/api): keys start with xmmAPI-
+- Chat API: POST https://www.xmm-ai.com/api/endpoint/1 (backup /api/endpoint/2) with {"messages": [...]}
+- Limits: 20 requests a minute, 500 a day per key
+
+## Site
+- [Home](https://www.xmm-ai.com/)
+- [Downloads](https://www.xmm-ai.com/downloads/)

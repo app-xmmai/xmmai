@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XMM AI Image API: text to image over HTTP</title>
+<meta name="description" content="Make images from text with one POST request. The XMM AI Image API returns a JPEG with an XMM AI tag. Free API key, chat API included.">
+<link rel="canonical" href="https://www.xmm-ai.com/image-api/">
+<meta property="og:title" content="XMM AI Image API"><meta property="og:description" content="Text to image with one POST request."><meta property="og:url" content="https://www.xmm-ai.com/image-api/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"XMM AI Image API","description":"Text to image HTTP API","documentation":"https://www.xmm-ai.com/image-api/","provider":{"@type":"Organization","name":"XMM AI","url":"https://www.xmm-ai.com/"}}</script>
+<style>body{margin:0;background:#000;color:#eee;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:48px 20px}h1{font-size:32px;line-height:1.2}a{color:#8ab4f8}pre{background:#161616;border:1px solid #2c2c2c;border-radius:12px;padding:16px;overflow:auto;font-size:13px}.b{display:inline-block;background:#fff;color:#000;border-radius:99px;padding:10px 22px;text-decoration:none;font-weight:600}</style></head>
+<body><main>
+<a href="/">XMM AI</a>
+<h1>Images from one API call</h1>
+<p>Send a prompt, get back a picture with the XMM AI tag in the corner. One key also works for the chat API.</p>
+<p><a class="b" href="/api">Get your API key</a></p>
+<h2>Request</h2>
+<pre>curl https://www.xmm-ai.com/api/images \
+  -H "Authorization: Bearer xmmAPI-YOURKEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"a red fox in snow","size":"1024x1024","response_format":"image"}' \
+  -o fox.jpg</pre>
+<h2>Options</h2>
+<p><code>prompt</code> (required, up to 900 characters), <code>size</code> such as 1024x576 (256 to 1280 per side), <code>seed</code>, <code>response_format</code> (<code>image</code> for a JPEG file; leave out for base64 JSON in <code>data[0].b64_json</code>).</p>
+<p>OpenAI-style path: <code>https://www.xmm-ai.com/v1/images/generations</code></p>
+<h2>Limits</h2>
+<p>20 requests a minute and 500 a day per key. Images are generated with Pollinations, with a FLUX backup that returns square pictures.</p>
+</main></body></html>

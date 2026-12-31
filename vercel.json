@@ -380,6 +380,10 @@
   ],
   "rewrites": [
     {
+      "source": "/v1/images/generations",
+      "destination": "/api/images"
+    },
+    {
       "source": "/chat/:slug([^/.]+-[A-Za-z0-9]{10})",
       "destination": "/chat/index.html"
     },
@@ -521,5 +525,10 @@
       ],
       "destination": "/chat/why.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/images.mjs": {
+      "maxDuration": 60
+    }
+  }
 }

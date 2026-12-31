@@ -1,3 +1,4 @@
 desktop-native/win/site.zip
 desktop-native/win/*.syso
 desktop-native/win/i.ico
+node_modules/
