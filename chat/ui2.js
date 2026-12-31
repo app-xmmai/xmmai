@@ -438,7 +438,7 @@ function settings(){
  <div class="sc">App</div><div class="gp">${row("dl","dl","Download now")}${row("dlmap","dl","Download map")}${row("donate","info","Donate")}${row("font","aa","Font size",FS[fsI()])}${row("dbg","sliders","Debug mode",prefs.debug?"On":"Off")}</div>
  <div class="sc">Behavior</div><div class="gp">${row("ntfm","info","Notifications")}${row("brw","globe","Browser")}</div>
  <div class="sc">Personalization</div><div class="gp">${row("mem","user","Memory",window.XMM_MEM?(XMM_MEM.on()?XMM_MEM.items().length+" saved":"Off"):null)}</div>
- <div class="sc">Tools</div><div class="gp">${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
+ <div class="sc">Tools</div><div class="gp"><button class="r" data-a="gsapi">${ic("plug")}<span class="l">API</span>${ic("next")}</button>${row("mcp","plug","MCP server")}${row("plugins","puzzle","Plugins")}</div>
  <div class="sc">Audio</div><div class="gp">${row("mlang","mic","Main language",LANGS[prefs.voiceLang||lang])}</div>
  <div class="nt">Select the primary language you use for voice input to achieve better recognition results.</div>
  <div class="sc">About</div><div class="gp">${row("upd","info","Check for updates",window.XMM_UPD?XMM_UPD.label():"Version "+(window.XMM_VERSION||""))}${row("tos","file","Service agreement")}</div>
@@ -563,17 +563,13 @@ const DS_DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><
 const DS_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l4.6 4.6L19.5 7"/></svg>';
 function drawSide(){d.body.classList.toggle("sbc",prefs.mini&&!phone());
  let vis=chats.filter(c=>c.m&&c.m.length&&!c.hidden);if(byName)vis=[...vis].sort((a,b)=>title(a).localeCompare(title(b)));else vis=[...vis].sort((a,b)=>(!!b.pinned)-(!!a.pinned)||(b.t||0)-(a.t||0));
- const n=userName();let list="";
- if(byName){list=`<div class="ds-grp">All chats</div>`+vis.map(xrow).join("")}
- else{const now=Date.now(),st0=(()=>{const x=new Date();x.setHours(0,0,0,0);return x.getTime()})(),d7=7*864e5,d30=30*864e5,gT=[],g7=[],g30=[],od={},ord=[];
-  vis.forEach(c=>{const t=c.t||0;if(t>=st0)gT.push(c);else if(now-t<d7)g7.push(c);else if(now-t<d30)g30.push(c);else{const dt=new Date(t||now),k=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");if(!od[k]){od[k]=[];ord.push(k)}od[k].push(c)}});
-  let sorted=false;const grp=(l,a)=>{if(!a.length)return"";const f=!sorted;sorted=true;return`<div class="ds-grp">${esc(l)}${f?`<button class="xb ds-sort" data-a="xsort" title="Sort" aria-label="Sort">${ic("sort")}</button>`:""}</div>`+a.map(xrow).join("")};
-  list=grp("Today",gT)+grp("7 Days",g7)+grp("30 Days",g30)+ord.map(k=>grp(k,od[k])).join("")}
- $("#side").innerHTML=`<div class="ds-shead"><button class="ds-menu" data-a="xside" aria-label="Close sidebar">${DS_MENU}</button></div>
- <button class="ds-new" data-a="new">${DS_PLUSC}<span>New chat</span></button>
- <button class="ds-sfind" data-a="xsearch">${DS_SEARCH}<span>Search chat content...</span></button>
+ const n=userName();
+ const list=vis.length?`<div class="ds-grp">Recent</div>`+vis.map(xrow).join(""):"";
+ $("#side").innerHTML=`<div class="ds-shead"><span class="gs-brand">XMM AI</span><button class="ds-menu" data-a="xside" aria-label="Close sidebar">${DS_SIDE}</button></div>
+ <button class="ds-new" data-a="new">${DS_PLUSC}<span>New thread</span></button>
+ <button class="ds-sfind" data-a="xsearch">${DS_SEARCH}<span>Search threads</span></button>
  <div id="list">${list}${skelOn&&!vis.length?SK_SIDE:""}</div>
- <button class="ds-user xuser" data-a="settings" aria-label="${t("settings")}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}</span>${DS_DOTS}</button>`}
+ <button class="ds-user gs-set" data-a="settings">${ic("sliders")}<span>${t("settings")}</span></button>`}
 function drawTop(){track();const has=!!(cur&&cur.m.length);
  $("#top").innerHTML=`<button class="xb dsb-wm" data-a="appmenu" aria-label="Menu"><span class="dsb-whale">${DS_WHALE}</span><span class="dsb-word">XMM AI</span></button><span class="dsb-pill"><button class="xb dsb-ic" data-a="xside" aria-label="Toggle sidebar">${DS_SIDE}</button><button class="xb dsb-ic" data-a="xsearch" aria-label="Search">${DS_SEARCH}</button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span><span class="sp"></span><span class="dsb-ttl">${has?esc(title(cur)):""}</span><button class="xb dsb-menu" data-a="xside" aria-label="Menu">${DS_MENU}</button><span class="dsb-right"><button class="xb dsb-ic" data-a="dsmute" aria-label="Read replies aloud" title="Read replies aloud"><span class="ic-off">${DS_MUTE}</span><span class="ic-on">${DS_SND}</span></button><button class="xb dsb-ic" data-a="new" aria-label="New chat">${DS_PLUSC}</button></span>`}
 const modelBtn=()=>`<button class="mdl" data-a="models">${mico(prefs.model)}${esc(mname(prefs.model).split(" — ")[0])}</button>`;
@@ -585,7 +581,7 @@ function composer(home){
   <div class="vs-bottom"><button class="vs-round" data-a="vplus" aria-label="Add attachment">${ic("plus")}</button><button class="vs-mic vptt" aria-label="Hold to talk"><span class="vs-sr">Hold to talk</span>${ic("mic")}</button><button class="vs-exit" data-a="vclose" aria-label="Exit voice mode">${ic("x")}</button></div>
  </section>`;
  const mn=(MODELS[prefs.model]||MODELS.helium)[0].split(" — ")[0];
- return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask XMM AI" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
+ return`<div class="comp ds-comp"><div class="xbox ds-box">${attsHtml()}<textarea id="ta" rows="1" placeholder="Ask anything" aria-label="Message">${esc(draft)}</textarea><div class="bar ds-bar">
  <button type="button" class="ds-pill ds-model" data-a="models">${DS_MODEL}<span>${esc(mn)}</span></button><span class="sp"></span>
  <button class="ib" id="plus" data-a="plusmenu" title="${t("attach")}" aria-label="${t("attach")}"><span class="ic-m">${ic("plus")}</span><span class="ic-d">${DS_CLIP}</span></button>
  <button class="ib ds-voicebtn" data-a="voice" title="${t("voice")}" aria-label="${t("voice")}">${DS_VOICE}</button><span id="go"></span>
@@ -814,8 +810,9 @@ const A={
  popx(){closePop()},
  effort(v){prefs.effort=v;savePrefs();closePop();drawDock()},
  attach(){$("#file").click()},
- plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
+ plusmenu(v,el){try{menu(el,`<button class="it" data-a="pmodels">${ic("sliders")}<span>Switch model</span><small>${esc((MODELS[prefs.model]||MODELS.helium)[0])}</small></button><button class="it" data-a="pupload">${ic("file")}<span>Upload file</span></button><button class="it" data-a="ptools">${ic("plug")}<span>Plugins &amp; MCP servers</span></button><button class="it" data-a="voice">${ic("mic")}<span>${t("voice")}</span></button>`)}catch(err){toast("Menu failed: "+(err&&err.message||err))}},
  pmodels(v,el){const p=$("#plus");if(p)A.models(v,p)},
+ gsapi(){const u="https://www.xmm-ai.com/api",w=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.xwin;if(!/XMMDesktop/.test(navigator.userAgent))location.href="/api";else if(w)w.postMessage("open:"+u);else if(window.xwin)window.xwin("open:"+u);else window.open(u)},
  pupload(){closePop();$("#file").click()},
  ptools(){closePop();if(window.XMM_MCP)XMM_MCP.open();else if(window.XMM_PLUGINS)XMM_PLUGINS.open();else toast("MCP is not available")},
  unatt(v){atts.splice(+v,1);drawDock()},

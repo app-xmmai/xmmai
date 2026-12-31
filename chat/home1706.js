@@ -2,7 +2,7 @@
 (function(){
 var S=['Analyze my app codebase','Design a poster based on my taste','Parts list for my Linux PC'];
 function add(){
-  document.querySelectorAll('textarea#ta').forEach(function(x){ if(x.placeholder!=='Ask XMM AI')x.placeholder='Ask XMM AI'; });
+  document.querySelectorAll('textarea#ta').forEach(function(x){ if(x.placeholder!=='Ask anything')x.placeholder='Ask anything'; });
   var h=document.getElementById('homec'); if(!h)return;
   var think=h.querySelector('.ds-think'), box=h.parentNode.querySelector('.hx');
   if(!box){
@@ -18,7 +18,7 @@ function add(){
   }
   var on=!!(think&&think.classList.contains('on'));
   box.querySelectorAll('[data-m]').forEach(function(b){ b.classList.toggle('on',(b.dataset.m==='1')===on) });
-  var ta=h.querySelector('#ta'); if(ta&&ta.placeholder!=='Ask XMM AI')ta.placeholder='Ask XMM AI';
+  var ta=h.querySelector('#ta'); if(ta&&ta.placeholder!=='Ask anything')ta.placeholder='Ask anything';
 }
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','placeholder']});
 add();

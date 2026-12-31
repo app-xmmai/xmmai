@@ -47,7 +47,7 @@
 
   function placeholder() {
     var ta = d.getElementById("ta");
-    if (ta) ta.placeholder = matchMedia("(max-width:760px)").matches ? "Type a message or hold to speak" : "Message XMM AI";
+    if (ta) if (ta.placeholder !== "Ask anything") ta.placeholder = "Ask anything";
   }
 
   try { if (localStorage.getItem("xmm.ds2.read") === "1") d.body.classList.add("ds2-read"); } catch (e) {}

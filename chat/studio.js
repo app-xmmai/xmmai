@@ -58,8 +58,8 @@ function hero(){var h=d.createElement('div');h.className='st-hero';
  h.addEventListener('click',function(e){var p=e.target.closest('[data-p]');if(p)type(S2[p.dataset.p])});return h}
 function run(){
  var s=q('#side'),n=q('#side .ds-new');
- if(s&&n&&!s.querySelector('.st-nav')){n.insertAdjacentHTML('afterend',NAV);showMore()}
- var h=q('#view .col.home');if(h&&!h.querySelector('.st-hero'))h.insertBefore(hero(),h.firstChild);
+ 
+ 
   var m=q('meta[name="theme-color"]');if(m&&m.content!=='#181818')m.content='#181818';
 }
 new MutationObserver(run).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['content']});
