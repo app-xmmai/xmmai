@@ -140,8 +140,8 @@
 /* ---- XMM glue ---- */
 if(!/Chrome\//.test(navigator.userAgent))return;
 var d=document,dock=d.getElementById("dock");if(!dock)return;
-/* the demo's defaults, with blur raised from 0.3 to 2 so typed text stays readable */
-var glassThick=80,bezelW=60,ior=3,scaleRatio=1,blurAmt=2,specOpacity=.5,specSat=4;
+/* the demo defaults with shine off (flat look), gentler bending and a light blur */
+var glassThick=80,bezelW=60,ior=3,scaleRatio=.6,blurAmt=1.2,specOpacity=0,specSat=1;
 var svg=d.createElementNS("http://www.w3.org/2000/svg","svg");
 svg.setAttribute("width","0");svg.setAttribute("height","0");svg.setAttribute("color-interpolation-filters","sRGB");
 svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;overflow:hidden";
