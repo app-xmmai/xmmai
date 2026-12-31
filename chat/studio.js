@@ -60,7 +60,7 @@ function run(){
  var s=q('#side'),n=q('#side .ds-new');
  
  
-  var m=q('meta[name="theme-color"]');if(m&&m.content!=='#181818')m.content='#181818';
+  var m=q('meta[name="theme-color"]');if(m&&m.content!=='#222327')m.content='#222327';
 }
 new MutationObserver(run).observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['content']});
 run();
