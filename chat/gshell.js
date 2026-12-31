@@ -12,6 +12,15 @@ function rail(){
   function b(a,l,i){return '<button type="button" class="gs-x" data-a="'+a+'" aria-label="'+l+'">'+i+'<span class="gs-l">'+l+'</span></button>'}
   r.innerHTML=b("xside","Open sidebar",'<img src="/chat/icon-mark.svg?v=1787" alt="">')+b("new","New chat",N)+b("settings","Settings",G);
   d.getElementById("app").appendChild(r);
+  /* desktop: pointing at the closed bar opens the sidebar; leaving it closes it again */
+  function peek(on){
+    d.body.classList.toggle("gs-peek",on);
+    var l=d.querySelector("#side .ds-menu .gs-l");if(l)l.textContent=on?"Keep open":"Close";
+  }
+  r.addEventListener("mouseenter",function(){if(matchMedia("(hover:hover) and (min-width:761px)").matches)peek(true)});
+  var s=d.getElementById("side");
+  s.addEventListener("mouseleave",function(){peek(false)});
+  s.addEventListener("click",function(e){if(e.target.closest("[data-a]"))peek(false)});
 }
 /* hover labels for the icon buttons */
 function labels(){
