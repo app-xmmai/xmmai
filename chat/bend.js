@@ -5,14 +5,14 @@
 "use strict";
 var d=document,view=d.getElementById("view"),dock=d.getElementById("dock");
 if(!view||!dock||(window.matchMedia&&matchMedia("(prefers-reduced-transparency: reduce)").matches))return;
-var NS="http://www.w3.org/2000/svg",RIM=22,BEND=10; /* rim width and strongest bend, px */
+var NS="http://www.w3.org/2000/svg",RIM=13,BEND=7; /* rim width and strongest bend, px */
 var st=d.createElement("style");
 st.textContent=".xbend{position:absolute!important;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1!important}"+
-".xbend>i,.xbend>i>b{position:absolute;inset:0;overflow:hidden;display:block}.xbend>i>b{background:#2b2c31}"+
+".xbend>i,.xbend>i>b{position:absolute;inset:0;overflow:hidden;display:block}.xbend>i>b{background:#22232a}"+
 ".ds-box{isolation:isolate}.xbend *{pointer-events:none!important}";
 d.head.appendChild(st);
 var WEBKIT=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium/.test(navigator.userAgent);
-var STRIPS=[[0,6,8,3.84],[6,12,9.56,1.8],[12,18,12.89,1.17]]; /* from, to, source depth at "from", stretch */
+var STRIPS=[[0,4,5.5,4.25],[4,8,6.44,1.84],[8,12,8.61,1.18]]; /* from, to, source depth at "from", stretch */
 var box,layer,ring,lens,copy,strips=[],size="",builtAt=0,t=0;
 function force(el,o){for(var k in o)el.style.setProperty(k,o[k],"important")}
 function rr(x,y,w,h,r){ /* rounded rectangle as an SVG path */
@@ -35,7 +35,7 @@ function map(w,h,r,rim,bend){
 }
 function el(name,attrs){var e=d.createElementNS(NS,name);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
 function shape(w,h){
-  var r=Math.min(parseFloat(getComputedStyle(box).borderTopLeftRadius)||24,w/2,h/2),rim=Math.min(RIM,h*.45),key=[w,h,r].join();
+  var r=Math.min(parseFloat(getComputedStyle(box).borderTopLeftRadius)||24,w/2,h/2),rim=Math.min(RIM,h*.28),key=[w,h,r].join();
   if(key===size&&lens.isConnected)return;size=key;
   if(lens)lens.remove();
   lens=el("svg",{width:0,height:0,"aria-hidden":"true",style:"position:absolute"});
