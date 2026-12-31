@@ -1,20 +1,15 @@
 // Host router (Vercel Routing Middleware).
-//   www.xmm-ai.com     -> main site (canonical, served directly)
-//   xmm-ai.com         -> 308 redirect to https://www.xmm-ai.com (same path + query)  [WWW IS FORCED, owner request v698]
-//   v1185: the main app now lives on www.xmm-ai.com itself:
-//     www "/" + cookie xmm_in=1 (set by chat/account.js when signed in) -> app; /login -> app (login screen) (/chat/index.html, rewrite)
-//     www "/" signed out -> landing page (index.html) with a Sign in button
-//   app. / xllm. / web. / xllm-pwa. / auth. -> 308 to www.xmm-ai.com (same path + query)
-//   support.xmm-ai.com -> Support (/support/index.html)[rewrite on "/"]
-//   status.xmm-ai.com  -> Status  (/status/index.html) [rewrite on "/"]
-//   simplelauncher.xmm-ai.com -> Simple Launcher (/simplelauncher/index.html) [rewrite on "/"]
-//   dev.xmm-ai.com     -> Developer / founder page (/dev/index.html) [rewrite on "/"]
-//   jojoamrok.xmm-ai.com -> Jojo Amrok farm (/jojoamrok/index.html) [rewrite on "/"]
-//   ANY OTHER host (other domains, unknown subdomains, *.vercel.app) -> 308 redirect to https://www.xmm-ai.com (same path + query)
+// www.xmm-ai.com     -> main site
+// xmm-ai.com         -> 308 redirect to https://www.xmm-ai.com
+// www "/" + cookie xmm_in=1 -> app; signed out -> landing page
+// support/status/simplelauncher/dev/jojoamrok/map/code subdomains -> their pages
+// other hosts -> 308 redirect to www.xmm-ai.com
+
 export const config = { matcher: ['/((?!_vercel).*)'] };
 
 const ROOT = 'xmm-ai.com';
 const MAIN = 'https://www.' + ROOT;
+
 const PAGES = {
   support: '/support/index.html',
   status: '/status/index.html',
@@ -22,71 +17,167 @@ const PAGES = {
   jojoamrok: '/jojoamrok/index.html',
   dev: '/dev/index.html',
   map: '/maps/index.html',
-  code: '/code-app/index.html',   // XMM Code (PC only), code.xmm-ai.com
+  code: '/code-app/index.html', // XMM Code (PC only), code.xmm-ai.com
 };
-// old names -> new names (v699): app.xmm-ai.com -> xllm-pwa.xmm-ai.com, web.xmm-ai.com -> xllm.xmm-ai.com
+
+// Old names -> new names.
 const OLD = { app: 1, xllm: 1, web: 1, 'xllm-pwa': 1 };
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
-  // local dev
-  if (LOCAL.includes(host)) return new Response(null, { headers: { 'x-middleware-next': '1' } });
+export default async function middleware(request) {
+  let url;
 
-  // main domain
+  try {
+    url = new URL(request.url);
+  } catch (e) {
+    return next();
+  }
+
+  const host = String(
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    url.hostname
+  )
+    .toLowerCase()
+    .split(',')[0]
+    .trim()
+    .replace(/:\d+$/, '')
+    .replace(/\.$/, '');
+
+  // Local development.
+  if (LOCAL.includes(host)) return next();
+
+  // Redirect the old platform hostname.
   const isPlatform = host === 'platforms.' + ROOT;
-  // old name -> new name
-  if (host === 'platform.' + ROOT) return new Response(null, { status: 308, headers: { Location: 'https://platforms.' + ROOT + url.pathname + url.search, 'Cache-Control': 'no-store' } });
+
+  if (host === 'platform.' + ROOT) {
+    return redirectTo(
+      'https://platforms.' + ROOT + url.pathname + url.search,
+      308
+    );
+  }
+
+  // Main site and API platform.
   if (host === ROOT || host === 'www.' + ROOT || isPlatform) {
-    if (host === ROOT) return redirect(url);   // bare xmm-ai.com -> www.xmm-ai.com
-    // the API platform has no login of its own: it uses the one on www
-    if (isPlatform && url.pathname === '/login') return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=platforms', 'Cache-Control': 'no-store' } });
-    const secret = process.env.TURNSTILE_SECRET;
-    if (url.pathname === '/__human' && request.method === 'POST') return verify(request, secret);
-    const page = /^\/(?:|index\.html|login|chat\/index\.html|chat\/[^/.]+-[A-Za-z0-9]{10}|share\/chat\/[A-Za-z0-9]{10})$/.test(url.pathname);
-    const installed = /(?:^|;\s*)xmm_pwa=1(?:;|$)/.test(request.headers.get('cookie') || '');
-    if (page && !installed && !BOTS.test(request.headers.get('user-agent') || '') && !(await passed(request, secret))) return challenge(request);
+    if (host === ROOT) return redirect(url);
+
+    // The API platform uses the login on www.
+    if (isPlatform && url.pathname === '/login') {
+      return redirectTo(MAIN + '/login?next=platforms', 307);
+    }
+
+    // Home page: show the app for signed-in users, otherwise continue to landing page.
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '');
-      if (isPlatform) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
-      if (signedIn) {
-        return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
+      if (isPlatform) {
+        return rewrite(request, '/developers/index.html', {
+          'Cache-Control': 'no-store',
+        });
       }
-      return new Response(null, { headers: { 'x-middleware-next': '1', 'Vary': 'Cookie' } });
+
+      const signedIn = /(?:^|;\s*)xmm_in=1(?:;|$)/.test(
+        request.headers.get('cookie') || ''
+      );
+
+      if (signedIn) {
+        return rewrite(request, '/chat/index.html', {
+          'Cache-Control': 'no-store',
+          Vary: 'Cookie',
+        });
+      }
+
+      return next({ Vary: 'Cookie' });
     }
+
+    // API platform landing page.
     if (url.pathname === '/api' || url.pathname === '/api/') {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/developers/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
+      return rewrite(request, '/developers/index.html', {
+        'Cache-Control': 'no-store',
+      });
     }
+
+    // Desktop login route.
     if (/^\/login\/desktop\/[a-f0-9]{32}$/.test(url.pathname)) {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/login/desktop/index.html', request.url).toString(), 'Cache-Control': 'no-store' } });
+      return rewrite(request, '/login/desktop/index.html', {
+        'Cache-Control': 'no-store',
+      });
     }
-    // /login is its own address for the login screen (no redirect, so the URL keeps saying "login")
+
+    // Keep /login in the address bar while serving the app login screen.
     if (url.pathname === '/login') {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/chat/index.html', request.url).toString(), 'Cache-Control': 'no-store', 'Vary': 'Cookie' } });
+      return rewrite(request, '/chat/index.html', {
+        'Cache-Control': 'no-store',
+        Vary: 'Cookie',
+      });
     }
-    return new Response(null, { headers: { 'x-middleware-next': '1' } });
+
+    return next();
   }
 
-  // official subdomains
-  const sub = host.endsWith('.' + ROOT) ? host.slice(0, -(ROOT.length + 1)) : '';
-  if (sub === 'auth') return new Response(null, { status: 308, headers: { Location: MAIN + '/login', 'Cache-Control': 'no-store' } });
-  if (OLD[sub]) return new Response(null, { status: 308, headers: { Location: MAIN + url.pathname + url.search, 'Cache-Control': 'no-store' } });
+  // Official subdomains.
+  const sub = host.endsWith('.' + ROOT)
+    ? host.slice(0, -(ROOT.length + 1))
+    : '';
+
+  if (sub === 'auth') {
+    return redirectTo(MAIN + '/login', 308);
+  }
+
+  if (OLD[sub]) {
+    return redirectTo(MAIN + url.pathname + url.search, 308);
+  }
+
   if (PAGES[sub]) {
-    // XMM Code needs an account (Maps and the API endpoint stay open)
-    if (sub === 'code' && (url.pathname === '/' || url.pathname === '/index.html') && !/(?:^|;\s*)xmm_in=1(?:;|$)/.test(request.headers.get('cookie') || '') && !BOTS.test(request.headers.get('user-agent') || '')) {
-      return new Response(null, { status: 307, headers: { Location: MAIN + '/login?next=code', 'Cache-Control': 'no-store' } });
+    // XMM Code requires a signed-in account.
+    // Maps and the API endpoint remain open.
+    if (
+      sub === 'code' &&
+      (url.pathname === '/' || url.pathname === '/index.html') &&
+      !/(?:^|;\s*)xmm_in=1(?:;|$)/.test(
+        request.headers.get('cookie') || ''
+      )
+    ) {
+      return redirectTo(MAIN + '/login?next=code', 307);
     }
+
     if (url.pathname === '/') {
-      return new Response(null, { headers: { 'x-middleware-rewrite': new URL(PAGES[sub], request.url).toString() } });
+      return rewrite(request, PAGES[sub]);
     }
-    return new Response(null, { headers: { 'x-middleware-next': '1' } });
+
+    return next();
   }
 
-  // everything else -> main site
+  // Unknown domains and subdomains go to the main site.
   return redirect(url);
 }
 
-function redirect(url) {
+function next(extraHeaders = {}) {
   return new Response(null, {
-    status: 308,
-    headers: { Location: MAIN + url.pathname + url.search, 'Cache-Control': 'no-store' },
+    headers: {
+      'x-middleware-next': '1',
+      ...extraHeaders,
+    },
+  });
+}
+
+function rewrite(request, pathname, extraHeaders = {}) {
+  return new Response(null, {
+    headers: {
+      'x-middleware-rewrite': new URL(pathname, request.url).toString(),
+      ...extraHeaders,
+    },
+  });
+}
+
+function redirect(url) {
+  return redirectTo(MAIN + url.pathname + url.search, 308);
+}
+
+function redirectTo(location, status) {
+  return new Response(null, {
+    status,
+    headers: {
+      Location: location,
+      'Cache-Control': 'no-store',
+    },
   });
 }
