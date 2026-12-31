@@ -6,9 +6,9 @@ var d=document,view=d.getElementById("view"),dock=d.getElementById("dock");
 if(!view||!dock||(window.matchMedia&&matchMedia("(prefers-reduced-transparency: reduce)").matches))return;
 var BANDS=[[0,6,1.9,1.02,10.6],[6,5,1.45,1.01,13.1],[11,5,1.15,1.005,16]]; /* top, height, scaleY, scaleX, origin: chosen so the slices join into one curve */
 var st=d.createElement("style");
-st.textContent=".xbend{position:absolute!important;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0!important}"+
+st.textContent=".xbend{position:absolute!important;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1!important}"+
 ".xbend>i{position:absolute;left:0;right:0;overflow:hidden;background:#2b2c31;display:block}"+
-".ds-box>:not(.xbend){position:relative;z-index:1}";
+".ds-box{isolation:isolate}.xbend *{pointer-events:none!important}";
 d.head.appendChild(st);
 var box,layer,copies=[],t=0;
 function force(el,o){for(var k in o)el.style.setProperty(k,o[k],"important")}
