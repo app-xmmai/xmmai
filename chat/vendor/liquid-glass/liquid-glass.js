@@ -190,7 +190,9 @@ function mirror(){
   layer=d.createElement("div");layer.setAttribute("aria-hidden","true");layer.setAttribute("inert","");layer.inert=true;
   layer.style.cssText="position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1";
   var bent=d.createElement("div");
-  bent.style.cssText="position:absolute;inset:0;overflow:hidden;background:#22232a;filter:url(#liquid-glass-filter)";
+  /* WebKitGTK (DMABUF renderer off in the desktop app) leaves a stuck strip at the bottom of this filtered
+     layer when the copy scrolls; promoting it to its own layer makes WebKit repaint the whole filter. */
+  bent.style.cssText="position:absolute;inset:0;overflow:hidden;background:#22232a;filter:url(#liquid-glass-filter)"+(WEBKIT?";transform:translateZ(0);will-change:transform":"");
   copy=view.cloneNode(true);
   var r=box.getBoundingClientRect();prune(view,copy,r.top-600,r.bottom+600);
   copy.querySelectorAll("script,iframe,video,audio").forEach(function(n){n.remove()});
