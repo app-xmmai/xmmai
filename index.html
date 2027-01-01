@@ -1,41 +1,324 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XMM AI: free AI for chat and code</title><meta name="description" content="XMM AI is a free AI assistant for chat, coding and files."><link rel="icon" href="/chat/favicon.ico?v=1813"><link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1813"><script>try{if(localStorage.getItem("xmm.session")){document.cookie="xmm_in=1; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");location.replace("/")}}catch(e){}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"><style>
-*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font-family:Figtree,system-ui,sans-serif;color:#2b1d33;background:linear-gradient(120deg,#fff,#fdf1fb)}a{text-decoration:none;color:inherit}
-header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;padding:10px max(16px,5%);background:#fffc;backdrop-filter:blur(14px)}header img{width:30px;height:30px;border-radius:8px}header b{margin-right:auto}
-.b{display:inline-flex;align-items:center;justify-content:center;padding:15px 30px;border-radius:40px;background:#6b4bb8;color:#fff;font-weight:600;box-shadow:inset 0 -4px 8px #0002,inset 0 3px 6px #fff4;cursor:pointer;border:none}.w{background:#fff;color:#5a3aa8;border:1px solid #e3d8f0;box-shadow:inset 0 -3px 6px #6b4bb814}header .b{padding:7px 18px}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XMM AI: free AI for chat and code</title><meta name="description" content="XMM AI is a free AI assistant for chat, coding and files."><link rel="icon" href="/chat/favicon.ico?v=1813"><link rel="apple-touch-icon" href="/chat/pwa-180.png?v=1813"><script>try{if(localStorage.getItem("xmm.session")){document.cookie="GAPGPTMASKTOKENwksfo8vy0pX0X"+(location.protocol==="https:"?"; Secure":"");location.replace("/")}}catch(e){}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Vazirmatn:wght@400;600;800&display=swap"><style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font-family:Figtree,system-ui,sans-serif;color:#fff;background:linear-gradient(120deg,#111014,#19151f);min-height:100vh}a{text-decoration:none;color:inherit}
+[dir="rtl"] body{font-family:Vazirmatn,Figtree,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;padding:10px max(16px,5%);background:#17141beF;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff18}header img{width:30px;height:30px;border-radius:8px}header b{margin-right:auto}[dir="rtl"] header b{margin-right:0;margin-left:auto}
+.b{display:inline-flex;align-items:center;justify-content:center;padding:15px 30px;border-radius:40px;background:#6b4bb8;color:#fff;font-weight:600;box-shadow:inset 0 -4px 8px #0002,inset 0 3px 6px #fff4;cursor:pointer;border:none}.w{background:#211d27;color:#fff;border:1px solid #393240;box-shadow:inset 0 -3px 6px #6b4bb814}header .b{padding:7px 18px}
 .lang-wrap{position:relative}
-.lang-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:40px;background:#fff;color:#5a3aa8;border:1px solid #e3d8f0;font-weight:600;font-size:14px;cursor:pointer;box-shadow:inset 0 -2px 4px #6b4bb810;font-family:inherit}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:40px;background:#211d27;color:#fff;border:1px solid #393240;font-weight:600;font-size:14px;cursor:pointer;box-shadow:inset 0 -2px 4px #6b4bb810;font-family:inherit}
 .lang-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lang-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid #e3d8f0;border-radius:14px;box-shadow:0 12px 30px #51358220;min-width:140px;padding:6px;z-index:20;flex-direction:column;gap:2px}
-.lang-wrap:focus-within .lang-menu,.lang-menu.show{display:flex}
-.lang-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;font-size:13.5px;color:#2b1d33;font-weight:600;transition:background .15s}
-.lang-item:hover{background:#f3eefb;color:#5a3aa8}
-.hero{display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center;padding:40px max(16px,5%);background:linear-gradient(#e9e2f7,#d9d3ee);overflow:hidden}h1{font-size:clamp(30px,3.4vw,46px);line-height:1.15}.hero p{font-size:21px;line-height:1.45;margin:14px 0 26px}.cta{display:flex;gap:14px;flex-wrap:wrap}
-.stage{position:relative;aspect-ratio:11/8}.stage img{position:absolute;display:block}.stage .bg{inset:0;width:100%}.stage .pc{left:11%;top:21%;width:70%;border-radius:14px;box-shadow:0 26px 50px #3a2b4655}.stage .ph{right:6%;top:30%;width:21%;border-radius:22px;border:5px solid #2b1d33;box-shadow:0 20px 40px #3a2b4666}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1120px;margin:48px auto;padding:0 16px}article{position:relative;background:#fff;border:1px solid #efe6f5;border-radius:20px;padding:22px 20px 8px;box-shadow:0 10px 30px #6b4bb80f}article p{margin-top:6px;font-size:18px}article img{width:100%;max-width:300px;height:auto;display:block;margin-top:8px}.ic{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#f5f4f8;margin-bottom:18px}.ic svg{width:28px}em{position:absolute;right:18px;top:20px;font:600 13px Figtree,sans-serif;color:#5a3aa8;background:#efeafd;border:1px solid #d9cdfa;border-radius:20px;padding:4px 12px}
-.ban{position:relative;overflow:hidden;max-width:1088px;margin:0 auto 40px;padding:58px 20px;text-align:center;border-radius:20px;background:radial-gradient(#b9a9dd55 1.5px,transparent 2px) 0 0/23px 23px,#f3f0f7}.ban p{margin:8px 0 22px;font-size:19px}.ban>.b{min-width:min(330px,80%)}.ban img{position:absolute;top:50%;width:230px;transform:translateY(-50%)}.ban .l{left:-40px}.ban .r{right:-30px}
-#download{max-width:1120px;margin:0 auto 48px;padding:0 16px;scroll-margin-top:76px}.download-heading{text-align:center;margin-bottom:24px}.download-heading h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}.download-heading p{font-size:17px;line-height:1.5;color:#655a6c}.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.download-card{display:flex;align-items:center;gap:16px;min-height:120px;padding:18px 20px;background:#fff;border:1px solid #e8def1;border-radius:20px;box-shadow:0 10px 26px #5135820d;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.download-card:hover{transform:translateY(-4px);border-color:#bda6e4;box-shadow:0 16px 36px #51358218}.download-card:focus-visible{outline:3px solid #8d70d1;outline-offset:3px}
-.os-icon{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:#f6f3fb}
+.lang-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:#211d27;border:1px solid #393240;border-radius:14px;box-shadow:0 12px 30px #00000088;min-width:140px;padding:6px;z-index:20;flex-direction:column;gap:2px}[dir="rtl"] .lang-menu{right:auto;left:0}
+.lang-menu.show{display:flex}
+.lang-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;font-size:13.5px;color:#fff;font-weight:600;transition:background .15s;cursor:pointer;background:none;border:none;width:100%;text-align:inherit;font-family:inherit}
+.lang-item:hover{background:#393240;color:#c9adff}
+.hero{display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center;padding:40px max(16px,5%);background:linear-gradient(#211b2b,#17141e);overflow:hidden}h1{font-size:clamp(30px,3.4vw,46px);line-height:1.15}.hero p{font-size:21px;line-height:1.45;margin:14px 0 26px}.cta{display:flex;gap:14px;flex-wrap:wrap}
+.stage{position:relative;aspect-ratio:11/8}.stage img{position:absolute;display:block}.stage .bg{inset:0;width:100%}.stage .pc{left:11%;top:21%;width:70%;border-radius:14px;box-shadow:0 26px 50px #000000aa}.stage .ph{right:6%;top:30%;width:21%;border-radius:22px;border:5px solid #2b1d33;box-shadow:0 20px 40px #000000bb}
+[dir="rtl"] .stage .pc{left:auto;right:11%}[dir="rtl"] .stage .ph{right:auto;left:6%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1120px;margin:48px auto;padding:0 16px}article{position:relative;background:#211d27;border:1px solid #393240;border-radius:20px;padding:22px 20px 8px;box-shadow:0 10px 30px #00000044}article p{margin-top:6px;font-size:18px;color:#d5cee0}article img{width:100%;max-width:300px;height:auto;display:block;margin-top:8px}.ic{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#2e2837;margin-bottom:18px}.ic svg{width:28px}em{position:absolute;right:18px;top:20px;font:600 13px inherit;color:#fff;background:#332641;border:1px solid #59466b;border-radius:20px;padding:4px 12px}[dir="rtl"] em{right:auto;left:18px}
+.ban{position:relative;overflow:hidden;max-width:1088px;margin:0 auto 40px;padding:58px 20px;text-align:center;border-radius:20px;background:radial-gradient(#b9a9dd33 1.5px,transparent 2px) 0 0/23px 23px,#211d27;border:1px solid #393240}.ban p{margin:8px 0 22px;font-size:19px;color:#d5cee0}.ban>.b{min-width:min(330px,80%)}.ban img{position:absolute;top:50%;width:230px;transform:translateY(-50%)}.ban .l{left:-40px}.ban .r{right:-30px}
+#download{max-width:1120px;margin:0 auto 48px;padding:0 16px;scroll-margin-top:76px}.download-heading{text-align:center;margin-bottom:24px}.download-heading h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}.download-heading p{font-size:17px;line-height:1.5;color:#ccc2db}.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.download-card{display:flex;align-items:center;gap:16px;min-height:120px;padding:18px 20px;background:#211d27;border:1px solid #393240;border-radius:20px;box-shadow:0 10px 26px #00000044;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.download-card:hover{transform:translateY(-4px);border-color:#7a52e0;box-shadow:0 16px 36px #00000077}.download-card:focus-visible{outline:3px solid #8d70d1;outline-offset:3px}
+.os-icon{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:#302a37}
 .os-icon img{width:32px;height:32px;display:block;object-fit:contain}
-.download-copy{flex:1;min-width:0}.download-copy strong{display:block;font-size:18px;margin-bottom:4px;color:#2b1d33}.download-copy span{display:block;color:#6c6274;font-size:13.5px;line-height:1.4}.download-arrow{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#eee8f8;color:#6344ab;font-size:18px;font-weight:600;transition:transform .2s ease}.download-card:hover .download-arrow{transform:translateY(3px)}
-.download-note{text-align:center;margin-top:20px;color:#766c7e;font-size:14px}
-footer{text-align:center;padding:10px 16px 28px;font-size:14px}footer div{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}footer .p{border:1px solid #d9cfe2;background:#fff;border-radius:20px;padding:6px 16px;font-weight:800}footer nav{display:flex;justify-content:center;gap:10px 36px;flex-wrap:wrap;color:#6c6274}
+.download-copy{flex:1;min-width:0}.download-copy strong{display:block;font-size:18px;margin-bottom:4px;color:#fff}.download-copy span{display:block;color:#beb4cf;font-size:13.5px;line-height:1.4}.download-arrow{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#393240;color:#fff;font-size:18px;font-weight:600;transition:transform .2s ease}.download-card:hover .download-arrow{transform:translateY(3px)}
+.download-note{text-align:center;margin-top:20px;color:#a89eb6;font-size:14px}
+footer{text-align:center;padding:10px 16px 28px;font-size:14px}footer div{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}footer .p{border:1px solid #393240;background:#211d27;border-radius:20px;padding:6px 16px;font-weight:800;color:#fff}footer nav{display:flex;justify-content:center;gap:10px 36px;flex-wrap:wrap;color:#b4a8c5}
 .by{margin-top:16px;font-size:13px;color:#857a8d}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ban img{width:130px;opacity:.9}.ban .l{left:-55px}.ban .r{right:-50px}.dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}header .n{display:none}header .b{padding:6px 12px;font-size:14px}.lang-btn{padding:6px 10px;font-size:13px}.ban img{display:none}.dl{grid-template-columns:minmax(0,1fr)}.download-card{min-height:100px}}
 .app .nx{display:none!important}
-</style></head><body><header><img src="/chat/pwa-192.png?v=1813" alt=""><b>XMM AI</b><a class="n" href="/news/">What’s new</a><a class="b nx" href="#download">Download</a><div class="lang-wrap"><button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="this.nextElementSibling.classList.toggle('show')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span>EN</span> ▾</button><div class="lang-menu"><a class="lang-item" href="/?lang=en">English</a><a class="lang-item" href="/?lang=fa">فارسی</a><a class="lang-item" href="/?lang=es">Español</a><a class="lang-item" href="/?lang=fr">Français</a><a class="lang-item" href="/?lang=de">Deutsch</a></div></div><a class="b w" href="/login">Sign in</a></header>
-<main><section class="hero"><div><h1>Chat and code with AI, on any device</h1><p>One free assistant for questions, code, pictures and files.</p><div class="cta"><a class="b" href="/login">Start chatting for free</a><a class="b w nx" href="#download">Get the app</a></div></div>
+</style></head><body><header><img src="/chat/pwa-192.png?v=1813" alt=""><b>XMM AI</b><a class="n" href="/news/" data-t="nav_news">What’s new</a><a class="b nx" href="#download" data-t="nav_download">Download</a><div class="lang-wrap"><button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" id="langBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span id="currentLangLabel">EN</span> ▾</button><div class="lang-menu" id="langMenu"><button type="button" class="lang-item" onclick="setLang('en')">English</button><button type="button" class="lang-item" onclick="setLang('fa')">فارسی</button><button type="button" class="lang-item" onclick="setLang('es')">Español</button><button type="button" class="lang-item" onclick="setLang('fr')">Français</button><button type="button" class="lang-item" onclick="setLang('de')">Deutsch</button></div></div><a class="b w" href="/login" data-t="sign_in">Sign in</a></header>
+<main><section class="hero"><div><h1 data-t="hero_title">Chat and code with AI, on any device</h1><p data-t="hero_sub">One free assistant for questions, code, pictures and files.</p><div class="cta"><a class="b" href="/login" data-t="start_chatting">Start chatting for free</a><a class="b w nx" href="#download" data-t="get_app">Get the app</a></div></div>
 <div class="stage"><img class="bg" src="/img/clay/hero.webp?v=1814" alt=""><img class="pc" src="/img/clay/shot-desk.webp?v=1814" alt="XMM AI chat on a computer"><img class="ph" src="/img/clay/shot-phone.webp?v=1814" alt="XMM AI chat on a phone"></div></section>
-<section class="grid"><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7a52e0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i><em>Free</em><h3>Free chat</h3><p>Ask anything and get a clear answer</p><img src="/img/clay/chat.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1f9d6c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i><h3>Code with 1.6 Star Code</h3><p>Write, run and fix code</p><img src="/img/clay/code.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#d9860b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg></i><em>Free</em><h3>Images</h3><p>Create and read pictures</p><img src="/img/clay/image.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#e2503f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9M8 10a4 4 0 008 0M12 18v2"/></svg></i><h3>Voice</h3><p>Talk instead of typing</p><img src="/img/clay/voice.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#d62f67" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg></i><h3>Files</h3><p>Drop in documents and ask about them</p><img src="/img/clay/files.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2d7fd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 10v.1"/></svg></i><h3>Maps</h3><p>Find places with XMM Maps</p><img src="/img/clay/maps.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article></section>
-<section class="ban"><img class="l" src="/img/clay/left.webp?v=1814" alt=""><img class="r" src="/img/clay/right.webp?v=1814" alt=""><h2>See what’s new!</h2><p>Read about new features and improvements in XMM AI</p><a class="b w" href="/news/">Updates</a></section>
-<section id="download" class="nx"><div class="download-heading"><h2>Get XMM AI</h2><p>Choose your platform to download XMM AI for your device.</p></div><div class="dl">
-<a class="download-card" href="/download/windows/"><span class="os-icon"><img src="/img/os/windows.svg" alt="Windows" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>Windows</strong><span>Get the XMM AI desktop app for Windows.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-<a class="download-card" href="/download/appimage/"><span class="os-icon"><img src="/img/os/appimage.svg" alt="AppImage" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>AppImage</strong><span>Portable Linux app—download and run without installing.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-<a class="download-card" href="/download/deb/"><span class="os-icon"><img src="/img/os/debian.svg" alt="Debian" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>Debian</strong><span>Install the .deb package on Debian-based Linux.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-<a class="download-card" href="/download/rpm/"><span class="os-icon"><img src="/img/os/fedora.svg" alt="Fedora" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>Fedora</strong><span>Download the RPM package for Fedora and compatible Linux.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-<a class="download-card" href="/download/android/"><span class="os-icon"><img src="/img/os/android.svg" alt="Android" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>Android</strong><span>Get XMM AI for your Android phone or tablet.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-<a class="download-card" href="/download/ios/"><span class="os-icon"><img src="/img/os/apple.svg" alt="iOS" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong>iPhone</strong><span>Download the XMM AI app for iPhone.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
-</div><p class="download-note">Select your platform to continue to its download page.</p></section></main>
-<footer><div><a class="p nx" href="#download">↓ Download the app</a><a class="p" href="/support/">? Need help?</a></div><nav><a href="/privacy/">Privacy</a><a href="/terms/">Terms of use</a><a href="/status/">Status</a><a href="https://dev.xmm-ai.com" target="_blank" rel="noopener">Developers</a><span>© XMM AI 2027</span></nav><p class="by">Made by Mohammad Yasin Bayat</p></footer></body></html>
+<section class="grid"><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7a52e0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i><em data-t="tag_free">Free</em><h3 data-t="f1_title">Free chat</h3><p data-t="f1_desc">Ask anything and get a clear answer</p><img src="/img/clay/chat.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1f9d6c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i><h3 data-t="f2_title">Code with 1.6 Star Code</h3><p data-t="f2_desc">Write, run and fix code</p><img src="/img/clay/code.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#d9860b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3"/></svg></i><em data-t="tag_free">Free</em><h3 data-t="f3_title">Images</h3><p data-t="f3_desc">Create and read pictures</p><img src="/img/clay/image.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#e2503f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9M8 10a4 4 0 008 0M12 18v2"/></svg></i><h3 data-t="f4_title">Voice</h3><p data-t="f4_desc">Talk instead of typing</p><img src="/img/clay/voice.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#d62f67" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg></i><h3 data-t="f5_title">Files</h3><p data-t="f5_desc">Drop in documents and ask about them</p><img src="/img/clay/files.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article><article><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2d7fd6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 10v.1"/></svg></i><h3 data-t="f6_title">Maps</h3><p data-t="f6_desc">Find places with XMM Maps</p><img src="/img/clay/maps.webp?v=1814" alt="" width="640" height="480" loading="lazy"></article></section>
+<section class="ban"><img class="l" src="/img/clay/left.webp?v=1814" alt=""><img class="r" src="/img/clay/right.webp?v=1814" alt=""><h2 data-t="ban_title">See what’s new!</h2><p data-t="ban_desc">Read about new features and improvements in XMM AI</p><a class="b w" href="/news/" data-t="ban_btn">Updates</a></section>
+<section id="download" class="nx"><div class="download-heading"><h2 data-t="dl_title">Get XMM AI</h2><p data-t="dl_sub">Choose your platform to download XMM AI for your device.</p></div><div class="dl">
+<a class="download-card" href="/download/windows/"><span class="os-icon"><img src="/img/os/windows.svg" alt="Windows" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_win">Windows</strong><span data-t="dl_win_sub">Get the XMM AI desktop app for Windows.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+<a class="download-card" href="/download/appimage/"><span class="os-icon"><img src="/img/os/appimage.svg" alt="AppImage" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_appimage">AppImage</strong><span data-t="dl_appimage_sub">Portable Linux app—download and run without installing.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+<a class="download-card" href="/download/deb/"><span class="os-icon"><img src="/img/os/debian.svg" alt="Debian" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_deb">Debian</strong><span data-t="dl_deb_sub">Install the .deb package on Debian-based Linux.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+<a class="download-card" href="/download/rpm/"><span class="os-icon"><img src="/img/os/fedora.svg" alt="Fedora" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_fedora">Fedora</strong><span data-t="dl_fedora_sub">Download the RPM package for Fedora and compatible Linux.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+<a class="download-card" href="/download/android/"><span class="os-icon"><img src="/img/os/android.svg" alt="Android" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_android">Android</strong><span data-t="dl_android_sub">Get XMM AI for your Android phone or tablet.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+<a class="download-card" href="/download/ios/"><span class="os-icon"><img src="/img/os/apple.svg" alt="iOS" width="32" height="32" loading="lazy"></span><span class="download-copy"><strong data-t="dl_ios">iPhone</strong><span data-t="dl_ios_sub">Download the XMM AI app for iPhone.</span></span><span class="download-arrow" aria-hidden="true">↓</span></a>
+</div><p class="download-note" data-t="dl_note">Select your platform to continue to its download page.</p></section></main>
+<footer><div><a class="p nx" href="#download" data-t="footer_dl">↓ Download the app</a><a class="p" href="/support/" data-t="footer_help">? Need help?</a></div><nav><a href="/privacy/" data-t="footer_privacy">Privacy</a><a href="/terms/" data-t="footer_terms">Terms of use</a><a href="/status/" data-t="footer_status">Status</a><a href="https://dev.xmm-ai.com" target="_blank" rel="noopener" data-t="footer_dev">Developers</a><span>© XMM AI 2027</span></nav><p class="by" data-t="footer_by">Made by Mohammad Yasin Bayat</p></footer>
+
+<script>
+const I18N = {
+  en: {
+    nav_news: "What’s new",
+    nav_download: "Download",
+    sign_in: "Sign in",
+    hero_title: "Chat and code with AI, on any device",
+    hero_sub: "One free assistant for questions, code, pictures and files.",
+    start_chatting: "Start chatting for free",
+    get_app: "Get the app",
+    tag_free: "Free",
+    f1_title: "Free chat",
+    f1_desc: "Ask anything and get a clear answer",
+    f2_title: "Code with 1.6 Star Code",
+    f2_desc: "Write, run and fix code",
+    f3_title: "Images",
+    f3_desc: "Create and read pictures",
+    f4_title: "Voice",
+    f4_desc: "Talk instead of typing",
+    f5_title: "Files",
+    f5_desc: "Drop in documents and ask about them",
+    f6_title: "Maps",
+    f6_desc: "Find places with XMM Maps",
+    ban_title: "See what’s new!",
+    ban_desc: "Read about new features and improvements in XMM AI",
+    ban_btn: "Updates",
+    dl_title: "Get XMM AI",
+    dl_sub: "Choose your platform to download XMM AI for your device.",
+    dl_win: "Windows",
+    dl_win_sub: "Get the XMM AI desktop app for Windows.",
+    dl_appimage: "AppImage",
+    dl_appimage_sub: "Portable Linux app—download and run without installing.",
+    dl_deb: "Debian",
+    dl_deb_sub: "Install the .deb package on Debian-based Linux.",
+    dl_fedora: "Fedora",
+    dl_fedora_sub: "Download the RPM package for Fedora and compatible Linux.",
+    dl_android: "Android",
+    dl_android_sub: "Get XMM AI for your Android phone or tablet.",
+    dl_ios: "iPhone",
+    dl_ios_sub: "Download the XMM AI app for iPhone.",
+    dl_note: "Select your platform to continue to its download page.",
+    footer_dl: "↓ Download the app",
+    footer_help: "? Need help?",
+    footer_privacy: "Privacy",
+    footer_terms: "Terms of use",
+    footer_status: "Status",
+    footer_dev: "Developers",
+    footer_by: "Made by Mohammad Yasin Bayat"
+  },
+  fa: {
+    nav_news: "تازه‌ها",
+    nav_download: "دانلود",
+    sign_in: "ورود",
+    hero_title: "گفتگو و کدنویسی با هوش مصنوعی در هر دستگاه",
+    hero_sub: "یک دستیار رایگان برای سوالات، برنامه‌نویسی، تصاویر و فایل‌ها.",
+    start_chatting: "شروع گفتگوی رایگان",
+    get_app: "دریافت برنامه",
+    tag_free: "رایگان",
+    f1_title: "گفتگوی رایگان",
+    f1_desc: "هر سوالی دارید بپرسید و پاسخی شفاف بگیرید",
+    f2_title: "کدنویسی با 1.6 Star Code",
+    f2_desc: "نوشتن، اجرا و رفع اشکال کدها",
+    f3_title: "تصاویر",
+    f3_desc: "تولید و تحلیل تصاویر",
+    f4_title: "صدا",
+    f4_desc: "به جای تایپ کردن، صوتی صحبت کنید",
+    f5_title: "فایل‌ها",
+    f5_desc: "بارگذاری اسناد و پرسش درباره آنها",
+    f6_title: "نقشه‌ها",
+    f6_desc: "مکان‌یابی با نقشه‌های XMM",
+    ban_title: "مشاهده تازه‌ها!",
+    ban_desc: "با قابلیت‌ها و بهبودهای جدید XMM AI آشنا شوید",
+    ban_btn: "به‌روزرسانی‌ها",
+    dl_title: "دریافت XMM AI",
+    dl_sub: "سیستم‌عامل خود را برای دانلود XMM AI انتخاب کنید.",
+    dl_win: "ویندوز",
+    dl_win_sub: "دانلود نسخه تحت دسکتاپ ویندوز XMM AI.",
+    dl_appimage: "AppImage",
+    dl_appimage_sub: "نسخه پرتابل لینوکس—اجرا بدون نیاز به نصب.",
+    dl_deb: "دبیان",
+    dl_deb_sub: "نصب پکیج deb روی توزیع‌های مبتنی بر دبیان.",
+    dl_fedora: "فدورا",
+    dl_fedora_sub: "دانلود پکیج RPM برای فدورا و لینوکس‌های سازگار.",
+    dl_android: "اندروید",
+    dl_android_sub: "دریافت XMM AI برای گوشی یا تبلت اندروید.",
+    dl_ios: "آیفون",
+    dl_ios_sub: "دانلود نسخه مخصوص آیفون XMM AI.",
+    dl_note: "برای ورود به صفحه دانلود روی پلتفرم مورد نظر کلیک کنید.",
+    footer_dl: "↓ دانلود برنامه",
+    footer_help: "؟ راهنمایی و پشتیبانی",
+    footer_privacy: "حریم خصوصی",
+    footer_terms: "قوانین استفاده",
+    footer_status: "وضعیت سرویس",
+    footer_dev: "توسعه‌دهندگان",
+    footer_by: "ساخته شده توسط محمد یاسین بیات"
+  },
+  es: {
+    nav_news: "Novedades",
+    nav_download: "Descargar",
+    sign_in: "Iniciar sesión",
+    hero_title: "Chatea y programa con IA en cualquier dispositivo",
+    hero_sub: "Un asistente gratuito para consultas, código, imágenes y archivos.",
+    start_chatting: "Empezar gratis",
+    get_app: "Obtener la app",
+    tag_free: "Gratis",
+    f1_title: "Chat gratuito",
+    f1_desc: "Pregunta cualquier cosa y obtén respuestas claras",
+    f2_title: "Código con 1.6 Star Code",
+    f2_desc: "Escribe, ejecuta y corrige código",
+    f3_title: "Imágenes",
+    f3_desc: "Crea y analiza imágenes",
+    f4_title: "Voz",
+    f4_desc: "Habla en vez de escribir",
+    f5_title: "Archivos",
+    f5_desc: "Sube documentos y consulta sobre ellos",
+    f6_title: "Mapas",
+    f6_desc: "Encuentra lugares con XMM Maps",
+    ban_title: "¡Mira las novedades!",
+    ban_desc: "Descubre nuevas funciones y mejoras en XMM AI",
+    ban_btn: "Actualizaciones",
+    dl_title: "Descargar XMM AI",
+    dl_sub: "Elige tu plataforma para descargar XMM AI en tu dispositivo.",
+    dl_win: "Windows",
+    dl_win_sub: "Descarga la aplicación de escritorio para Windows.",
+    dl_appimage: "AppImage",
+    dl_appimage_sub: "App portátil para Linux: ejecútala sin instalar.",
+    dl_deb: "Debian",
+    dl_deb_sub: "Instala el paquete .deb en Linux basado en Debian.",
+    dl_fedora: "Fedora",
+    dl_fedora_sub: "Descarga el paquete RPM para Fedora y compatibles.",
+    dl_android: "Android",
+    dl_android_sub: "Obtén XMM AI para tu móvil o tablet Android.",
+    dl_ios: "iPhone",
+    dl_ios_sub: "Descarga la app de XMM AI para iPhone.",
+    dl_note: "Selecciona tu plataforma para continuar a su descarga.",
+    footer_dl: "↓ Descargar la app",
+    footer_help: "¿Necesitas ayuda?",
+    footer_privacy: "Privacidad",
+    footer_terms: "Términos de uso",
+    footer_status: "Estado",
+    footer_dev: "Desarrolladores",
+    footer_by: "Hecho por Mohammad Yasin Bayat"
+  },
+  fr: {
+    nav_news: "Nouveautés",
+    nav_download: "Télécharger",
+    sign_in: "Connexion",
+    hero_title: "Discutez et codez avec l'IA, sur tout appareil",
+    hero_sub: "Un assistant gratuit pour vos questions, code, images et fichiers.",
+    start_chatting: "Commencer gratuitement",
+    get_app: "Obtenir l'application",
+    tag_free: "Gratuit",
+    f1_title: "Chat gratuit",
+    f1_desc: "Posez vos questions et recevez des réponses claires",
+    f2_title: "Coder avec 1.6 Star Code",
+    f2_desc: "Écrivez, exécutez et corrigez du code",
+    f3_title: "Images",
+    f3_desc: "Générez et analysez des visuels",
+    f4_title: "Voix",
+    f4_desc: "Parlez au lieu de taper",
+    f5_title: "Fichiers",
+    f5_desc: "Glissez vos documents et interrogez-les",
+    f6_title: "Cartes",
+    f6_desc: "Trouvez des lieux avec XMM Maps",
+    ban_title: "Découvrez les nouveautés !",
+    ban_desc: "Consultez les récentes améliorations de XMM AI",
+    ban_btn: "Mises à jour",
+    dl_title: "Télécharger XMM AI",
+    dl_sub: "Choisissez votre système pour installer XMM AI.",
+    dl_win: "Windows",
+    dl_win_sub: "Téléchargez l'application bureau pour Windows.",
+    dl_appimage: "AppImage",
+    dl_appimage_sub: "Application Linux portable, sans installation requise.",
+    dl_deb: "Debian",
+    dl_deb_sub: "Installez le paquet .deb sur Linux Debian et dérivés.",
+    dl_fedora: "Fedora",
+    dl_fedora_sub: "Paquet RPM pour Fedora et distributions compatibles.",
+    dl_android: "Android",
+    dl_android_sub: "Installez XMM AI sur votre smartphone ou tablette.",
+    dl_ios: "iPhone",
+    dl_ios_sub: "Téléchargez l'application XMM AI pour iPhone.",
+    dl_note: "Cliquez sur votre plateforme pour accéder au téléchargement.",
+    footer_dl: "↓ Télécharger l'application",
+    footer_help: "? Besoin d'aide ?",
+    footer_privacy: "Confidentialité",
+    footer_terms: "Conditions d'utilisation",
+    footer_status: "Statut",
+    footer_dev: "Développeurs",
+    footer_by: "Créé par Mohammad Yasin Bayat"
+  },
+  de: {
+    nav_news: "Neuigkeiten",
+    nav_download: "Herunterladen",
+    sign_in: "Anmelden",
+    hero_title: "Chatten und Coden mit KI auf jedem Gerät",
+    hero_sub: "Ein kostenloser Assistent für Fragen, Code, Bilder und Dateien.",
+    start_chatting: "Kostenlos starten",
+    get_app: "App herunterladen",
+    tag_free: "Kostenlos",
+    f1_title: "Kostenloser Chat",
+    f1_desc: "Stellen Sie Fragen und erhalten Sie klare Antworten",
+    f2_title: "Coden mit 1.6 Star Code",
+    f2_desc: "Code schreiben, ausführen und beheben",
+    f3_title: "Bilder",
+    f3_desc: "Bilder erstellen und analysieren",
+    f4_title: "Sprache",
+    f4_desc: "Sprechen statt tippen",
+    f5_title: "Dateien",
+    f5_desc: "Dokumente ablegen und Fragen stellen",
+    f6_title: "Karten",
+    f6_desc: "Orte finden mit XMM Maps",
+    ban_title: "Neuigkeiten entdecken!",
+    ban_desc: "Erfahren Sie mehr über neue Funktionen in XMM AI",
+    ban_btn: "Updates",
+    dl_title: "XMM AI herunterladen",
+    dl_sub: "Wählen Sie Ihr Betriebssystem zum Download.",
+    dl_win: "Windows",
+    dl_win_sub: "XMM AI Desktop-App für Windows herunterladen.",
+    dl_appimage: "AppImage",
+    dl_appimage_sub: "Portable Linux-App – direkt ohne Installation starten.",
+    dl_deb: "Debian",
+    dl_deb_sub: ".deb-Paket für Debian-basierte Linux-Systeme.",
+    dl_fedora: "Fedora",
+    dl_fedora_sub: "RPM-Paket für Fedora und kompatibles Linux.",
+    dl_android: "Android",
+    dl_android_sub: "XMM AI für Android-Smartphones oder Tablets.",
+    dl_ios: "iPhone",
+    dl_ios_sub: "XMM AI-App für iPhone laden.",
+    dl_note: "Wählen Sie Ihre Plattform für den direkten Download.",
+    footer_dl: "↓ App herunterladen",
+    footer_help: "? Hilfe benötigt?",
+    footer_privacy: "Datenschutz",
+    footer_terms: "Nutzungsbedingungen",
+    footer_status: "Status",
+    footer_dev: "Entwickler",
+    footer_by: "Erstellt von Mohammad Yasin Bayat"
+  }
+};
+
+const langBtn = document.getElementById('langBtn');
+const langMenu = document.getElementById('langMenu');
+const currentLangLabel = document.getElementById('currentLangLabel');
+
+langBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  langMenu.classList.toggle('show');
+  langBtn.setAttribute('aria-expanded', langMenu.classList.contains('show'));
+});
+
+document.addEventListener('click', () => {
+  langMenu.classList.remove('show');
+  langBtn.setAttribute('aria-expanded', 'false');
+});
+
+function setLang(lang) {
+  if (!I18N[lang]) lang = 'en';
+  localStorage.setItem('xmm_lang', lang);
+  currentLangLabel.textContent = lang.toUpperCase();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
+
+  const dict = I18N[lang];
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  // Update query parameter smoothly without reload
+  const url = new URL(window.location);
+  url.searchParams.set('lang', lang);
+  window.history.replaceState({}, '', url);
+
+  langMenu.classList.remove('show');
+}
+
+// Initial detect from URL query or localStorage
+const initial = new URLSearchParams(window.location.search).get('lang') || localStorage.getItem('xmm_lang') || 'en';
+setLang(initial);
+</script>
+</body></html>
