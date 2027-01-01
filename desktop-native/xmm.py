@@ -40,10 +40,14 @@ class H(BaseHTTPRequestHandler):
         if p.endswith('.js'): b=b.replace(API.encode(),b'/_w')
         s.send(200,mimetypes.guess_type(p)[0] or 'application/octet-stream',b)
 LINK=next((a for a in sys.argv[1:] if a.startswith('xmmai:')),'')
+# taskbar right-click actions (see the .desktop file)
+ACTION=next((a[2:] for a in sys.argv[1:] if a in('--restart','--logout','--quit')),'')
 try: srv=ThreadingHTTPServer(('127.0.0.1',PORT),H)
 except OSError:
-    urllib.request.urlopen(urllib.request.Request(f'http://localhost:{PORT}/_deep',LINK.encode(),{'X-XMM':'1'}),timeout=5); sys.exit()
+    urllib.request.urlopen(urllib.request.Request(f'http://localhost:{PORT}/_deep',('xmm:'+ACTION if ACTION else LINK).encode(),{'X-XMM':'1'}),timeout=5); sys.exit()
+if ACTION=='quit': sys.exit()
 threading.Thread(target=srv.serve_forever,daemon=True).start()
+ACTIONS=''.join(f'[Desktop Action {k}]\nName={n}\nExec={{exe}} --{k}\n' for k,n in(('restart','Restart XMM AI'),('logout','Log out'),('quit','Quit')))
 def integrate():
     # first run: menu entry, dock icon and file icon for the AppImage itself
     app=os.environ.get('APPIMAGE')
@@ -55,14 +59,16 @@ def integrate():
         share=os.path.expanduser('~/.local/share'); icon=share+'/xmm-ai/icon.png'
         os.makedirs(share+'/xmm-ai',exist_ok=True); os.makedirs(share+'/applications',exist_ok=True)
         shutil.copyfile(HERE+'/xmm-ai.png',icon)
+        theme=share+'/icons/hicolor/512x512/apps'; os.makedirs(theme,exist_ok=True); shutil.copyfile(HERE+'/xmm-ai.png',theme+'/xmm-ai.png')
         q=app.replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
         with open(share+'/applications/xmm-ai.desktop','w') as f:
-            f.write(f'[Desktop Entry]\nType=Application\nName=XMM AI\nExec="{q}" %u\nMimeType=x-scheme-handler/xmmai;\nIcon={icon}\nCategories=Utility;\nTerminal=false\nStartupWMClass=xmm-ai\n')
+            f.write(f'[Desktop Entry]\nType=Application\nName=XMM AI\nExec="{q}" %u\nMimeType=x-scheme-handler/xmmai;\nIcon={icon}\nCategories=Utility;\nTerminal=false\nStartupWMClass=xmm-ai\nActions=restart;logout;quit;\n'+ACTIONS.format(exe=f'"{q}"'))
         subprocess.run(['xdg-mime','default','xmm-ai.desktop','x-scheme-handler/xmmai'],timeout=5)
         subprocess.run(['gio','set',app,'metadata::custom-icon',pathlib.Path(icon).as_uri()],stderr=subprocess.DEVNULL,timeout=5)
     except Exception as e: print('icon setup failed:',e)
 integrate()
-GLib.set_prgname('xmm-ai')
+# the taskbar matches the window to xmm-ai.desktop by these names
+GLib.set_prgname('xmm-ai'); GLib.set_application_name('XMM AI'); Gdk.set_program_class('xmm-ai')
 data=os.path.expanduser('~/.local/share/xmm-ai')
 ctx=WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager(base_data_directory=data,base_cache_directory=data+'/cache'))
 v=WebKit2.WebView.new_with_context(ctx)
@@ -91,6 +97,7 @@ def download(c,dl):
     dl.connect('decide-destination',dest)
 ctx.connect('download-started',download)
 w=Gtk.Window(title='XMM AI'); w.set_default_size(1200,800); w.set_icon_from_file(HERE+'/xmm-ai.png')
+Gtk.Window.set_default_icon_from_file(HERE+'/xmm-ai.png'); w.set_skip_taskbar_hint(False)
 # no title bar: bar.js draws the window buttons inside the page
 w.set_decorated(False); w.set_border_width(0)
 cm=v.get_user_content_manager()
@@ -98,8 +105,21 @@ cm.add_script(WebKit2.UserScript(Z.read('desktop-native/bar.js').decode(),WebKit
 def deliver():
     global LINK
     if LINK: v.run_javascript('window.xmmDeskAuth&&xmmDeskAuth('+json.dumps(LINK)+')',None,None,None); LINK=''
+def logout():
+    # the page may still be loading, so wait until its account code is there
+    v.run_javascript('(function go(n){if(window.XMMACC){if(XMMACC.signedIn||localStorage.getItem("xmm.session"))XMMACC.logout()}else if(n<50)setTimeout(go,200,n+1)})(0)',None,None,None)
+def act(a):
+    if a=='logout': w.present(); logout()
+    elif a=='quit': w.destroy()
+    elif a=='restart':
+        # free the port first, then start a fresh copy that outlives this one
+        srv.shutdown(); srv.server_close()
+        app=os.environ.get('APPIMAGE')
+        subprocess.Popen([app] if app else [sys.executable,os.path.abspath(__file__)],start_new_session=True)
+        w.destroy()
 def deep(u):
     global LINK
+    if u.startswith('xmm:'): act(u[4:]); return False
     if u.startswith('xmmai:'): LINK=u; deliver()
     w.present(); return False
 def win(m,r):
@@ -112,5 +132,12 @@ def win(m,r):
     elif a=='drag':
         p=Gdk.Display.get_default().get_default_seat().get_pointer().get_position()
         w.begin_move_drag(1,p[1],p[2],Gtk.get_current_event_time())
+# a crashed page must not leave a dead window behind
+v.connect('web-process-terminated',lambda *a:GLib.timeout_add(500,lambda:v.load_uri(f'http://localhost:{PORT}/chat/') or False))
+if ACTION=='logout':
+    def first(view,event):
+        global ACTION
+        if event==WebKit2.LoadEvent.FINISHED and ACTION: ACTION=''; logout()
+    v.connect('load-changed',first)
 cm.connect('script-message-received::xwin',win); cm.register_script_message_handler('xwin')
 w.add(v); w.connect('destroy',Gtk.main_quit); v.load_uri(f'http://localhost:{PORT}/chat/'); w.show_all(); Gtk.main()
