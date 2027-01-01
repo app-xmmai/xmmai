@@ -64,3 +64,5 @@ for s,n,f,a,h,lead,btn,steps,needs,shot in P:
     body=f'<div class="v-{s}" style="--a:{a}"><section class="dhero">{ic(s,"big")}<h1>{h}</h1><p>{lead}</p><a class="get" href="/downloads/{f}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span><b>{btn}</b><small>{f} · {size(f)}</small></span></a><small class="needs">Needs: {needs}</small>{device(shot,"XMM AI preview")}</section><section class="center"><h2>Install in three steps</h2><ol class="steps">{st}</ol></section><section class="center"><h2>Other versions</h2>{cards()}</section></div>'
     open(f'download/{s}/index.html','w').write(page(f'Download XMM AI: {n}' if 'maps' not in s else 'Download '+n,lead,body))
 open('download/index.html','w').write(page('Download XMM AI','Get XMM AI for your device.',f'<section class="center top"><h1>Get the app</h1><p>Pick your device.</p>{cards()}</section>'))
+
+import runpy; runpy.run_path('site/chrome.py')  # landing page header, footer and colours
